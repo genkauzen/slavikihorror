@@ -1,0 +1,24 @@
+# Трейлер 3: ёлка днём и та же ёлка, когда на ней прибавилась игрушка
+include set_snow
+setblock ~ ~ ~5 slaviki_story:yule_tree[half=lower,stage=4,lit=true]
+setblock ~ ~1 ~5 slaviki_story:yule_tree[half=upper,stage=4,lit=true]
+setblock ~1 ~ ~4 slaviki_story:gift
+setblock ~-1 ~ ~4 minecraft:lantern
+time set 10800
+cam -2.2 1.5 1.6 look 0 1 5 fov 50
+settle
+wait 40
+record tr_yule 30
+move 120 -1.6 1.4 2.4 look 0 1.05 5 fov 46
+wait 120
+stop
+summon minecraft:item_display ~ ~1.31 ~4.11 {item:{id:"minecraft:player_head",count:1},transformation:{translation:[0f,0f,0f],scale:[0.55f,0.55f,0.55f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},Rotation:[0f,0f]}
+time set 13400
+cam -2.2 1.5 1.6 look 0 1 5 fov 50
+settle
+wait 40
+record tr_face 30
+move 120 -0.3 1.3 2.4 look 0 1.2 4.6 fov 34
+wait 130
+stop
+kill @e[type=minecraft:item_display,distance=..60]

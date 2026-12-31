@@ -1,0 +1,18 @@
+# Чучело оживает: висит на перекладине, руки падают, и только потом бег. Обычная скорость
+include cabin
+quiet
+intruder off
+actor friendoff
+effect clear @s
+time set 6000
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+wait 20
+cam 8.6 1.9 -3.6 look 4.3 1.8 -6.6 fov 58
+actor spawn 4.5 0 -7.5 0
+actor do cross on; look 4.5 0.4 -6.1 30; wait 90; look 4.5 1.6 6 3; wait 24; cross off; wait 7; look off; go 4.5 0 3 run
+wait 50
+record scarecrow_wakes 30
+wait 90
+stop
+cam off
+actor off

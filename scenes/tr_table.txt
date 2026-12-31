@@ -1,0 +1,16 @@
+# Трейлер 5: стол в Выселках, вдоль тарелок до пятнадцатого стула
+site village
+hud off
+intruder off
+weather clear
+time set 12200
+tp @s ~ ~12 ~
+wait 40
+fill @~-3,1,0 @~4,1,0 minecraft:candle[candles=3,lit=true] replace minecraft:candle
+cam @4.4,2.3,1.9 look @1,1,0 fov 54
+settle
+wait 60
+record tr_table 30
+move 150 @-1.4,1.75,1.7 look @-4.2,0.8,0 fov 50
+wait 170
+stop

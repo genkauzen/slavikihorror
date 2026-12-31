@@ -1,0 +1,30 @@
+# Проверка Т34, Т30: снеговик, свёртки, мешок, борозды на дереве и двери; день и ночь
+include set_snow
+time set 5000
+setblock ~-3 ~ ~6 slaviki_story:snowman
+setblock ~-1 ~ ~5 slaviki_story:yule_tree[half=lower,stage=4,lit=true]
+setblock ~-1 ~1 ~5 slaviki_story:yule_tree[half=upper,stage=4,lit=true]
+setblock ~0 ~ ~4 slaviki_story:gift[wrap=0]
+setblock ~-2 ~ ~4 slaviki_story:gift[wrap=1]
+setblock ~2 ~ ~6 slaviki_story:sack[gifts=4]
+fill ~4 ~ ~7 ~4 ~3 ~7 minecraft:spruce_log
+setblock ~4 ~ ~6 slaviki_home:claw_marks[facing=north,half=lower,cut=0]
+setblock ~4 ~1 ~6 slaviki_home:claw_marks[facing=north,half=upper,cut=0]
+fill ~6 ~ ~7 ~8 ~3 ~7 minecraft:spruce_planks
+setblock ~7 ~ ~6 slaviki_home:claw_marks[facing=north,half=lower,cut=1]
+setblock ~7 ~1 ~6 slaviki_home:claw_marks[facing=north,half=upper,cut=1]
+cam 1.5 2 -1.5 look 1.5 1 6 fov 70
+settle
+wait 40
+shot yl_day
+cam 5.6 1.7 3 look 5.6 1.2 7 fov 60
+settle
+wait 10
+shot yl_claws
+cam -1.6 1.6 1.6 look -1.6 0.7 5 fov 55
+settle
+shot yl_tree
+time set 18000
+wait 40
+cam 1.5 2 -1.5 look 1.5 1 6 fov 70
+shot yl_night

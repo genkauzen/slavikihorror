@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": false,
+	"pattern": [
+		" S ",
+		"SIS",
+		" S "
+	],
+	"key": {
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"S": {
+			"item": "minecraft:string"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:zip_rope",
+		"count": 1
+	}
+}

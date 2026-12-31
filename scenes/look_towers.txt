@@ -1,0 +1,30 @@
+# Видно ли одну вышку с другой поверх густого леса, и как метель днём
+towers
+hud off
+intruder off
+winter 1
+weather clear
+time set 16500
+story power
+cam {ax} {ay} {az} look {bx} {by} {bz} fov 60
+settle
+wait 100
+shot far_ab_night
+cam {bx} {by} {bz} look {ax} {ay} {az} fov 60
+settle
+wait 60
+shot far_ba_night
+time set 7600
+wait 40
+settle
+shot far_ba_day
+weather thunder 6000
+wait 160
+shot far_blizzard
+cam -8.5 27 6 look -2 25 0 fov 80
+settle
+wait 40
+shot far_bridge_blizzard
+weather clear
+wait 160
+shot far_bridge

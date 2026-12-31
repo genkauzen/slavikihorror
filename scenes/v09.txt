@@ -1,0 +1,37 @@
+# Ролик 9. Шкаф: дверцы прикрыты, видна только щель
+include cabin
+intruder off
+time set 15000
+setblock ~0 ~ ~6 minecraft:spruce_door[half=lower,facing=south,open=false]
+setblock ~0 ~1 ~6 minecraft:spruce_door[half=upper,facing=south,open=false]
+gear doors -3 0 12 0.9 0.9
+actor friend -2.5 0 12 180
+cam 1.6 1.7 7.6 look -2.4 1.0 12 fov 58
+bright 0.9
+settle
+record v09 30
+wait 26
+gear doors -3 0 12 0.7 0.75
+wait 2
+gear doors -3 0 12 0.5 0.6
+wait 2
+gear doors -3 0 12 0.35 0.45
+wait 2
+gear doors -3 0 12 0.22 0.3
+wait 2
+gear doors -3 0 12 0.17 0.2
+playsound slaviki_home:wardrobe_close block @a ~-2.5 ~1 ~11 0.6 0.9
+wait 24
+actor friendoff
+cam -2.5 1.55 12.2 look -1.9 1.4 6 fov 62
+wait 40
+setblock ~0 ~ ~6 minecraft:spruce_door[half=lower,facing=south,open=true]
+setblock ~0 ~1 ~6 minecraft:spruce_door[half=upper,facing=south,open=true]
+playsound minecraft:block.wooden_door.open block @a ~0 ~1 ~6 0.7 0.7
+wait 20
+actor spawn 0 0 2.5 0
+actor do steps 2; bend 1; go 0 0 5.2 creep; go 0 0 8 creep; bend 0.2; go -2 0 9 creep; turn -2.5 0 12; look -2.5 1.5 12 30; bend 0.6; wait 40; go -2.35 0 10.3 creep; turn -2.5 0 12.3; look -2.5 1.55 12.3 40; bend 0.75; face 0.1 0.35; wait 46; face 0.25 -0.35; wait 50; face 0 0; bend 0.2; look off; go 1.5 0 8.4 walk; bend 1; go 0 0 5 walk; go 0 0 -6 walk; wait 400
+wait 370
+stop
+actor off
+actor friendoff

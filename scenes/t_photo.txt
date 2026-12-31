@@ -1,0 +1,101 @@
+# Снимки фотоловушки: одна поляна у кормушки, один и тот же объектив. Потом tools/trail/photos.sh делает из них кадры
+place terralith:siberian_taiga 2
+hud off
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+time set 6000
+weather clear
+fill ~-9 ~ ~-3 ~9 ~9 ~18 minecraft:air
+fill ~-9 ~-1 ~-3 ~9 ~-1 ~18 minecraft:snow_block
+fill ~-9 ~-3 ~-3 ~9 ~-2 ~18 minecraft:dirt
+fill ~-5 ~ ~13 ~-5 ~9 ~13 minecraft:spruce_log
+fill ~6 ~ ~11 ~6 ~9 ~11 minecraft:spruce_log
+fill ~1 ~ ~16 ~1 ~9 ~16 minecraft:spruce_log
+fill ~-7 ~ ~8 ~-7 ~9 ~8 minecraft:spruce_log
+fill ~7 ~ ~6 ~7 ~9 ~6 minecraft:spruce_log
+fill ~-3 ~ ~17 ~-3 ~9 ~17 minecraft:spruce_log
+fill ~-7 ~5 ~11 ~-3 ~7 ~15 minecraft:spruce_leaves[persistent=true] keep
+fill ~4 ~5 ~9 ~8 ~7 ~13 minecraft:spruce_leaves[persistent=true] keep
+fill ~-1 ~6 ~14 ~3 ~8 ~18 minecraft:spruce_leaves[persistent=true] keep
+setblock ~2 ~ ~4 minecraft:hay_block
+setblock ~2 ~1 ~4 minecraft:spruce_fence
+fill ~1 ~2 ~4 ~3 ~2 ~4 minecraft:spruce_slab
+bright 1
+fog 3 26 #05070a
+cam 0 1.2 -0.6 look 0.6 1.3 7 fov 76
+settle
+wait 60
+shot ph_empty
+summon minecraft:rabbit ~0.4 ~ ~2.8 {NoAI:1b,RabbitType:1,Rotation:[70f,0f]}
+wait 20
+shot ph_hare
+kill @e[type=minecraft:rabbit,distance=..60]
+wait 30
+kill @e[type=item,distance=..60]
+summon minecraft:fox ~-0.8 ~ ~3.6 {NoAI:1b,Type:"red",Rotation:[-60f,10f]}
+wait 20
+shot ph_fox
+kill @e[type=minecraft:fox,distance=..60]
+wait 30
+kill @e[type=item,distance=..60]
+actor friend -1 0 4.4 150
+actor friendwear head minecraft:leather_helmet
+actor friendwear chest minecraft:leather_chestplate
+actor friendwear legs minecraft:leather_leggings
+actor friendwear feet minecraft:leather_boots
+actor friendhand minecraft:torch
+wait 20
+shot ph_person
+actor friendoff
+wait 30
+kill @e[type=item,distance=..60]
+weather rain 6000
+wait 120
+shot ph_snow
+weather clear
+wait 100
+setblock ~-1 ~ ~3 slaviki_story:gift[wrap=1]
+actor trail boot -5 9 -0.6 3.4 1.1
+actor trail boot 5 10 0.4 4 1.1
+wait 40
+shot ph_sleigh
+actor trail clear
+setblock ~-1 ~ ~3 minecraft:air
+actor spawn -1.2 0 6 0
+actor do steps 0
+wait 30
+shot ph_away
+actor off
+wait 20
+actor spawn -3.6 0 12.5 180
+actor do steps 0; look 0 1.2 -0.6
+wait 40
+shot ph_watch
+actor off
+wait 20
+actor spawn 0.6 0 5.2 90
+actor do steps 0; look -14 2.4 5.2; hand 0.7
+wait 40
+shot ph_house
+actor off
+wait 20
+actor friend 1.4 0 6.5 180
+actor friendwear head minecraft:leather_helmet
+actor friendwear chest minecraft:leather_chestplate
+actor friendwear legs minecraft:leather_leggings
+actor friendwear feet minecraft:leather_boots
+actor friendhand minecraft:air
+actor spawn -0.4 0 8 180
+actor do steps 0; look 1.4 1.6 6.5
+wait 40
+shot ph_friends
+actor friendoff
+actor off
+wait 20
+actor spawn 0.1 0 1.15 180
+actor do steps 0; bend 0.62; look 0 1.2 -0.6
+wait 40
+shot ph_hunt
+actor off
+fog off

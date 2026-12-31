@@ -1,0 +1,14 @@
+# Замер настоящих трюков без потолка кадров, глазами игрока
+include set_house
+free on
+say PERF обход дома
+real prowl
+until say уходит 500
+say PERF стук
+intruder off
+real knock
+until say уходит 500
+say PERF конец
+actor friendoff
+intruder off
+free off

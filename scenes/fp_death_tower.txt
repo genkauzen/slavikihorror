@@ -1,0 +1,21 @@
+# То же, что fp_death, но в комнате вышки: уйти по прямой здесь некуда
+include set_tower
+actor friendoff
+intruder off
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+clear @s
+give @s minecraft:torch
+execute as @s at @s run tp @s ~0.5 ~25 ~0.5 180 4
+wait 20
+execute as @s at @s run spawnpoint @s ~ ~ ~
+wait 40
+record fp_death_tower 30
+catch kill 0
+wait 420
+stop
+intruder off

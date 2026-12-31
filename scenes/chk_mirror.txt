@@ -1,0 +1,77 @@
+# Проверка: отражения в кабине вышки, два игрока, косые углы, все створки открыты
+site his
+hud off
+weather clear
+intruder off
+winter 0
+time set 18000
+bright 0.7
+setblock @~6,28,3 minecraft:redstone_block
+setblock @~3,28,-6 minecraft:redstone_block
+setblock @~3,28,6 minecraft:redstone_block
+fill @~-7,24,-7 @~7,29,7 minecraft:air replace slaviki_story:garland
+setblock @~-2,28,0 minecraft:lantern[hanging=true]
+setblock @~2,28,0 minecraft:lantern[hanging=true]
+actor friend @-1.5,26,-1.4 160
+actor second @2.4,26,-0.9 280
+wait 60
+cam @-2.6,28.1,2.7 look @3,27,-3 fov 90
+settle
+wait 60
+shot mr_room
+cam @1.5,27.62,1.2 look @-0.6,27.4,-5 fov 85
+wait 20
+shot mr_front
+cam @-2.4,27.62,-1.5 look @3,27.4,-4.2 fov 85
+wait 20
+shot mr_corner
+cam @2.6,27.62,1.9 look @3.6,27.3,-3.4 fov 85
+wait 20
+shot mr_edge
+cam @2.0,27.62,0.6 look @5,27.4,-0.6 fov 85
+wait 20
+shot mr_east
+cam @1.6,27.62,2.6 look @4,27.4,3.4 fov 90
+wait 20
+shot mr_se
+cam @-1.2,27.62,1.9 look @-0.5,27.4,5 fov 85
+wait 20
+shot mr_south
+cam @0,28,-6.3 look @0,27.4,0 fov 85
+wait 20
+shot mr_out
+cam @5.8,28,-5.8 look @2,27,-2 fov 85
+wait 20
+shot mr_out2
+time set 6000
+wait 40
+cam @-2.6,28.1,2.7 look @3,27,-3 fov 90
+settle
+wait 60
+shot md_room
+cam @1.5,27.62,1.2 look @-0.6,27.4,-5 fov 85
+wait 20
+shot md_front
+cam @-2.4,27.62,-1.5 look @3,27.4,-4.2 fov 85
+wait 20
+shot md_corner
+cam @2.6,27.62,1.9 look @3.6,27.3,-3.4 fov 85
+wait 20
+shot md_edge
+cam @2.0,27.62,0.6 look @5,27.4,-0.6 fov 85
+wait 20
+shot md_east
+cam @1.6,27.62,2.6 look @4,27.4,3.4 fov 90
+wait 20
+shot md_se
+cam @-1.2,27.62,1.9 look @-0.5,27.4,5 fov 85
+wait 20
+shot md_south
+cam @0,28,-6.3 look @0,27.4,0 fov 85
+wait 20
+shot md_out
+cam @5.8,28,-5.8 look @2,27,-2 fov 85
+wait 20
+shot md_out2
+actor secondoff
+actor friendoff

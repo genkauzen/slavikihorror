@@ -1,0 +1,33 @@
+# Проверка: луч фонарика свой, друга и сквозь снег
+include set_snow
+winter 1
+time set 18000
+fill ~2 ~ ~9 ~2 ~8 ~9 minecraft:spruce_log
+fill ~-2 ~ ~12 ~-2 ~8 ~12 minecraft:spruce_log
+fill ~4 ~ ~15 ~4 ~8 ~15 minecraft:spruce_log
+fill ~0 ~ ~18 ~0 ~8 ~18 minecraft:spruce_log
+fill ~-5 ~ ~14 ~-5 ~8 ~14 minecraft:spruce_log
+actor friend 0.5 0 1 0
+actor friendwear mainhand slaviki_gear:flashlight
+cam -0.6 1.9 -1.4 look 0.4 1.4 10 fov 70
+settle
+wait 40
+shot chk_beam_behind
+actor friend 3 0 13 160
+wait 20
+cam 0 1.7 -1 look 1 1.4 10 fov 60
+wait 20
+shot chk_beam_friend
+actor friend 7 0 8 90
+wait 20
+shot chk_beam_side
+actor friend 0.5 0 1 0
+cam -0.6 1.9 -1.4 look 0.4 1.4 10 fov 70
+weather rain 6000
+wait 160
+shot chk_beam_snow
+actor friendwear mainhand minecraft:torch
+wait 20
+shot chk_beam_torch
+weather clear
+actor friendoff

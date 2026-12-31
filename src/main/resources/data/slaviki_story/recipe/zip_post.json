@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"show_notification": false,
+	"pattern": [
+		"I",
+		"F",
+		"F"
+	],
+	"key": {
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"F": {
+			"tag": "minecraft:wooden_fences"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:zip_post",
+		"count": 2
+	}
+}

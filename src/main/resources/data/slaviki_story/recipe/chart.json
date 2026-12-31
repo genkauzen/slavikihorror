@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"show_notification": false,
+	"pattern": [
+		"SPS",
+		"PPP",
+		"SRS"
+	],
+	"key": {
+		"S": {
+			"item": "minecraft:stick"
+		},
+		"P": {
+			"item": "minecraft:paper"
+		},
+		"R": {
+			"item": "minecraft:red_dye"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:chart",
+		"count": 1
+	}
+}

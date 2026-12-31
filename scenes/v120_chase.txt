@@ -1,0 +1,17 @@
+# Трейлер 10: бежит прямо на камеру через сугробы
+include set_snow
+time set 10300
+fill ~-11 ~ ~10 ~11 ~ ~13 minecraft:snow_block
+fill ~-11 ~ ~18 ~11 ~1 ~22 minecraft:snow_block
+fill ~-11 ~ ~16 ~11 ~ ~17 minecraft:snow_block
+actor spawn 0.3 2 25 180
+actor do steps 2; look 0 1 -2
+cam -0.5 0.8 -1 look 0.1 1.5 12 fov 53 roll -3
+settle
+wait 40
+shot v120_chase
+record v120_chase 30 film
+actor do go 0.3 0 -4 run
+wait 114
+stop
+actor off

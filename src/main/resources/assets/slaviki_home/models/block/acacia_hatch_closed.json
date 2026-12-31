@@ -1,0 +1,1 @@
+{"parent": "slaviki_home:block/template_hatch_closed", "textures": {"planks": "minecraft:block/acacia_planks", "log": "minecraft:block/acacia_log", "trim": "minecraft:block/stripped_acacia_log", "iron": "minecraft:block/anvil"}}

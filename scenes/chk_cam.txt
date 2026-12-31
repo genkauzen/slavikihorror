@@ -1,0 +1,148 @@
+# Чёрная земля на камере: лес и его камеры, зритель рядом, в 60 и в 200 блоках, ночь и день, каждый раз открываем заново
+place terralith:siberian_taiga 1
+quiet
+intruder off
+actor friendoff
+weather clear
+effect clear @s
+view first
+hud on
+cam off
+time set 18000
+execute as @s run tp @s ~0.5 ~ ~0.5 180 10
+gear new 0 0 0 180
+gamemode creative @s
+gear camera 0 -11 0
+gear camera 9 4 90
+wait 60
+time set 18000
+execute as @s run tp @s ~0.5 ~ ~0.5 180 10
+wait 60
+gear tablet
+wait 10
+gear watch 0
+wait 4
+window cam_near_0_early
+wait 60
+window cam_near_0_late
+close
+wait 10
+gear tablet
+wait 10
+gear watch 1
+wait 4
+window cam_near_1_early
+wait 60
+window cam_near_1_late
+close
+wait 10
+time set 18000
+execute as @s run tp @s ~60 ~30 ~0.5 180 10
+fill ~60 ~29 ~0 ~60 ~29 ~0 minecraft:stone
+wait 60
+gear tablet
+wait 10
+gear watch 0
+wait 4
+window cam_60_0_early
+wait 60
+window cam_60_0_late
+close
+wait 10
+gear tablet
+wait 10
+gear watch 1
+wait 4
+window cam_60_1_early
+wait 60
+window cam_60_1_late
+close
+wait 10
+time set 18000
+execute as @s run tp @s ~200 ~30 ~0.5 180 10
+fill ~200 ~29 ~0 ~200 ~29 ~0 minecraft:stone
+wait 60
+gear tablet
+wait 10
+gear watch 0
+wait 4
+window cam_200_0_early
+wait 60
+window cam_200_0_late
+close
+wait 10
+gear tablet
+wait 10
+gear watch 1
+wait 4
+window cam_200_1_early
+wait 60
+window cam_200_1_late
+close
+wait 10
+time set 6000
+execute as @s run tp @s ~200 ~30 ~0.5 180 10
+fill ~200 ~29 ~0 ~200 ~29 ~0 minecraft:stone
+wait 60
+gear tablet
+wait 10
+gear watch 0
+wait 4
+window cam_200day_0_early
+wait 60
+window cam_200day_0_late
+close
+wait 10
+gear tablet
+wait 10
+gear watch 1
+wait 4
+window cam_200day_1_early
+wait 60
+window cam_200day_1_late
+close
+wait 10
+time set 18000
+execute as @s run tp @s ~60 ~30 ~0.5 180 10
+fill ~60 ~29 ~0 ~60 ~29 ~0 minecraft:stone
+wait 60
+gear tablet
+wait 10
+gear watch 0
+wait 4
+window cam_60b_0_early
+wait 60
+window cam_60b_0_late
+close
+wait 10
+gear tablet
+wait 10
+gear watch 1
+wait 4
+window cam_60b_1_early
+wait 60
+window cam_60b_1_late
+close
+wait 10
+time set 18000
+execute as @s run tp @s ~200 ~30 ~0.5 180 10
+fill ~200 ~29 ~0 ~200 ~29 ~0 minecraft:stone
+wait 60
+gear tablet
+wait 10
+gear watch 0
+wait 4
+window cam_200b_0_early
+wait 60
+window cam_200b_0_late
+close
+wait 10
+gear tablet
+wait 10
+gear watch 1
+wait 4
+window cam_200b_1_early
+wait 60
+window cam_200b_1_late
+close
+wait 10

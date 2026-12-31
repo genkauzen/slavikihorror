@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "group": "wardrobe", "show_notification": false, "pattern": ["PPP", "T T", "PPP"], "key": {"P": {"item": "minecraft:oak_planks"}, "T": {"item": "minecraft:oak_trapdoor"}}, "result": {"id": "slaviki_home:oak_wardrobe", "count": 1}}

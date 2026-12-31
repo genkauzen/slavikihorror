@@ -1,0 +1,21 @@
+# Трейлер 9: снеговики смотрят вбок, а после склейки - на зрителя
+include set_snow
+time set 10100
+setblock ~-4 ~ ~7 slaviki_story:snowman[turn=2]
+setblock ~-2 ~ ~6 slaviki_story:snowman[turn=2]
+setblock ~ ~ ~7 slaviki_story:snowman[turn=2]
+setblock ~2 ~ ~6 slaviki_story:snowman[turn=2]
+setblock ~4 ~ ~7 slaviki_story:snowman[turn=2]
+cam 0 1.4 0.6 look 0 0.9 7 fov 54
+settle
+wait 40
+record tr_snowmen 30
+move 130 0 1.3 1.8 look 0 0.9 7 fov 50
+wait 60
+setblock ~-4 ~ ~7 slaviki_story:snowman[turn=0]
+setblock ~-2 ~ ~6 slaviki_story:snowman[turn=0]
+setblock ~ ~ ~7 slaviki_story:snowman[turn=0]
+setblock ~2 ~ ~6 slaviki_story:snowman[turn=0]
+setblock ~4 ~ ~7 slaviki_story:snowman[turn=0]
+wait 80
+stop

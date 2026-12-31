@@ -1,0 +1,23 @@
+# Шоукейс 1. Обернулся
+include sc_trail
+time set 12900
+hold minecraft:torch
+wait 50
+bright 1
+gaze ~0 5 6
+record sc01 30
+key forward on
+wait 46
+execute as @s at @s run playsound slavikihorror:intruder.behind.step hostile @s ^ ^ ^-3 1 1
+wait 26
+execute as @s at @s run playsound slavikihorror:intruder.behind.step hostile @s ^ ^ ^-2 1 0.95
+wait 5
+key forward off
+wait 12
+gaze ~176 4 13
+wait 44
+catch kill 1.4 ~0
+gaze off
+wait 62
+stop
+intruder off

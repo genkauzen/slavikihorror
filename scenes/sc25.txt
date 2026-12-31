@@ -1,0 +1,16 @@
+# Шоукейс 25. Лестница: люк с мостика, топот снизу, тишина, крышка на ладонь. Трюк настоящий: крышка идёт вверх, только когда на неё не смотрят в упор
+include set_tower
+include sc_eye
+time set 13200
+story power
+execute as @s run tp @s ~-4.7 ~25 ~4.4 180 30
+bright 1.2
+wait 40
+gaze 147 24 6
+real stairs
+until near 27 1600
+record sc25 30
+wait 400
+stop
+gaze off
+intruder off

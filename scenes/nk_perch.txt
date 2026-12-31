@@ -1,0 +1,37 @@
+# Смотровая площадка и канатный спуск в настоящем мире: вид снизу, езда со стороны и от первого лица
+site perch
+hud off
+intruder off
+actor friendoff
+winter 1
+weather clear
+time set 7000
+wait 60
+cam @1.5,2,-22 look @0,9,0 fov 75
+settle
+wait 40
+shot nk_perch
+actor friend @0,10,-1 180
+cam @3,12.4,3 look @0,9.5,-8 fov 85
+wait 40
+shot nk_perch_rope
+cam @1.7,9.6,-9 look @0,11,-3 fov 80
+wait 20
+record nk_zip 30
+actor friendzip @0,10,-3
+wait 30
+move 80 @1.7,3,-34 look @0,6,-26 fov 80
+wait 110
+stop
+actor friendoff
+cam off
+view first
+hud on
+execute as @s run tp @s @~0,10,-1 -90 12
+wait 20
+gaze -90 10
+gear zip @0,10,-3
+record nk_zip_me 30
+wait 150
+stop
+gaze off

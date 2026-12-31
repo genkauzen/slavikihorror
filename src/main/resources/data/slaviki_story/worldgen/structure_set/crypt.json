@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:crypt",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:spots",
+		"salt": 1922005,
+		"spacing": 48,
+		"separation": 22,
+		"grid": true,
+		"min": 450,
+		"max": 850,
+		"preferred": "#slaviki_story:glades"
+	}
+}

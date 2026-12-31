@@ -1,0 +1,16 @@
+# Проверка Т25: он сидит у костра и осматривает, потом замечает взгляд
+include set_snow
+time set 18000
+setblock ~ ~ ~18 minecraft:campfire[lit=true]
+actor friend 0 0 0 180
+wait 40
+cam 0.8 1.7 1 look 0 1 18 fov 40
+real inspect
+until near 40 900
+record chk_inspect 10
+wait 260
+actor friendwatch on
+wait 160
+stop
+actor friendoff
+intruder off

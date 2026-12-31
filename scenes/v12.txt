@@ -1,0 +1,24 @@
+# Ролик 12. Окно: ладонь на стекле, и ставни закрываются у него перед носом
+include cabin
+intruder off
+time set 13600
+setblock ~2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~2 ~1 ~5 slaviki_home:spruce_shutter[facing=north,open=true,leaf=both]
+actor spawn 9 0 1.5 90
+actor do steps 0; look 2 1.5 7; go 2.0 0 3.7 creep; turn 2 0 7; look 1.6 1.5 9.5 20; bend 0.86; wait 26; hand 1.6; face 0.3 0.25; wait 400
+cam -6 2.4 -6 look 2 1.9 5 fov 46
+bright 0.8
+settle
+record v12 30
+move 110 -1.6 1.9 -1.2 look 2.2 1.6 5 fov 42
+wait 112
+cam 0.4 1.6 10.4 look 1.8 1.5 6 fov 54
+move 90 1.7 1.58 7.9 look 2.0 1.52 5.6 fov 52
+wait 92
+wait 26
+setblock ~2 ~1 ~5 slaviki_home:spruce_shutter[facing=north,open=false,leaf=both]
+playsound minecraft:block.wooden_trapdoor.close block @a ~2 ~1 ~5 1 0.85
+wait 60
+stop
+actor off
+actor friendoff

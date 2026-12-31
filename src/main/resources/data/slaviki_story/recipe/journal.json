@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"show_notification": false,
+	"pattern": [
+		"F",
+		"B",
+		"S"
+	],
+	"key": {
+		"F": {
+			"item": "minecraft:feather"
+		},
+		"B": {
+			"item": "minecraft:book"
+		},
+		"S": {
+			"item": "minecraft:string"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:journal",
+		"count": 1
+	}
+}

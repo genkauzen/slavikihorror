@@ -1,0 +1,83 @@
+{
+	"ambientocclusion": false,
+	"textures": {
+		"t": "slaviki_gear:block/lamp",
+		"particle": "slaviki_gear:block/lamp"
+	},
+	"elements": [
+		{
+			"from": [
+				9.15,
+				14.95,
+				5.15
+			],
+			"to": [
+				10.25,
+				15.95,
+				6.25
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0.0,
+						2.0,
+						2.0
+					],
+					"texture": "#t",
+					"tintindex": 0
+				},
+				"east": {
+					"uv": [
+						0.0,
+						0.0,
+						2.0,
+						2.0
+					],
+					"texture": "#t",
+					"tintindex": 0
+				},
+				"south": {
+					"uv": [
+						0.0,
+						0.0,
+						2.0,
+						2.0
+					],
+					"texture": "#t",
+					"tintindex": 0
+				},
+				"west": {
+					"uv": [
+						0.0,
+						0.0,
+						2.0,
+						2.0
+					],
+					"texture": "#t",
+					"tintindex": 0
+				},
+				"up": {
+					"uv": [
+						0.0,
+						0.0,
+						2.0,
+						2.0
+					],
+					"texture": "#t",
+					"tintindex": 0
+				},
+				"down": {
+					"uv": [
+						0.0,
+						0.0,
+						2.0,
+						2.0
+					],
+					"texture": "#t",
+					"tintindex": 0
+				}
+			}
+		}
+	]
+}

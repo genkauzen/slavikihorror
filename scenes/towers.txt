@@ -1,0 +1,27 @@
+# Группа вышек обычного мира: что видно с мостика одной вышки на другой
+towers
+hud off
+time set 6000
+cam {ax} {ay} {az} look {bx} {by} {bz} fov 60
+settle
+wait 40
+shot towers_day
+time set 16500
+story power
+wait 60
+settle
+shot towers_night
+cam {ax} {ay} {az} look {bx} {by} {bz} fov 25
+wait 10
+shot towers_night_zoom
+cam -20 5 -24 look 0 14 0 fov 66
+settle
+wait 20
+shot towers_foot
+cam -8.5 21.2 6 look -2 19.5 0 fov 80
+settle
+shot towers_bridge
+time set 13200
+cam -22 26 -26 look 0 16 0 fov 60
+settle
+shot towers_dusk

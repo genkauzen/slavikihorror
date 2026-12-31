@@ -1,0 +1,11 @@
+# Общее начало для съёмки глазами игрока: живой зритель, без полосок на экране
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+clear @s
+cam off
+view first
+hud off

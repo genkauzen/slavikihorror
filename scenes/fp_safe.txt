@@ -1,0 +1,24 @@
+# Глазами игрока: спрятался вовремя. Он озирается, грабит сундук и убегает
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 304000
+clear @s
+give @s minecraft:torch
+setblock ~3 ~ ~9 minecraft:chest[facing=west]
+item replace block ~3 ~ ~9 container.0 with minecraft:bread 6
+execute as @s run tp @s ~-2 ~ ~12.45 180 4
+wait 60
+real burst
+until near 22 900
+record fp_safe 30
+wait 260
+stop
+intruder off

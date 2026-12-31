@@ -1,0 +1,29 @@
+# Шоукейс 37. Дед Мороз у ёлки под вышкой: настоящий трюк
+include set_tower
+include sc_eye
+fill ~-9 ~ ~11 ~9 ~12 ~32 minecraft:air
+fill ~-9 ~-1 ~11 ~9 ~-1 ~32 minecraft:snow_block
+fill ~-9 ~-4 ~11 ~9 ~-2 ~32 minecraft:dirt
+setblock ~ ~ ~14 slaviki_story:yule_tree[half=lower,stage=4,lit=true]
+setblock ~ ~1 ~14 slaviki_story:yule_tree[half=upper,stage=4,lit=true]
+setblock ~2 ~ ~14 slaviki_story:gift
+setblock ~-2 ~ ~14 minecraft:lantern
+time set 733800
+story power
+execute as @s run tp @s ~ ~ ~28 0 2
+bright 1
+wait 60
+real santa
+wait 20
+gaze 150 2 9
+record look_sc37 30
+wait 24
+gaze 180 1 4
+wait 40
+key forward on
+wait 46
+key forward off
+wait 160
+stop
+gaze off
+intruder off

@@ -1,0 +1,60 @@
+# Шоукейс 18. Ближе и ближе: ворота, сарай, дверь
+include cabin
+include sc_eye
+time set 13100
+kill @e[type=item,distance=..60]
+fill ~-9 ~ ~-11 ~-2 ~ ~-11 minecraft:spruce_fence
+fill ~2 ~ ~-11 ~9 ~ ~-11 minecraft:spruce_fence
+fill ~-2 ~ ~-11 ~-2 ~2 ~-11 minecraft:spruce_log
+fill ~2 ~ ~-11 ~2 ~2 ~-11 minecraft:spruce_log
+setblock ~3 ~1 ~-11 minecraft:lantern
+fill ~-11 ~ ~-6 ~-8 ~2 ~-3 minecraft:spruce_planks hollow
+fill ~-11 ~3 ~-6 ~-8 ~3 ~-3 minecraft:dark_oak_slab
+fill ~-8 ~ ~-5 ~-8 ~1 ~-5 minecraft:air
+setblock ~-7 ~2 ~-4 minecraft:wall_torch[facing=east]
+gear new 0 0 9 180
+gamemode survival @s
+gear camera 0 -5 180
+gear camera -4 -5 90
+gear camera 3 1 35
+bright 1
+hold slaviki_gear:tablet offhand
+wait 60
+gear hush
+record sc18 30
+wait 14
+gear tablet
+wait 12
+gear watch 0
+wait 20
+actor spawn 7 0 -13.5 90
+actor do steps 2; go -9 0 -13 run; wait 400
+wait 46
+actor off
+wait 44
+gear hush
+actor spawn -7 0 -9 0
+actor do steps 2; go -6.4 0 1 run; go -12 0 3 run; wait 400
+wait 26
+gear watch 1
+wait 20
+actor off
+wait 46
+gear hush
+actor spawn 5 0 4 90
+actor do steps 2; go -6 0 4.2 run; wait 400
+wait 24
+gear watch 2
+wait 20
+actor off
+wait 50
+close
+gaze 180 3 6
+wait 34
+playsound slavikihorror:intruder.handle hostile @s ~0 ~1 ~6 1 0.8
+wait 26
+playsound slavikihorror:intruder.handle hostile @s ~0 ~1 ~6 1 0.7
+wait 46
+stop
+gaze off
+actor off

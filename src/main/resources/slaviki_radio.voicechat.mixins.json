@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "ru.slaviki.horror.voice.mixin.client",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["MicrophoneMixin", "EarsMixin", "ReachMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

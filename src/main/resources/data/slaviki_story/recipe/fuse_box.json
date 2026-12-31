@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"show_notification": false,
+	"pattern": [
+		"III",
+		"IFI",
+		"ILI"
+	],
+	"key": {
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"F": {
+			"item": "slaviki_story:fuse"
+		},
+		"L": {
+			"item": "minecraft:lever"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:fuse_box",
+		"count": 1
+	}
+}

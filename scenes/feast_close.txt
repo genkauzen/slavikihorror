@@ -1,0 +1,21 @@
+# Поедание камеры без сервера сцены: актёр подходит, встаёт на Feast.STAND и проигрывает Feast. Сбоку
+include cabin
+quiet
+intruder off
+actor friendoff
+effect clear @s
+time set 6000
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gear camera 4 -9 0
+wait 40
+cam 6.3 1.9 -9.3 look 4.5 1.75 -7.3 fov 52
+actor spawn 4.5 0 -2.5 180
+actor do go 4.5 0 -5.9 walk; feast 4 -9
+until near 60 40
+wait 60
+record feast_close 30
+wait 200
+stop
+cam off
+actor off

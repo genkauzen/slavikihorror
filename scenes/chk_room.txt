@@ -1,0 +1,19 @@
+# Проверка Т5: комната живой вышки ночью, при лампе и на резерве; двор под вышкой
+towers
+hud off
+intruder off
+time set 18000
+story power
+bright 0.5
+wait 60
+cam -2.6 27.2 3.2 look 1.6 25.4 -2.4 fov 84
+settle
+wait 20
+shot rm_lamp
+cam 3.2 27.3 -2.6 look -1.6 25.5 2.2 fov 84
+settle
+shot rm_lamp2
+seek 0 16 0 16 30 1.7 70
+settle
+wait 40
+shot rm_ground

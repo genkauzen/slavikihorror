@@ -1,0 +1,52 @@
+# Облики: снежный в метель, дед у ёлки
+place terralith:siberian_taiga 2
+hud off
+intruder off
+time set 6000
+weather clear
+fill ~-9 ~ ~-3 ~9 ~9 ~18 minecraft:air
+fill ~-9 ~-1 ~-3 ~9 ~-1 ~18 minecraft:snow_block
+actor spawn 0 0 5 180
+actor do steps 0; guise 1; look 0 1 0
+cam 0.6 1.7 0.4 look 0 2.1 5 fov 60
+settle
+bright 1
+wait 40
+shot guise_snow_front
+cam 2.6 2.2 8 look 0 2.2 5 fov 60
+wait 20
+shot guise_snow_back
+actor do guise 2; look 0 1.7 0
+cam 0.6 1.7 0.4 look 0 2.1 5 fov 60
+wait 40
+shot guise_santa_front
+cam -2.4 1.7 9 look 0 2.1 5 fov 60
+wait 20
+shot guise_santa_back
+actor off
+wait 20
+weather thunder 6000
+actor spawn 0 0 12 180
+actor do steps 0; guise 1; look 0 1 6
+cam 0 1.7 -1 look 0 1.9 12 fov 62
+wait 200
+shot guise_storm
+weather clear
+actor off
+wait 60
+time set 17000
+bright 0.5
+setblock ~ ~ ~7 slaviki_story:yule_tree[half=lower]
+setblock ~ ~1 ~7 slaviki_story:yule_tree[half=upper]
+setblock ~2 ~ ~7 minecraft:lantern
+setblock ~-3 ~ ~6 minecraft:lantern
+actor spawn 0.3 0 5.2 0
+actor do steps 0; guise 2; look 0 1.6 7; hand 0.8
+cam 1.8 1.7 -2 look 0 2 6 fov 58
+settle
+wait 60
+shot guise_tree
+actor do look 1.8 1.7 -2 20
+wait 40
+shot guise_tree_turned
+actor off

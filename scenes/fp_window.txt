@@ -1,0 +1,36 @@
+# Глазами игрока: стук в окно, тишина, человек подходит посмотреть - и получает в лицо
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 304000
+clear @s
+execute as @s run tp @s ~0.5 ~ ~9.5 -146 2
+setblock ~3 ~ ~9 minecraft:chest[facing=west]
+item replace block ~3 ~ ~9 container.0 with minecraft:bread 6
+wait 60
+real knock
+wait 5
+gaze 170 2 9
+until near 10 900
+record fp_window 30
+gaze 170 2 4
+wait 290
+# стихло: поворачивается к окну, подходит, вглядывается
+gaze -146 2 5
+wait 25
+key forward on
+wait 8
+key forward off
+wait 45
+gaze him 9
+wait 230
+stop
+gaze off
+intruder off

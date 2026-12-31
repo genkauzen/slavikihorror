@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:castle",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:spots",
+		"salt": 1922002,
+		"spacing": 64,
+		"separation": 32,
+		"grid": false,
+		"min": 950,
+		"max": 1450,
+		"preferred": "#slaviki_story:near_towers"
+	}
+}

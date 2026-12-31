@@ -1,0 +1,31 @@
+# Трейлер 8: гуськом с фонарями мимо камеры. Пятый останавливается и машет. Пятый идёт далеко сзади и выходит из темноты, когда четверо уже прошли
+include set_snow
+time set 17500
+actor friend 0.4 0 13 180
+actor second -0.3 0 16 180
+actor third 0.5 0 19 180
+actor fourth -0.2 0 22 180
+actor friendhand minecraft:lantern
+actor secondhand minecraft:torch
+actor thirdhand minecraft:lantern
+actor fourthhand minecraft:lantern
+actor friendwear chest minecraft:leather_chestplate
+actor secondwear head minecraft:leather_helmet
+actor spawn 0.4 0 37 180
+actor do mimic on; steps 1; look 0.4 1.6 -8
+cam 2.1 1.5 -1 look 0 1.2 9 fov 56
+settle
+wait 40
+record tr_five 30
+actor friendgo 0.2 0 -9 0.15 walk
+actor secondgo -0.2 0 -9 0.15 walk
+actor thirdgo 0.3 0 -9 0.15 walk
+actor fourthgo 0 0 -9 0.15 walk
+actor do go 0.3 0 3.6 walk; turn 2.1 0 -1; look 2.1 1.5 -1; wait 14; swing; wait 9; swing; wait 60
+wait 330
+stop
+actor off
+actor friendoff
+actor secondoff
+actor thirdoff
+actor fourthoff

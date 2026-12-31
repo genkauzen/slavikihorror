@@ -1,0 +1,120 @@
+{
+	"parent": "slaviki_gear:block/sensor",
+	"gui_light": "side",
+	"display": {
+		"gui": {
+			"rotation": [
+				18,
+				28,
+				0
+			],
+			"translation": [
+				3,
+				-2,
+				0
+			],
+			"scale": [
+				1.3,
+				1.3,
+				1.3
+			]
+		},
+		"ground": {
+			"translation": [
+				0,
+				3,
+				-3
+			],
+			"scale": [
+				0.6,
+				0.6,
+				0.6
+			]
+		},
+		"fixed": {
+			"rotation": [
+				0,
+				180,
+				0
+			],
+			"translation": [
+				0,
+				-1,
+				-6
+			],
+			"scale": [
+				1,
+				1,
+				1
+			]
+		},
+		"thirdperson_righthand": {
+			"rotation": [
+				90,
+				0,
+				0
+			],
+			"translation": [
+				0.0,
+				3.932,
+				-1.883
+			],
+			"scale": [
+				0.451,
+				0.451,
+				0.451
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				90,
+				0,
+				0
+			],
+			"translation": [
+				0.0,
+				3.932,
+				-1.883
+			],
+			"scale": [
+				0.451,
+				0.451,
+				0.451
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				10,
+				0
+			],
+			"translation": [
+				0.479,
+				1.95,
+				-3.121
+			],
+			"scale": [
+				0.55,
+				0.55,
+				0.55
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0,
+				10,
+				0
+			],
+			"translation": [
+				0.479,
+				1.95,
+				-3.121
+			],
+			"scale": [
+				0.55,
+				0.55,
+				0.55
+			]
+		}
+	}
+}

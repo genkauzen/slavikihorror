@@ -1,0 +1,41 @@
+# Ракета над поляной: до, во время, силуэт на снегу. Потом обманка по-настоящему
+place terralith:valley_clearing 3
+hud off
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 17000
+fill ~-14 ~-1 ~-3 ~14 ~-1 ~32 minecraft:snow_block
+fill ~-14 ~ ~-3 ~14 ~6 ~32 minecraft:air
+actor friend 2 0 4 0
+actor friendwear head minecraft:leather_helmet
+actor friendwear chest minecraft:leather_chestplate
+actor spawn -3 0 27 180
+cam 0 1.7 -2 look 0 3 26 fov 70
+settle
+bright 0.5
+wait 30
+shot t_flare0
+actor flare 2 5
+wait 16
+shot t_flare1
+wait 60
+shot t_flare2
+cam 0 1.7 6 look -3 2 27 fov 40
+wait 20
+shot t_flare3
+actor off
+wait 420
+summon minecraft:armor_stand ~ ~ ~10 {ShowArms:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"minecraft:leather_chestplate",count:1},{id:"minecraft:leather_helmet",count:1}],HandItems:[{id:"slavikihorror:scrap",count:1},{}]}
+setblock ~2 ~ ~9 minecraft:campfire
+actor friend 0.5 0 2 0
+cam 3.4 1.8 5.2 look 0 1.4 10 fov 52
+real decoy
+until near 9 900
+bright 0.9
+record t_decoy 24
+wait 360
+stop
+actor friendoff
+intruder off

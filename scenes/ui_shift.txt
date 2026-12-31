@@ -1,0 +1,34 @@
+# Эфир прежней смены: журнал, сообщение, ответ, памятка
+intruder off
+time set 60000
+gamemode survival @s
+clear @s
+view first
+hud on
+story shift cache 0 false
+story shift warn 1 true
+story shift cache 3 false
+hold slaviki_story:journal
+give @s slaviki_radio:radio
+wait 25
+paper use
+wait 25
+window ui_journal
+paper shift
+wait 25
+window ui_shift
+window ui_shift1
+paper click 25 170
+wait 25
+window ui_shift2
+paper close
+paper close
+hold slaviki_story:memo
+wait 25
+paper use
+wait 25
+window ui_memo
+paper click 25 210
+wait 5
+window ui_memo2
+paper close

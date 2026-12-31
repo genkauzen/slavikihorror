@@ -1,0 +1,40 @@
+# Голоса 1, до ночи: друг зовёт посмотреть, что в сундуке. Эту фразу мимик и запомнит
+include cabin
+quiet
+intruder off
+actor friendoff
+actor friendname kompot
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 12300
+clear @s
+execute as @s run tp @s ~-1.6 ~ ~8.2 -20 8
+item replace entity @s weapon.mainhand with minecraft:iron_axe
+item replace entity @s weapon.offhand with minecraft:torch
+setblock ~3 ~ ~9 minecraft:chest[facing=west]
+actor friend 1.9 0 9.4 -90
+actor friendwear chest minecraft:leather_chestplate
+actor friendhand minecraft:bread
+actor friendlook -90 35
+gaze -14 10 6
+settle
+wait 30
+record v_wood1 30
+wait 16
+actor friendlook 60 5
+wait 10
+gaze -66 6 7
+actor friendswing
+wait 26
+key forward on
+wait 9
+key forward off
+actor friendlook -90 35
+wait 34
+stop
+gaze off
+actor friendoff

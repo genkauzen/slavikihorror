@@ -1,0 +1,32 @@
+# Настоящий ум: спор. Первый смотрит, второй настоящий, из снега выходит третий
+include set_woods
+hud on
+actor second 1.5 0 3.5 150
+actor secondwear head minecraft:leather_helmet
+actor secondwear mainhand minecraft:torch
+actor friendwear mainhand slavikihorror:badge
+actor friendwatch on
+wait 20
+cam -2.6 1.9 -2.6 look 1 1.2 3 fov 62
+settle
+bright 1
+record r_trial 30
+wait 30
+real trial
+wait 90
+actor secondhop
+wait 40
+actor secondswing
+wait 40
+actor secondcrouch on
+wait 14
+actor secondcrouch off
+wait 200
+actor accuse body
+wait 110
+stop
+actor friendwatch off
+actor secondoff
+actor friendoff
+intruder off
+hud off

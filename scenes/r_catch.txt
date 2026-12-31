@@ -1,0 +1,14 @@
+# Настоящий ум: охота на стоящего по суше, до поимки
+include set_woods
+
+real hunt
+until near 24 900
+follow 5 0.5 62
+bright 1
+record r_catch 30
+until say уходит 700
+wait 120
+stop
+actor friendwatch off
+actor friendoff
+intruder off

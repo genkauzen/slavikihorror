@@ -1,0 +1,15 @@
+# Трейлер 10: снежный в метели. Порыв - и пусто
+include set_snow
+time set 9000
+weather thunder 6000
+actor spawn 0 0 12 180
+actor do steps 0; guise 1; look 0 1 6
+cam 0.4 1.7 -1 look 0 1.9 12 fov 50
+wait 220
+settle
+record tr_storm 30
+wait 100
+actor off
+wait 50
+stop
+weather clear

@@ -1,0 +1,6 @@
+# Декорация: дом на поляне, сумерки, внутри игрок
+include cabin
+intruder off
+time set 12800
+actor friend 0.5 0 9.5 180
+wait 60

@@ -1,0 +1,32 @@
+# Проверка Т20: запись с головы вечером в комнате вышки, с лампой и без, и на мостике с факелом
+include set_tower
+actor friendoff
+time set 15700
+gamemode survival @s
+clear @s
+cam off
+view first
+hud on
+item replace entity @s armor.head with slaviki_gear:headcam
+tp @s ~-1.5 ~25 ~2.2 -145 12
+wait 60
+window hv_lamp
+tape hv_lamp_tape
+gear blow
+wait 60
+window hv_dark
+tape hv_dark_tape
+item replace entity @s armor.head with air
+wait 20
+window hv_dark_eyes
+hold minecraft:torch
+actor friend 4.2 25 -1.5 0
+actor friendwear offhand minecraft:torch
+item replace entity @s armor.head with slaviki_gear:headcam
+tp @s ~4.2 ~25 ~2 180 12
+wait 40
+window hv_torch
+item replace entity @s armor.head with air
+wait 20
+window hv_torch_eyes
+actor friendoff

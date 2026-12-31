@@ -1,0 +1,31 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"show_notification": false,
+	"pattern": [
+		"PGP",
+		"LRL",
+		"PIP"
+	],
+	"key": {
+		"P": {
+			"tag": "minecraft:planks"
+		},
+		"G": {
+			"item": "minecraft:glass"
+		},
+		"L": {
+			"item": "slaviki_story:lamp"
+		},
+		"R": {
+			"item": "minecraft:redstone_block"
+		},
+		"I": {
+			"item": "minecraft:iron_block"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:terminal",
+		"count": 1
+	}
+}

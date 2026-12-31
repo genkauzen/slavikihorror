@@ -1,0 +1,13 @@
+# Проверка: походка сбоку. Шаг, остановка, поворот, крадётся, бежит
+include set_snow
+winter 1
+time set 7000
+actor spawn -8 0 6 -90
+cam 0 1.7 -3 look 0 1.6 6 fov 80
+settle
+wait 20
+record chk_gait 30
+actor do go -1 0 6 walk; wait 14; go 5 0 6 walk; turn 5 0 0; wait 16; go 4 0 2 creep; wait 10; go -6 0 6 run; wait 10
+wait 330
+stop
+actor off

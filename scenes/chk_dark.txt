@@ -1,0 +1,55 @@
+# Проверка Т5 и Т35: ночь с факелом и другом, фонарик, вещи в руке, комната вышки с лампой
+include set_snow
+time set 18000
+bright 0.5
+gamemode survival @s
+effect give @s minecraft:resistance 900 5 true
+actor friend 0.6 0 4 200
+wait 5
+actor friendwear chest minecraft:leather_chestplate
+actor friendwear legs slaviki_gear:harness
+actor friendwear feet slaviki_gear:snowshoes
+actor friendwear mainhand minecraft:torch
+tp @s ~ ~ ~ 0 4
+cam off
+view first
+hud on
+hold minecraft:air
+wait 40
+window dk_none
+hold minecraft:torch
+wait 45
+window dk_torch
+item replace entity @s weapon.mainhand with slaviki_gear:flashlight[slaviki_gear:on=true]
+wait 45
+window dk_lamp
+actor friendwear mainhand slaviki_gear:flashlight
+hold minecraft:air
+wait 40
+window dk_friendlamp
+time set 5000
+wait 40
+window dk_day
+hold slaviki_gear:snowshoes
+wait 45
+window dk_shoes
+hold slaviki_gear:whistle
+wait 45
+window dk_whistle
+hold slaviki_gear:harness
+wait 45
+window dk_harness
+hold slaviki_story:sack
+wait 45
+window dk_sack
+view cam
+hud off
+cam 2.4 1.2 1.4 look 0.6 0.8 4 fov 50
+settle
+wait 20
+shot dk_gear_front
+cam -1.6 1.4 7 look 0.6 0.8 4 fov 50
+settle
+wait 10
+shot dk_gear_back
+actor friendoff

@@ -1,0 +1,24 @@
+# Проверка: жетон на экране, свой и чужой, и красное имя обвиняемого
+include set_woods
+hud on
+actor friend 0 g 5 180
+actor friendwear mainhand slavikihorror:badge
+actor friendwear offhand minecraft:torch
+give @s slavikihorror:badge
+cam 0 1.7 1.6 look 0 1.35 5 fov 60
+settle
+bright 1
+wait 20
+actor badge own Friend 6
+wait 5
+shot t_badge1
+wait 100
+actor badge check Friend 23
+wait 25
+shot t_badge2
+wait 100
+actor badge check Friend -1
+wait 25
+shot t_badge3
+actor friendoff
+hud off

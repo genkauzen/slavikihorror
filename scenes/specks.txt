@@ -1,0 +1,22 @@
+place minecraft:old_growth_spruce_taiga
+hud off
+time set 6000
+cam 3 1.7 -4 look -1 2.4 9 fov 62
+wait 40
+particle minecraft:poof ~1 ~2 ~2 1 1 1 0.01 60
+particle minecraft:cherry_leaves ~ ~4 ~3 2 1 2 0.01 60
+wait 6
+shot specks_full
+look vanilla
+particle minecraft:poof ~1 ~2 ~2 1 1 1 0.01 60
+wait 6
+shot specks_vanilla
+look full
+time set 18000
+cam -5 1.2 3 look 1 2.6 11 fov 50
+wait 60
+shot look_night_close
+cam 3 1.7 -4 look -1 2.4 9 fov 62
+wait 40
+shot look_night
+hud on

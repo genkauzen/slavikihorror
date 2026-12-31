@@ -1,0 +1,49 @@
+# Тайник и засада: принять, дойти, посмотреть
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+weather clear
+time set 180300
+gamemode survival @s
+clear @s
+view first
+hud on
+story shift cache 0 false
+hold slaviki_story:journal
+give @s slaviki_radio:radio
+wait 25
+paper use
+wait 25
+paper shift
+wait 25
+paper click 25 170
+wait 25
+window c_ok
+paper close
+paper close
+story shift go
+wait 100
+execute at @s positioned ~ ~ ~9 positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 20
+wait 20
+bright 1
+window c_cache
+bright 0.5
+story shift cache 4 true
+wait 25
+paper use
+wait 25
+paper shift
+wait 25
+window c_klimov
+paper click 25 170
+wait 25
+paper close
+paper close
+story shift go
+wait 100
+bright 1
+window c_fake
+record c_ambush 30
+execute at @s positioned ~ ~ ~9 positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 20
+wait 240
+stop

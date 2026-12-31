@@ -1,0 +1,28 @@
+# Обычная поломка, не поедание: камеру №3 просто разбили
+include cabin
+quiet
+intruder off
+actor friendoff
+effect clear @s
+time set 304000
+view first
+hud on
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gamemode survival @s
+gear camera -8 -9 215
+gear camera 9 2 255
+gear camera 6 -6 160
+wait 60
+gear tablet
+wait 20
+gear watch 2
+wait 40
+record smash_tablet 20
+wait 10
+gear smash 2
+wait 45
+gear watch 1
+wait 20
+stop
+close

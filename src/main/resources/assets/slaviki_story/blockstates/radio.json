@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "slaviki_story:block/radio"}, "facing=east": {"model": "slaviki_story:block/radio", "y": 90}, "facing=south": {"model": "slaviki_story:block/radio", "y": 180}, "facing=west": {"model": "slaviki_story:block/radio", "y": 270}}}

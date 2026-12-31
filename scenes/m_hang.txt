@@ -1,0 +1,32 @@
+# Трейлер 2: друг с фонарём остановился под елью, за его плечом сверху опускается он
+include set_snow
+time set 13000
+fill ~-4 ~5 ~3 ~4 ~8 ~9 minecraft:spruce_leaves[persistent=true]
+fill ~-1 ~ ~8 ~-1 ~8 ~8 minecraft:spruce_log
+execute run place feature minecraft:spruce ~-6 ~ ~9
+execute run place feature minecraft:spruce ~6 ~ ~10
+execute run place feature minecraft:spruce ~-4 ~ ~14
+execute run place feature minecraft:spruce ~4 ~ ~15
+execute run place feature minecraft:spruce ~0 ~ ~18
+execute run place feature minecraft:spruce ~-8 ~ ~4
+execute run place feature minecraft:spruce ~8 ~ ~5
+actor friend 0.6 0 3.4 180
+actor friendhand minecraft:lantern
+actor friendwear chest minecraft:leather_chestplate
+bright 1
+cam 0 1.7 -0.4 look 0 1.75 4.5 fov 52
+settle
+wait 40
+record m_hang 30
+move 160 -0.25 1.75 0.5 look -0.2 1.95 4.6 fov 48
+wait 24
+actor friendlook 140 -20
+wait 26
+actor friendlook 180 0
+wait 14
+actor spawn -0.75 1.35 4.9 180
+actor do steps 0; hang on; look 0 1.7 0.5 25; face 0.6 0.1; wait 400
+wait 100
+stop
+actor off
+actor friendoff

@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:hut",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:spots",
+		"salt": 1922004,
+		"spacing": 44,
+		"separation": 20,
+		"grid": true,
+		"min": 350,
+		"max": 650,
+		"preferred": "#slaviki_story:near_towers"
+	}
+}

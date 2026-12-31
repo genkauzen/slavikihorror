@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"package": "ru.slaviki.horror.home.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["NaturalSpawnerHomeMixin", "PlayerHomeMixin", "ServerLevelHomeMixin"],
+	"client": ["client.CameraHomeMixin", "client.LivingEntityHomeAccessor", "client.EntityHomeMixin", "client.GameRendererHomeMixin", "client.MinecraftHomeMixin", "client.GameRendererHomeAccessor", "client.GuiHomeMixin", "client.KeyboardInputHomeMixin", "client.LocalPlayerHomeMixin", "client.PlayerRendererHomeMixin", "client.LivingRendererHomeMixin", "client.LevelRendererHomeMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

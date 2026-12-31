@@ -1,0 +1,25 @@
+# Вышка, вид 1: снаружи днём и ночью, кабина внутри
+place terralith:valley_clearing 3
+hud off
+time set 9000
+kill @e[type=!player,distance=..80]
+fill ~-14 ~ ~-14 ~14 ~30 ~14 minecraft:air
+story place towers 1
+wait 40
+kill @e[type=item,distance=..80]
+setblock ~0 ~21 ~1 minecraft:light[level=13]
+cam 21 7 -25 look 0 12 0 fov 62
+settle
+wait 40
+shot tower1_day
+time set 15500
+cam -18 2.5 -20 look 0 14 0 fov 66
+settle
+wait 20
+shot tower1_dusk
+cam 1.7 20.8 1.7 look -1.6 19.5 -1.6 fov 90
+settle
+shot tower1_in1
+cam -1.7 20.8 -1.7 look 1.6 19.5 1.6 fov 90
+settle
+shot tower1_in2

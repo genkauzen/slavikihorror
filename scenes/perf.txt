@@ -1,0 +1,23 @@
+# Замер без записи: тот же полёт днём, ночью и с Intruder. Смотреть строки [Hitch] в журнале студии
+include cabin
+settle
+wait 60
+say PERF ночь
+cam 0 2 -12 look 0 2 10 fov 70
+move 100 10 3 14 look 0 2 5 fov 70
+wait 100
+move 100 -40 6 40 look 0 2 5 fov 70
+wait 100
+say PERF intruder
+actor spawn 0 0 -8 0
+actor do go 0 0 3 walk; bend 1; go 5 0 0 run; go -5 0 0 run; mimic off; wait 300
+cam 6 2 -8 look 0 1.5 0 fov 60
+move 100 3 1.5 -2 look 0 1.5 0 fov 50
+wait 100
+actor off
+say PERF день
+time set 6000
+cam 0 2 -12 look 0 2 10 fov 70
+move 100 40 12 50 look 0 2 5 fov 70
+wait 100
+say PERF конец

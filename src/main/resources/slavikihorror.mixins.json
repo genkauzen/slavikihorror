@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"package": "ru.slaviki.horror.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["BiomeMixin", "ChunkMapMixin", "LeavesBlockMixin", "PlayerMixin", "SealedFireMixin", "SealedPortalMixin", "SealedTravelMixin", "TorchBlockMixin"],
+	"client": ["client.LightTextureMixin", "client.WinterColorMixin", "client.CloudsMixin", "client.FogRendererMixin", "client.ClientLevelMixin", "client.LevelRendererMixin", "client.IndigoLightMixin", "client.NightSkyMixin", "client.AtlasMixin", "client.AnimationMixin", "client.MusicManagerMixin", "client.ShelterVolumeMixin", "client.HandAnimationsMixin", "client.BodyTurnMixin", "client.DownCameraMixin", "client.DownHandsMixin", "client.EntityRendererMixin", "client.ContainerLabelMixin", "client.InventoryLabelMixin", "client.GuiMixin", "client.GameRendererMixin", "client.VeiledNameMixin", "client.AccusedNameMixin", "client.OwnSnowMixin", "client.WrongArmsMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

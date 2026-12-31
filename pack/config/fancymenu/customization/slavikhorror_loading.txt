@@ -1,0 +1,75 @@
+type = fancymenu_layout
+
+layout-meta {
+  identifier = de.keksuccino.drippyloadingscreen.customization.DrippyOverlayScreen
+  render_custom_elements_behind_vanilla = true
+  last_edited_time = 1766400000000
+  is_enabled = true
+  randommode = false
+  randomgroup = 1
+  randomonlyfirsttime = false
+  layout_index = 0
+}
+
+menu_background {
+  background_type = image
+  instance_identifier = de35c592-4398-5308-b171-b37780e602bc
+  show_background = true
+  image_path = [source:local]/config/fancymenu/assets/loading_dark.png
+}
+
+element {
+  element_type = image
+  instance_identifier = 7f59dced-9a26-5970-b7bb-eba6aa50338d
+  custom_element_layer_name = lantern
+  anchor_point = top-left
+  x = 0
+  y = 0
+  width = 100
+  height = 100
+  stay_on_screen = false
+  stretch_x = true
+  stretch_y = true
+  source = [source:local]/config/fancymenu/assets/loading_lit.png
+  base_opacity = {"placeholder":"calc","values":{"decimal":"true","expression":"({"placeholder":"game_loading_progress"} / 100) * ({"placeholder":"game_loading_progress"} / 100)"}}
+}
+
+element {
+  element_type = progress_bar
+  instance_identifier = c173bc6b-28d3-56e7-9fc1-50df27505a18
+  custom_element_layer_name = line
+  anchor_point = bottom-centered
+  x = -110
+  y = -26
+  width = 220
+  height = 2
+  stay_on_screen = false
+  bar_color = #D9C9AE
+  background_color = #40362F
+  direction = right
+  value_mode = percentage
+  progress_source = {"placeholder":"game_loading_progress"}
+  smooth_filling_animation = true
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = mojang_logo
+  is_hidden = true
+  anchor_point = vanilla
+  x = 0
+  y = 0
+  width = 0
+  height = 0
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = progress_bar
+  is_hidden = true
+  anchor_point = vanilla
+  x = 0
+  y = 0
+  width = 0
+  height = 0
+}

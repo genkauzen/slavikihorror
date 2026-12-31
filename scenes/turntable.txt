@@ -1,0 +1,12 @@
+# Облёт модели по кругу в студии, 8 секунд
+location studio
+hud off
+time set noon
+fog 9 30 #5b5d66
+model at ~ ~ ~ 180
+orbit 160 0 1.75 0 7.4 2.0 0 360 34
+settle
+record turntable 30
+orbit 160 0 1.75 0 7.4 2.0 0 360 34
+wait cam
+stop

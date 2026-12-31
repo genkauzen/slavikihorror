@@ -1,0 +1,117 @@
+# Замер: бег (7 блоков в секунду) по новому лесу без записи видео
+place terralith:siberian_taiga 2
+intruder off
+cam off
+view first
+hud on
+free on
+gamemode spectator @s
+tp @s ~ ~25 ~ 0 15
+wait 200
+say PERF стоит
+wait 100
+say PERF бежит по новому лесу
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+say PERF остановился
+wait 100
+say PERF конец
+free off

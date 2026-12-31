@@ -1,0 +1,31 @@
+# Тропа в настоящем мире: щит, день, столбик, ночь с фонарём
+towers
+trail 1
+hud off
+intruder off
+time set 5000
+tp @s ~ ~8 ~
+seek {b9x} {b9y} {b9z} 3 7 1.6 66
+settle
+wait 40
+shot trail_start
+trail 3
+tp @s ~ ~8 ~
+seek {px} {py} {pz} 2 4 1.4 50
+settle
+shot trail_post
+seek {f6x} {f6y} {f6z} 8 14 1.8 66 {b9x} 1 {b9z}
+settle
+shot trail_day
+time set 17000
+actor friend {b2x} {b2y} {b2z} 0
+actor friendhand minecraft:lantern
+seek {px} {py} {pz} 3 8 1.6 62 {b9x} 1 {b9z}
+settle
+wait 20
+shot trail_night
+seek {f4x} {f4y} {f4z} 8 14 1.8 62 {b9x} 1 {b9z}
+settle
+wait 20
+shot trail_night_far
+actor friendoff

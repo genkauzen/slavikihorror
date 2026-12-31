@@ -1,0 +1,7 @@
+# Сработала ли засада: спросить режиссёра
+story shift go
+wait 30
+execute at @s positioned ~ ~ ~9 positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 20
+wait 40
+intruder
+wait 5

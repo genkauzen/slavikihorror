@@ -1,0 +1,100 @@
+{
+	"variants": {
+		"blinks=0,facing=north": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 0
+		},
+		"blinks=0,facing=east": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 90
+		},
+		"blinks=0,facing=south": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 180
+		},
+		"blinks=0,facing=west": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 270
+		},
+		"blinks=1,facing=north": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 0
+		},
+		"blinks=1,facing=east": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 90
+		},
+		"blinks=1,facing=south": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 180
+		},
+		"blinks=1,facing=west": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 270
+		},
+		"blinks=2,facing=north": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 0
+		},
+		"blinks=2,facing=east": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 90
+		},
+		"blinks=2,facing=south": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 180
+		},
+		"blinks=2,facing=west": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 270
+		},
+		"blinks=3,facing=north": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 0
+		},
+		"blinks=3,facing=east": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 90
+		},
+		"blinks=3,facing=south": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 180
+		},
+		"blinks=3,facing=west": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 270
+		},
+		"blinks=4,facing=north": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 0
+		},
+		"blinks=4,facing=east": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 90
+		},
+		"blinks=4,facing=south": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 180
+		},
+		"blinks=4,facing=west": {
+			"model": "slaviki_gear:block/sensor",
+			"y": 270
+		},
+		"blinks=5,facing=north": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 0
+		},
+		"blinks=5,facing=east": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 90
+		},
+		"blinks=5,facing=south": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 180
+		},
+		"blinks=5,facing=west": {
+			"model": "slaviki_gear:block/sensor_lit",
+			"y": 270
+		}
+	}
+}

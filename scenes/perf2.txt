@@ -1,0 +1,14 @@
+# Сколько стоит картинка: стоим на месте, кадры не ограничены
+include cabin
+cam 0 2 -12 look 0 2 10 fov 70
+look full
+settle
+wait 40
+say PERF2 полная
+wait 80
+look vanilla
+wait 20
+say PERF2 ваниль
+wait 80
+look full
+say PERF2 конец

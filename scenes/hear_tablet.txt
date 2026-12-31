@@ -1,0 +1,29 @@
+# Слышимость планшета: дверь, колокольчик и ракета у далёкой камеры, потом планшет закрыт и дверь рядом с собой. Журнал звуков - showcase/video/hear_tablet.tsv
+include cabin
+quiet
+intruder off
+actor friendoff
+effect clear @s
+time set 304000
+view first
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gamemode survival @s
+gear camera 6 -10 160
+wait 40
+record hear_tablet 20
+wait 10
+gear tablet
+wait 20
+gear watch 0
+wait 40
+execute as @s at @s run setblock ~5 ~ ~-22 minecraft:oak_trapdoor
+execute as @s at @s run setblock ~5 ~-1 ~-22 minecraft:redstone_block
+wait 20
+close
+wait 20
+execute as @s at @s run setblock ~3 ~ ~ minecraft:oak_trapdoor
+execute as @s at @s run setblock ~3 ~-1 ~ minecraft:redstone_block
+wait 20
+stop
+intruder off

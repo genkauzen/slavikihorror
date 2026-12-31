@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": false,
+	"pattern": [
+		"CPC",
+		"CRC",
+		"CBC"
+	],
+	"key": {
+		"C": {
+			"item": "minecraft:copper_ingot"
+		},
+		"P": {
+			"item": "minecraft:glass_pane"
+		},
+		"R": {
+			"item": "minecraft:redstone"
+		},
+		"B": {
+			"tag": "slavikihorror:batteries"
+		}
+	},
+	"result": {
+		"id": "slaviki_gear:tablet",
+		"count": 1
+	}
+}

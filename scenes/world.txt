@@ -1,0 +1,21 @@
+# Как выглядят наши биомы сверху
+place minecraft:old_growth_spruce_taiga 1
+hud off
+time set 6000
+cam 0 26 -34 look 0 8 30 fov 70
+settle
+shot world_spruce
+place terralith:cloud_forest
+cam 0 22 -30 look 0 8 30 fov 70
+settle
+shot world_cloud
+place terralith:siberian_taiga
+cam 0 22 -30 look 0 8 30 fov 70
+settle
+shot world_siberia
+place terralith:valley_clearing
+cam 0 14 -30 look 0 6 30 fov 70
+time set 12500
+settle
+shot world_valley_dusk
+hud on

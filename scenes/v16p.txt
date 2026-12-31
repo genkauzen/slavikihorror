@@ -1,0 +1,18 @@
+place terralith:siberian_taiga 1
+weather clear
+time set 6000
+hud off
+cam 0 30 -10 look 0 4 40 fov 85
+settle
+shot p16a
+cam 0 30 10 look 0 4 -40 fov 85
+settle
+shot p16b
+place terralith:siberian_taiga 2
+cam 0 35 -20 look 0 4 40 fov 85
+settle
+shot p16c
+place terralith:siberian_taiga
+cam 0 35 -20 look 0 4 40 fov 85
+settle
+shot p16d

@@ -1,0 +1,19 @@
+# Проверка фонарика вблизи: пятно на досках, на друге и на снегу
+include cabin
+actor friendoff
+gamemode survival @s
+clear @s
+cam off
+view first
+hud off
+time set 18000
+item replace entity @s weapon.mainhand with slaviki_gear:flashlight[slaviki_gear:on=true]
+tp @s ~1.5 ~ ~7.6 180 5
+wait 40
+window spot_far
+tp @s ~0.5 ~ ~2 180 5
+wait 30
+window spot_wall
+actor friend 1.2 0 -1 0
+wait 30
+window spot_friend

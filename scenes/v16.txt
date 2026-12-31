@@ -1,0 +1,17 @@
+# Ролик 16. Склон: полный бег вверх по настоящему холму и обратно, камера рядом
+place terralith:siberian_taiga
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 500
+hud off
+bright 0.6
+actor spawn 4 g 14 0
+actor do steps 2; wait 30; go 6 g 30 run; go -6 g 44 run; go 4 g 30 run; go 8 g 14 run; wait 400
+follow 7 1.2 62
+wait 16
+record v16 30
+wait 300
+stop
+actor off

@@ -1,0 +1,23 @@
+# Его вышка: издали, внутри, сапоги, спуск
+site his
+hud off
+intruder off
+actor friendoff
+winter 1
+weather clear
+time set 12600
+wait 60
+cam @-20,30,22 look @0,22,0 fov 65
+settle
+wait 40
+shot nk_his
+time set 14000
+cam @-2.6,27.3,2.6 look @0.6,25.6,-1.2 fov 90
+wait 30
+shot nk_his_in
+cam @1.6,26.8,-4.9 look @-3,25.2,-4.6 fov 80
+wait 20
+shot nk_his_boots
+cam @5.4,26.8,2.6 look @10,25,-1 fov 80
+wait 20
+shot nk_his_zip

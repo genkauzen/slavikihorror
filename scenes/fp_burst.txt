@@ -1,0 +1,26 @@
+# Глазами игрока: бег снаружи, удар в дверь, влетел, схватил, швырнул, выгреб из сундука и убежал
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 304000
+clear @s
+give @s minecraft:torch
+setblock ~3 ~ ~9 minecraft:chest[facing=west]
+item replace block ~3 ~ ~9 container.0 with minecraft:bread 6
+execute as @s run tp @s ~-1 ~ ~11 200 4
+wait 60
+real burst
+until near 24 900
+record fp_burst 30
+gaze 180 2 6
+wait 300
+stop
+gaze off
+intruder off

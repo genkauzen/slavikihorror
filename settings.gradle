@@ -1,0 +1,12 @@
+pluginManagement {
+	repositories {
+		maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'slavikihorror'
+
+// камера: отдельные моды, их можно брать в другие сборки
+include 'drist-cam-api', 'drist-cam'

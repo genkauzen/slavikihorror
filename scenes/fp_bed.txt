@@ -1,0 +1,33 @@
+# Глазами игрока из-под кровати: ноги, потом он нагибается
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 17000
+setblock ~0 ~ ~6 minecraft:spruce_door[half=lower,facing=south,open=true]
+setblock ~0 ~1 ~6 minecraft:spruce_door[half=upper,facing=south,open=true]
+execute as @s run tp @s ~1.6 ~ ~11.5 -90 20
+wait 20
+actor spawn 0.5 0 1.5 0
+gear bed 3 0 12
+gaze 90 -4 20
+wait 40
+record fp_bed 30
+gaze 150 -4 5
+actor do steps 2; bend 1; go 0.5 0 7.8 creep; go 0.8 0 10 creep; turn 3.5 0.3 11.5; wait 40; look 3 0.2 11.5 5; crawl on; wait 40; face 0.6 0.5; wait 40; crawl off; face 0 0; look off; go 0.5 0 7.6 creep; go 0.5 0 2 walk
+wait 60
+gaze him 5
+wait 230
+gaze 20 -2 6
+wait 40
+gaze -90 -2 9
+wait 40
+stop
+gaze off
+actor off

@@ -1,0 +1,42 @@
+# Новый год в заповеднике: вышка в огнях, ёлка с чужим лицом, лес, дом
+towers
+hud off
+intruder off
+time set 5000
+tp @s ~ ~20 ~
+orbit 2 0 17 0 38 27 205 206 52
+settle
+wait 40
+shot yule_tower_day
+time set 16500
+story power
+wait 60
+orbit 2 0 17 0 34 24 205 206 52
+settle
+shot yule_tower_night
+cam {ax} {ay} {az} look {bx} {by} {bz} fov 60
+settle
+shot yule_view_night
+place terralith:siberian_taiga 2
+fill ~-9 ~ ~-3 ~9 ~9 ~18 minecraft:air
+fill ~-9 ~-1 ~-3 ~9 ~-1 ~18 minecraft:snow_block
+setblock ~ ~ ~5 slaviki_story:yule_tree[half=lower,stage=4,lit=true]
+setblock ~ ~1 ~5 slaviki_story:yule_tree[half=upper,stage=4,lit=true]
+summon minecraft:item_display ~ ~1.31 ~4.11 {item:{id:"minecraft:player_head",count:1},transformation:{translation:[0f,0f,0f],scale:[0.55f,0.55f,0.55f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},Rotation:[0f,0f]}
+time set 5000
+cam -1.4 1.6 1.4 look 0 1.2 5 fov 45
+settle
+wait 40
+shot yule_face_day
+time set 13500
+wait 40
+shot yule_face_dusk
+actor spawn 1.4 0 4 10
+actor do steps 0; guise 2; look 0 1.6 5; hand 0.8
+cam -0.6 1.7 -2.4 look 0.8 2 4.6 fov 56
+wait 60
+shot guise_tree
+actor do look -0.6 1.7 -2.4 8
+wait 60
+shot guise_tree_turned
+actor off

@@ -1,0 +1,10 @@
+# Декорация: игрок идёт по лесу в сумерках
+place terralith:siberian_taiga 1
+hud off
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 12800
+actor friend 0.5 0 0.5 0
+wait 40

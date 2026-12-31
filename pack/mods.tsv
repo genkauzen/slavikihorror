@@ -1,0 +1,30 @@
+# slug на Modrinth	вид	зачем. Состав подобран по DREAD Reborn (без оружия и чужих монстров) и заметке «идейки»
+structory	mod	руины, лагеря, хижины
+structory-towers	mod	башни
+yungs-better-dungeons	mod	подземелья
+yungs-better-mineshafts	mod	шахты
+yungs-better-strongholds	mod	крепость
+yungs-api	mod	для YUNG's
+cloth-config	mod	для YUNG's и visuality
+biome-replacer	mod	только тёмные холодные леса
+stony-cliffs-are-cool	mod	скалы
+this-rocks	mod	камни и ветки на земле
+farmers-delight-refabricated	mod	кухня
+serene-seasons	mod	времена года. С CurseForge 10.1.0.3 (файл 6182595), в pack/mods: там же версию берут друзья. Лицензия закрытая, в архив не вкладывать
+glitchcore	mod	для Serene Seasons
+snow-real-magic	mod	снег ложится на всё
+kiwi	mod	для Snow! Real Magic!
+visuality	mod	мелкие частицы
+visual-workbench	mod	вещи лежат на верстаке
+entity-model-features	mod	для анимаций животных
+entitytexturefeatures	mod	для анимаций животных
+ferrite-core	mod	память
+modernfix	mod	скорость
+entityculling	mod	скорость
+fresh-animations	pack	анимации животных
+fast-better-grass	pack	трава без полосок
+realistic-rain	pack	дождь
+lithium	mod	скорость сервера. LGPL-3, файл в pack/mods
+immediatelyfast	mod	скорость экранов и частиц. LGPL-3, файл в pack/mods
+scalablelux	mod	скорость пересчёта света. LGPL-3, файл в pack/mods
+chunky	mod	заранее построить мир: /chunky start. GPL-3, файл в pack/mods

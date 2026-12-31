@@ -1,0 +1,20 @@
+# Снегопад и буря в лесу и у вышки
+place terralith:siberian_taiga 1
+hud off
+intruder off
+time set 6000
+winter 1
+weather rain 6000
+cam 0 1.8 -10 look 2 3 10 fov 72
+settle
+wait 200
+shot storm_snowfall
+weather thunder 6000
+wait 200
+shot storm_blizzard
+time set 16500
+wait 60
+shot storm_night
+weather clear
+wait 200
+shot storm_after

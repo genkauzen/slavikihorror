@@ -1,0 +1,39 @@
+# Вышка вблизи: снаружи, лестница, мостик, комната; день и ночь
+place terralith:valley_clearing 3
+hud off
+time set 6000
+kill @e[type=!player,distance=..80]
+fill ~-14 ~ ~-14 ~14 ~15 ~14 minecraft:air
+fill ~-14 ~16 ~-14 ~14 ~30 ~14 minecraft:air
+fill ~-14 ~31 ~-14 ~14 ~42 ~14 minecraft:air
+story place towers 0
+wait 40
+kill @e[type=item,distance=..80]
+story power
+wait 40
+cam -28 10 24 look 0 17 0 fov 58
+settle
+shot tin_a_day
+cam -5.6 26.4 6.6 look -5.4 25.4 -3 fov 80
+settle
+shot tin_c_bridge
+cam -2.6 27.2 3.2 look 1.6 25.4 -2.4 fov 84
+settle
+shot tin_d_post
+cam 3.2 27.3 -2.6 look -1.6 25.5 2.2 fov 84
+settle
+shot tin_e_door
+cam -2.8 27.1 -1.6 look 3 25.4 1.8 fov 84
+settle
+shot tin_f_bed
+time set 16500
+wait 20
+cam -2.6 27.2 3.2 look 1.6 25.4 -2.4 fov 84
+settle
+shot tin_g_post_night
+cam 3.2 27.3 -2.6 look -1.6 25.5 2.2 fov 84
+settle
+shot tin_h_door_night
+cam -12 29 -10 look 0 26 0 fov 66
+settle
+shot tin_i_out_night

@@ -1,0 +1,22 @@
+# Хруст на слух: друг сидит в домике в 17 блоках от камеры, планшета нет, в кадре только дверь. Журнал звуков - showcase/video/hear_side.tsv
+include cabin
+quiet
+intruder off
+actor friendoff
+effect clear @s
+effect give @s minecraft:night_vision 180 0 true
+time set 304000
+execute as @s run tp @s ~0.5 ~ ~5 180 10
+gear new 0 0 9 180
+gamemode survival @s
+gear camera 8 -6 160
+gear camera -8 -9 215
+gear camera 6 -6 160
+wait 100
+bright .9
+real camera
+until say camera_-9 900
+record hear_side 20
+wait 250
+stop
+intruder off

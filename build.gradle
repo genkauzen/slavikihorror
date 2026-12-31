@@ -1,0 +1,184 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// камера: свои моды рядом, см. drist-cam-api/README.md
+	implementation project(path: ':drist-cam-api', configuration: 'namedElements')
+	implementation project(path: ':drist-cam', configuration: 'namedElements')
+	// голосовой чат: только для сборки, в тестовую игру не попадает (включает микрофон)
+	modCompileOnly files('libs/voicechat-fabric-1.21.1-2.6.22.jar')
+	// времена года: без мода зимы просто нет
+	modCompileOnly files('libs/SereneSeasons-fabric-1.21.1-10.1.0.9.jar')
+}
+
+// мини-мод для съёмки: в обычный запуск и в jar не попадает
+sourceSets {
+	// проверки и отладка: отдельный мод slavikidev, в jar не попадает. Для настоящей игры (tools/prod.py) лежит в build/devmod
+	dev {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+	studio {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output + dev.output
+	}
+	// автотесты (./qa.sh): отдельный мод, в jar не попадает
+	gametest {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+}
+
+loom {
+	mods {
+		slavikihorror {
+			sourceSet sourceSets.main
+		}
+		slavikidev {
+			sourceSet sourceSets.dev
+		}
+		slavikistudio {
+			sourceSet sourceSets.studio
+		}
+		slavikitests {
+			sourceSet sourceSets.gametest
+		}
+	}
+	runs {
+		// ./dev.sh - игра, ./dev.sh studio - игра с камерой
+		client {
+			source sourceSets.dev
+		}
+		studio {
+			client()
+			source sourceSets.studio
+			runDir 'run'
+			vmArg '-Dslaviki.studio=on'
+		}
+		gametest {
+			server()
+			source sourceSets.gametest
+			runDir 'build/gametest'
+			vmArgs '-Xmx1500M', '-Dfabric-api.gametest', "-Dfabric-api.gametest.report-file=${file('build/gametest.xml')}"
+			if (providers.gradleProperty('story').isPresent()) {
+				vmArg "-Dslaviki.story.out=${file('build/story')}"
+			}
+		}
+		// ./gradlew --offline runSurvey -Pseed=1: обычный мир без окна, где стоят постройки и целы ли они
+		survey {
+			server()
+			source sourceSets.gametest
+			runDir 'build/survey'
+			vmArgs '-Xmx2000M', '-Dfabric-api.gametest', "-Dslaviki.survey=${providers.gradleProperty('seed').getOrElse('1')}"
+			if (providers.gradleProperty('woods').isPresent()) {
+				vmArg '-Dslaviki.woods=true'     // только лесистость мира
+			}
+			if (providers.gradleProperty('story').isPresent()) {
+				vmArg "-Dslaviki.story.out=${file('build/story')}"     // постройки в файлы для blender/story_render.py
+			}
+		}
+		// ./gradlew --offline runSoak -Pmode=tricks|nights -Pday=22 -Pnights=3 -Pbots=3: Intruder против ботов в обычном мире, время бежит на полной скорости
+		soak {
+			server()
+			source sourceSets.gametest
+			runDir 'build/soak'
+			vmArgs '-Xmx2000M', '-Dfabric-api.gametest', "-Dslaviki.soak=${providers.gradleProperty('seed').getOrElse('1')}"
+			['mode', 'day', 'nights', 'bots', 'only'].each { key ->
+				if (providers.gradleProperty(key).isPresent()) {
+					vmArg "-Dslaviki.soak.${key}=${providers.gradleProperty(key).get()}"
+				}
+			}
+		}
+		// tools/net.sh: сервер, к которому по сети подключается настоящая игра
+		net {
+			server()
+			source sourceSets.gametest
+			runDir 'build/net'
+			vmArgs '-Xmx1500M', '-Dslaviki.net=true'
+		}
+		// ./gradlew --offline runMixincheck - ложатся ли клиентские миксины; окна не будет, выход до запуска игры
+		mixincheck {
+			client()
+			source sourceSets.gametest
+			runDir 'build/mixincheck'
+			vmArgs '-Dslaviki.mixincheck=true', '-Dmixin.debug.export=true'
+		}
+		configureEach {
+			if (name == 'client' || name == 'studio') {
+				programArgs '--username', 'Dev'
+				if (providers.gradleProperty('menu').isPresent()) {
+					vmArg '-Dslaviki.menu=true'   // ./dev.sh menu: остаться в главном меню
+				}
+				if (providers.gradleProperty('wild').isPresent()) {
+					vmArg '-Dslaviki.wild=true'   // ./dev.sh wild: обычный мир, проверка модов сборки
+				}
+				if (providers.gradleProperty('intruder').isPresent()) {
+					vmArg '-Dslaviki.intruder=true'   // ./dev.sh intruder: трюки Intruder по очереди
+				}
+				if (providers.gradleProperty('play').isPresent()) {
+					vmArg '-Dslaviki.play=true'   // ./dev.sh play: играет человек, дом в деревне, вечер
+				}
+				if (providers.gradleProperty('world').isPresent()) {
+					vmArg "-Dslaviki.world=${providers.gradleProperty('world').get()}"   // ./dev.sh studio nature
+				}
+				if (providers.gradleProperty('atmo').isPresent()) {
+					vmArg '-Dslaviki.atmo=true'   // ./dev.sh atmo: снимки ночи, света, ползания, окон
+				}
+				vmArgs '-Xmx4G',
+					// JetBrains Runtime: hot swap с новыми методами и полями
+					'-XX:+AllowEnhancedClassRedefinition',
+					// порт, через который reload.sh подменяет классы
+					"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:${System.getenv('STUDIO_PORT') ?: '5005'}"
+			}
+		}
+	}
+}
+
+// hot swap миксинов: агент ищем перед запуском, раньше трогать classpath нельзя
+tasks.matching { it.name in ['runClient', 'runStudio'] }.configureEach {
+	// сама игра идёт на Java 21, хотя Gradle работает на 25
+	executable = rootProject.file('.jdk/Contents/Home/bin/java').absolutePath
+	doFirst {
+		def mixin = classpath.find { it.name.startsWith('sponge-mixin') }
+		if (mixin != null) {
+			jvmArgs "-javaagent:${mixin.absolutePath}"
+		}
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+	options.encoding = 'UTF-8'
+}
+
+tasks.matching { it.name in ['runGametest', 'runMixincheck', 'runSurvey', 'runSoak'] }.configureEach {
+	executable = rootProject.file('.jdk/Contents/Home/bin/java').absolutePath
+}
+
+tasks.register('devJar', Jar) {
+	from sourceSets.dev.output
+	archiveBaseName = 'slavikidev-named'
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('remapDevJar', net.fabricmc.loom.task.RemapJarTask) {
+	inputFile = tasks.named('devJar').flatMap { it.archiveFile }
+	classpath.from sourceSets.dev.compileClasspath
+	archiveBaseName = 'slavikidev'
+	destinationDirectory = layout.buildDirectory.dir('devmod')
+}
+tasks.named('build') {
+	dependsOn 'remapDevJar'
+}

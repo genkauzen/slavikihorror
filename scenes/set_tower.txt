@@ -1,0 +1,19 @@
+# Декорация: вышка в настоящем лесу, ночь, генератор работает, наверху живой игрок
+place terralith:siberian_taiga
+hud off
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+fill ~-7 ~ ~-10 ~7 ~20 ~7 minecraft:air
+fill ~-11 ~21 ~-11 ~11 ~80 ~11 minecraft:air
+fill ~-11 ~80 ~-11 ~11 ~139 ~11 minecraft:air
+fill ~-11 ~139 ~-11 ~11 ~198 ~11 minecraft:air
+fill ~-11 ~198 ~-11 ~11 ~242 ~11 minecraft:air
+story place towers 0
+wait 20
+kill @e[type=item,distance=..120]
+story power
+weather clear
+time set 12800
+actor friend 0.5 25 0.5 180
+wait 60

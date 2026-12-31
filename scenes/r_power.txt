@@ -1,0 +1,16 @@
+# Настоящий ум: идёт к генератору, гасит вышку, прячется и ждёт; потом игрок спускается
+include set_tower
+real power
+until near 40 900
+follow 5.5 0.4 62
+bright 1
+record r_power 30
+until near 28.5 900
+wait 300
+actor friend -3.5 1 -13 0
+actor friendwatch on
+wait 260
+stop
+actor friendwatch off
+actor friendoff
+intruder off

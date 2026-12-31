@@ -1,0 +1,20 @@
+{
+	"required": true,
+	"package": "ru.slaviki.studio.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"CameraMixin",
+		"DeltaTimerMixin",
+		"FogRendererMixin",
+		"GameRendererMixin",
+		"IntegratedServerMixin",
+		"KeyboardHandlerMixin",
+		"LevelRendererMixin",
+		"MinecraftAccessor",
+		"MouseHandlerMixin",
+		"WindowMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,34 @@
+{
+	"variants": {
+		"dark=false,facing=north": {
+			"model": "slaviki_story:block/waymark"
+		},
+		"dark=false,facing=east": {
+			"model": "slaviki_story:block/waymark",
+			"y": 90
+		},
+		"dark=false,facing=south": {
+			"model": "slaviki_story:block/waymark",
+			"y": 180
+		},
+		"dark=false,facing=west": {
+			"model": "slaviki_story:block/waymark",
+			"y": 270
+		},
+		"dark=true,facing=north": {
+			"model": "slaviki_story:block/waymark_dark"
+		},
+		"dark=true,facing=east": {
+			"model": "slaviki_story:block/waymark_dark",
+			"y": 90
+		},
+		"dark=true,facing=south": {
+			"model": "slaviki_story:block/waymark_dark",
+			"y": 180
+		},
+		"dark=true,facing=west": {
+			"model": "slaviki_story:block/waymark_dark",
+			"y": 270
+		}
+	}
+}

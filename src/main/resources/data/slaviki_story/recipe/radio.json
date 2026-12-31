@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"show_notification": false,
+	"pattern": [
+		"PIP",
+		"LCL",
+		"PPP"
+	],
+	"key": {
+		"P": {
+			"tag": "minecraft:planks"
+		},
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"L": {
+			"item": "slaviki_story:lamp"
+		},
+		"C": {
+			"item": "slaviki_story:coil"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:radio",
+		"count": 1
+	}
+}

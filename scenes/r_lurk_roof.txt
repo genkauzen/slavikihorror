@@ -1,0 +1,14 @@
+# Тёмная вышка: заходит через люк, ждёт на крыше, слезает и вылезает через вход
+include set_dark
+real lurk
+lurk roof 120
+lurk open
+until lurk out 1500
+follow 4.5 1.4 70
+bright 3
+record r_lurk_roof 30
+until lurk rise 1500
+wait 80
+stop
+actor friendoff
+intruder off

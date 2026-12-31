@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"show_notification": false,
+	"pattern": [
+		" N ",
+		"CRC",
+		" G "
+	],
+	"key": {
+		"N": {
+			"item": "minecraft:iron_nugget"
+		},
+		"C": {
+			"item": "minecraft:copper_ingot"
+		},
+		"R": {
+			"item": "minecraft:redstone"
+		},
+		"G": {
+			"item": "minecraft:gold_ingot"
+		}
+	},
+	"result": {
+		"id": "slaviki_gear:battery",
+		"count": 2
+	}
+}

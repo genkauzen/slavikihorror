@@ -1,0 +1,22 @@
+# Коридор старого дома: он стоит в глубине, лампа светит из-за спины
+location corridor
+hud off
+fog 6 40 #050404
+bright 1
+model at ~ ~ ~17.6 180
+cam 0 1.7 -2 look 0 1.8 17.6 fov 46
+settle
+shot corridor_far
+cam -1.3 .7 13.2 look .1 2.3 17.6 fov 56 roll -4
+shot corridor_low
+cam .5 2.75 14.7 look 0 2.92 17.2 fov 40
+shot corridor_face
+cam 0 1.7 -2 look 0 1.8 17.6 fov 50
+settle
+shake 1
+record corridor 30 film
+wait 10
+move 170 0 1.8 12.4 look 0 2.55 17.6 fov 40
+wait cam
+wait 16
+stop

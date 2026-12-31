@@ -1,0 +1,281 @@
+# Есть в игре, но нет в заглушках tools/stubs.txt: проверено глазами. Каждая строка - два куска текста ошибки через пробел
+kindname.variable,|BYTE,|EntityDataSerializers
+LAYERS,|SnowLayerBlock
+POWDER_SNOW,|Blocks
+EntityDataAccessor<|SynchedEntityData
+getSpeedModifier,|MoveControl
+isDone,|PathNavigation
+last,|PoseStack
+kindname.variable, x,|ChunkPos
+kindname.variable, z,|ChunkPos
+set,|DimensionDataStorage
+xRot,|ModelPart
+yRot,|ModelPart
+zRot,|ModelPart
+kindname.annotation|mixin.injection
+inconvertible.types|java.lang.Class<
+MAIN_HAND,
+OFF_HAND,
+RIGHT,|HumanoidArm
+inconvertible.types|LivingEntity|Masks.Mask
+speed,|WalkAnimationState
+VECTOR3,|EntityDataSerializers
+getInstance,|client.Minecraft
+info,|org.slf4j.Logger
+getBlockX,|ServerPlayer
+getBlockY,|ServerPlayer
+getBlockZ,|ServerPlayer
+toShortString,|BlockPos
+getY,|ArmorStand
+getYRot,|ArmorStand
+position,|ArmorStand
+MOTION_BLOCKING_NO_LEAVES,|Heightmap.Types
+getLogger,|LogUtils
+EMPTY_STRUCTURE,|Tests
+template,|GameTest
+VAR_INT,|ByteBufCodecs
+kindname.variable, Z,|Direction.Axis
+canSend,|ServerPlayNetworking
+send,|ServerPlayNetworking
+fromNamespaceAndPath,|ResourceLocation
+kindname.method, of,|StreamCodec
+playS2C,|PayloadTypeRegistry
+stop,|PathNavigation
+BLOCKS,|SoundSource
+LIT,|CopperBulbBlock
+BooleanProperty|BlockState|extra.Property
+ServerLevel|BlockAndTintGetter|no.conforming
+# окна, часть 5: проверено по памяти о 1.21.1
+ClientLevel|BlockAndTintGetter|no.conforming
+kindname.method, addVertex,|com.mojang.blaze3d.vertex.BufferBuilder
+kindname.method, asLong,|net.minecraft.core.SectionPos
+kindname.method, build,|com.mojang.blaze3d.vertex.BufferBuilder
+kindname.method, camera,|net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+kindname.method, consumers,|net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+kindname.method, defaultBlendFunc,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, depthMask,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, disableBlend,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, disableCull,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, disableScissor,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, drawWithShader,|com.mojang.blaze3d.vertex.BufferUploader
+kindname.method, enableBlend,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, enableCull,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, enableDepthTest,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, enableScissor,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, endBatch,|net.minecraft.client.renderer.MultiBufferSource.BufferSource
+kindname.method, figure|AbstractClientPlayer
+kindname.method, frustum,|net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+kindname.method, getBlockState,|net.minecraft.world.level.chunk.LevelChunkSection
+kindname.method, getEntityRenderDispatcher,|net.minecraft.client.Minecraft
+kindname.method, getInstance,|com.mojang.blaze3d.vertex.Tesselator
+kindname.method, getMainRenderTarget,|net.minecraft.client.Minecraft
+kindname.method, getMaxSection,|net.minecraft.client.multiplayer.ClientLevel
+kindname.method, getMinSection,|net.minecraft.client.multiplayer.ClientLevel
+kindname.method, getModelViewMatrix,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, getPositionColorShader,|net.minecraft.client.renderer.GameRenderer
+kindname.method, getPositionTexColorShader,|net.minecraft.client.renderer.GameRenderer
+kindname.method, getProjectionMatrix,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, getSectionIndexFromSectionY,|net.minecraft.client.multiplayer.ClientLevel
+kindname.method, getTimer,|net.minecraft.client.Minecraft
+kindname.method, getU,|net.minecraft.client.renderer.texture.TextureAtlasSprite
+kindname.method, getV,|net.minecraft.client.renderer.texture.TextureAtlasSprite
+kindname.method, hasOnlyAir,|net.minecraft.world.level.chunk.LevelChunkSection
+kindname.method, isEmpty,|net.minecraft.world.phys.shapes.VoxelShape
+kindname.method, isFaceFull,|net.minecraft.world.level.block.Block
+kindname.method, isPaused,|net.minecraft.client.Minecraft
+kindname.method, matrixStack,|net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+kindname.method, maybeHas,|net.minecraft.world.level.chunk.LevelChunkSection
+kindname.method, mulPose,|com.mojang.blaze3d.vertex.PoseStack
+kindname.method, popPose,|com.mojang.blaze3d.vertex.PoseStack
+kindname.method, pushPose,|com.mojang.blaze3d.vertex.PoseStack
+kindname.method, registerGlobalReceiver,|net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+kindname.method, renderBuffers,|net.minecraft.client.Minecraft
+kindname.method, setColor,|com.mojang.blaze3d.vertex.VertexConsumer
+kindname.method, setRenderShadow,|net.minecraft.client.renderer.entity.EntityRenderDispatcher
+kindname.method, setShaderColor,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, translate,|com.mojang.blaze3d.vertex.PoseStack
+kindname.method, world,|net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+kindname.method, x,|net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter
+kindname.method, x,|net.minecraft.core.SectionPos
+kindname.method, y,|net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter
+kindname.method, y,|net.minecraft.core.SectionPos
+kindname.method, z,|net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter
+kindname.method, z,|net.minecraft.core.SectionPos
+kindname.variable, AFTER_ENTITIES,|net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
+kindname.variable, BLOCK,|net.minecraft.world.level.LightLayer
+kindname.variable, DISCONNECT,|net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+kindname.variable, EAST,|net.minecraft.world.level.block.IronBarsBlock
+kindname.variable, END_CLIENT_TICK,|net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+kindname.variable, GL_CCW,|org.lwjgl.opengl.GL11
+kindname.variable, GL_CW,|org.lwjgl.opengl.GL11
+kindname.variable, LOCATION_BLOCKS,|net.minecraft.client.renderer.texture.TextureAtlas
+kindname.variable, NORTH,|net.minecraft.world.level.block.IronBarsBlock
+kindname.variable, ONE,|com.mojang.blaze3d.platform.GlStateManager.DestFactor
+kindname.variable, POSITION_COLOR,|com.mojang.blaze3d.vertex.DefaultVertexFormat
+kindname.variable, POSITION_TEX_COLOR,|com.mojang.blaze3d.vertex.DefaultVertexFormat
+kindname.variable, QUADS,|com.mojang.blaze3d.vertex.VertexFormat.Mode
+kindname.variable, SKY,|net.minecraft.world.level.LightLayer
+kindname.variable, SOUTH,|net.minecraft.world.level.block.IronBarsBlock
+kindname.variable, SRC_ALPHA,|com.mojang.blaze3d.platform.GlStateManager.SourceFactor
+kindname.variable, WEST,|net.minecraft.world.level.block.IronBarsBlock
+kindname.variable, Y,|net.minecraft.core.Direction.Axis
+kindname.variable, YP,|com.mojang.math.Axis
+kindname.variable, gameRenderer,|net.minecraft.client.Minecraft
+kindname.variable, level,|net.minecraft.client.Minecraft
+kindname.variable, levelRenderer,|net.minecraft.client.Minecraft
+kindname.variable, options,|net.minecraft.client.Minecraft
+kindname.variable, player,|net.minecraft.client.Minecraft
+AIR,|Blocks
+GLASS_PANE,|Blocks
+GLOWSTONE,|Blocks
+OAK_DOOR,|Blocks
+OAK_PLANKS,|Blocks
+FACING,|DoorBlock
+HALF,|DoorBlock
+UPPER,|DoubleBlockHalf
+batch,|GameTest
+timeoutTicks,|GameTest
+DirectionProperty|BlockState|extra.Property
+kindname.method, add,|net.minecraft.world.entity.player.Inventory
+kindname.method, eat,|net.minecraft.extra.FoodData
+kindname.method, getClickedPos,|net.minecraft.world.item.context.UseOnContext
+kindname.method, getHand,|net.minecraft.world.item.context.UseOnContext
+kindname.method, getItemInHand,|net.minecraft.world.item.context.UseOnContext
+kindname.method, getLevel,|net.minecraft.world.item.context.UseOnContext
+kindname.method, getPlayer,|net.minecraft.world.item.context.UseOnContext
+kindname.method, isInProgress,|net.minecraft.world.entity.ai.navigation.PathNavigation
+kindname.method, isLitCampfire,|net.minecraft.world.level.block.CampfireBlock
+kindname.method, send,|net.minecraft.extra.ServerGamePacketListenerImpl
+kindname.method, setTarget,|net.minecraft.world.entity.item.ItemEntity
+kindname.method, sidedSuccess,|net.minecraft.world.InteractionResult
+kindname.method, sidedSuccess,|net.minecraft.world.InteractionResultHolder
+kindname.method, stacksTo,|net.minecraft.world.item.Item.Properties
+kindname.method, startUsingInstantly,|net.minecraft.world.item.ItemUtils
+kindname.variable, BOTTLE_FILL,|net.minecraft.sounds.SoundEvents
+kindname.variable, CAMPFIRE_CRACKLE,|net.minecraft.sounds.SoundEvents
+kindname.variable, DRINK,|net.minecraft.world.item.UseAnim
+kindname.variable, END_SERVER_TICK,|net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
+kindname.variable, EVENT,|net.fabricmc.fabric.api.event.player.UseEntityCallback
+kindname.variable, FOOD_AND_DRINKS,|net.minecraft.world.item.CreativeModeTabs
+kindname.variable, ITEM,|net.minecraft.core.registries.BuiltInRegistries
+kindname.variable, ITEM,|net.minecraft.core.registries.Registries
+kindname.variable, ITEM_PICKUP,|net.minecraft.sounds.SoundEvents
+kindname.variable, LOWER,|net.minecraft.world.level.block.state.properties.DoubleBlockHalf
+kindname.variable, PASS,|net.minecraft.world.InteractionResult
+kindname.variable, PLAYERS,|net.minecraft.sounds.SoundSource
+kindname.variable, SAND_FALL,|net.minecraft.sounds.SoundEvents
+kindname.variable, SERVER_STOPPED,|net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
+kindname.variable, SOUND_EVENT,|net.minecraft.core.registries.BuiltInRegistries
+kindname.variable, WHITE_SMOKE,|net.minecraft.core.particles.ParticleTypes
+kindname.variable, instabuild,|net.minecraft.extra.Abilities
+kindname.method, start, ,
+kindname.method, setReturnValue,|cir
+kindname.method, setVisualOnly,|net.minecraft.world.entity.LightningBolt
+kindname.variable, BYTE,|net.minecraft.network.codec.ByteBufCodecs
+kindname.variable, JOIN,|net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
+kindname.variable, LIGHTNING_BOLT,|net.minecraft.world.entity.EntityType
+kindname.variable, LIGHTNING_BOLT_THUNDER,|net.minecraft.sounds.SoundEvents
+kindname.variable, MOTION_BLOCKING,|net.minecraft.world.level.levelgen.Heightmap.Types
+kindname.variable, POINTED_DRIPSTONE_DRIP_WATER,|net.minecraft.sounds.SoundEvents
+kindname.variable, RAIN,|net.minecraft.world.level.biome.Biome.Precipitation
+kindname.variable, SNOW,|net.minecraft.world.level.biome.Biome.Precipitation
+kindname.variable, SNOW,|net.minecraft.world.level.block.Blocks
+kindname.variable, SNOW_BREAK,|net.minecraft.sounds.SoundEvents
+kindname.variable, WEATHER,|net.minecraft.sounds.SoundSource
+kindname.method, applyModelViewMatrix,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, bindWrite,|com.mojang.blaze3d.pipeline.RenderTarget
+kindname.method, consume,|net.minecraft.world.InteractionResultHolder
+kindname.method, getBbWidth,|net.minecraft.world.entity.animal.Animal
+kindname.method, getChunkSource,|net.minecraft.client.multiplayer.ClientLevel
+kindname.method, getDepthTextureId,|com.mojang.blaze3d.pipeline.TextureTarget
+kindname.method, getEyePosition,|net.minecraft.world.entity.animal.Animal
+kindname.method, getId,|net.minecraft.world.entity.animal.Animal
+kindname.method, getModelViewStack,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, getType,|net.minecraft.world.phys.BlockHitResult
+kindname.method, getViewYRot,|net.minecraft.world.entity.animal.Animal
+kindname.method, isInvisible,|net.minecraft.world.entity.animal.Animal
+kindname.method, isSleeping,|net.minecraft.world.entity.animal.Animal
+kindname.method, literal,|net.minecraft.commands.Commands
+kindname.method, position,|net.minecraft.extra.WalkAnimationState
+kindname.method, positionMatrix,|net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+kindname.method, setShaderTexture,|com.mojang.blaze3d.systems.RenderSystem
+kindname.method, tickCounter,|net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+kindname.variable, BOOL,|com.mojang.serialization.Codec
+kindname.variable, BOOL,|net.minecraft.network.codec.ByteBufCodecs
+kindname.variable, GL_ONE,|org.lwjgl.opengl.GL11
+kindname.variable, GL_READ_FRAMEBUFFER,|org.lwjgl.opengl.GL30
+kindname.variable, GL_RGBA,|org.lwjgl.opengl.GL11
+kindname.variable, GL_RGBA8,|org.lwjgl.opengl.GL11
+kindname.variable, GL_TEXTURE_2D,|org.lwjgl.opengl.GL11
+kindname.variable, GL_TRIANGLES,|org.lwjgl.opengl.GL11
+kindname.variable, GL_ZERO,|org.lwjgl.opengl.GL11
+kindname.variable, INSTANCE,|net.minecraft.world.level.EmptyBlockGetter
+kindname.variable, LEVER_CLICK,|net.minecraft.sounds.SoundEvents
+kindname.variable, MISS,|net.minecraft.world.phys.HitResult.Type
+kindname.variable, NONE,|net.minecraft.world.level.ClipContext.Fluid
+kindname.variable, ONE,|com.mojang.blaze3d.platform.GlStateManager.SourceFactor
+kindname.variable, TOOLS_AND_UTILITIES,|net.minecraft.world.item.CreativeModeTabs
+kindname.variable, VISUAL,|net.minecraft.world.level.ClipContext.Block
+kindname.variable, frameBufferId,|com.mojang.blaze3d.pipeline.RenderTarget
+kindname.variable, tickCount,|net.minecraft.world.entity.animal.Animal
+addFreshEntity|world.entity.LightningBolt
+kindname.method, seen,|world.entity.animal.Animal
+inconvertible.types: net.minecraft.world.entity.Entity|world.entity.animal.Animal
+kindname.class, Factory,|ru.slaviki.horror.story.Cozy
+kindname.method, add,|builder
+kindname.method, contains,|net.minecraft.world.entity.player.Inventory
+kindname.method, cutout,|net.minecraft.client.renderer.RenderType
+kindname.method, empty,|net.minecraft.world.phys.shapes.Shapes
+kindname.method, formatList,|net.minecraft.network.chat.ComponentUtils
+kindname.method, getClickedFace,|net.minecraft.world.item.context.UseOnContext
+kindname.method, getFrontText,|net.minecraft.world.level.block.entity.SignBlockEntity
+kindname.method, getSongPlayer,|net.minecraft.world.level.block.entity.JukeboxBlockEntity
+kindname.method, getTheItem,|net.minecraft.world.level.block.entity.JukeboxBlockEntity
+kindname.method, invoker,|SIGN
+kindname.method, of,|net.minecraft.world.level.block.state.BlockBehaviour.Properties
+kindname.method, passThrough,|net.minecraft.server.network.Filterable
+kindname.method, put,|net.minecraft.nbt.CompoundTag
+kindname.method, setTheItem,|net.minecraft.world.level.block.entity.JukeboxBlockEntity
+kindname.method, simpleCodec,|ru.slaviki.horror.home.MugsBlock
+kindname.method, skyAccess,|net.minecraft.gametest.framework.GameTest
+kindname.method, tryPlaceBook,|net.minecraft.world.level.block.LecternBlock
+kindname.method, useWithoutItem,|net.minecraft.world.level.block.state.BlockState
+kindname.variable, BARREL,|net.minecraft.world.level.block.Blocks
+kindname.variable, BLOCK,|net.minecraft.core.registries.BuiltInRegistries
+kindname.variable, BOTTOM,|net.minecraft.world.level.block.state.properties.Half
+kindname.variable, CAMPFIRE,|net.minecraft.world.level.block.Blocks
+kindname.variable, COARSE_DIRT,|net.minecraft.world.level.block.Blocks
+kindname.variable, DESTROY,|net.minecraft.world.level.material.PushReaction
+kindname.variable, DIRT,|net.minecraft.world.level.block.Blocks
+kindname.variable, ENTITY_LOAD,|net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
+kindname.variable, EVENT,|net.fabricmc.fabric.api.event.player.UseBlockCallback
+kindname.variable, FACING,|net.minecraft.world.level.block.BarrelBlock
+kindname.variable, FACING,|net.minecraft.world.level.block.LecternBlock
+kindname.variable, FACING,|net.minecraft.world.level.block.StairBlock
+kindname.variable, HALF,|net.minecraft.world.level.block.StairBlock
+kindname.variable, HORIZONTAL,|net.minecraft.core.Direction.Plane
+kindname.variable, INSTANCE,|net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap
+kindname.variable, ITEM_DISPLAY,|net.minecraft.world.entity.EntityType
+kindname.variable, JUKEBOX,|net.minecraft.world.level.block.Blocks
+kindname.variable, LANTERN,|net.minecraft.world.level.block.Blocks
+kindname.variable, LANTERN,|net.minecraft.world.level.block.SoundType
+kindname.variable, LANTERN_PLACE,|net.minecraft.sounds.SoundEvents
+kindname.variable, LECTERN,|net.minecraft.world.level.block.Blocks
+kindname.variable, LIT,|net.minecraft.world.level.block.CampfireBlock
+kindname.variable, LOOT_TABLE,|net.minecraft.core.registries.Registries
+kindname.variable, MUSIC_DISC_STAL,|net.minecraft.world.item.Items
+kindname.variable, ROTATION,|net.minecraft.world.level.block.StandingSignBlock
+kindname.variable, SNOW_STEP,|net.minecraft.sounds.SoundEvents
+kindname.variable, SPRUCE_SIGN,|net.minecraft.world.level.block.Blocks
+kindname.variable, SPRUCE_STAIRS,|net.minecraft.world.level.block.Blocks
+kindname.variable, SUCCESS,|net.minecraft.world.InteractionResult
+kindname.variable, VOICE,|net.minecraft.sounds.SoundSource
+kindname.variable, WRITTEN_BOOK,|net.minecraft.world.item.Items
+kindname.variable, WRITTEN_BOOK_CONTENT,|net.minecraft.core.component.DataComponents
+kindname.variable, stateDefinition,|ru.slaviki.horror.home.MugsBlock
+net.minecraft.extra.Property<T>|state.properties.IntegerProperty
+withStyle(net.minecraft.ChatFormatting)|@72
+entity.BlockEntity, net.minecraft.world.level.block.entity.JukeboxBlockEntity
+entity.BlockEntity, net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity
+entity.BlockEntity, net.minecraft.world.level.block.entity.SignBlockEntity
+kindname.variable, LIT,|AbstractFurnaceBlock

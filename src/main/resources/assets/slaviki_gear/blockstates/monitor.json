@@ -1,0 +1,20 @@
+{
+	"variants": {
+		"facing=north,on=false,sound=false": { "model": "slaviki_gear:block/monitor", "y": 0 },
+		"facing=north,on=false,sound=true":  { "model": "slaviki_gear:block/monitor", "y": 0 },
+		"facing=north,on=true,sound=false":  { "model": "slaviki_gear:block/monitor", "y": 0 },
+		"facing=north,on=true,sound=true":   { "model": "slaviki_gear:block/monitor", "y": 0 },
+		"facing=east,on=false,sound=false":  { "model": "slaviki_gear:block/monitor", "y": 90 },
+		"facing=east,on=false,sound=true":   { "model": "slaviki_gear:block/monitor", "y": 90 },
+		"facing=east,on=true,sound=false":   { "model": "slaviki_gear:block/monitor", "y": 90 },
+		"facing=east,on=true,sound=true":    { "model": "slaviki_gear:block/monitor", "y": 90 },
+		"facing=south,on=false,sound=false": { "model": "slaviki_gear:block/monitor", "y": 180 },
+		"facing=south,on=false,sound=true":  { "model": "slaviki_gear:block/monitor", "y": 180 },
+		"facing=south,on=true,sound=false":  { "model": "slaviki_gear:block/monitor", "y": 180 },
+		"facing=south,on=true,sound=true":   { "model": "slaviki_gear:block/monitor", "y": 180 },
+		"facing=west,on=false,sound=false":  { "model": "slaviki_gear:block/monitor", "y": 270 },
+		"facing=west,on=false,sound=true":   { "model": "slaviki_gear:block/monitor", "y": 270 },
+		"facing=west,on=true,sound=false":   { "model": "slaviki_gear:block/monitor", "y": 270 },
+		"facing=west,on=true,sound=true":    { "model": "slaviki_gear:block/monitor", "y": 270 }
+	}
+}

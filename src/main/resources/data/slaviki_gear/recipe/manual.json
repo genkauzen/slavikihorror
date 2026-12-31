@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"show_notification": false,
+	"ingredients": [
+		{
+			"item": "minecraft:book"
+		},
+		{
+			"tag": "slavikihorror:batteries"
+		}
+	],
+	"result": {
+		"id": "slaviki_gear:manual",
+		"count": 1
+	}
+}

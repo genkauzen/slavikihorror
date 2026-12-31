@@ -1,0 +1,25 @@
+# Глазами игрока: сидит дома, дверь медленно открывается, он входит
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 17000
+clear @s
+execute as @s run tp @s ~1.6 ~ ~10.8 160 4
+actor spawn 0.5 0 -3 0
+actor do steps 2; bend 0; wait 50; go 0.5 0 4.6 creep; bend 1; go 0.5 0 7.6 creep; look 1.6 1.6 10.8 4; wait 14; face 0 0.5; wait 30; face 1 0; wait 60
+gaze 170 4 4
+settle
+record look_fp_door 30
+wait 110
+gaze him 6
+wait 190
+stop
+gaze off
+actor off

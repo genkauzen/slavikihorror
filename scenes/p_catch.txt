@@ -1,0 +1,31 @@
+# Замер: поимки глазами игрока, без записи видео
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 12900
+gamemode survival @s
+effect clear @s
+execute as @s at @s run tp @s ~ ~ ~ 0 0
+cam off
+view first
+hud on
+hold minecraft:torch
+wait 60
+say PERF покой
+wait 100
+say PERF крик
+catch scare 9
+wait 190
+say PERF убил
+effect give @s minecraft:instant_health 1 5
+execute as @s at @s run tp @s ~ ~ ~ 0 0
+catch kill 9
+wait 190
+say PERF сбил
+effect give @s minecraft:instant_health 1 5
+execute as @s at @s run tp @s ~ ~ ~ 0 0
+catch knock 9
+wait 240
+say PERF конец

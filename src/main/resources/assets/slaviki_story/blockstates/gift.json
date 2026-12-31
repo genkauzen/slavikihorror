@@ -1,0 +1,64 @@
+{
+	"variants": {
+		"facing=north,wrap=0": {
+			"model": "slaviki_story:block/gift_0"
+		},
+		"facing=north,wrap=1": {
+			"model": "slaviki_story:block/gift_1"
+		},
+		"facing=north,wrap=2": {
+			"model": "slaviki_story:block/gift_2"
+		},
+		"facing=north,wrap=3": {
+			"model": "slaviki_story:block/gift_3"
+		},
+		"facing=east,wrap=0": {
+			"model": "slaviki_story:block/gift_0",
+			"y": 90
+		},
+		"facing=east,wrap=1": {
+			"model": "slaviki_story:block/gift_1",
+			"y": 90
+		},
+		"facing=east,wrap=2": {
+			"model": "slaviki_story:block/gift_2",
+			"y": 90
+		},
+		"facing=east,wrap=3": {
+			"model": "slaviki_story:block/gift_3",
+			"y": 90
+		},
+		"facing=south,wrap=0": {
+			"model": "slaviki_story:block/gift_0",
+			"y": 180
+		},
+		"facing=south,wrap=1": {
+			"model": "slaviki_story:block/gift_1",
+			"y": 180
+		},
+		"facing=south,wrap=2": {
+			"model": "slaviki_story:block/gift_2",
+			"y": 180
+		},
+		"facing=south,wrap=3": {
+			"model": "slaviki_story:block/gift_3",
+			"y": 180
+		},
+		"facing=west,wrap=0": {
+			"model": "slaviki_story:block/gift_0",
+			"y": 270
+		},
+		"facing=west,wrap=1": {
+			"model": "slaviki_story:block/gift_1",
+			"y": 270
+		},
+		"facing=west,wrap=2": {
+			"model": "slaviki_story:block/gift_2",
+			"y": 270
+		},
+		"facing=west,wrap=3": {
+			"model": "slaviki_story:block/gift_3",
+			"y": 270
+		}
+	}
+}

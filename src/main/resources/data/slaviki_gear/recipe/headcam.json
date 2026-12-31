@@ -1,0 +1,27 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": false,
+	"pattern": [
+		"LLL",
+		"CGB"
+	],
+	"key": {
+		"L": {
+			"item": "minecraft:leather"
+		},
+		"C": {
+			"item": "minecraft:copper_ingot"
+		},
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"B": {
+			"tag": "slavikihorror:batteries"
+		}
+	},
+	"result": {
+		"id": "slaviki_gear:headcam",
+		"count": 1
+	}
+}

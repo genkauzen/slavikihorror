@@ -1,0 +1,21 @@
+# Он вернулся к себе: шаги по лестнице, дверь, ловля у стола
+site his
+hud off
+quiet
+intruder off
+actor friendoff
+winter 1
+weather clear
+time set 38000
+wait 60
+actor friend @2,{floor},1 90
+cam @1.6,{above},-2.2 look @-3.5,{eyes},1.2 fov 90
+settle
+wait 20
+real host
+record nk_host 20
+until near 7 1400
+wait 260
+stop
+intruder off
+actor friendoff

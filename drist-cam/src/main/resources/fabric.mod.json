@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "drist-cam",
+	"version": "${version}",
+	"name": "Drist Cam",
+	"description": "Живая камера: наклоны на ходу, приземления, дыхание, взрывы",
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": { "client": ["ru.drist.cam.overhaul.DristCamMod"] },
+	"mixins": ["drist-cam.mixins.json"],
+	"depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.1", "java": ">=21", "drist-cam-api": "*" }
+}

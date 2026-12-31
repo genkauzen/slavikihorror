@@ -1,0 +1,14 @@
+include cabin
+actor friend -1.2 0 9.8 200
+actor spawn 11 0 1 90
+actor do steps 0; look 2 1.5 7; wait 20; go 2.0 0 4.2 creep; turn 2 0 7; look 2 1.5 8; wait 6; bend 0.63; wait 30; face 0.3 0.2; wait 90; bend 1; wait 14; go -12 0 1 run
+cam -7 2.6 -7 look 2 2 5 fov 50
+settle
+record s_window 30
+move 170 -2.5 1.9 -1.5 look 2.2 1.6 5 fov 45
+wait 175
+cam -2.4 1.9 11.6 look 1.6 1.4 6 fov 55
+move 110 0.6 1.6 9.4 look 2.05 1.55 6 fov 40
+wait 120
+stop
+actor off

@@ -1,0 +1,73 @@
+# Настоящая цена картинки: один и тот же лес без потолка кадров в трёх видах F7. Запуск: tools/perf.sh perf_look
+place terralith:siberian_taiga 2
+intruder off
+cam off
+view first
+hud on
+free on
+gamemode spectator @s
+time set 18000
+tp @s ~ ~8 ~ 0 10
+wait 300
+look vanilla
+wait 60
+say PERF стоит, ваниль
+wait 160
+look soft
+wait 60
+say PERF стоит, мягкая
+wait 160
+look full
+wait 60
+say PERF стоит, полная
+wait 160
+weather rain 6000
+wait 160
+say PERF стоит, полная, густой снегопад
+wait 160
+weather clear
+wait 100
+say PERF бежит, полная
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+execute as @s at @s run tp @s ~ ~ ~3.5
+wait 10
+say PERF конец
+wait 20
+free off

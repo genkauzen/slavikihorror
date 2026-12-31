@@ -1,0 +1,17 @@
+# Третий у костра, настоящий трюк: сидят вдвоём, порыв снега, и у огня ещё кто-то
+include set_snow
+time set 15000
+setblock ~ ~ ~5 minecraft:campfire
+actor friend -2.4 0 5.4 -90
+actor second 2.4 0 5.4 90
+actor secondwear head minecraft:leather_helmet
+cam 0.4 2 -1.6 look 0 1 5.5 fov 56
+settle
+wait 60
+real camp
+record t_camp 30
+wait 560
+stop
+actor friendoff
+actor secondoff
+intruder off

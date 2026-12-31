@@ -1,0 +1,51 @@
+# Проверка Т37, Т38: журнал и инструкция в живой игре - щелчки, колесо, стрелки
+include set_tower
+actor friendoff
+time set 60000
+gamemode survival @s
+clear @s
+tp @s ~0.5 ~25 ~0.5 180 0
+wait 40
+cam off
+view first
+hud on
+story act 2
+story note 3
+story note 14
+story note 28
+story note 44
+wait 10
+hold slaviki_story:journal
+wait 25
+paper use
+wait 25
+window cs_j1
+paper key 262
+wait 15
+window cs_j2
+paper wheel -1
+wait 15
+window cs_j3
+paper key 262
+wait 15
+window cs_j4
+paper key 262
+wait 15
+window cs_j5
+paper close
+hold slaviki_gear:manual
+wait 25
+paper use
+wait 25
+window cs_m1
+paper wheel -1
+wait 15
+window cs_m2
+paper key 262
+wait 15
+window cs_m3
+paper close
+paper terminal
+wait 30
+window cs_term
+paper close

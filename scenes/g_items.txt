@@ -1,0 +1,30 @@
+# Наши предметы в руке от первого лица
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+weather clear
+time set 1000
+gamemode survival @s
+tp @s ~ ~ ~ 0 8
+effect give @s minecraft:resistance 600 5 true
+cam off
+view first
+hud on
+hold slaviki_gear:tablet
+wait 45
+window hand_tablet
+hold slaviki_gear:headcam
+wait 45
+window hand_headcam
+hold slaviki_gear:marker
+wait 45
+window hand_marker
+hold slaviki_gear:camera
+wait 45
+window hand_camera
+hold slaviki_gear:sensor
+wait 45
+window hand_sensor
+hold slaviki_gear:battery
+wait 45
+window hand_battery

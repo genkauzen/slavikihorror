@@ -1,0 +1,15 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_spruce": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": { "items": [{ "items": "minecraft:spruce_sapling" }] }
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": { "recipe": "slaviki_story:yule_tree" }
+		}
+	},
+	"requirements": [["has_spruce", "has_the_recipe"]],
+	"rewards": { "recipes": ["slaviki_story:yule_tree"] }
+}

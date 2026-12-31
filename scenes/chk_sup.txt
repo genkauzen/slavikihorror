@@ -1,0 +1,23 @@
+# Проверка Т9: подпись техники под прицелом, друг и двойник рядом, замах
+include set_tower
+actor friendoff
+gamemode survival @s
+clear @s
+cam off
+view first
+hud on
+time set 13000
+tp @s ~0.5 ~25 ~0.5 180 20
+wait 20
+setblock ~0 ~25 ~-1 slaviki_story:generator
+wait 40
+window sup_gen
+setblock ~0 ~25 ~-1 slaviki_story:fuse_box
+wait 40
+window sup_fuse
+setblock ~0 ~25 ~-1 slaviki_story:radio
+wait 40
+window sup_radio
+setblock ~0 ~25 ~-1 slaviki_story:terminal
+wait 40
+window sup_term

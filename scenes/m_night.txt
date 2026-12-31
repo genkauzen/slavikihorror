@@ -1,0 +1,15 @@
+# Трейлер 2: ночь над вышкой, камера спускается к горящим окнам
+towers
+hud off
+intruder off
+weather clear
+story power
+time set 12950
+bright 1
+orbit 10 0 20 0 44 34 232 233 46
+settle
+wait 80
+record m_night 30
+orbit 240 0 24 0 24 28 232 262 46
+wait 240
+stop

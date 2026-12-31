@@ -1,0 +1,258 @@
+{
+	"intruder.step.ground": {
+		"subtitle": "subtitles.slavikihorror.intruder.step",
+		"sounds": [
+			{
+				"name": "slavikihorror:step/ground1",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/ground2",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/ground3",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/ground4",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/ground5",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/ground6",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"intruder.step.floor": {
+		"subtitle": "subtitles.slavikihorror.intruder.step",
+		"sounds": [
+			{
+				"name": "slavikihorror:step/floor1",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/floor2",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/floor3",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/floor4",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/floor5",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:step/floor6",
+				"volume": 0.9,
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"intruder.behind.step": {
+		"subtitle": "subtitles.slavikihorror.intruder.step",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/behind_step",
+				"volume": 1
+			}
+		]
+	},
+	"intruder.behind.run": {
+		"subtitle": "subtitles.slavikihorror.intruder.run",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/behind_run",
+				"volume": 1
+			}
+		]
+	},
+	"intruder.knock.wardrobe": {
+		"subtitle": "subtitles.slavikihorror.intruder.knock",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/knock_wardrobe",
+				"volume": 1
+			}
+		]
+	},
+	"intruder.far": {
+		"subtitle": "subtitles.slavikihorror.intruder.twig",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/far",
+				"volume": 1
+			}
+		]
+	},
+	"intruder.knock.glass": {
+		"subtitle": "subtitles.slavikihorror.intruder.knock",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/knock_glass1",
+				"volume": 1
+			},
+			{
+				"name": "slavikihorror:intruder/knock_glass2",
+				"volume": 1
+			},
+			{
+				"name": "slavikihorror:intruder/knock_glass3",
+				"volume": 1
+			},
+			{
+				"name": "slavikihorror:intruder/knock_glass4",
+				"volume": 1
+			},
+			{
+				"name": "slavikihorror:intruder/knock_glass5",
+				"volume": 1
+			}
+		]
+	},
+	"intruder.knock.wood": {
+		"subtitle": "subtitles.slavikihorror.intruder.knock",
+		"sounds": [{"name": "slavikihorror:intruder/knock_wood1", "volume": 0.62}, {"name": "slavikihorror:intruder/knock_wood2", "volume": 0.62}]
+	},
+	"intruder.knock.iron": {
+		"subtitle": "subtitles.slavikihorror.intruder.knock",
+		"sounds": [
+			{
+				"name": "minecraft:block/copper/step1",
+				"pitch": 0.8
+			},
+			{
+				"name": "minecraft:block/copper/step2",
+				"pitch": 0.8
+			}
+		]
+	},
+	"intruder.handle": {
+		"subtitle": "subtitles.slavikihorror.intruder.handle",
+		"sounds": [
+			{
+				"name": "minecraft:block/cherrywood_door/toggle1",
+				"pitch": 0.8,
+				"volume": 0.6
+			},
+			{
+				"name": "minecraft:block/cherrywood_door/toggle2",
+				"pitch": 0.8,
+				"volume": 0.6
+			}
+		]
+	},
+	"intruder.rush": {
+		"subtitle": "subtitles.slavikihorror.intruder.rush",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/behind_run",
+				"pitch": 0.8,
+				"volume": 1
+			}
+		]
+	},
+	"intruder.slam": {
+		"subtitle": "subtitles.slavikihorror.intruder.slam",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/slam",
+				"volume": 1
+			}
+		]
+	},
+	"intruder.grab": {
+		"subtitle": "subtitles.slavikihorror.intruder.grab",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/grab",
+				"volume": 1
+			}
+		]
+	},
+	"intruder.screamer": {
+		"subtitle": "subtitles.slavikihorror.intruder.grab",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/screamer1",
+				"volume": 1
+			},
+			{
+				"name": "slavikihorror:intruder/screamer2",
+				"volume": 1
+			},
+			{"name": "slavikihorror:intruder/jaw_close"},
+			{"name": "slavikihorror:intruder/jaw_low"}
+		]
+	},
+	"intruder.tape_scream": {
+		"subtitle": "subtitles.slavikihorror.intruder.grab",
+		"sounds": [
+			{"name": "slavikihorror:intruder/tape_break"},
+			{"name": "slavikihorror:intruder/tape_drag"},
+			{"name": "slavikihorror:intruder/tape_skip"},
+			{"name": "slavikihorror:intruder/tape_slow"}
+		]
+	},
+	"intruder.lunge": {
+		"subtitle": "subtitles.slavikihorror.intruder.grab",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/lunge",
+				"volume": 1
+			}
+		]
+	},
+	"intruder.seen": {
+		"subtitle": "subtitles.slavikihorror.intruder.seen",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/seen",
+				"volume": 1
+			}
+		]
+	},
+	"dread.drone": {
+		"subtitle": "subtitles.slavikihorror.dread.drone",
+		"sounds": [
+			{
+				"name": "slaviki_home:after",
+				"stream": true
+			}
+		]
+	},
+	"dread.groan": {
+		"subtitle": "subtitles.slavikihorror.dread.groan",
+		"sounds": [
+			{
+				"name": "slaviki_story:mast",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"intruder.catch": {"subtitle": "subtitles.slavikihorror.intruder.catch", "sounds": [{"name": "slavikihorror:intruder/catch"}]},
+	"intruder.bite": {"subtitle": "subtitles.slavikihorror.intruder.bite", "sounds": [{"name": "slavikihorror:intruder/bite_1", "attenuation_distance": 28}, {"name": "slavikihorror:intruder/bite_2", "attenuation_distance": 28}]},
+	"intruder.chew": {"subtitle": "subtitles.slavikihorror.intruder.bite", "sounds": [{"name": "slavikihorror:intruder/chew", "attenuation_distance": 28}]},
+	"intruder.devour": {"subtitle": "subtitles.slavikihorror.intruder.bite", "sounds": [{"name": "slavikihorror:intruder/devour", "attenuation_distance": 28}]},
+	"sleigh": {"subtitle": "subtitles.slavikihorror.sleigh", "sounds": [{"name": "slavikihorror:sleigh", "stream": true}]}
+}

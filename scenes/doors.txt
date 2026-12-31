@@ -1,0 +1,24 @@
+# Плавные двери, люк в полу и ставни на вышке. Играть после tower_in
+place terralith:valley_clearing 3
+hud off
+time set 6000
+cam -6.2 26.8 3.4 look -3 26 0.9 fov 62
+settle
+record doors 30
+wait 10
+setblock ~-3 ~24 ~1 minecraft:redstone_block
+wait 22
+setblock ~-3 ~24 ~1 minecraft:spruce_planks
+wait 22
+stop
+cam -3.6 27.2 4.6 look -5 24.8 1 fov 66
+fill ~-5 ~24 ~ ~-5 ~24 ~2 slaviki_home:spruce_hatch[facing=west,half=top,open=true]
+wait 30
+settle
+record hatches 30
+wait 8
+fill ~-5 ~24 ~ ~-5 ~24 ~2 slaviki_home:spruce_hatch[facing=west,half=top,open=false]
+wait 24
+fill ~-5 ~24 ~ ~-5 ~24 ~2 slaviki_home:spruce_hatch[facing=west,half=top,open=true]
+wait 24
+stop

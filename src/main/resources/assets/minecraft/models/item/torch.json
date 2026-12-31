@@ -1,0 +1,2 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "minecraft:block/torch" },
+	"overrides": [ { "predicate": { "slavikihorror:wet": 1 }, "model": "slavikihorror:item/unlit_torch" } ] }

@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "ru.slaviki.horror.voice.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["ServerLevelMixin", "ServerPlayerMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

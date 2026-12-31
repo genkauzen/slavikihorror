@@ -1,0 +1,14 @@
+# Настоящий ум: охота и поимка
+include set_woods
+actor friendgo 60 0 6 0.12 walk
+real hunt
+until near 34 900
+follow 5 0.5 62
+bright 1
+record r_hunt 30
+until say уходит 700
+wait 120
+stop
+actor friendwatch off
+actor friendoff
+intruder off

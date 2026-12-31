@@ -1,0 +1,59 @@
+# Ролик 7. Датчик: пищит всё ближе, а в кадре никого
+include cabin
+intruder off
+time set 13100
+weather clear
+kill @e[type=item,distance=..60]
+fill ~-9 ~ ~-11 ~-2 ~ ~-11 minecraft:spruce_fence
+fill ~2 ~ ~-11 ~9 ~ ~-11 minecraft:spruce_fence
+fill ~-2 ~ ~-11 ~-2 ~2 ~-11 minecraft:spruce_log
+fill ~2 ~ ~-11 ~2 ~2 ~-11 minecraft:spruce_log
+setblock ~3 ~1 ~-11 minecraft:lantern
+setblock ~-3 ~1 ~-11 minecraft:lantern
+gear new 0 0 9 180
+gear camera 0 -5 180
+gear camera -5 -1 275
+gear camera 3 1 35
+bright 1
+view first
+hud on
+wait 60
+gear hush
+record v07 30
+wait 16
+gear tablet
+wait 12
+gear watch 2
+wait 34
+actor spawn 11 0 -14 90
+actor do steps 2; go -11 0 -13.4 run; go -13 0 -8 run; wait 400
+wait 58
+actor off
+gear watch 0
+wait 66
+gear hush
+actor off
+actor spawn -12 0 -2 270
+actor do steps 2; go 13 0 -1.5 run; wait 400
+wait 52
+actor off
+gear watch 1
+wait 62
+gear hush
+actor off
+actor spawn 10 0 4.2 90
+actor do steps 2; go -9 0 4.4 run; wait 400
+wait 50
+actor off
+gear watch 2
+wait 70
+close
+cam 0 1.62 9.2 look 0 1.35 6 fov 68
+move 110 0 1.62 8.2 look 0 1.35 6 fov 62
+wait 30
+actor off
+actor spawn 1.2 0 3.6 0
+actor do steps 0; go 0.6 0 4.6 creep; turn 0 0 6; hand 1.7; wait 8; tap; wait 9; tap; wait 22; tap; wait 400
+wait 80
+stop
+actor off

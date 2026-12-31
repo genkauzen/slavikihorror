@@ -1,0 +1,18 @@
+# Падение с большой высоты глазами игрока
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 1000
+gamemode survival @s
+cam off
+view first
+hud on
+clear @s
+hold minecraft:torch
+wait 30
+record g_fall 30
+execute as @s at @s run tp @s ~ ~14 ~ 0 20
+wait 130
+stop

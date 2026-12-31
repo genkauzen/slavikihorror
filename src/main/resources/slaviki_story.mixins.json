@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "ru.slaviki.horror.story.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["OnlyOurTowersMixin", "PlayerStatMixin", "StructureStateAccessor"],
+	"injectors": { "defaultRequire": 1 }
+}

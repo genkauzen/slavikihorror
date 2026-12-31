@@ -1,0 +1,29 @@
+# Проверка: редкая погода
+include set_snow
+winter 1
+time set 18000
+cam 0 1.9 -5 look 0.5 2.6 12 fov 75
+settle
+wait 80
+shot chk_w_night
+intruder weather thunder
+wait 160
+shot chk_w_thunder
+time set 6000
+wait 60
+shot chk_w_thunder_day
+intruder weather thaw
+wait 160
+shot chk_w_thaw
+intruder weather crust
+wait 120
+shot chk_w_crust
+time set 13200
+look film
+wait 60
+shot chk_w_film
+look full
+wait 60
+shot chk_w_full
+weather clear
+actor friendoff

@@ -1,0 +1,16 @@
+{
+	"variants": {
+		"color=red": {
+			"model": "slaviki_gear:block/marker_red"
+		},
+		"color=yellow": {
+			"model": "slaviki_gear:block/marker_yellow"
+		},
+		"color=blue": {
+			"model": "slaviki_gear:block/marker_blue"
+		},
+		"color=white": {
+			"model": "slaviki_gear:block/marker_white"
+		}
+	}
+}

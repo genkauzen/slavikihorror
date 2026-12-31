@@ -1,0 +1,15 @@
+# Декорация: ровная заснеженная поляна в сибирском лесу
+place terralith:siberian_taiga 2
+hud off
+intruder off
+actor off
+actor friendoff
+actor secondoff
+actor thirdoff
+actor fourthoff
+actor trail clear
+weather clear
+fill ~-11 ~ ~-6 ~11 ~9 ~30 minecraft:air
+fill ~-11 ~-1 ~-6 ~11 ~-1 ~30 minecraft:snow_block
+fill ~-11 ~-3 ~-6 ~11 ~-2 ~30 minecraft:dirt
+kill @e[type=!player,distance=..60]

@@ -1,0 +1,37 @@
+# Рисунки на обороте записок
+intruder off
+time set 6000
+gamemode survival @s
+view first
+hud on
+clear @s
+story note 5
+wait 12
+paper use
+wait 20
+window ui_note_text
+paper click 150 215
+wait 10
+window ui_note_4
+paper close
+wait 10
+clear @s
+story note 14
+wait 12
+paper use
+wait 20
+paper click 150 215
+wait 10
+window ui_note_13
+paper close
+wait 10
+clear @s
+story note 25
+wait 12
+paper use
+wait 20
+paper click 150 215
+wait 10
+window ui_note_24
+paper close
+wait 10

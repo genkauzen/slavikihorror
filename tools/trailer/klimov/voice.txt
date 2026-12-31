@@ -1,0 +1,9 @@
+# файл|с|по|когда|громкость
+smotritel.mp3|0|5.0|m_night+0.9|1.0
+smotritel.mp3|5.28|11.4|m_stool+0.5|1.0
+smotritel.mp3|11.68|16.7|m_ravine+0.6|1.0
+smotritel.mp3|16.82|18.5|black2+0.5|1.0
+smotritel2.mp3|0.04|2.6|m_stool2+0.8|1.25
+smotritel2.mp3|3.16|6.8|m_stool2+4.6|1.25
+smotritel2.mp3|7.02|9.6|black7+0.9|1.9
+smotritel2.mp3|10.2|12.16|black7+3.9|2.0

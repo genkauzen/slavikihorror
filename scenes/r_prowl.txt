@@ -1,0 +1,14 @@
+# Настоящий ум: обходит дом и заглядывает
+include set_house
+
+real prowl
+until near 24 900
+follow 5 0.5 62
+bright 1
+record r_prowl 30
+until say уходит 900
+wait 60
+stop
+actor friendwatch off
+actor friendoff
+intruder off

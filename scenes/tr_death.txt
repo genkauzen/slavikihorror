@@ -1,0 +1,22 @@
+# Трейлер 10: очнулся, а он над лицом
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud off
+time set 304000
+clear @s
+give @s minecraft:torch
+execute as @s run tp @s ~0.5 ~ ~11 180 4
+execute as @s run spawnpoint @s ~3 ~ ~12
+wait 60
+record tr_death 30
+catch kill 0
+wait 420
+stop
+intruder off

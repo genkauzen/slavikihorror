@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "slavikitests",
+	"version": "1",
+	"name": "Автотесты slavikihorror",
+	"environment": "*",
+	"mixins": [
+		"slavikitests.mixins.json"
+	],
+	"entrypoints": {
+		"main": [
+			"ru.slaviki.tests.story.Survey",
+			"ru.slaviki.horror.intruder.Soak",
+			"ru.slaviki.horror.intruder.Net"
+		],
+		"preLaunch": [
+			"ru.slaviki.tests.MixinCheck"
+		],
+		"fabric-gametest": [
+			"ru.slaviki.horror.world.WorldTests",
+			"ru.slaviki.horror.intruder.ClueTests",
+			"ru.slaviki.horror.intruder.MaskTests",
+			"ru.slaviki.horror.intruder.GalleryTests",
+			"ru.slaviki.horror.intruder.LurkTests",
+			"ru.slaviki.horror.intruder.OmenTests",
+			"ru.slaviki.horror.intruder.InspectTests",
+			"ru.slaviki.horror.intruder.HostTests",
+			"ru.slaviki.tests.BaseTests",
+			"ru.slaviki.tests.DiaryTests",
+			"ru.slaviki.tests.AtmosphereTests",
+			"ru.slaviki.tests.IntruderTests",
+			"ru.slaviki.tests.PathTests",
+			"ru.slaviki.horror.intruder.DoubleTests",
+			"ru.slaviki.horror.intruder.TrialTests",
+			"ru.slaviki.horror.badge.BadgeTests",
+			"ru.slaviki.horror.track.TrackTests",
+			"ru.slaviki.horror.intruder.PlotTests",
+			"ru.slaviki.horror.auka.AukaTests",
+			"ru.slaviki.horror.intruder.CampTests",
+			"ru.slaviki.horror.intruder.GuiseTests",
+			"ru.slaviki.horror.intruder.FeastTests",
+			"ru.slaviki.horror.intruder.WornTests",
+			"ru.slaviki.horror.intruder.WindowTests",
+			"ru.slaviki.horror.intruder.SignalTests",
+			"ru.slaviki.horror.intruder.WitTests",
+			"ru.slaviki.horror.gear.GhostTests",
+			"ru.slaviki.tests.HomeTests",
+			"ru.slaviki.horror.voice.VoiceTests",
+			"ru.slaviki.tests.GearTests",
+			"ru.slaviki.tests.StoryBuildTests",
+			"ru.slaviki.tests.ParkTests",
+			"ru.slaviki.horror.story.HisTowerTests",
+			"ru.slaviki.horror.story.zip.ZipTests",
+			"ru.slaviki.tests.StoryTests",
+			"ru.slaviki.tests.CaseTests",
+			"ru.slaviki.tests.PowerTests",
+			"ru.slaviki.tests.SupplyTests",
+			"ru.slaviki.tests.YuleTests",
+			"ru.slaviki.horror.intruder.TrailTests",
+			"ru.slaviki.tests.BreakTests",
+			"ru.slaviki.horror.auka.AukaBreakTests",
+			"ru.slaviki.horror.intruder.BreakTrialTests",
+			"ru.slaviki.horror.voice.HearingTests",
+			"ru.slaviki.horror.intruder.CameraFeastTests",
+			"ru.slaviki.horror.intruder.BranchTests",
+			"ru.slaviki.horror.intruder.VigilTests",
+			"ru.slaviki.horror.intruder.DoorTeaseTests"
+		]
+	},
+	"depends": {
+		"slavikihorror": "*",
+		"fabric-api": "*"
+	}
+}

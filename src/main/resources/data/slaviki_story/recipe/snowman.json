@@ -1,0 +1,30 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"show_notification": false,
+	"pattern": [
+		" C ",
+		"TBT",
+		" B "
+	],
+	"key": {
+		"C": [
+			{
+				"item": "minecraft:coal"
+			},
+			{
+				"item": "minecraft:charcoal"
+			}
+		],
+		"T": {
+			"item": "minecraft:stick"
+		},
+		"B": {
+			"item": "minecraft:snow_block"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:snowman",
+		"count": 1
+	}
+}

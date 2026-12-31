@@ -1,0 +1,54 @@
+# Породы и руды рядом: узнаются ли с факелом и с фонариком
+place terralith:valley_clearing
+hud off
+quiet
+intruder off
+actor friendoff
+time set 18000
+weather clear
+fill ~-9 ~-14 ~-3 ~9 ~4 ~9 minecraft:stone
+fill ~-8 ~-10 ~-2 ~8 ~-6 ~4 minecraft:air
+fill ~-8 ~-10 ~5 ~-8 ~-9 ~5 minecraft:dirt
+fill ~-7 ~-10 ~5 ~-7 ~-9 ~5 minecraft:coarse_dirt
+fill ~-6 ~-10 ~5 ~-6 ~-9 ~5 minecraft:rooted_dirt
+fill ~-5 ~-10 ~5 ~-5 ~-9 ~5 minecraft:gravel
+fill ~-4 ~-10 ~5 ~-4 ~-9 ~5 minecraft:clay
+fill ~-3 ~-10 ~5 ~-3 ~-9 ~5 minecraft:sand
+fill ~-2 ~-10 ~5 ~-2 ~-9 ~5 minecraft:andesite
+fill ~-1 ~-10 ~5 ~-1 ~-9 ~5 minecraft:diorite
+fill ~0 ~-10 ~5 ~0 ~-9 ~5 minecraft:granite
+fill ~1 ~-10 ~5 ~1 ~-9 ~5 minecraft:tuff
+fill ~2 ~-10 ~5 ~2 ~-9 ~5 minecraft:calcite
+fill ~3 ~-10 ~5 ~3 ~-9 ~5 minecraft:dripstone_block
+fill ~4 ~-10 ~5 ~4 ~-9 ~5 minecraft:deepslate
+fill ~5 ~-10 ~5 ~5 ~-9 ~5 minecraft:cobblestone
+fill ~6 ~-10 ~5 ~6 ~-9 ~5 minecraft:stone
+fill ~7 ~-10 ~5 ~7 ~-9 ~5 minecraft:mud
+fill ~8 ~-10 ~5 ~8 ~-9 ~5 minecraft:podzol
+setblock ~-8 ~-8 ~5 minecraft:coal_ore
+setblock ~1 ~-8 ~5 minecraft:deepslate_coal_ore
+setblock ~-7 ~-8 ~5 minecraft:iron_ore
+setblock ~2 ~-8 ~5 minecraft:deepslate_iron_ore
+setblock ~-6 ~-8 ~5 minecraft:copper_ore
+setblock ~3 ~-8 ~5 minecraft:deepslate_copper_ore
+setblock ~-5 ~-8 ~5 minecraft:gold_ore
+setblock ~4 ~-8 ~5 minecraft:deepslate_gold_ore
+setblock ~-4 ~-8 ~5 minecraft:redstone_ore
+setblock ~5 ~-8 ~5 minecraft:deepslate_redstone_ore
+setblock ~-3 ~-8 ~5 minecraft:lapis_ore
+setblock ~6 ~-8 ~5 minecraft:deepslate_lapis_ore
+setblock ~-2 ~-8 ~5 minecraft:diamond_ore
+setblock ~7 ~-8 ~5 minecraft:deepslate_diamond_ore
+setblock ~-1 ~-8 ~5 minecraft:emerald_ore
+setblock ~8 ~-8 ~5 minecraft:deepslate_emerald_ore
+gamemode survival @s
+effect clear @s
+view first
+cam off
+execute as @s run tp @s ~0.5 ~-10 ~0.5 0 0
+hold minecraft:torch
+wait 60
+shot ore_torch
+item replace entity @s weapon.mainhand with slaviki_gear:flashlight[slaviki_gear:on=true]
+wait 60
+shot ore_beam

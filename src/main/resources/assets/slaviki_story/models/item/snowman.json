@@ -1,0 +1,22 @@
+{
+	"parent": "slaviki_story:block/snowman",
+	"display": {
+		"gui": {
+			"rotation": [
+				20,
+				200,
+				0
+			],
+			"translation": [
+				0,
+				-3.4,
+				0
+			],
+			"scale": [
+				0.46,
+				0.46,
+				0.46
+			]
+		}
+	}
+}

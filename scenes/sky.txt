@@ -1,0 +1,16 @@
+# Ночное небо
+place terralith:valley_clearing 4
+weather clear
+hud off
+time set 18000
+cam 0 46 -6 look 2 60 12 fov 75
+settle
+wait 60
+shot sky_up
+record sky 30
+move 200 34 50 24 look 40 66 44 fov 75
+wait 200
+stop
+cam 0 40 -8 look 14 46 10 fov 70
+settle
+shot sky_low

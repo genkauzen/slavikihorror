@@ -1,0 +1,24 @@
+# Сбоку: как он берёт камеру со штатива, несёт в пасть и жуёт
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+effect give @s minecraft:night_vision 90 0 true
+time set 304000
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gamemode survival @s
+gear camera 6 -6 160
+wait 60
+cam 10.2 2.2 -6.2 look 6.6 1.9 -4.4 fov 58
+real camera
+wait 120
+record fp_eat 30
+until gone 900
+wait 40
+stop
+cam off
+intruder off

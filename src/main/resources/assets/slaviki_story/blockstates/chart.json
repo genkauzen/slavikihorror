@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "slaviki_story:block/chart"}, "facing=east": {"model": "slaviki_story:block/chart", "y": 90}, "facing=south": {"model": "slaviki_story:block/chart", "y": 180}, "facing=west": {"model": "slaviki_story:block/chart", "y": 270}}}

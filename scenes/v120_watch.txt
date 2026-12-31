@@ -1,0 +1,18 @@
+include set_tower
+actor friendoff
+time set 15700
+gamemode survival @s
+clear @s
+cam off
+view first
+hud on
+item replace entity @s armor.head with slaviki_gear:headcam
+tp @s ~-1.5 ~25 ~2.2 -145 12
+wait 60
+window v120_lamp
+tape v120_lamp_tape
+gear blow
+wait 48
+window v120_dark
+item replace entity @s armor.head with air
+hud off

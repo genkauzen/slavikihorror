@@ -1,0 +1,36 @@
+# Настоящий ум: днём на поляне стоит чучело и подходит, пока отворачиваются
+place minecraft:snowy_plains 1
+hud off
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 8500
+actor friend 0.5 0 0.5 0
+wait 40
+real scarecrow
+until near 40 300
+follow 7 0.5 55
+bright 1
+actor friendwatch on
+record r_scarecrow 40
+wait 80
+actor friendwatch off
+actor friendaway
+wait 100
+actor friendwatch on
+wait 80
+actor friendwatch off
+actor friendaway
+wait 100
+actor friendwatch on
+wait 80
+actor friendwatch off
+actor friendaway
+wait 100
+actor friendwatch on
+wait 80
+stop
+actor friendwatch off
+actor friendoff
+intruder off

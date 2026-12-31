@@ -1,0 +1,42 @@
+# Шоукейс 23. Кассета: сначала живая запись с головной камеры до самого конца, потом её смотрят в вышке
+include sc_trail
+hud on
+time set 13400
+execute as @s at @s run spawnpoint @s ~ ~ ~
+item replace entity @s armor.head with slaviki_gear:headcam
+hold minecraft:torch
+bright 1
+wait 60
+gaze ~0 4 6
+key forward on
+key sprint on
+wait 90
+catch kill -24 ~0
+wait 16
+gaze ~150 2 16
+wait 14
+gaze ~5 8 16
+wait 40
+gaze off
+wait 200
+key forward off
+key sprint off
+gear tape
+intruder off
+wait 100
+include set_tower
+actor friendoff
+gamemode survival @s
+clear @s
+effect clear @s
+hud off
+time set 13800
+execute as @s run tp @s ~0.5 ~25 ~0.5 215 8
+wait 60
+record sc23 30
+wait 20
+gear play
+wait 340
+close
+wait 24
+stop

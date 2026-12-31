@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"show_notification": false,
+	"pattern": [
+		"IGI",
+		"GCG",
+		"IGI"
+	],
+	"key": {
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"C": {
+			"item": "minecraft:copper_block"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:fuse",
+		"count": 1
+	}
+}

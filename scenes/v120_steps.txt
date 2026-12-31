@@ -1,0 +1,20 @@
+# Трейлер 6: две цепочки следов, у второй шаг длиннее
+include set_snow
+time set 9600
+actor friend -0.9 0 14 0
+actor spawn 0.9 0 14 0
+actor do mimic on; steps 1; look 0.9 1.6 40; go 0.9 0 28 walk
+actor trail boot -0.9 -1 -0.9 14 1.3
+actor trail boot 0.9 -1 0.9 14 1.75
+actor friendgo -0.9 0 28 0.11 walk
+cam 0 1.5 -1.4 look 0 0 1.2 fov 55
+settle
+wait 10
+shot v120_steps
+record v120_steps 30 film
+wait 30
+move 100 0 1.5 0.6 look 0 1.2 22 fov 46
+wait 130
+stop
+actor off
+actor friendoff

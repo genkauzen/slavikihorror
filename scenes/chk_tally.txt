@@ -1,0 +1,23 @@
+# Проверка: настоящая сцена tally у окна, глазами изнутри
+include set_house
+winter 0
+time set 18000
+setblock ~2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~-2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~4 ~1 ~9 minecraft:spruce_planks
+setblock ~-4 ~1 ~9 minecraft:spruce_planks
+
+
+actor friend 1.7 0 9.9 180
+actor friendwatch on
+real tally
+until near 7.5 900
+cam 2.3 1.62 8.5 look 1.95 1.5 6 fov 48
+bright 1
+wait 5
+record chk_tally 10
+until say уходит 500
+wait 20
+stop
+actor friendoff
+intruder off

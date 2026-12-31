@@ -1,0 +1,38 @@
+.gradle/
+.jdk/
+/build/
+/drist-cam/build/
+/drist-cam-api/build/
+run/
+.jdk25/
+build.log
+run.log
+sound/raw/
+sound/work/
+__pycache__/
+это мое не трогай/
+blender/renders/
+*.blend1
+
+/.graphify-venv/
+/src/graphify-out/
+
+# система и журналы
+.DS_Store
+/logs/
+/build/
+/javac.*.args
+
+# чужие моды: список и версии в pack/mods.tsv, ставятся через CurseForge
+/libs/*.jar
+/pack/mods/*.jar
+/pack/mods-essential/*.jar
+/curseforge/mods/*.jar
+
+# тяжёлые показы и архивы: в git только код и планы
+/showcase/video/
+/showcase/photo/
+/showcase/share/
+/showcase/sound/
+*.mp4
+*.zip

@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"package": "ru.slaviki.horror.gear.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["ChunkMapMixin", "TrackedEntityMixin", "PlayerListMixin", "PowderSnowMixin"],
+	"client": ["client.ClientChunkCacheMixin", "client.GearLevelRendererMixin", "client.GearGameRendererMixin", "client.TapeModelMixin", "client.TapeHeadLayerMixin", "client.SoundEngineMixin", "client.GearLightTextureMixin", "client.GearFogMixin", "client.GearCameraMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

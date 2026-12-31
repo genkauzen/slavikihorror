@@ -1,0 +1,1 @@
+{"parent": "slaviki_home:block/template_shutter", "textures": {"planks": "minecraft:block/dark_oak_planks", "log": "minecraft:block/dark_oak_log", "trim": "minecraft:block/stripped_dark_oak_log", "iron": "minecraft:block/anvil"}}

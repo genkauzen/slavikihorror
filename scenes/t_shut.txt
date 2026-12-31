@@ -1,0 +1,20 @@
+# Закрытая дверь: дом пуст, дверь оставили открытой. Он внутри и захлопывает её
+include cabin
+intruder off
+time set 15000
+fill ~0 ~ ~6 ~0 ~1 ~6 minecraft:air
+setblock ~0 ~ ~6 minecraft:spruce_door[half=lower,facing=south,open=true]
+setblock ~0 ~1 ~6 minecraft:spruce_door[half=upper,facing=south,open=true]
+actor friend 0.5 0 -13 180
+wait 60
+real door
+until near 24 900
+cam -2.6 2.1 -0.6 look 0.5 1.2 6 fov 56
+bright 1
+record t_shut 30
+wait 120
+actor friendgo 0.5 0 4.2 0.16 walk
+wait 200
+stop
+actor friendoff
+intruder off

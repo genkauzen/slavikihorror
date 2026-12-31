@@ -1,0 +1,15 @@
+include cabin
+time set 12500
+setblock ~-5 ~ ~-7 minecraft:spruce_fence
+setblock ~-5 ~1 ~-7 minecraft:lantern
+actor friend 0 0 -60 0
+actor spawn 2 0 -9 0
+actor do mimic on; steps 1; go -3 0 -5 walk; look -3 -0.5 -3.6 20; swing; wait 5; swing; wait 5; swing; wait 5; swing; wait 14; turn 3.4 0 -13.4; look 3.4 1.6 -13.4 20; wait 56; mimic off; face 0.9 0.2; wait 16; steps 2; look 2 1.6 -14 40; go 1.6 0 -13.6 run; wait 200
+cam 6 1.7 -13 look -1 1.2 -5 fov 50
+settle
+record s_mimic 30
+move 90 3.4 1.65 -13.4 look -2.6 1.3 -5 fov 40
+wait 158
+stop
+actor off
+actor friendoff

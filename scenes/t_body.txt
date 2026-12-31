@@ -1,0 +1,37 @@
+# Тело и шея: наклон головы, взгляд вниз и через плечо, облики, поворот к игроку
+include set_snow
+time set 6000
+bright 1
+actor friend 0 0 -6 0
+actor friendoff
+actor spawn 0 0 4 180
+actor do steps 0; look 0 3.2 -4 30
+cam 1.6 3.0 -.6 look 0 2.9 4 fov 50
+settle
+wait 40
+shot body_face
+actor do steps 0; face 0 0.5
+wait 6
+shot body_tilt1
+wait 20
+shot body_tilt2
+actor do steps 0; face 0 -0.35
+wait 24
+shot body_tilt3
+actor do steps 0; face 0 0; look 0 0.4 2 30
+wait 24
+shot body_down
+actor do steps 0; look -6 3.2 4 30
+wait 24
+shot body_side
+cam 3.6 2.6 6.8 look 0 2.4 4 fov 55
+wait 10
+shot body_back
+cam 1.6 3.0 -.6 look 0 2.7 4 fov 55
+actor do steps 0; look 0 3.2 -4 30; guise 2
+wait 24
+shot body_santa
+actor do steps 0; guise 1
+wait 10
+shot body_snow
+actor off

@@ -1,0 +1,12 @@
+version:3955
+lang:ru_ru
+resourcePacks:["vanilla","fabric","slavikihorror:forest","holdmyitems:pack_test","file/FreshAnimations_v1.11.2_1.20+.zip","file/FreshAnimations_v1.11.2_1.20.zip","file/Fast Better Grass.zip","file/Realistic Rain v1.1.0.zip","file/Cubic Leaves 2.4 (performance).zip"]
+incompatibleResourcePacks:["file/FreshAnimations_v1.11.2_1.20+.zip","file/FreshAnimations_v1.11.2_1.20.zip","file/Fast Better Grass.zip","file/Realistic Rain v1.1.0.zip","file/Cubic Leaves 2.4 (performance).zip"]
+renderDistance:10
+simulationDistance:8
+gamma:0.5
+graphicsMode:1
+bobView:true
+entityDistanceScaling:1.0
+soundCategory_master:0.87
+soundCategory_music:1.0

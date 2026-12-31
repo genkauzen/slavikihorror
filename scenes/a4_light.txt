@@ -1,0 +1,47 @@
+# Ночной режим камеры: включён и выключен, у лампы и в темноте, ночью и днём, с фонариком в кадре
+gamerule sendCommandFeedback false
+include cabin
+quiet
+intruder off
+actor off
+actor friendoff
+effect give @s minecraft:luck 1
+effect clear @s
+time set 304000
+view first
+hud on
+cam off
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gear camera 0 -11 0
+gear camera 4 -8 180
+wait 40
+gear tablet
+wait 20
+gear watch 0
+wait 60
+window a4_lamp_on
+night
+wait 10
+window a4_lamp_off
+gear watch 1
+wait 40
+window a4_dark_on
+night
+wait 10
+window a4_dark_off
+actor friend 6 0 -12 90
+actor friendwear mainhand slaviki_gear:flashlight
+wait 20
+window a4_beam_off
+gear watch 0
+wait 40
+window a4_lamp_again
+time set 294000
+wait 60
+window a4_day_off
+night
+wait 10
+window a4_day_on
+close
+actor friendoff

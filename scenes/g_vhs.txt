@@ -1,0 +1,45 @@
+# Экран: только руки. Плёнка: настоящее тело с руками
+place terralith:siberian_taiga 2
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 1000
+gamemode survival @s
+tp @s ~ ~ ~ 0 0
+effect give @s minecraft:resistance 600 5 true
+cam off
+view first
+hud on
+item replace entity @s armor.head with slaviki_gear:headcam
+hold minecraft:torch
+wait 40
+window vhs_front
+tape vhs_front
+execute as @s at @s run tp @s ~ ~ ~ 0 45
+wait 20
+window vhs_down45
+tape vhs_down45
+execute as @s at @s run tp @s ~ ~ ~ 0 75
+wait 20
+window vhs_down80
+tape vhs_down80
+hold minecraft:iron_axe
+execute as @s at @s run tp @s ~ ~ ~ 0 25
+wait 20
+swing
+wait 4
+window vhs_swing
+tape vhs_swing
+execute as @s at @s run tp @s ~ ~ ~ 30 55
+key sneak on
+wait 20
+window vhs_sneak
+tape vhs_sneak
+key sneak off
+key forward on
+wait 12
+window vhs_walk
+tape vhs_walk
+key forward off
+item replace entity @s armor.head with air

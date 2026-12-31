@@ -1,0 +1,46 @@
+# Замер без потолка кадров: поимки, камера на лбу, планшет. Запускать tools/perf.sh p_all
+include cabin
+intruder off
+actor friendoff
+time set 13100
+weather clear
+gear new 0 0 9 180
+gear camera -8 -9 215
+gear camera 9 2 255
+gear camera 6 -4 160
+free on
+view first
+hud on
+bright 1
+wait 80
+say PERF в доме
+wait 60
+actor spawn 4.2 0 -9.2 -20
+say PERF планшет закрыт, он в мире
+wait 60
+gear tablet
+wait 20
+gear watch 2
+say PERF планшет, камера 3, он рядом
+wait 100
+close
+actor off
+gamemode survival @s
+tp @s ~0 ~ ~-6 180 0
+wait 20
+say PERF на улице
+wait 60
+say PERF сбил
+catch knock 9
+wait 200
+item replace entity @s armor.head with slaviki_gear:headcam
+effect give @s minecraft:instant_health 1 5
+wait 40
+say PERF камера на лбу
+wait 60
+say PERF камера на лбу, сбил
+catch knock 9
+wait 200
+say PERF конец
+item replace entity @s armor.head with air
+free off

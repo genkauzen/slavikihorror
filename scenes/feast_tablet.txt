@@ -1,0 +1,28 @@
+# Поедание камеры №3 глазами зрителя у планшета, без дороги: запись с того мига, когда он пошёл на объектив
+include cabin
+quiet
+intruder off
+actor friendoff
+effect clear @s
+time set 304000
+view first
+hud on
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gamemode survival @s
+gear camera -8 -9 215
+gear camera 9 2 255
+gear camera 6 -6 160
+wait 60
+gear tablet
+wait 20
+gear watch 2
+wait 40
+real camera
+until say camera_-9 900
+record feast_tablet 20
+wait 300
+stop
+close
+wait 10
+intruder off

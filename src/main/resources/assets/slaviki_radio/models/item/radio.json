@@ -1,0 +1,17 @@
+{
+	"parent": "slaviki_radio:item/radio_base",
+	"overrides": [
+		{
+			"predicate": {
+				"slaviki_radio:lamp": 0.5
+			},
+			"model": "slaviki_radio:item/radio_on"
+		},
+		{
+			"predicate": {
+				"slaviki_radio:lamp": 1
+			},
+			"model": "slaviki_radio:item/radio_live"
+		}
+	]
+}

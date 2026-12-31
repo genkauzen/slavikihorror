@@ -1,0 +1,56 @@
+# Зимняя погода в новом лесу: воздух днём, ночью, снегопад и метель на тропе и у вышки
+towers
+trail 2
+hud off
+intruder off
+winter 1
+weather clear
+time set 7600
+tp @s ~ ~8 ~
+seek {f6x} {f6y} {f6z} 8 14 1.8 66 {b9x} 1 {b9z}
+settle
+wait 100
+shot winter_day_a
+time set 31600
+wait 60
+shot winter_day_b
+time set 55600
+wait 60
+shot winter_day_c
+weather rain 6000
+wait 140
+shot winter_snowfall
+weather thunder 6000
+wait 140
+shot winter_blizzard
+time set 16500
+actor friend {b2x} {b2y} {b2z} 0
+actor friendhand minecraft:lantern
+seek {px} {py} {pz} 3 8 1.6 62 {b9x} 1 {b9z}
+settle
+wait 40
+shot winter_blizzard_night
+weather rain 6000
+wait 140
+shot winter_snowfall_night
+weather clear
+wait 140
+shot winter_night
+actor friendoff
+story power
+cam {ax} {ay} {az} look {bx} {by} {bz} fov 60
+settle
+wait 40
+shot winter_bridge_night
+time set 7600
+wait 60
+settle
+shot winter_bridge_day
+orbit 10 0 14 0 50 26 200 202 60
+settle
+wait 40
+shot winter_above
+weather rain 6000
+wait 140
+shot winter_above_snow
+weather clear

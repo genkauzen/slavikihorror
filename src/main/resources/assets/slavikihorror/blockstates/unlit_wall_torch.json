@@ -1,0 +1,6 @@
+{ "variants": {
+	"facing=east": { "model": "slavikihorror:block/unlit_wall_torch" },
+	"facing=south": { "model": "slavikihorror:block/unlit_wall_torch", "y": 90 },
+	"facing=west": { "model": "slavikihorror:block/unlit_wall_torch", "y": 180 },
+	"facing=north": { "model": "slavikihorror:block/unlit_wall_torch", "y": 270 }
+} }

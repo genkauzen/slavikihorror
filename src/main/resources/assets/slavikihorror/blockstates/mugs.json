@@ -1,0 +1,154 @@
+{
+	"multipart": [
+		{
+			"when": {
+				"count": "1|2|3|4|5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_1"
+			}
+		},
+		{
+			"when": {
+				"hot": "1|2|3|4|5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_1"
+			}
+		},
+		{
+			"when": {
+				"count": "1",
+				"extra": "true"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_1"
+			}
+		},
+		{
+			"when": {
+				"count": "2|3|4|5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_2"
+			}
+		},
+		{
+			"when": {
+				"hot": "2|3|4|5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_2"
+			}
+		},
+		{
+			"when": {
+				"count": "2",
+				"extra": "true"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_2"
+			}
+		},
+		{
+			"when": {
+				"count": "3|4|5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_3"
+			}
+		},
+		{
+			"when": {
+				"hot": "3|4|5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_3"
+			}
+		},
+		{
+			"when": {
+				"count": "3",
+				"extra": "true"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_3"
+			}
+		},
+		{
+			"when": {
+				"count": "4|5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_4"
+			}
+		},
+		{
+			"when": {
+				"hot": "4|5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_4"
+			}
+		},
+		{
+			"when": {
+				"count": "4",
+				"extra": "true"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_4"
+			}
+		},
+		{
+			"when": {
+				"count": "5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_5"
+			}
+		},
+		{
+			"when": {
+				"hot": "5|6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_5"
+			}
+		},
+		{
+			"when": {
+				"count": "5",
+				"extra": "true"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_5"
+			}
+		},
+		{
+			"when": {
+				"count": "6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_6"
+			}
+		},
+		{
+			"when": {
+				"hot": "6"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_6"
+			}
+		},
+		{
+			"when": {
+				"count": "6",
+				"extra": "true"
+			},
+			"apply": {
+				"model": "slavikihorror:block/mug_tea_6"
+			}
+		}
+	]
+}

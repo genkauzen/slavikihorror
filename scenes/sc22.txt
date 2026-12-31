@@ -1,0 +1,29 @@
+# Шоукейс 22. Обманка глазами из кустов: настоящий трюк
+place terralith:valley_clearing 3
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+include sc_eye
+weather clear
+time set 14500
+fill ~-14 ~-1 ~-3 ~14 ~-1 ~32 minecraft:snow_block
+fill ~-14 ~ ~-3 ~14 ~6 ~32 minecraft:air
+fill ~-3 ~ ~1 ~-1 ~1 ~1 minecraft:spruce_leaves[persistent=true]
+fill ~1 ~ ~1 ~3 ~1 ~1 minecraft:spruce_leaves[persistent=true]
+setblock ~0 ~ ~1 minecraft:spruce_leaves[persistent=true]
+setblock ~0 ~2 ~1 minecraft:spruce_leaves[persistent=true]
+summon minecraft:armor_stand ~ ~ ~9 {ShowArms:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"minecraft:leather_chestplate",count:1},{id:"minecraft:leather_helmet",count:1}],HandItems:[{id:"slavikihorror:scrap",count:1},{}]}
+setblock ~2 ~ ~9 minecraft:campfire
+execute as @s run tp @s ~ ~ ~-0.4 0 3
+key sneak on
+bright 0.9
+wait 40
+gaze 0 1 6
+real decoy
+until near 16 1200
+record sc22 30
+wait 330
+stop
+key sneak off
+gaze off
+intruder off

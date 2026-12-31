@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": false,
+	"pattern": [
+		"LIL",
+		"G G",
+		"G G"
+	],
+	"key": {
+		"L": {
+			"item": "minecraft:leather"
+		},
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"G": {
+			"item": "minecraft:string"
+		}
+	},
+	"result": {
+		"id": "slaviki_gear:harness",
+		"count": 1
+	}
+}

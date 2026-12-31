@@ -1,0 +1,124 @@
+{
+	"variants": {
+		"half=lower,lit=true,powered=true,stage=0": {
+			"model": "slaviki_story:block/yule_tree_lower_0_on"
+		},
+		"half=lower,lit=true,powered=false,stage=0": {
+			"model": "slaviki_story:block/yule_tree_lower_0_on"
+		},
+		"half=lower,lit=false,powered=true,stage=0": {
+			"model": "slaviki_story:block/yule_tree_lower_0_off"
+		},
+		"half=lower,lit=false,powered=false,stage=0": {
+			"model": "slaviki_story:block/yule_tree_lower_0_off"
+		},
+		"half=lower,lit=true,powered=true,stage=1": {
+			"model": "slaviki_story:block/yule_tree_lower_1_on"
+		},
+		"half=lower,lit=true,powered=false,stage=1": {
+			"model": "slaviki_story:block/yule_tree_lower_1_on"
+		},
+		"half=lower,lit=false,powered=true,stage=1": {
+			"model": "slaviki_story:block/yule_tree_lower_1_off"
+		},
+		"half=lower,lit=false,powered=false,stage=1": {
+			"model": "slaviki_story:block/yule_tree_lower_1_off"
+		},
+		"half=lower,lit=true,powered=true,stage=2": {
+			"model": "slaviki_story:block/yule_tree_lower_2_on"
+		},
+		"half=lower,lit=true,powered=false,stage=2": {
+			"model": "slaviki_story:block/yule_tree_lower_2_on"
+		},
+		"half=lower,lit=false,powered=true,stage=2": {
+			"model": "slaviki_story:block/yule_tree_lower_2_off"
+		},
+		"half=lower,lit=false,powered=false,stage=2": {
+			"model": "slaviki_story:block/yule_tree_lower_2_off"
+		},
+		"half=lower,lit=true,powered=true,stage=3": {
+			"model": "slaviki_story:block/yule_tree_lower_3_on"
+		},
+		"half=lower,lit=true,powered=false,stage=3": {
+			"model": "slaviki_story:block/yule_tree_lower_3_on"
+		},
+		"half=lower,lit=false,powered=true,stage=3": {
+			"model": "slaviki_story:block/yule_tree_lower_3_off"
+		},
+		"half=lower,lit=false,powered=false,stage=3": {
+			"model": "slaviki_story:block/yule_tree_lower_3_off"
+		},
+		"half=lower,lit=true,powered=true,stage=4": {
+			"model": "slaviki_story:block/yule_tree_lower_4_on"
+		},
+		"half=lower,lit=true,powered=false,stage=4": {
+			"model": "slaviki_story:block/yule_tree_lower_4_on"
+		},
+		"half=lower,lit=false,powered=true,stage=4": {
+			"model": "slaviki_story:block/yule_tree_lower_4_off"
+		},
+		"half=lower,lit=false,powered=false,stage=4": {
+			"model": "slaviki_story:block/yule_tree_lower_4_off"
+		},
+		"half=upper,lit=true,powered=true,stage=0": {
+			"model": "slaviki_story:block/yule_tree_upper_0_on"
+		},
+		"half=upper,lit=true,powered=false,stage=0": {
+			"model": "slaviki_story:block/yule_tree_upper_0_on"
+		},
+		"half=upper,lit=false,powered=true,stage=0": {
+			"model": "slaviki_story:block/yule_tree_upper_0_off"
+		},
+		"half=upper,lit=false,powered=false,stage=0": {
+			"model": "slaviki_story:block/yule_tree_upper_0_off"
+		},
+		"half=upper,lit=true,powered=true,stage=1": {
+			"model": "slaviki_story:block/yule_tree_upper_1_on"
+		},
+		"half=upper,lit=true,powered=false,stage=1": {
+			"model": "slaviki_story:block/yule_tree_upper_1_on"
+		},
+		"half=upper,lit=false,powered=true,stage=1": {
+			"model": "slaviki_story:block/yule_tree_upper_1_off"
+		},
+		"half=upper,lit=false,powered=false,stage=1": {
+			"model": "slaviki_story:block/yule_tree_upper_1_off"
+		},
+		"half=upper,lit=true,powered=true,stage=2": {
+			"model": "slaviki_story:block/yule_tree_upper_2_on"
+		},
+		"half=upper,lit=true,powered=false,stage=2": {
+			"model": "slaviki_story:block/yule_tree_upper_2_on"
+		},
+		"half=upper,lit=false,powered=true,stage=2": {
+			"model": "slaviki_story:block/yule_tree_upper_2_off"
+		},
+		"half=upper,lit=false,powered=false,stage=2": {
+			"model": "slaviki_story:block/yule_tree_upper_2_off"
+		},
+		"half=upper,lit=true,powered=true,stage=3": {
+			"model": "slaviki_story:block/yule_tree_upper_3_on"
+		},
+		"half=upper,lit=true,powered=false,stage=3": {
+			"model": "slaviki_story:block/yule_tree_upper_3_on"
+		},
+		"half=upper,lit=false,powered=true,stage=3": {
+			"model": "slaviki_story:block/yule_tree_upper_3_off"
+		},
+		"half=upper,lit=false,powered=false,stage=3": {
+			"model": "slaviki_story:block/yule_tree_upper_3_off"
+		},
+		"half=upper,lit=true,powered=true,stage=4": {
+			"model": "slaviki_story:block/yule_tree_upper_4_on"
+		},
+		"half=upper,lit=true,powered=false,stage=4": {
+			"model": "slaviki_story:block/yule_tree_upper_4_on"
+		},
+		"half=upper,lit=false,powered=true,stage=4": {
+			"model": "slaviki_story:block/yule_tree_upper_4_off"
+		},
+		"half=upper,lit=false,powered=false,stage=4": {
+			"model": "slaviki_story:block/yule_tree_upper_4_off"
+		}
+	}
+}

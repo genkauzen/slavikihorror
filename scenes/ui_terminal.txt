@@ -1,0 +1,18 @@
+# Терминал живой вышки с сообщением прежней смены
+place terralith:valley_clearing 3
+intruder off
+hud off
+gamemode survival @s
+time set 180300
+kill @e[type=!player,distance=..80]
+fill ~-14 ~ ~-14 ~14 ~15 ~14 minecraft:air
+fill ~-14 ~16 ~-14 ~14 ~30 ~14 minecraft:air
+story place towers 0
+wait 40
+story power
+story shift warn 2 false
+wait 60
+paper terminal
+wait 30
+window ui_terminal
+paper close

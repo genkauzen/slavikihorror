@@ -1,0 +1,22 @@
+{
+	"parent": "slaviki_story:block/yule_tree_lower_1_on",
+	"display": {
+		"gui": {
+			"rotation": [
+				20,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				-1.5,
+				0
+			],
+			"scale": [
+				0.46,
+				0.46,
+				0.46
+			]
+		}
+	}
+}

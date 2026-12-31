@@ -1,0 +1,18 @@
+{
+	"variants": {
+		"axis=x,rings=false": {
+			"model": "slavikihorror:block/bell_line"
+		},
+		"axis=x,rings=true": {
+			"model": "slavikihorror:block/bell_line_rings"
+		},
+		"axis=z,rings=false": {
+			"model": "slavikihorror:block/bell_line",
+			"y": 90
+		},
+		"axis=z,rings=true": {
+			"model": "slavikihorror:block/bell_line_rings",
+			"y": 90
+		}
+	}
+}

@@ -1,0 +1,40 @@
+# Проверка: окна ночью изнутри и снаружи, лишний в отражении
+include cabin
+intruder off
+winter 1
+weather clear
+time set 18000
+setblock ~2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~-2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+fill ~-6 ~ ~-6 ~6 ~ ~5 minecraft:snow
+actor friend 1.3 0 8.6 170
+cam 2.6 1.6 10.2 look 1.9 1.5 6 fov 45
+settle
+wait 80
+shot chk_win_lamp
+tp @s ~2.1 ~ ~8.6 180 0
+actor spawn 1.6 0 4.2 0
+actor do steps 0; bend 0.75; wait 60
+cam 2.1 1.62 8.6 look 2 1.5 6 fov 55
+wait 15
+wait 8
+shot chk_win_clear
+wait 30
+actor do go 2 0 4.7 creep; turn 2 0 9; bend 0.8; look 2.1 1.6 8.6 20; press 0.95; face 0.3 0.2; wait 300
+wait 90
+shot chk_win_face
+actor off
+setblock ~0 ~3 ~9 minecraft:air
+wait 60
+shot chk_win_dark
+setblock ~0 ~3 ~9 minecraft:lantern[hanging=true]
+setblock ~3 ~3 ~5 minecraft:air
+setblock ~-5 ~2 ~-3 minecraft:air
+cam 5.5 1.8 -3 look 0.6 1 6 fov 60
+settle
+wait 80
+shot chk_win_street
+cam 9 3 -13 look 0 1 6 fov 60
+wait 40
+shot chk_win_far
+actor friendoff

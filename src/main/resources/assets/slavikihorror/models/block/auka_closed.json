@@ -1,0 +1,151 @@
+{
+	"parent": "minecraft:block/block",
+	"ambientocclusion": true,
+	"textures": {
+		"side": "slavikihorror:block/auka_side",
+		"front": "slavikihorror:block/auka_closed",
+		"particle": "slavikihorror:block/auka_side"
+	},
+	"elements": [
+		{
+			"from": [
+				2,
+				3,
+				13.5
+			],
+			"to": [
+				14,
+				13,
+				16
+			],
+			"faces": {
+				"up": {
+					"texture": "#side"
+				},
+				"down": {
+					"texture": "#side"
+				},
+				"east": {
+					"texture": "#side"
+				},
+				"west": {
+					"texture": "#side"
+				},
+				"north": {
+					"texture": "#front",
+					"uv": [
+						2,
+						3,
+						14,
+						13
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				2,
+				14
+			],
+			"to": [
+				12,
+				14,
+				16
+			],
+			"faces": {
+				"up": {
+					"texture": "#side"
+				},
+				"down": {
+					"texture": "#side"
+				},
+				"east": {
+					"texture": "#side"
+				},
+				"west": {
+					"texture": "#side"
+				},
+				"north": {
+					"texture": "#front",
+					"uv": [
+						4,
+						2,
+						12,
+						14
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				3,
+				4,
+				11.5
+			],
+			"to": [
+				13,
+				12,
+				13.5
+			],
+			"faces": {
+				"up": {
+					"texture": "#side"
+				},
+				"down": {
+					"texture": "#side"
+				},
+				"east": {
+					"texture": "#side"
+				},
+				"west": {
+					"texture": "#side"
+				},
+				"north": {
+					"texture": "#front",
+					"uv": [
+						3,
+						4,
+						13,
+						12
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				5,
+				10.5
+			],
+			"to": [
+				12,
+				11,
+				11.5
+			],
+			"faces": {
+				"up": {
+					"texture": "#side"
+				},
+				"down": {
+					"texture": "#side"
+				},
+				"east": {
+					"texture": "#side"
+				},
+				"west": {
+					"texture": "#side"
+				},
+				"north": {
+					"texture": "#front",
+					"uv": [
+						4,
+						5,
+						12,
+						11
+					]
+				}
+			}
+		}
+	]
+}

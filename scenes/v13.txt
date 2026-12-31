@@ -1,0 +1,12 @@
+# Ролик 13. Лестница вышки: сверху виден только люк, из темноты поднимается лицо. Он решает сам
+include set_tower
+bright 2.2
+real stairs
+cam -4.7 26.9 4.4 look -4.9 24.2 0.4 fov 52
+until near 15 1600
+record v13 30
+until say уходит 520
+wait 70
+stop
+actor friendoff
+intruder off

@@ -1,0 +1,31 @@
+# Глазами игрока: смотрит в планшет, он приходит к камере и ломает её
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 304000
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gamemode survival @s
+gear camera 6 -6 160
+wait 60
+# запись до планшета: у неё свой масштаб интерфейса, иначе планшет прыгает на глазах
+record fp_camera 30
+gear tablet
+wait 20
+gear watch 0
+wait 60
+real camera
+until near 26 900
+until gone 900
+wait 60
+close
+wait 10
+stop
+intruder off

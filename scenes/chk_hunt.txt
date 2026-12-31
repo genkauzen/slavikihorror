@@ -1,0 +1,15 @@
+# Проверка: настоящая охота на поляне
+include set_snow
+winter 1
+time set 14000
+actor friend 0 0 -2 180
+real hunt
+until near 26 900
+follow 4.5 0.8 70
+bright 1
+record chk_hunt 30
+until near 2 500
+wait 60
+stop
+actor friendoff
+intruder off

@@ -1,0 +1,23 @@
+# Фонарик в руке: выключен, включён, в обеих руках
+include set_snow
+time set 18000
+gamemode survival @s
+effect give @s minecraft:resistance 900 5 true
+actor friend 0.6 0 5 200
+tp @s ~ ~ ~ 0 4
+cam off
+view first
+hud on
+item replace entity @s weapon.offhand with minecraft:air
+item replace entity @s weapon.mainhand with slaviki_gear:flashlight
+wait 200
+window lp_off
+item replace entity @s weapon.mainhand with slaviki_gear:flashlight[slaviki_gear:on=true]
+wait 60
+window lp_on
+item replace entity @s weapon.mainhand with slaviki_story:toy_0
+item replace entity @s weapon.offhand with slaviki_gear:flashlight[slaviki_gear:on=true]
+wait 60
+window lp_left
+item replace entity @s weapon.offhand with minecraft:air
+actor friendoff

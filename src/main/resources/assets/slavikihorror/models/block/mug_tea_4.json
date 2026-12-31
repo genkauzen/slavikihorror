@@ -1,0 +1,26 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"tea": "slavikihorror:block/tea_top",
+		"particle": "slaviki_story:block/enamel"
+	},
+	"elements": [
+		{
+			"from": [
+				2.55,
+				1.7,
+				10.55
+			],
+			"to": [
+				4.45,
+				1.8,
+				12.45
+			],
+			"faces": {
+				"up": {
+					"texture": "#tea"
+				}
+			}
+		}
+	]
+}

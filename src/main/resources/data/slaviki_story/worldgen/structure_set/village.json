@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:village",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:spots",
+		"salt": 1922007,
+		"spacing": 62,
+		"separation": 30,
+		"grid": true,
+		"min": 480,
+		"max": 850,
+		"preferred": "#slaviki_story:glades"
+	}
+}

@@ -1,0 +1,101 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"dial": "slaviki_story:block/clock",
+		"black": "slaviki_story:block/black",
+		"particle": "slaviki_story:block/black"
+	},
+	"elements": [
+		{
+			"from": [
+				4,
+				4,
+				15
+			],
+			"to": [
+				12,
+				12,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					],
+					"texture": "#black"
+				},
+				"south": {
+					"uv": [
+						4,
+						4,
+						12,
+						12
+					],
+					"texture": "#black"
+				},
+				"east": {
+					"uv": [
+						0,
+						4,
+						1,
+						12
+					],
+					"texture": "#black"
+				},
+				"west": {
+					"uv": [
+						15,
+						4,
+						16,
+						12
+					],
+					"texture": "#black"
+				},
+				"up": {
+					"uv": [
+						4,
+						15,
+						12,
+						16
+					],
+					"texture": "#black"
+				},
+				"down": {
+					"uv": [
+						4,
+						0,
+						12,
+						1
+					],
+					"texture": "#black"
+				}
+			}
+		},
+		{
+			"from": [
+				2,
+				2,
+				14.9
+			],
+			"to": [
+				14,
+				14,
+				14.9
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#dial"
+				}
+			}
+		}
+	]
+}

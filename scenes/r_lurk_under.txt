@@ -1,0 +1,16 @@
+# Тёмная вышка: ждёт под крышкой, человек открывает люк, он вылезает на мостик
+include set_dark
+real lurk
+lurk under 900
+lurk shut
+until lurk wait 1500
+bright 3
+follow 3.2 1.6 70
+record r_lurk_under 30
+wait 30
+lurk open
+until lurk stand 400
+wait 60
+stop
+actor friendoff
+intruder off

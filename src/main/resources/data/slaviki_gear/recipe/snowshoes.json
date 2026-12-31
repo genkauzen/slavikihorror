@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": false,
+	"pattern": [
+		"S S",
+		"GLG",
+		"S S"
+	],
+	"key": {
+		"S": {
+			"item": "minecraft:stick"
+		},
+		"G": {
+			"item": "minecraft:string"
+		},
+		"L": {
+			"item": "minecraft:leather"
+		}
+	},
+	"result": {
+		"id": "slaviki_gear:snowshoes",
+		"count": 1
+	}
+}

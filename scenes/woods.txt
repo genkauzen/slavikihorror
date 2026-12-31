@@ -1,0 +1,21 @@
+# Лес: новая посадка деревьев, вид с земли и сверху
+place terralith:siberian_taiga 1
+hud off
+time set 6000
+cam 0 1.8 -10 look 2 4 10 fov 72
+settle
+shot woods_siberia_eye
+cam -24 34 -44 look 0 6 10 fov 65
+settle
+shot woods_siberia
+place terralith:forested_highlands 1
+cam 0 1.8 -10 look 2 4 10 fov 72
+settle
+shot woods_highlands_eye
+cam -24 34 -44 look 0 6 10 fov 65
+settle
+shot woods_highlands
+time set 17500
+cam 0 1.8 -10 look 2 4 10 fov 72
+settle
+shot woods_highlands_night

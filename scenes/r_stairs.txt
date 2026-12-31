@@ -1,0 +1,12 @@
+# Настоящий ум: взбирается по вышке к люку и слушает
+include set_tower
+real stairs
+until near 34 900
+follow 6 0.6 62
+bright 1
+record r_stairs 30
+until say уходит 900
+wait 60
+stop
+actor friendoff
+intruder off

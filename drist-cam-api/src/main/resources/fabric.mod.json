@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "drist-cam-api",
+	"version": "${version}",
+	"name": "Drist Cam API",
+	"description": "Общая камера для модов: каждый добавляет свой слой, слои складываются и не спорят",
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["ru.drist.cam.impl.CamInit"],
+		"client": ["ru.drist.cam.impl.CamClient"]
+	},
+	"mixins": [{ "config": "drist-cam-api.mixins.json", "environment": "client" }],
+	"depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.1", "java": ">=21", "fabric-api": "*" }
+}

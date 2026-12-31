@@ -1,0 +1,58 @@
+# Ролик 15. Между деревьями: перебегает за спиной от ствола к стволу
+place terralith:valley_clearing 3
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+hud off
+weather clear
+time set 11900
+fill ~-15 ~ ~-30 ~15 ~15 ~-6 minecraft:air
+fill ~-15 ~ ~-5 ~15 ~15 ~22 minecraft:air
+fill ~-15 ~16 ~-30 ~15 ~31 ~-6 minecraft:air
+fill ~-15 ~16 ~-5 ~15 ~31 ~22 minecraft:air
+fill ~-15 ~-3 ~-30 ~15 ~-2 ~22 minecraft:dirt
+fill ~-15 ~-1 ~-30 ~15 ~-1 ~22 minecraft:podzol
+execute run place feature minecraft:spruce ~-7 ~ ~-20
+execute run place feature minecraft:spruce ~7 ~ ~-21
+execute run place feature minecraft:spruce ~-9 ~ ~-17
+execute run place feature minecraft:spruce ~9 ~ ~-15
+execute run place feature minecraft:spruce ~-7 ~ ~-13
+execute run place feature minecraft:spruce ~7 ~ ~-11
+execute run place feature minecraft:spruce ~-7 ~ ~-8
+execute run place feature minecraft:spruce ~7 ~ ~-6
+execute run place feature minecraft:spruce ~-7 ~ ~-4
+execute run place feature minecraft:spruce ~7 ~ ~-1
+execute run place feature minecraft:spruce ~-8 ~ ~1
+execute run place feature minecraft:spruce ~8 ~ ~4
+execute run place feature minecraft:spruce ~-7 ~ ~6
+execute run place feature minecraft:spruce ~7 ~ ~9
+execute run place feature minecraft:spruce ~-8 ~ ~12
+execute run place feature minecraft:spruce ~9 ~ ~13
+execute run place feature minecraft:spruce ~-12 ~ ~-12
+execute run place feature minecraft:spruce ~13 ~ ~-10
+execute run place feature minecraft:spruce ~-13 ~ ~-2
+execute run place feature minecraft:spruce ~12 ~ ~0
+execute run place feature minecraft:spruce ~-12 ~ ~8
+execute run place feature minecraft:spruce ~-7 ~ ~16
+execute run place feature minecraft:spruce ~7 ~ ~18
+execute run place feature minecraft:spruce ~-10 ~ ~-24
+execute run place feature minecraft:spruce ~7 ~ ~-27
+execute run place feature minecraft:spruce ~10 ~ ~-25
+execute run place feature minecraft:spruce ~-13 ~ ~18
+execute run place feature minecraft:spruce ~13 ~ ~20
+kill @e[type=item,distance=..60]
+wait 40
+actor friend 0.5 0 -14 0
+actor friendhand minecraft:torch
+bright 1.2
+cam 1.7 1.8 -9.5 look 0.3 1.5 -16 fov 58
+settle
+actor spawn 7.4 0 -12 90
+actor do steps 2; wait 32; go -7.4 0 -12 run; wait 26; go 7.4 0 -3.8 run; wait 26; go -7.4 0 4.4 run; wait 400
+record v15 30
+actor friendgo 0.5 0 12 0.11 walk
+move 230 1.7 1.8 15.8 look 0.3 1.5 9.3 fov 58 linear
+wait 232
+stop
+actor off
+actor friendoff

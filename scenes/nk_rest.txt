@@ -1,0 +1,45 @@
+# Сторожка, причал и стоянка вечером и ночью
+site gate
+hud off
+intruder off
+actor friendoff
+winter 1
+weather clear
+time set 12600
+wait 60
+cam @8,4,-9 look @-3,1.5,0 fov 70
+settle
+wait 40
+shot nk_gate
+time set 14000
+cam @1,1.7,4 look @-8,1.6,0 fov 70
+wait 30
+shot nk_gate_near
+site pier
+hud off
+intruder off
+actor friendoff
+winter 1
+weather clear
+time set 12600
+wait 60
+cam @10,6,8 look @0,0,-4 fov 70
+settle
+wait 40
+shot nk_pier
+time set 14000
+cam @0,1.9,1 look @3,-0.8,-6 fov 70
+wait 30
+shot nk_pier_hole
+site halt
+hud off
+intruder off
+actor friendoff
+winter 1
+weather clear
+time set 14000
+wait 60
+cam @6,3.4,8 look @0,0.6,-2 fov 70
+settle
+wait 40
+shot nk_halt

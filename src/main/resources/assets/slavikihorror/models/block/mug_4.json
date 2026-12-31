@@ -1,0 +1,186 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"mug": "slaviki_story:block/enamel",
+		"particle": "slaviki_story:block/enamel"
+	},
+	"elements": [
+		{
+			"from": [
+				2.25,
+				-1,
+				10.25
+			],
+			"to": [
+				4.75,
+				2.4,
+				10.6
+			],
+			"faces": {
+				"north": {
+					"texture": "#mug"
+				},
+				"south": {
+					"texture": "#mug"
+				},
+				"east": {
+					"texture": "#mug"
+				},
+				"west": {
+					"texture": "#mug"
+				},
+				"up": {
+					"texture": "#mug"
+				},
+				"down": {
+					"texture": "#mug"
+				}
+			}
+		},
+		{
+			"from": [
+				2.25,
+				-1,
+				12.4
+			],
+			"to": [
+				4.75,
+				2.4,
+				12.75
+			],
+			"faces": {
+				"north": {
+					"texture": "#mug"
+				},
+				"south": {
+					"texture": "#mug"
+				},
+				"east": {
+					"texture": "#mug"
+				},
+				"west": {
+					"texture": "#mug"
+				},
+				"up": {
+					"texture": "#mug"
+				},
+				"down": {
+					"texture": "#mug"
+				}
+			}
+		},
+		{
+			"from": [
+				2.25,
+				-1,
+				10.6
+			],
+			"to": [
+				2.6,
+				2.4,
+				12.4
+			],
+			"faces": {
+				"north": {
+					"texture": "#mug"
+				},
+				"south": {
+					"texture": "#mug"
+				},
+				"east": {
+					"texture": "#mug"
+				},
+				"west": {
+					"texture": "#mug"
+				},
+				"up": {
+					"texture": "#mug"
+				},
+				"down": {
+					"texture": "#mug"
+				}
+			}
+		},
+		{
+			"from": [
+				4.4,
+				-1,
+				10.6
+			],
+			"to": [
+				4.75,
+				2.4,
+				12.4
+			],
+			"faces": {
+				"north": {
+					"texture": "#mug"
+				},
+				"south": {
+					"texture": "#mug"
+				},
+				"east": {
+					"texture": "#mug"
+				},
+				"west": {
+					"texture": "#mug"
+				},
+				"up": {
+					"texture": "#mug"
+				},
+				"down": {
+					"texture": "#mug"
+				}
+			}
+		},
+		{
+			"from": [
+				2.55,
+				-1,
+				10.55
+			],
+			"to": [
+				4.45,
+				0.2,
+				12.45
+			],
+			"faces": {
+				"up": {
+					"texture": "#mug"
+				}
+			}
+		},
+		{
+			"from": [
+				1.55,
+				0.2,
+				11.22
+			],
+			"to": [
+				2.25,
+				1.7,
+				11.78
+			],
+			"faces": {
+				"north": {
+					"texture": "#mug"
+				},
+				"south": {
+					"texture": "#mug"
+				},
+				"east": {
+					"texture": "#mug"
+				},
+				"west": {
+					"texture": "#mug"
+				},
+				"up": {
+					"texture": "#mug"
+				},
+				"down": {
+					"texture": "#mug"
+				}
+			}
+		}
+	]
+}

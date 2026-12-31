@@ -1,0 +1,29 @@
+# Проверка облика: настоящий друг и двойник рядом, одеты одинаково. Кто где - знает только этот файл: двойник справа (x меньше)
+include set_woods
+hud on
+actor friend 1.2 g 5 180
+actor friendwear head minecraft:leather_helmet
+actor friendwear chest minecraft:leather_chestplate
+actor friendwear mainhand minecraft:torch
+actor friendwear offhand minecraft:shield
+actor spawn -1.2 g 5 180
+actor do mimic on; steps 1; look 0 1.6 -3 20
+cam 0 1.8 0.2 look 0 1.2 5 fov 55
+settle
+bright 0.7
+wait 20
+shot t_double1
+cam 0 1.6 -5 look 0 1.2 5 fov 50
+wait 20
+shot t_double2
+actor do crouch on
+wait 12
+shot t_double3
+actor do crouch off; swing; wait 3; mimic off
+wait 8
+shot t_double4
+wait 30
+shot t_double5
+actor off
+actor friendoff
+hud off

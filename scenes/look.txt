@@ -1,0 +1,21 @@
+# Проверка картинки: дождливый еловый лес, фонарь, силуэты. Одно место в разное время
+place minecraft:old_growth_spruce_taiga
+hud off
+fill ~-1 ~ ~9 ~-1 ~3 ~9 minecraft:spruce_fence
+setblock ~ ~3 ~9 minecraft:spruce_fence
+setblock ~ ~2 ~9 minecraft:lantern[hanging=true]
+fill ~-9 ~ ~-6 ~9 ~4 ~14 minecraft:air replace minecraft:spruce_leaves
+cam 3 1.7 -4 look -1 2.4 9 fov 62
+time set 6000
+wait 60
+shot look_day
+time set 12600
+wait 60
+shot look_dusk
+time set 18000
+wait 60
+shot look_night
+cam -5 1.2 3 look 1 2.6 11 fov 50
+wait 40
+shot look_night_close
+hud on

@@ -1,0 +1,16 @@
+# Испуг в дверях вышки: в комнате свет, дверь на тёмный мостик открыта, он стоит в проёме
+include set_tower
+actor friendoff
+time set 14500
+fill ~-4 ~25 ~1 ~-4 ~26 ~1 minecraft:air
+setblock ~-4 ~25 ~1 minecraft:spruce_door[facing=east,half=lower,open=true]
+setblock ~-4 ~26 ~1 minecraft:spruce_door[facing=east,half=upper,open=true]
+cam 1.6 26.7 1.2 look -4 26.2 1.5 fov 58
+wait 60
+settle
+shot door_empty
+actor spawn -6 25 1.5 -90
+actor do steps 0; look 1.6 26.7 1.2
+wait 40
+shot door_he
+actor off

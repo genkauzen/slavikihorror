@@ -1,0 +1,33 @@
+# Выселки: улица, стол, заколоченный дом со светом, снеговики, которые все смотрят на него
+site village
+hud off
+intruder off
+weather clear
+time set 6000
+tp @s ~ ~12 ~
+seek @0,2,0 13 20 5 62
+settle
+wait 60
+shot village_street
+seek @1,1.6,0 4 8 1.8 66
+settle
+shot village_table
+seek @1,2.2,-8 6 11 1.8 62 @1,2,4
+settle
+shot village_boarded
+seek @-16.5,1.2,-4 3 6 1.5 60 @-12,1,4
+settle
+shot village_snowmen
+time set 13300
+actor spawn @2,1,3 90
+actor do steps 0; look @-16,1,-4
+wait 90
+seek @-16.5,1.2,-4 2.5 5 1.6 66 @-24,1,-8
+settle
+shot village_guard
+actor off
+time set 17000
+seek @1,2.2,-8 8 14 2 60 @-8,2,4
+settle
+wait 40
+shot village_night

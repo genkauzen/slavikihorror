@@ -1,0 +1,27 @@
+# Шахта: другой облик. Строится под поляной
+place terralith:valley_clearing
+hud off
+fill ~-12 ~-34 ~-6 ~12 ~-24 ~26 minecraft:deepslate
+fill ~-1 ~-30 ~-4 ~1 ~-28 ~24 minecraft:air
+fill ~-9 ~-30 ~12 ~9 ~-28 ~14 minecraft:air
+fill ~-1 ~-28 ~2 ~1 ~-28 ~2 minecraft:spruce_planks
+fill ~-1 ~-30 ~2 ~-1 ~-29 ~2 minecraft:spruce_fence
+fill ~1 ~-30 ~2 ~1 ~-29 ~2 minecraft:spruce_fence
+fill ~-1 ~-28 ~9 ~1 ~-28 ~9 minecraft:spruce_planks
+fill ~-1 ~-30 ~9 ~-1 ~-29 ~9 minecraft:spruce_fence
+fill ~1 ~-30 ~9 ~1 ~-29 ~9 minecraft:spruce_fence
+fill ~0 ~-30 ~-4 ~0 ~-30 ~24 minecraft:rail
+setblock ~1 ~-29 ~7 minecraft:wall_torch[facing=west]
+setblock ~-1 ~-29 ~21 minecraft:wall_torch[facing=east]
+setblock ~2 ~-29 ~5 minecraft:coal_ore
+setblock ~2 ~-30 ~5 minecraft:coal_ore
+setblock ~-2 ~-29 ~6 minecraft:iron_ore
+actor spawn 8 -30 13 90
+actor do pit on; steps 0; bend 1; look 0 -29 -3; go 0.5 -30 13 creep; turn 0.5 -30 0; look 0 -28.8 2 20; wait 50; go 0.5 -30 9.5 creep; wait 24; steps 1; go 0.5 -30 13 run; go -8 -30 13 run; wait 300
+cam 0.3 -28.7 1 look 0 -29.1 12 fov 56
+settle
+record s_mine 30
+move 220 0.15 -28.8 3.6 look 0 -29.1 12 fov 44
+wait 250
+stop
+actor off

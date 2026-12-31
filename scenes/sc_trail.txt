@@ -1,0 +1,12 @@
+# Общее начало: живой зритель на тропе у вышки, ночь, смотрит вперёд по тропе
+towers
+trail 5
+include sc_eye
+weather clear
+kill @e[type=!player,distance=..60]
+tp @s ~{b9x} ~{b9y} ~{b9z} facing ~{b1x} ~{b1y} ~{b1z}
+wait 30
+settle
+tp @s ~{b9x} ~{b9y} ~{b9z} facing ~{b1x} ~{b1y} ~{b1z}
+wait 5
+gaze base

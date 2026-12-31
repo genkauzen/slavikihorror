@@ -1,0 +1,20 @@
+# Трейлер 2: лицо и ладони в окне, камера внутри вплотную
+include cabin
+intruder off
+time set 13400
+setblock ~2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~1 ~ ~7 minecraft:lantern
+setblock ~3 ~2 ~5 minecraft:lantern[hanging=true]
+setblock ~3 ~3 ~5 minecraft:air
+bright 1
+cam 1.9 1.5 9.6 look 2 1.5 6 fov 46
+settle
+wait 30
+record look_m_glass 30
+move 170 1.95 1.52 8.1 look 2 1.55 5.5 fov 42
+wait 40
+actor spawn 5.5 0 4.4 90
+actor do steps 0; bend 0.86; go 2.05 0 4.9 creep; turn 2 0 9; look 1.95 1.52 8.1 20; press 0.95; face 0.45 0.25; wait 400
+wait 130
+stop
+actor off

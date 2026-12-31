@@ -1,0 +1,25 @@
+package ru.slaviki.horror.mixin;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.EndPortalBlock;
+import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.level.portal.DimensionTransition;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import ru.slaviki.horror.world.Sealed;
+
+/** Горящий портал никуда не ведёт. Выход из Ада и Края остаётся. */
+@Mixin({NetherPortalBlock.class, EndPortalBlock.class})
+public class SealedPortalMixin {
+	@Inject(method = "getPortalDestination", at = @At("HEAD"), cancellable = true)
+	private void slaviki$nowhere(ServerLevel level, Entity entity, BlockPos pos, CallbackInfoReturnable<DimensionTransition> result) {
+		if (!Sealed.closed(level.dimension())) {
+			Sealed.tell(entity);
+			result.setReturnValue(null);
+		}
+	}
+}

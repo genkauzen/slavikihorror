@@ -1,0 +1,49 @@
+# Руки от первого лица: анимации Hold My Items в нашей сборке
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 1000
+gamemode survival @s
+tp @s ~ ~ ~ 0 8
+effect give @s minecraft:resistance 600 5 true
+cam off
+view first
+hud on
+hold minecraft:iron_axe
+wait 60
+record hands 30
+wait 15
+swing
+wait 14
+swing
+wait 16
+hold minecraft:iron_sword
+wait 20
+swing
+wait 12
+swing
+wait 16
+hold minecraft:torch
+wait 15
+key forward on
+wait 40
+key sprint on
+wait 30
+key sprint off
+key forward off
+hold minecraft:bow
+wait 15
+give @s minecraft:arrow 8
+key use on
+wait 30
+key use off
+wait 10
+hold minecraft:bread
+wait 15
+hold minecraft:air
+wait 15
+swing
+wait 15
+stop

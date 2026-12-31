@@ -1,0 +1,22 @@
+{
+	"parent": "slaviki_gear:item/flashlight",
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"translation": [
+				0,
+				0.3,
+				1.2
+			],
+			"scale": [
+				0.589,
+				0.589,
+				0.589
+			]
+		}
+	}
+}

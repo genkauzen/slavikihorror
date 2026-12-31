@@ -1,0 +1,33 @@
+# Своё тело от первого лица: взгляд вниз, поворот, шаг, присед
+place terralith:siberian_taiga 2
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 1000
+gamemode survival @s
+tp @s ~ ~ ~ 0 0
+effect give @s minecraft:resistance 600 5 true
+cam off
+view first
+hud on
+hold slaviki_gear:tablet
+wait 40
+window body_front
+execute as @s at @s run tp @s ~ ~ ~ 0 45
+wait 15
+window body_down45
+execute as @s at @s run tp @s ~ ~ ~ 0 80
+wait 15
+window body_down80
+execute as @s at @s run tp @s ~ ~ ~ 40 60
+wait 4
+window body_turn
+key sneak on
+wait 20
+window body_sneak
+key sneak off
+key forward on
+wait 14
+window body_walk
+key forward off

@@ -1,0 +1,23 @@
+# Ночной лес: камера идёт по тропе, в тумане у могил стоит он
+location forest
+hud off
+time set 18000
+fog 2 27 #0b0f13
+bright .8
+model at ~ ~ ~5 180
+cam 0 1.7 -17 look 0 1.9 5 fov 48
+settle
+shot forest_far
+cam 1.4 1.1 -2.2 look 0 2.2 5 fov 48 roll 3
+shot forest_low
+cam -1.1 2.7 1.9 look 0 2.9 4.6 fov 38
+shot forest_face
+cam 0 1.7 -17 look 0 1.9 5 fov 50
+settle
+shake 1
+record forest 30 film
+wait 14
+move 150 0 1.75 0 look 0 2.6 5 fov 38
+wait cam
+wait 16
+stop

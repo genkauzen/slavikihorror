@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"show_notification": false,
+	"pattern": [
+		" G ",
+		"GQG",
+		"IRI"
+	],
+	"key": {
+		"G": {
+			"item": "minecraft:glass"
+		},
+		"Q": {
+			"item": "minecraft:gold_ingot"
+		},
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"R": {
+			"item": "minecraft:redstone"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:lamp",
+		"count": 1
+	}
+}

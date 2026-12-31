@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"show_notification": false,
+	"pattern": [
+		" W ",
+		"III",
+		" G "
+	],
+	"key": {
+		"W": {
+			"item": "slaviki_story:cable"
+		},
+		"I": {
+			"item": "minecraft:iron_nugget"
+		},
+		"G": {
+			"item": "minecraft:torch"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:cage_lamp",
+		"count": 2
+	}
+}

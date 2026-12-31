@@ -1,0 +1,34 @@
+{
+	"variants": {
+		"gifts=0": {
+			"model": "slaviki_story:block/sack_empty"
+		},
+		"gifts=1": {
+			"model": "slaviki_story:block/sack_half"
+		},
+		"gifts=2": {
+			"model": "slaviki_story:block/sack_half"
+		},
+		"gifts=3": {
+			"model": "slaviki_story:block/sack_full"
+		},
+		"gifts=4": {
+			"model": "slaviki_story:block/sack_full"
+		},
+		"gifts=5": {
+			"model": "slaviki_story:block/sack_full"
+		},
+		"gifts=6": {
+			"model": "slaviki_story:block/sack_full"
+		},
+		"gifts=7": {
+			"model": "slaviki_story:block/sack_full"
+		},
+		"gifts=8": {
+			"model": "slaviki_story:block/sack_full"
+		},
+		"gifts=9": {
+			"model": "slaviki_story:block/sack_full"
+		}
+	}
+}

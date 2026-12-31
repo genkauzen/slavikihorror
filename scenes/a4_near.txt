@@ -1,0 +1,55 @@
+# Он стоит перед камерой в 24, 12, 6 и 3 блоках: помехи и рывки картинки
+gamerule sendCommandFeedback false
+include cabin
+quiet
+intruder off
+actor off
+actor friendoff
+effect give @s minecraft:luck 1
+effect clear @s
+time set 304000
+view first
+hud on
+cam off
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gear camera 12 -10 90
+wait 40
+gear tablet
+wait 20
+gear watch 0
+wait 60
+actor spawn -12 0 -10 270
+wait 30
+record a4_near24 20
+actor do go -9.5 0 -10 walk
+wait 80
+stop
+actor spawn -1 0 -10 270
+wait 30
+record a4_near12 20
+actor do go 1.5 0 -10 walk
+wait 60
+stop
+turn 0 -1
+actor spawn 5 0 -10 270
+wait 30
+record a4_near6 20
+actor do go 7 0 -10 creep
+wait 60
+stop
+turn 0 -1
+actor spawn 9 0 -10 270
+wait 30
+record a4_near3 20
+actor do bend 0.5; go 9.6 0 -10.5 creep
+wait 70
+stop
+night
+wait 5
+record a4_near3_day 20
+wait 40
+stop
+night
+actor off
+close

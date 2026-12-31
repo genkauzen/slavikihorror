@@ -1,0 +1,24 @@
+# Проверка: настоящая сцена garland у окна, глазами изнутри
+include set_house
+winter 0
+time set 18000
+setblock ~2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~-2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~4 ~1 ~9 minecraft:spruce_planks
+setblock ~-4 ~1 ~9 minecraft:spruce_planks
+fill ~-3 ~2 ~12 ~3 ~2 ~12 slaviki_story:garland[facing=north,lit=true]
+setblock ~0 ~3 ~9 minecraft:air
+
+actor friend 1.7 0 9.9 180
+actor friendwatch on
+real garland
+until near 7.5 900
+cam 2.8 1.9 7.4 look -1.4 1.6 11 fov 75
+bright 1
+wait 5
+record chk_garland 10
+until say уходит 500
+wait 20
+stop
+actor friendoff
+intruder off

@@ -1,0 +1,23 @@
+# Бег по ступенькам: туда и обратно, сбоку
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 6000
+hud off
+fill ~2 ~-1 ~2 ~30 ~12 ~14 air
+fill ~2 ~-1 ~2 ~30 ~-1 ~14 minecraft:stone
+fill ~10 ~ ~5 ~24 ~ ~11 minecraft:grass_block
+fill ~12 ~1 ~5 ~22 ~1 ~11 minecraft:grass_block
+fill ~13 ~2 ~5 ~20 ~2 ~11 minecraft:grass_block
+fill ~15 ~3 ~5 ~18 ~3 ~11 minecraft:grass_block
+actor spawn 4.5 0 7 270
+cam 15 5 -3 look 15 3 8 fov 62
+settle
+wait 20
+record g_slope 30
+actor do steps 2; go 28 0 9.5 run; wait 10; go 4 0 6.5 run; wait 200
+wait 170
+stop
+actor off

@@ -1,0 +1,1 @@
+{"variants": {"lit=true,powered=true": {"model": "slaviki_story:block/cage_lamp_on"}, "lit=true,powered=false": {"model": "slaviki_story:block/cage_lamp_on"}, "lit=false,powered=true": {"model": "slaviki_story:block/cage_lamp_off"}, "lit=false,powered=false": {"model": "slaviki_story:block/cage_lamp_off"}}}

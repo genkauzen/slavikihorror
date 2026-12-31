@@ -1,0 +1,24 @@
+# P0: три камеры, он берётся за третью (она ближе всех к игроку), вплотную к ней вторая; вид сбоку
+include cabin
+quiet
+intruder off
+actor friendoff
+effect clear @s
+effect give @s minecraft:night_vision 180 0 true
+time set 304000
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gamemode survival @s
+gear camera -8 -9 215
+gear camera 8 -6 160
+gear camera 6 -6 160
+wait 60
+cam 10.4 2.0 -8.6 look 5.6 1.7 -7.1 fov 60
+real camera
+until near 30 900
+record p0_cam3_side 30
+until gone 420
+wait 40
+stop
+cam off
+intruder off

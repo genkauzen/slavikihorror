@@ -1,0 +1,27 @@
+# Поедание камеры №3 со стороны, без дороги. Вплотную стоит камера №1: её головка должна остаться на месте
+include cabin
+quiet
+intruder off
+actor friendoff
+effect clear @s
+effect give @s minecraft:night_vision 180 0 true
+time set 304000
+execute as @s run tp @s ~0.5 ~ ~9.5 180 10
+gear new 0 0 9 180
+gamemode survival @s
+gear camera 8 -6 160
+gear camera -8 -9 215
+gear camera 6 -6 160
+wait 60
+wait 20
+wait 40
+cam 10.4 2.0 -8.6 look 5.6 1.7 -7.1 fov 60
+bright .9
+real camera
+until say camera_-9 900
+record feast_side 20
+wait 300
+stop
+cam off
+wait 10
+intruder off

@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:camp",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:spots",
+		"salt": 1922003,
+		"spacing": 34,
+		"separation": 14,
+		"grid": true,
+		"min": 130,
+		"max": 320,
+		"preferred": "#slaviki_story:near_towers"
+	}
+}

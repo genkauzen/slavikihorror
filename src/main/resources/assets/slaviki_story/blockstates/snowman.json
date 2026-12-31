@@ -1,0 +1,124 @@
+{
+	"variants": {
+		"dress=0,turn=0": {
+			"model": "slaviki_story:block/snowman_0"
+		},
+		"dress=0,turn=1": {
+			"model": "slaviki_story:block/snowman_0_turned"
+		},
+		"dress=0,turn=2": {
+			"model": "slaviki_story:block/snowman_0",
+			"y": 90
+		},
+		"dress=0,turn=3": {
+			"model": "slaviki_story:block/snowman_0_turned",
+			"y": 90
+		},
+		"dress=0,turn=4": {
+			"model": "slaviki_story:block/snowman_0",
+			"y": 180
+		},
+		"dress=0,turn=5": {
+			"model": "slaviki_story:block/snowman_0_turned",
+			"y": 180
+		},
+		"dress=0,turn=6": {
+			"model": "slaviki_story:block/snowman_0",
+			"y": 270
+		},
+		"dress=0,turn=7": {
+			"model": "slaviki_story:block/snowman_0_turned",
+			"y": 270
+		},
+		"dress=1,turn=0": {
+			"model": "slaviki_story:block/snowman_1"
+		},
+		"dress=1,turn=1": {
+			"model": "slaviki_story:block/snowman_1_turned"
+		},
+		"dress=1,turn=2": {
+			"model": "slaviki_story:block/snowman_1",
+			"y": 90
+		},
+		"dress=1,turn=3": {
+			"model": "slaviki_story:block/snowman_1_turned",
+			"y": 90
+		},
+		"dress=1,turn=4": {
+			"model": "slaviki_story:block/snowman_1",
+			"y": 180
+		},
+		"dress=1,turn=5": {
+			"model": "slaviki_story:block/snowman_1_turned",
+			"y": 180
+		},
+		"dress=1,turn=6": {
+			"model": "slaviki_story:block/snowman_1",
+			"y": 270
+		},
+		"dress=1,turn=7": {
+			"model": "slaviki_story:block/snowman_1_turned",
+			"y": 270
+		},
+		"dress=2,turn=0": {
+			"model": "slaviki_story:block/snowman_2"
+		},
+		"dress=2,turn=1": {
+			"model": "slaviki_story:block/snowman_2_turned"
+		},
+		"dress=2,turn=2": {
+			"model": "slaviki_story:block/snowman_2",
+			"y": 90
+		},
+		"dress=2,turn=3": {
+			"model": "slaviki_story:block/snowman_2_turned",
+			"y": 90
+		},
+		"dress=2,turn=4": {
+			"model": "slaviki_story:block/snowman_2",
+			"y": 180
+		},
+		"dress=2,turn=5": {
+			"model": "slaviki_story:block/snowman_2_turned",
+			"y": 180
+		},
+		"dress=2,turn=6": {
+			"model": "slaviki_story:block/snowman_2",
+			"y": 270
+		},
+		"dress=2,turn=7": {
+			"model": "slaviki_story:block/snowman_2_turned",
+			"y": 270
+		},
+		"dress=3,turn=0": {
+			"model": "slaviki_story:block/snowman"
+		},
+		"dress=3,turn=1": {
+			"model": "slaviki_story:block/snowman_turned"
+		},
+		"dress=3,turn=2": {
+			"model": "slaviki_story:block/snowman",
+			"y": 90
+		},
+		"dress=3,turn=3": {
+			"model": "slaviki_story:block/snowman_turned",
+			"y": 90
+		},
+		"dress=3,turn=4": {
+			"model": "slaviki_story:block/snowman",
+			"y": 180
+		},
+		"dress=3,turn=5": {
+			"model": "slaviki_story:block/snowman_turned",
+			"y": 180
+		},
+		"dress=3,turn=6": {
+			"model": "slaviki_story:block/snowman",
+			"y": 270
+		},
+		"dress=3,turn=7": {
+			"model": "slaviki_story:block/snowman_turned",
+			"y": 270
+		}
+	}
+}

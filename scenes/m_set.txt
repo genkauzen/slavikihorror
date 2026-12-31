@@ -1,0 +1,13 @@
+# Комната вышки: Климов сидит на стуле у двери
+include set_tower
+actor friendoff
+story power
+kill @e[type=armor_stand,distance=..120]
+kill @e[type=item_display,tag=seat,distance=..120]
+summon minecraft:item_display ~ ~25.5 ~1 {Tags:["seat"]}
+actor fifth 0 25 1 180
+actor fifthhand minecraft:flower_pot
+actor fifthwear chest minecraft:leather_chestplate
+wait 10
+ride Fifth mount @e[type=minecraft:item_display,tag=seat,limit=1,sort=nearest]
+actor fifthlook 180 24

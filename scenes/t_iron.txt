@@ -1,0 +1,17 @@
+# Железная дверь: каменный дом без окон, хозяин заперся, он отгибает дверь (в доске или стекле выбрал бы их)
+include set_house
+fill ~-4 ~ ~6 ~4 ~3 ~13 minecraft:deepslate_bricks replace minecraft:spruce_planks
+fill ~-4 ~ ~6 ~4 ~3 ~13 minecraft:deepslate_bricks replace minecraft:glass
+fill ~0 ~ ~6 ~0 ~1 ~6 minecraft:air
+setblock ~0 ~ ~6 minecraft:iron_door[half=lower,facing=south]
+setblock ~0 ~1 ~6 minecraft:iron_door[half=upper,facing=south]
+time set 15000
+real hunt
+until near 14 900
+cam -3.4 2.2 0.4 look 0.4 1.2 6 fov 58
+bright 1
+record t_iron 30
+wait 420
+stop
+actor friendoff
+intruder off

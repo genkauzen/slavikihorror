@@ -1,0 +1,18 @@
+# Сцена: страж смотрит на игрока, затем эффект /horror
+time set midnight
+weather clear
+kill @e[type=!player]
+tp @s 0 -60 0 0 5
+summon warden 0 -60 4 {Rotation:[180f,0f],NoAI:1b,PersistenceRequired:1b}
+view first
+hud off
+wait 60
+shot warden_front
+view front
+wait 20
+shot player_front
+view first
+horror
+wait 40
+shot horror_darkness
+hud on

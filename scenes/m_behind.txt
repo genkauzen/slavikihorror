@@ -1,0 +1,28 @@
+# Трейлер 2: двое у костра, за спиной друга медленно поднимается он
+include set_snow
+time set 13000
+setblock ~1 ~ ~4 minecraft:lantern
+setblock ~-1 ~ ~7 minecraft:lantern
+execute run place feature minecraft:spruce ~-7 ~ ~11
+execute run place feature minecraft:spruce ~6 ~ ~12
+execute run place feature minecraft:spruce ~-3 ~ ~15
+execute run place feature minecraft:spruce ~3 ~ ~17
+actor friend 0.2 0 6.2 180
+actor friendhand minecraft:cooked_beef
+actor friendwear chest minecraft:leather_chestplate
+bright 1
+cam 0.5 1.5 0.6 look 0.2 1.5 6 fov 50
+settle
+actor spawn 0.1 0 8.6 180
+actor do steps 0; bend 1; look 0.5 1.5 0.6 20; wait 90; bend 0.5; wait 30; bend 0; face 0.3 0.1; wait 400
+wait 40
+record m_behind 30
+move 180 0.35 1.7 1.6 look 0.15 1.95 6.6 fov 46
+wait 20
+actor friendswing
+wait 40
+actor friendswing
+wait 120
+stop
+actor off
+actor friendoff

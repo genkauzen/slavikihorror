@@ -1,0 +1,26 @@
+# Вещи в руках у других: семь человек, камера спереди сбоку
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+weather clear
+time set 6000
+hud off
+actor friend -2 0 3 180
+actor second -1 0 3 180
+actor third 0 0 3 180
+actor fourth 1 0 3 180
+actor fifth 2 0 3 180
+actor friendwear mainhand slaviki_radio:radio
+actor secondwear mainhand slaviki_gear:tablet
+actor thirdwear mainhand slaviki_gear:camera
+actor fourthwear mainhand slaviki_gear:headcam
+actor fifthwear mainhand slaviki_gear:marker
+wait 30
+cam -1 1.5 0.2 look 0 0.9 3 fov 60
+wait 10
+shot side_a
+actor friendwear mainhand slaviki_gear:sensor
+actor secondwear mainhand slaviki_gear:tape
+actor thirdwear mainhand slaviki_gear:flashlight
+wait 20
+shot side_b

@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"show_notification": false,
+	"pattern": [
+		"PPP",
+		"C P",
+		"P P"
+	],
+	"key": {
+		"P": {
+			"tag": "minecraft:planks"
+		},
+		"C": {
+			"item": "minecraft:chest"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:desk",
+		"count": 1
+	}
+}

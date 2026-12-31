@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "group": "hatch", "show_notification": false, "pattern": ["PPP", "PNP"], "key": {"P": {"item": "minecraft:spruce_planks"}, "N": {"item": "minecraft:iron_nugget"}}, "result": {"id": "slaviki_home:spruce_hatch", "count": 1}}

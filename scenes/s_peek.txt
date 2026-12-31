@@ -1,0 +1,29 @@
+# Из-за дерева: общий план, потом близко к стволу. Камера сама по себе
+place terralith:valley_clearing
+hud off
+time set 12900
+fill ~-12 ~ ~-10 ~12 ~12 ~14 minecraft:air
+fill ~-12 ~-1 ~-10 ~12 ~-1 ~14 minecraft:podzol
+fill ~-12 ~-3 ~-10 ~12 ~-2 ~14 minecraft:dirt
+fill ~ ~ ~6 ~ ~9 ~6 minecraft:spruce_log
+fill ~-2 ~6 ~4 ~2 ~7 ~8 minecraft:spruce_leaves[persistent=true] keep
+fill ~-1 ~8 ~5 ~1 ~10 ~7 minecraft:spruce_leaves[persistent=true] keep
+fill ~-6 ~ ~10 ~-6 ~10 ~10 minecraft:spruce_log
+fill ~-8 ~6 ~8 ~-4 ~8 ~12 minecraft:spruce_leaves[persistent=true] keep
+fill ~7 ~ ~9 ~7 ~11 ~9 minecraft:spruce_log
+fill ~5 ~7 ~7 ~9 ~9 ~11 minecraft:spruce_leaves[persistent=true] keep
+fill ~4 ~ ~-1 ~4 ~3 ~-1 minecraft:spruce_fence
+setblock ~3 ~3 ~-1 minecraft:spruce_fence
+setblock ~3 ~2 ~-1 minecraft:lantern[hanging=true]
+actor spawn 6 0 13 150
+actor do steps 0; look 0 1.6 -6; go 0 0 7.5 creep; hide on; peek 0.01; turn 0 0 -6; wait 40; peek 0.6; wait 60; peek 0.01; wait 25; face 0.4 -0.2; peek 1; wait 45; peek 0.01; wait 30; hide off; peek 0; face 0 0; look off; go -9 0 13 run
+cam -3 1.5 -6 look 1 2 7 fov 55
+settle
+record s_peek 30
+move 130 -1.2 1.7 -2.5 look 0.2 2.6 6 fov 48
+wait 130
+move 90 2.6 2.4 2.2 look 0.4 3.0 6.4 fov 42
+wait 200
+stop
+actor off
+hud on

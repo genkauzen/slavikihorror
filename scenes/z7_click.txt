@@ -1,0 +1,13 @@
+# Место за столом: второй щелчок. Он у косяка, дверь открылась и закрылась, люди внутри
+include set_tower
+gamemode spectator @s
+story vigil click
+bright 1
+real click
+until near 7 1500
+cam -9 27.2 -2.6 look -4.6 26.2 1.2 fov 54
+record z7_click 30
+wait 105
+stop
+intruder off
+actor friendoff

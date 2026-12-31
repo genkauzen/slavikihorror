@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"show_notification": false,
+	"pattern": [
+		"SLS",
+		" N "
+	],
+	"key": {
+		"S": {
+			"item": "minecraft:stick"
+		},
+		"L": {
+			"item": "minecraft:string"
+		},
+		"N": {
+			"item": "minecraft:iron_nugget"
+		}
+	},
+	"result": {
+		"id": "slavikihorror:bell_line",
+		"count": 2
+	}
+}

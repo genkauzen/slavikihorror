@@ -1,0 +1,28 @@
+# Место за столом: терминал утром, вопрос Гущина, лист за терминалом (после z7_click)
+place terralith:siberian_taiga
+hud off
+intruder off
+gamemode survival @s
+view first
+story power
+time set 23300
+wait 60
+story vigil seated
+time set 24300
+wait 60
+paper terminal
+wait 30
+window z7_terminal
+paper close
+give @s slaviki_radio:radio
+hold slaviki_story:journal
+time set 35300
+story shift count 1 true
+wait 25
+paper use
+wait 25
+paper shift
+wait 25
+window z7_question
+paper close
+paper close

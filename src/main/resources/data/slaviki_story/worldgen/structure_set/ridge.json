@@ -1,0 +1,17 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:ridge",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:nooks",
+		"salt": 1922013,
+		"spacing": 44,
+		"separation": 16,
+		"min": 350,
+		"reach": 6,
+		"preferred": "#slaviki_story:near_towers"
+	}
+}

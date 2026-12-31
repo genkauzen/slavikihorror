@@ -1,0 +1,62 @@
+# Шоукейс 44. Впятером в кабине: свет гаснет, загорается, а их шестеро
+include set_tower
+actor friendoff
+time set 14500
+actor friend 0.2 25 -1.6 20
+actor second 1.9 25 -0.4 90
+actor third -0.6 25 0.9 -70
+actor fourth 1.5 25 1.6 140
+actor fifth -1.3 25 -0.8 -60
+actor friendwear chest minecraft:leather_chestplate
+actor secondwear head minecraft:leather_helmet
+actor thirdwear chest minecraft:iron_chestplate
+actor fourthwear legs minecraft:leather_leggings
+actor fifthwear head minecraft:chainmail_helmet
+actor secondhand slaviki_gear:tablet
+actor fourthhand minecraft:bread
+cam -2.6 27.3 3.2 look 1.2 25.6 -1.4 fov 82
+bright 0.8
+settle
+wait 40
+record sc44 30
+actor friendswing
+wait 10
+actor thirdswing
+wait 8
+actor fourthlook 100 0
+actor friendlook -40 0
+wait 12
+actor fifthswing
+actor secondlook 60 0
+wait 14
+actor secondswing
+actor thirdlook -120 0
+wait 12
+actor friendswing
+actor fourthswing
+actor fifthlook -90 0
+wait 14
+actor thirdswing
+wait 14
+gear blow
+wait 26
+actor spawn 2.7 25 -1.9 60
+actor do mimic on; steps 1; look 0.2 26.6 0 40
+wait 40
+story power
+wait 40
+actor friendlook 60 0
+wait 12
+actor secondlook 150 0
+wait 40
+actor do look -2.6 27.3 3.2 5; wait 400
+move 60 -1.7 27.1 2.4 look 2.5 26.5 -1.8 fov 60
+wait 80
+stop
+actor off
+actor friendoff
+actor secondoff
+actor thirdoff
+actor fourthoff
+actor fifthoff
+story power

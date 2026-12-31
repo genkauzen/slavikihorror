@@ -1,0 +1,37 @@
+# Копия мира друзей: ближняя тропа, его вышка и дом
+site perch
+hud off
+quiet
+intruder off
+winter 1
+weather clear
+time set 7000
+wait 60
+cam @1.5,2,-22 look @0,9,0 fov 75
+settle
+wait 40
+shot fr_perch
+site gate
+time set 7000
+cam @8,4,-9 look @-3,1.5,0 fov 70
+settle
+wait 40
+shot fr_gate
+site pier
+time set 7000
+cam @8,6,8 look @0,0,-4 fov 75
+settle
+wait 40
+shot fr_pier
+site halt
+time set 7000
+cam @6,3.4,8 look @0,0.6,-2 fov 70
+settle
+wait 40
+shot fr_halt
+site his
+time set 12600
+cam @-20,30,22 look @0,22,0 fov 65
+settle
+wait 40
+shot fr_his

@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"show_notification": false,
+	"pattern": [
+		"L",
+		"G",
+		"C"
+	],
+	"key": {
+		"L": {
+			"item": "minecraft:lever"
+		},
+		"G": {
+			"item": "minecraft:gold_nugget"
+		},
+		"C": {
+			"item": "minecraft:copper_ingot"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:light_switch",
+		"count": 1
+	}
+}

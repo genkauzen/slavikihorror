@@ -1,0 +1,6 @@
+{
+	"parent": "slaviki_radio:item/radio_base",
+	"textures": {
+		"lamp": "slaviki_radio:item/radio_lamp_live"
+	}
+}

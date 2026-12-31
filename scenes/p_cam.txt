@@ -1,0 +1,32 @@
+# Видно ли на планшете, как он подходит: четыре расстояния до камеры 3
+include cabin
+intruder off
+actor friendoff
+time set 14500
+weather clear
+gear new 0 0 9 180
+gear camera 6 -4 160
+actor spawn 1 0 -20 -20
+actor do steps 0; turn 6 0 -4
+reload
+wait 100
+view first
+hud on
+wait 40
+gear tablet
+wait 20
+gear watch 0
+wait 60
+snap c1
+say кадр
+actor do go 2.4 0 -14 run; turn 6 0 -4
+wait 70
+snap c2
+actor do go 3.8 0 -9 run; turn 6 0 -4
+wait 60
+snap c3
+actor do go 4.9 0 -6.6 run; turn 6 0 -4
+wait 50
+snap c4
+close
+actor off

@@ -1,0 +1,64 @@
+{
+	"variants": {
+		"facing=north,half=lower,rope=false": {
+			"model": "slaviki_story:block/zip_post_lower"
+		},
+		"facing=north,half=lower,rope=true": {
+			"model": "slaviki_story:block/zip_post_lower"
+		},
+		"facing=north,half=upper,rope=false": {
+			"model": "slaviki_story:block/zip_post_upper"
+		},
+		"facing=north,half=upper,rope=true": {
+			"model": "slaviki_story:block/zip_post_ready"
+		},
+		"facing=east,half=lower,rope=false": {
+			"model": "slaviki_story:block/zip_post_lower",
+			"y": 90
+		},
+		"facing=east,half=lower,rope=true": {
+			"model": "slaviki_story:block/zip_post_lower",
+			"y": 90
+		},
+		"facing=east,half=upper,rope=false": {
+			"model": "slaviki_story:block/zip_post_upper",
+			"y": 90
+		},
+		"facing=east,half=upper,rope=true": {
+			"model": "slaviki_story:block/zip_post_ready",
+			"y": 90
+		},
+		"facing=south,half=lower,rope=false": {
+			"model": "slaviki_story:block/zip_post_lower",
+			"y": 180
+		},
+		"facing=south,half=lower,rope=true": {
+			"model": "slaviki_story:block/zip_post_lower",
+			"y": 180
+		},
+		"facing=south,half=upper,rope=false": {
+			"model": "slaviki_story:block/zip_post_upper",
+			"y": 180
+		},
+		"facing=south,half=upper,rope=true": {
+			"model": "slaviki_story:block/zip_post_ready",
+			"y": 180
+		},
+		"facing=west,half=lower,rope=false": {
+			"model": "slaviki_story:block/zip_post_lower",
+			"y": 270
+		},
+		"facing=west,half=lower,rope=true": {
+			"model": "slaviki_story:block/zip_post_lower",
+			"y": 270
+		},
+		"facing=west,half=upper,rope=false": {
+			"model": "slaviki_story:block/zip_post_upper",
+			"y": 270
+		},
+		"facing=west,half=upper,rope=true": {
+			"model": "slaviki_story:block/zip_post_ready",
+			"y": 270
+		}
+	}
+}

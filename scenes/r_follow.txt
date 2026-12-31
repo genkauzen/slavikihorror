@@ -1,0 +1,14 @@
+# Настоящий ум: идёт следом
+include set_woods
+actor friendgo 60 0 6 0.12 walk
+real follow
+until near 24 900
+follow 5 0.5 62
+bright 1
+record r_follow 30
+until say уходит 900
+wait 60
+stop
+actor friendwatch off
+actor friendoff
+intruder off

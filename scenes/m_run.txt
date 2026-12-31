@@ -1,0 +1,63 @@
+# Трейлер 2: погоня по лесу навстречу камере
+place terralith:valley_clearing 3
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+hud off
+weather clear
+time set 12750
+fill ~-15 ~ ~-30 ~15 ~15 ~-6 minecraft:air
+fill ~-15 ~ ~-5 ~15 ~15 ~22 minecraft:air
+fill ~-15 ~16 ~-30 ~15 ~31 ~-6 minecraft:air
+fill ~-15 ~16 ~-5 ~15 ~31 ~22 minecraft:air
+fill ~-15 ~-3 ~-30 ~15 ~-2 ~22 minecraft:dirt
+fill ~-15 ~-1 ~-30 ~15 ~-1 ~22 minecraft:podzol
+execute run place feature minecraft:spruce ~-7 ~ ~-20
+execute run place feature minecraft:spruce ~7 ~ ~-21
+execute run place feature minecraft:spruce ~-9 ~ ~-17
+execute run place feature minecraft:spruce ~9 ~ ~-15
+execute run place feature minecraft:spruce ~-7 ~ ~-13
+execute run place feature minecraft:spruce ~7 ~ ~-11
+execute run place feature minecraft:spruce ~-7 ~ ~-8
+execute run place feature minecraft:spruce ~7 ~ ~-6
+execute run place feature minecraft:spruce ~-7 ~ ~-4
+execute run place feature minecraft:spruce ~7 ~ ~-1
+execute run place feature minecraft:spruce ~-8 ~ ~1
+execute run place feature minecraft:spruce ~8 ~ ~4
+execute run place feature minecraft:spruce ~-7 ~ ~6
+execute run place feature minecraft:spruce ~7 ~ ~9
+execute run place feature minecraft:spruce ~-8 ~ ~12
+execute run place feature minecraft:spruce ~9 ~ ~13
+execute run place feature minecraft:spruce ~-12 ~ ~-12
+execute run place feature minecraft:spruce ~13 ~ ~-10
+execute run place feature minecraft:spruce ~-13 ~ ~-2
+execute run place feature minecraft:spruce ~12 ~ ~0
+execute run place feature minecraft:spruce ~-12 ~ ~8
+execute run place feature minecraft:spruce ~-7 ~ ~16
+execute run place feature minecraft:spruce ~7 ~ ~18
+execute run place feature minecraft:spruce ~-10 ~ ~-24
+execute run place feature minecraft:spruce ~7 ~ ~-27
+execute run place feature minecraft:spruce ~10 ~ ~-25
+execute run place feature minecraft:spruce ~-13 ~ ~18
+execute run place feature minecraft:spruce ~13 ~ ~20
+kill @e[type=item,distance=..60]
+wait 30
+actor friend 0.4 0 -14 0
+actor friendhand minecraft:lantern
+actor friendwear chest minecraft:leather_chestplate
+bright 1
+actor spawn -0.6 0 -27 0
+actor do steps 2
+cam 0.9 1.5 -8.5 look 0.1 1.6 -20 fov 60
+settle
+wait 20
+record m_run 30
+shake 0.6
+actor friendgo 0.6 0 16 0.25 walk
+actor do go -0.4 0 16 run; wait 200
+move 110 0.9 1.4 19 look 0.1 1.6 7.5 fov 60 linear
+wait 112
+shake 0
+stop
+actor off
+actor friendoff

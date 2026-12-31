@@ -1,0 +1,37 @@
+# Все вещи в руке: из глаз и со стороны. Проверка посадки после tools/items/art.py
+reload
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+weather clear
+time set 1000
+gamemode survival @s
+tp @s ~ ~ ~ 0 8
+effect give @s minecraft:resistance 600 5 true
+cam off
+view first
+hud on
+hold slaviki_radio:radio
+wait 45
+window hold_radio
+hold slaviki_gear:tablet
+wait 45
+window hold_tablet
+hold slaviki_gear:camera
+wait 45
+window hold_camera
+hold slaviki_gear:headcam
+wait 45
+window hold_headcam
+hold slaviki_gear:marker
+wait 45
+window hold_marker
+hold slaviki_gear:sensor
+wait 45
+window hold_sensor
+hold slaviki_gear:tape
+wait 45
+window hold_tape
+hold slaviki_gear:flashlight
+wait 45
+window hold_flashlight

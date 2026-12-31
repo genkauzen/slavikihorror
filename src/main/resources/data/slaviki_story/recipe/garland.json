@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"show_notification": false,
+	"pattern": [
+		"SSS",
+		"GCG"
+	],
+	"key": {
+		"S": {
+			"item": "minecraft:string"
+		},
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"C": {
+			"item": "minecraft:copper_ingot"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:garland",
+		"count": 6
+	}
+}

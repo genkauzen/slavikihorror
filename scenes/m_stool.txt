@@ -1,0 +1,29 @@
+# Трейлер 2: Климов на табурете. Вечер, потом ночь: та же точка, а он смотрит на вас
+include m_set
+time set 11400
+bright 0.9
+cam 3.1 27.2 -2.5 look -1.2 25.7 1.6 fov 70
+settle
+wait 40
+record m_stool 30
+move 200 1.9 26.7 -1.9 look -0.3 25.9 1.2 fov 60
+wait 200
+stop
+time set 17000
+actor fifthlook 180 24
+bright 0.8
+cam 2.2 26.6 -2.3 look -0.2 25.95 1.1 fov 52
+settle
+wait 40
+record m_stool2 30
+move 190 0.75 26.35 -1.0 look 0 26.05 1.05 fov 44
+wait 80
+actor fifthlook 185 14
+wait 3
+actor fifthlook 192 4
+wait 3
+actor fifthlook 200 -4
+wait 110
+stop
+kill @e[type=item_display,tag=seat,distance=..120]
+actor fifthoff

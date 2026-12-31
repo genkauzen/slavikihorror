@@ -1,0 +1,20 @@
+# Трейлер, хвост: крик в лицо
+place terralith:siberian_taiga 1
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 12900
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+execute as @s at @s run tp @s ~ ~ ~ 0 0
+cam off
+view first
+hud off
+hold minecraft:torch
+wait 40
+record tr_scare 30
+catch scare 9
+wait 100
+stop

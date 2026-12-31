@@ -1,0 +1,44 @@
+# Шоукейс 7. С дерева: снег сыплется за спиной, наверху пусто, а перед лицом он
+include set_snow
+include sc_eye
+time set 12700
+bright 1
+fill ~-11 ~ ~-6 ~11 ~14 ~20 minecraft:air
+fill ~-11 ~-1 ~-6 ~11 ~-1 ~20 minecraft:podzol
+execute run place feature minecraft:spruce ~-6 ~ ~-6
+execute run place feature minecraft:spruce ~6 ~ ~-5
+execute run place feature minecraft:spruce ~-7 ~ ~-1
+execute run place feature minecraft:spruce ~6 ~ ~1
+execute run place feature minecraft:spruce ~-6 ~ ~5
+execute run place feature minecraft:spruce ~7 ~ ~7
+execute run place feature minecraft:spruce ~-8 ~ ~10
+execute run place feature minecraft:spruce ~5 ~ ~12
+execute run place feature minecraft:spruce ~-4 ~ ~14
+execute run place feature minecraft:spruce ~9 ~ ~-1
+execute run place feature minecraft:spruce ~-10 ~ ~3
+execute run place feature minecraft:spruce ~2 ~ ~17
+execute run place feature minecraft:spruce ~-9 ~ ~-8
+execute run place feature minecraft:spruce ~10 ~ ~4
+fill ~-1 ~ ~-7 ~1 ~5 ~4 minecraft:air
+fill ~-11 ~ ~-6 ~11 ~ ~20 minecraft:snow keep
+fill ~-3 ~6 ~-3 ~3 ~7 ~4 minecraft:spruce_leaves[persistent=true] keep
+fill ~-2 ~8 ~-2 ~2 ~8 ~3 minecraft:spruce_leaves[persistent=true] keep
+execute as @s run tp @s ~ ~ ~-6 0 2
+hold minecraft:torch
+wait 60
+gaze 0 3 6
+record sc07 30
+key forward on
+wait 24
+key forward off
+wait 8
+catch hang 0 7 1
+wait 5
+gaze 172 -48 13
+wait 40
+gaze 0 6 9
+wait 16
+gaze off
+wait 70
+stop
+intruder off

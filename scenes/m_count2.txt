@@ -1,0 +1,24 @@
+# Трейлер 2, последний кадр переклички: свет загорелся, у стула стоит он
+include m_set
+actor fifthoff
+kill @e[type=item_display,tag=seat,distance=..120]
+time set 17500
+bright 1
+actor friend -2.6 25 0.2 -95
+actor fourth 2.3 25 1.6 95
+actor fourthwear legs minecraft:leather_leggings
+setblock ~1 ~26 ~0 minecraft:light[level=11]
+actor spawn 0.1 25 1.9 180
+actor do steps 0; look 0.7 26.8 -2.3 30; wait 60; face 0.7 0.05; wait 400
+cam 0.9 26.5 -2.6 look 0.05 26.9 1.9 fov 62
+settle
+wait 40
+record m_count2 30
+move 110 0.45 26.75 -0.9 look 0.05 27.2 1.9 fov 52
+wait 120
+stop
+setblock ~1 ~26 ~0 minecraft:air
+actor off
+actor friendoff
+actor fourthoff
+kill @e[type=item_display,tag=seat,distance=..120]

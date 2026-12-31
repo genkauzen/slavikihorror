@@ -1,0 +1,24 @@
+# Глазами игрока: идёт следом, игрок не сводит с него глаз - бросается
+include set_snow
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 301300
+execute as @s run tp @s ~0.5 ~ ~0.5 0 0
+hold minecraft:torch
+wait 40
+real follow
+gaze him 8
+until near 26 900
+record chk_charge 30
+wait 200
+wait 80
+stop
+gaze off
+intruder off

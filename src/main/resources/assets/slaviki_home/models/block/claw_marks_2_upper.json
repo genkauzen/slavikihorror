@@ -1,0 +1,1 @@
+{"textures": {"claw": "slaviki_home:block/claw_marks_2_upper", "particle": "#claw"}, "elements": [{"from": [0, 0, 15.9], "to": [16, 16, 15.9], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#claw"}}}]}

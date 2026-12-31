@@ -1,0 +1,40 @@
+# Трейлер 2: овраг, под корягой тот же Климов
+include set_snow
+time set 12700
+fill ~-4 ~-3 ~1 ~4 ~-1 ~11 minecraft:air
+fill ~-4 ~-3 ~1 ~4 ~-3 ~11 minecraft:podzol
+fill ~-4 ~-2 ~10 ~4 ~-1 ~11 minecraft:rooted_dirt
+fill ~-4 ~-2 ~1 ~-4 ~-2 ~9 minecraft:coarse_dirt
+fill ~4 ~-2 ~1 ~4 ~-2 ~9 minecraft:coarse_dirt
+fill ~-3 ~-2 ~9 ~-2 ~-2 ~9 minecraft:coarse_dirt
+fill ~3 ~-2 ~8 ~3 ~-2 ~9 minecraft:coarse_dirt
+fill ~-4 ~ ~9 ~3 ~ ~9 minecraft:spruce_log[axis=x]
+setblock ~-2 ~-1 ~9 minecraft:mangrove_roots
+setblock ~-1 ~-1 ~9 minecraft:mangrove_roots
+setblock ~2 ~-1 ~9 minecraft:mangrove_roots
+setblock ~3 ~-1 ~9 minecraft:mangrove_roots
+setblock ~2 ~-1 ~8 minecraft:mangrove_roots
+fill ~-4 ~-2 ~1 ~4 ~-2 ~4 minecraft:snow[layers=2] keep
+fill ~-4 ~1 ~9 ~3 ~1 ~9 minecraft:snow[layers=2] keep
+fill ~-2 ~-2 ~9 ~2 ~-2 ~9 minecraft:moss_carpet keep
+setblock ~-2 ~-2 ~8 minecraft:moss_carpet
+setblock ~-3 ~-2 ~6 minecraft:dead_bush
+setblock ~2 ~-2 ~8 minecraft:lantern
+execute run place feature minecraft:spruce ~-7 ~ ~8
+execute run place feature minecraft:spruce ~6 ~ ~12
+execute run place feature minecraft:spruce ~-4 ~ ~14
+execute run place feature minecraft:spruce ~8 ~ ~7
+execute run place feature minecraft:spruce ~1 ~ ~16
+kill @e[type=item,distance=..60]
+actor fifthbody 0.6 -1.9 7.4 65
+kill @e[type=item,distance=..60]
+kill @e[type=experience_orb,distance=..60]
+bright 1
+cam 0.9 1.9 2.2 look 0 -1.2 8.2 fov 58
+settle
+wait 40
+record m_ravine 30
+move 180 0.5 0.7 5.0 look 0.4 -1.9 7.6 fov 50
+wait 180
+stop
+kill @e[type=slaviki_home:corpse,distance=..60]

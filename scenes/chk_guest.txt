@@ -1,0 +1,23 @@
+# Проверка: настоящая сцена guest у окна, глазами изнутри
+include set_house
+winter 0
+time set 18000
+setblock ~2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~-2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~4 ~1 ~9 minecraft:spruce_planks
+setblock ~-4 ~1 ~9 minecraft:spruce_planks
+
+
+actor friend 0 0 10.5 180
+actor friendwatch on
+real guest
+until near 9 900
+cam -3.6 1.7 0.8 look 0 1.4 6 fov 70
+bright 1
+wait 5
+record chk_guest 10
+until say уходит 500
+wait 20
+stop
+actor friendoff
+intruder off

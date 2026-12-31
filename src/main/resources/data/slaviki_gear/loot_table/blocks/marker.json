@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_gear:marker",
+					"functions": [
+						{
+							"function": "minecraft:copy_components",
+							"source": "block_entity",
+							"include": [
+								"slaviki_gear:charge",
+								"minecraft:custom_name"
+							]
+						}
+					]
+				}
+			],
+			"conditions": [
+				{
+					"condition": "minecraft:survives_explosion"
+				}
+			]
+		}
+	]
+}

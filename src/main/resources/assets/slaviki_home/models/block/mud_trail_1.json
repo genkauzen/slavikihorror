@@ -1,0 +1,1 @@
+{"textures": {"mud": "slaviki_home:block/mud_trail_1", "particle": "#mud"}, "elements": [{"from": [0, 0.25, 0], "to": [16, 0.25, 16], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#mud"}}}]}

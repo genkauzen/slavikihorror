@@ -1,0 +1,82 @@
+# P0: чёрный срез. Ступени на глубине 1,2,3,5,8, одна стена, друг внизу; без света, факел в руке, факел на стене, фонарик, лампа
+place terralith:valley_clearing
+hud off
+quiet
+intruder off
+kill @e[type=!player,distance=..60]
+time set 18000
+weather clear
+actor friendoff
+fill ~-6 ~-14 ~-3 ~6 ~4 ~20 minecraft:stone
+fill ~-2 ~0 ~-2 ~2 ~2 ~3 minecraft:air
+fill ~-2 ~-1 ~4 ~2 ~2 ~5 minecraft:air
+fill ~-2 ~-2 ~6 ~2 ~2 ~7 minecraft:air
+fill ~-2 ~-3 ~8 ~2 ~2 ~9 minecraft:air
+fill ~-2 ~-5 ~10 ~2 ~2 ~11 minecraft:air
+fill ~-2 ~-8 ~12 ~2 ~2 ~16 minecraft:air
+execute as @s run tp @s ~0.5 ~ ~2.5 0 45
+gamemode survival @s
+effect clear @s
+actor friend 0 -8 14.5 180
+wait 40
+view first
+cam off
+execute as @s run tp @s ~0.5 ~ ~2.6 0 0
+wait 25
+shot mine_0dark_a
+execute as @s run tp @s ~0.5 ~ ~2.6 0 45
+wait 25
+shot mine_0dark_b
+execute as @s run tp @s ~0.5 ~ ~2.6 0 80
+wait 25
+shot mine_0dark_c
+hold minecraft:torch
+wait 40
+execute as @s run tp @s ~0.5 ~ ~2.6 0 0
+wait 25
+shot mine_1hand_a
+execute as @s run tp @s ~0.5 ~ ~2.6 0 45
+wait 25
+shot mine_1hand_b
+execute as @s run tp @s ~0.5 ~ ~2.6 0 80
+wait 25
+shot mine_1hand_c
+hold minecraft:air
+setblock ~-2 ~-6 ~13 minecraft:wall_torch[facing=east]
+setblock ~-2 ~1 ~-1 minecraft:wall_torch[facing=east]
+wait 60
+execute as @s run tp @s ~0.5 ~ ~2.6 0 0
+wait 25
+shot mine_2wall_a
+execute as @s run tp @s ~0.5 ~ ~2.6 0 45
+wait 25
+shot mine_2wall_b
+execute as @s run tp @s ~0.5 ~ ~2.6 0 80
+wait 25
+shot mine_2wall_c
+setblock ~-2 ~-6 ~13 minecraft:air
+setblock ~-2 ~1 ~-1 minecraft:air
+item replace entity @s weapon.mainhand with slaviki_gear:flashlight[slaviki_gear:on=true]
+wait 60
+execute as @s run tp @s ~0.5 ~ ~2.6 0 0
+wait 25
+shot mine_3beam_a
+execute as @s run tp @s ~0.5 ~ ~2.6 0 45
+wait 25
+shot mine_3beam_b
+execute as @s run tp @s ~0.5 ~ ~2.6 0 80
+wait 25
+shot mine_3beam_c
+hold minecraft:air
+setblock ~0 ~-8 ~14 minecraft:lantern
+wait 60
+execute as @s run tp @s ~0.5 ~ ~2.6 0 0
+wait 25
+shot mine_4lamp_a
+execute as @s run tp @s ~0.5 ~ ~2.6 0 45
+wait 25
+shot mine_4lamp_b
+execute as @s run tp @s ~0.5 ~ ~2.6 0 80
+wait 25
+shot mine_4lamp_c
+actor friendoff

@@ -1,0 +1,55 @@
+# Что в картинке сколько стоит: выключаем проходы по одному. Запуск: tools/perf.sh perf_parts
+place terralith:siberian_taiga 2
+intruder off
+cam off
+view first
+free on
+gamemode spectator @s
+time set 18000
+tp @s ~ ~8 ~ 0 10
+look full
+wait 240
+skip 0
+wait 30
+say PERF всё
+wait 90
+skip 1
+wait 30
+say PERF без тумана
+wait 90
+skip 2
+wait 30
+say PERF без теней
+wait 90
+skip 4
+wait 30
+say PERF без растяжки
+wait 90
+skip 8
+wait 30
+say PERF без хлопьев
+wait 90
+skip 16
+wait 30
+say PERF без цвета
+wait 90
+skip 31
+wait 30
+say PERF только копия глубины
+wait 90
+skip 63
+wait 30
+say PERF ничего
+wait 90
+skip 0
+wait 30
+say PERF всё ещё раз
+wait 90
+look vanilla
+wait 40
+say PERF ваниль
+wait 90
+look full
+skip 0
+say PERF конец
+free off

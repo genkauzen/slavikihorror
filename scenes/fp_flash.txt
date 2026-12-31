@@ -1,0 +1,27 @@
+# Глазами игрока: гроза, кромешная тьма, он виден только во вспышке
+include cabin
+quiet
+intruder off
+actor friendoff
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+cam off
+view first
+hud on
+time set 305500
+weather thunder
+execute as @s run tp @s ~0.5 ~ ~-1.5 180 0
+clear @s
+gaze 180 -2 6
+wait 140
+real flash
+record fp_flash 30
+wait 24
+gaze him 14
+until say уходит 500
+wait 130
+stop
+gaze off
+intruder off
+weather clear

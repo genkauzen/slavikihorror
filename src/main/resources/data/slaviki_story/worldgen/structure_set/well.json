@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:well",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:spots",
+		"salt": 1922006,
+		"spacing": 38,
+		"separation": 16,
+		"grid": true,
+		"min": 200,
+		"max": 500,
+		"preferred": "#slaviki_story:glades"
+	}
+}

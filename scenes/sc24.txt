@@ -1,0 +1,33 @@
+# Шоукейс 24. Окно: стук, ладони и лицо в стекле, ставня закрылась, и он стучит в ставню
+include cabin
+include sc_eye
+time set 13600
+setblock ~2 ~1 ~6 minecraft:glass_pane[east=true,west=true]
+setblock ~2 ~1 ~5 slaviki_home:spruce_shutter[facing=north,open=true,leaf=both]
+execute as @s run tp @s ~1.6 ~ ~9.4 100 6
+bright 1
+actor spawn 2.0 0 3.7 0
+actor do steps 0; bend 0.86; turn 2 0 7; look 2 1.5 9 20
+wait 50
+record sc24 30
+wait 14
+playsound slavikihorror:intruder.knock.glass hostile @s ~2 ~1 ~6 1 1
+wait 16
+gaze 183 4 9
+wait 14
+actor do hand 1.6; wait 14; tap; wait 5; tap; wait 5; tap; wait 26; press 0.95; look 1.6 1.6 9.4 10; face 0.35 0.2; wait 400
+wait 15
+playsound slavikihorror:intruder.knock.glass hostile @s ~2 ~1 ~6 1 1
+wait 24
+key forward on
+wait 5
+key forward off
+wait 66
+setblock ~2 ~1 ~5 slaviki_home:spruce_shutter[facing=north,open=false,leaf=both]
+playsound minecraft:block.wooden_trapdoor.close block @s ~2 ~1 ~5 1 0.85
+wait 52
+playsound slavikihorror:intruder.knock.wood hostile @s ~2 ~1 ~5 1 0.9
+wait 60
+stop
+gaze off
+actor off

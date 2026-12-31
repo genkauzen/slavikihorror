@@ -1,0 +1,57 @@
+# Проверка: места дня
+winter 1
+include set_snow
+time set 9500
+actor friend 3 0 -2 0
+wait 20
+errand snowmen
+wait 10
+cam 2.2 2.6 -7.5 look 0 .8 1 fov 65
+settle
+wait 40
+shot chk_p_snowmen
+actor friendoff
+include set_snow
+time set 9500
+actor friend 3 0 -2 0
+wait 20
+errand supper
+wait 10
+cam 2.6 2.2 -3.6 look 0 .6 0.5 fov 60
+settle
+wait 40
+shot chk_p_supper
+actor friendoff
+include set_snow
+time set 9500
+actor friend 3 0 -2 0
+wait 20
+errand grave
+wait 10
+cam 2.2 1.8 -3 look 0 .2 0 fov 60
+settle
+wait 40
+shot chk_p_grave
+actor friendoff
+include set_snow
+time set 9500
+actor friend 3 0 -2 0
+wait 20
+errand book
+wait 10
+cam 2 1.8 -2.6 look 0 .8 0 fov 60
+settle
+wait 40
+shot chk_p_book
+actor friendoff
+include set_snow
+time set 9500
+actor friend 3 0 -2 0
+wait 20
+errand music
+wait 10
+cam 2.4 1.8 -3.4 look 0 .5 0 fov 60
+settle
+wait 40
+shot chk_p_music
+actor friendoff

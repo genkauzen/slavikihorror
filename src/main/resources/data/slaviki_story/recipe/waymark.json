@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"show_notification": false,
+	"pattern": [
+		"G",
+		"F",
+		"F"
+	],
+	"key": {
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"F": {
+			"tag": "minecraft:wooden_fences"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:waymark",
+		"count": 4
+	}
+}

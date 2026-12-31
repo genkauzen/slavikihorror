@@ -1,0 +1,22 @@
+include set_tower
+track 8 10 8 70
+real stairs
+until say уходит 1000
+intruder off
+wait 10
+real stairs
+until say уходит 1000
+intruder off
+wait 10
+real stairs
+until say уходит 1000
+intruder off
+wait 10
+real stairs
+until say уходит 1000
+intruder off
+wait 10
+time set 800
+cam 14 34 6 look 34 5 40 fov 80
+settle
+shot v16_place

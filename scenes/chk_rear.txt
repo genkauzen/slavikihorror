@@ -1,0 +1,24 @@
+# Проверка Т25: замах перед броском и испуг от света - позы крупно, затем настоящая охота
+include set_snow
+time set 18000
+bright 1
+actor friend 0 0 1 0
+actor friendwear mainhand minecraft:torch
+actor spawn 0 0 10 180
+actor do steps 0; look 0 1.6 1
+wait 30
+cam 2.6 1.6 0 look 0 1.6 10 fov 42
+settle
+record chk_rear 15
+wait 10
+actor do gesture rear
+wait 30
+actor do gesture none
+wait 25
+actor do gesture flinch
+wait 40
+actor do gesture none
+wait 20
+stop
+actor off
+actor friendoff

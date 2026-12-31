@@ -1,0 +1,29 @@
+# Трейлер 2: замок в грозу и склеп, двенадцать свечей, трое у плиты, он на ступенях
+site castle
+hud off
+intruder off
+weather clear
+time set 12450
+bright 1
+seek @0,14,0 40 60 24 52 @6,14,60
+settle
+wait 80
+shot m_castle0
+record m_castle 30
+wait 120
+stop
+tp @s @~-1,-7,-9
+fill @~-9,-9,-14 @~8,-5,-4 minecraft:candle[candles=3,lit=true] replace minecraft:candle
+time set 18000
+cam @5.5,-5.6,-9 look @-2,-8,-9 fov 74
+settle
+wait 60
+shot m_crypt0
+record m_crypt 30
+move 140 @2.5,-6.4,-9 look @-3,-7.8,-9 fov 66
+wait 20
+actor spawn @-8,-9,-9 -90
+actor do steps 0; look @5,-7,-9
+wait 130
+stop
+actor off

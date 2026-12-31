@@ -1,0 +1,6 @@
+{
+	"values": [
+		"slaviki_gear:tablet",
+		{ "id": "slaviki_radio:radio", "required": false }
+	]
+}

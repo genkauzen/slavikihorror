@@ -1,0 +1,10 @@
+include cabin
+actor spawn -3 0 -4 0
+actor do steps 0; go 0.0 0 4.3 creep; turn 0 0 7; look 0 1.6 7; bend 0.2; wait 14; face 0 0.38; look 1.2 1.7 7; wait 34; face 0 0; look 0 1.6 7; hand 1.7; wait 18; tap; wait 7; tap; wait 11; tap; wait 16; hand 0; wait 14; face 0 -0.35; look -1.2 1.7 7; wait 50; face 0 0; look off; go 11 0 -2 creep
+cam 5.2 1.5 0.2 look 0 2.3 5 fov 52
+settle
+record s_knock 30
+move 160 3.4 2.0 2.2 look -0.1 2.3 5.2 fov 46
+wait 215
+stop
+actor off

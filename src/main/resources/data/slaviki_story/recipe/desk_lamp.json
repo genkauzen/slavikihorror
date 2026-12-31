@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"show_notification": false,
+	"pattern": [
+		"II",
+		"W ",
+		"I "
+	],
+	"key": {
+		"I": {
+			"item": "minecraft:iron_nugget"
+		},
+		"W": {
+			"item": "slaviki_story:cage_lamp"
+		}
+	},
+	"result": {
+		"id": "slaviki_story:desk_lamp",
+		"count": 1
+	}
+}

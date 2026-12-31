@@ -1,0 +1,19 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:towers",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:spots",
+		"salt": 1922001,
+		"spacing": 40,
+		"separation": 18,
+		"grid": true,
+		"min": 150,
+		"max": 300,
+		"preferred": "#slaviki_story:tower_woods",
+		"deep": true
+	}
+}

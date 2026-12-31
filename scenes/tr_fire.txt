@@ -1,0 +1,48 @@
+# Трейлер 2: четверо у костра
+include set_snow
+time set 10200
+setblock ~ ~ ~5 minecraft:campfire
+setblock ~4 ~ ~8 slaviki_story:snowman
+setblock ~-3 ~ ~9 minecraft:spruce_log[axis=x]
+setblock ~-4 ~ ~9 minecraft:spruce_log[axis=x]
+actor friend -2.7 0 5.6 -80
+actor second 2.8 0 5.7 80
+actor third -1.15 0 7.3 -160
+actor fourth 1.3 0 7.2 155
+actor friendwear chest minecraft:leather_chestplate
+actor secondwear head minecraft:leather_helmet
+actor thirdhand minecraft:cooked_beef
+actor fourthhand minecraft:lantern
+cam -1.6 1.9 -0.6 look 0 1 6 fov 50
+settle
+wait 40
+record tr_fire 30
+move 190 0.9 1.7 0.2 look 0 1 6 fov 50
+wait 14
+actor secondhop
+wait 16
+actor friendswing
+wait 10
+actor friendswing
+wait 16
+actor thirdhop
+wait 13
+actor thirdhop
+wait 20
+actor fourthswing
+wait 14
+actor secondhop
+wait 20
+actor friendcrouch on
+wait 6
+actor friendcrouch off
+wait 6
+actor friendcrouch on
+wait 6
+actor friendcrouch off
+wait 40
+stop
+actor friendoff
+actor secondoff
+actor thirdoff
+actor fourthoff

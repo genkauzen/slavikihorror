@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "slavikistudio",
+	"version": "0.1.0",
+	"name": "slaviki studio",
+	"description": "Мини-мод для съёмки сцен: камера, локации, фото и видео. Только для разработки, в сборку не входит",
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"main": ["ru.slaviki.studio.Actor"],
+		"client": ["ru.slaviki.horror.dev.DevWorld", "ru.slaviki.horror.dev.MenuCheck", "ru.slaviki.horror.dev.PackCheck", "ru.slaviki.horror.dev.AtmoCheck", "ru.slaviki.horror.dev.IntruderCheck", "ru.slaviki.horror.dev.LanCheck", "ru.slaviki.horror.dev.ModelViewer", "ru.slaviki.studio.Scenes", "ru.slaviki.studio.Hitch"]
+	},
+	"mixins": ["slavikistudio.mixins.json"],
+	"depends": {
+		"slavikihorror": "*",
+		"fabric-api": "*"
+	}
+}

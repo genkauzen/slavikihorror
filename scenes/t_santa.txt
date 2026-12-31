@@ -1,0 +1,27 @@
+# Упряжка на луне: целая и сломанная. Свободная камера с поляны на восток
+place terralith:valley_clearing 2
+hud off
+intruder off
+weather clear
+time set 14500
+cam 0 34 0 look 20 45.3 0 fov 60
+settle
+wait 40
+actor sleigh good
+wait 120
+shot t_santa0
+wait 100
+shot t_santa1
+cam 0 34 0 look 20 45.3 0 fov 22
+wait 14
+shot t_santa2
+wait 300
+record t_santa_broken 30
+actor sleigh broken
+cam 0 34 0 look 20 45.3 0 fov 34
+wait 236
+shot t_santa3
+wait 30
+shot t_santa4
+wait 220
+stop

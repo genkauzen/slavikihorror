@@ -1,0 +1,19 @@
+include cabin
+time set 13400
+setblock ~4 ~ ~-3 minecraft:spruce_fence
+setblock ~4 ~1 ~-3 minecraft:lantern
+actor friend -9 0 -4 270
+actor friendhand minecraft:torch
+actor spawn 7.5 6 1.5 150
+actor do steps 0; perch on; bend 1; look 4 1 -2; wait 78; perch off; wait 9; slam; look 6.4 1.6 0.2 60; turn 6.4 0 0.2; wait 9; bend 0.42; face 1 0.15; hold on; wait 55; hold off; face 0 0; wait 400
+cam -3 1.4 -6.5 look -5 1.4 -3 fov 50
+settle
+record s_grab 30
+actor friendgo 6.4 0 0.2 0.19
+move 80 2.2 2.0 -4.2 look 6.6 3.2 0.8 fov 48
+wait 84
+move 50 3.6 1.5 -2.6 look 6.9 1.6 0.9 fov 42
+wait 62
+stop
+actor off
+actor friendoff
