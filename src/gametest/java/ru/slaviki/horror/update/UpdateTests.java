@@ -166,6 +166,27 @@ public class UpdateTests implements FabricGameTest {
 		test.succeed();
 	}
 
+	/** CurseForge назвал текстурпак по-своему: ту же версию не предлагает, а с новой второй раз его не качает */
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void renamedPackIsNotNews(GameTestHelper test) throws Exception {
+		try (Bench bench = new Bench()) {
+			bench.put("resourcepacks/Fresh_1.20.zip", text("pack"));
+			for (String version : List.of("1.5.0", "1.6.0")) {
+				bench.entry("resourcepacks/Fresh_1.20+.zip", text("pack"), "", false, "always");
+				bench.entry("mods/slavikihorror-1.6.0.jar", jar("slavikihorror", "1.6.0"), "slavikihorror", true, "always");
+				bench.web.put("/pack.json", bench.list(version).getBytes(StandardCharsets.UTF_8));
+				Updates updates = bench.updates("1.5.0", null);
+				updates.check();
+				if (version.equals("1.5.0")) {
+					test.assertTrue(updates.state() == Updates.State.LATEST, "предлагает ту же версию: " + updates.state() + updates.trouble());
+				} else {
+					test.assertTrue(updates.state() == Updates.State.FOUND && updates.plan().get().stream().map(Manifest.Entry::path).toList().equals(List.of("mods/slavikihorror-1.6.0.jar")), "качает текстурпак второй раз: " + updates.state() + updates.trouble());
+				}
+			}
+		}
+		test.succeed();
+	}
+
 	/** Так же, как игра: тот же класс отдельной программой */
 	private static Process helper(Path game, long pid) throws Exception {
 		Path work = game.resolve(".slaviki-update"), folder = Files.createDirectories(work.resolve("helper/ru/slaviki/horror/update"));

@@ -70,6 +70,9 @@ public record Plan(List<Manifest.Entry> get, List<String> drop, List<String> kep
 			if (Files.isRegularFile(file) && same(file, one)) {
 				continue;
 			}
+			if (!one.path().endsWith(".jar") && renamed(file, one)) {
+				continue;
+			}
 			if (!one.ours() && !one.mod().isEmpty() && theirs.containsKey(one.mod())) {
 				kept.add(theirs.get(one.mod()));
 				continue;
@@ -101,6 +104,21 @@ public record Plan(List<Manifest.Entry> get, List<String> drop, List<String> kep
 		}
 		drop.sort(null);
 		return new Plan(List.copyOf(get), List.copyOf(drop), List.copyOf(kept), List.copyOf(hand));
+	}
+
+	/** Тот же текстурпак под другим именем: CurseForge зовёт файлы по-своему */
+	private static boolean renamed(Path file, Manifest.Entry one) throws IOException {
+		if (!one.path().startsWith("resourcepacks/") && !one.path().startsWith("shaderpacks/") || !Files.isDirectory(file.getParent())) {
+			return false;
+		}
+		try (var all = Files.list(file.getParent())) {
+			for (Path other : all.toList()) {
+				if (Files.isRegularFile(other) && same(other, one)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	static boolean same(Path file, Manifest.Entry one) throws IOException {

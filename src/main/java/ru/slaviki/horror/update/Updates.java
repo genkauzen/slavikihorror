@@ -91,9 +91,9 @@ public final class Updates {
 			raw = text(latest);
 			next = Manifest.parse(raw, latest);
 			int newer = Manifest.compare(next.version(), version);
-			if (newer < 0) {
+			if (newer <= 0) {
 				plan = null;
-				state = State.LATEST;      // сборка разработчика новее релиза
+				state = State.LATEST;      // та же версия, даже если файлы чуть отличаются, или сборка разработчика новее релиза
 				return;
 			}
 			if (!next.minecraft().equals(minecraft)) {
