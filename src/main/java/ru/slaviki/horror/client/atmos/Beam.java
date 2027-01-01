@@ -42,6 +42,8 @@ public final class Beam {
 	private static final double FAR = 90;
 	/** Дальность фонарика в beams.glsl */
 	private static final double FLASH = 32;
+	/** Прожектор во столько раз ярче фонарика */
+	private static final float LAMP = 2.2f;
 	private static final ResourceLocation SPOT = ResourceLocation.fromNamespaceAndPath("slaviki_story", "textures/environment/far_light.png");
 	/** Куда уже довёлся луч: он чуть отстаёт от головы */
 	private static final Map<UUID, Vec3> AIM = new HashMap<>();
@@ -127,7 +129,7 @@ public final class Beam {
 			double dist = at.distanceToSqr(eye);
 			if (dist <= FAR * FAR) {
 				Vec3 to = Vec3.directionFromRotation(SearchlightBlock.pitch(state), SearchlightBlock.yaw(state));
-				NOW.add(new One(at, to, dist, 1f, (float) (SearchlightBlock.RANGE / FLASH)));
+				NOW.add(new One(at, to, dist, LAMP, (float) (SearchlightBlock.RANGE / FLASH)));
 			}
 		}
 		AIM.clear();

@@ -396,7 +396,7 @@ final class Lookouts {
 		p.set(-IN, deck + 3, IN, Things.WEATHER_STATION.defaultBlockState().setValue(WeatherStationBlock.FACING, EAST));     // над часами
 		// прожектор на юго-западном столбе за перилами: мостик свободен, столб спилен под крышу. Смотрит от вышки и вниз
 		p.air(-RAIL, deck + 3, RAIL, -RAIL, deck + 3, RAIL);
-		p.set(-RAIL, deck + 2, RAIL, Things.SEARCHLIGHT.defaultBlockState().setValue(SearchlightBlock.FACING, 1).setValue(SearchlightBlock.PITCH, 2));
+		p.set(-RAIL, deck + 2, RAIL, Things.SEARCHLIGHT.defaultBlockState().setValue(SearchlightBlock.FACING, 1).setValue(SearchlightBlock.PITCH, 3));
 		p.set(-WALL - 1, deck + 3, 2, Parts.bell(BellAttachType.SINGLE_WALL, EAST));
 		// мостик освещён только с востока: за дверью темно, и кто там стоит, видно лишь в луче
 		p.set(EDGE, deck + 3, -EDGE, lamp());

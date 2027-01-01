@@ -20,15 +20,16 @@ public final class Running {
 	public static BiConsumer<Level, BlockPos> changed = (level, pos) -> {
 	};
 
-	private final Map<Level, Set<BlockPos>> levels = new ConcurrentHashMap<>();
+	private final Map<Level, Map<BlockPos, Object>> levels = new ConcurrentHashMap<>();
 
-	void set(Level level, BlockPos pos, boolean on) {
+	/** owner - сам прибор: на место старого новый встаёт раньше, чем старый убран, и чужую запись он не сотрёт */
+	void set(Level level, BlockPos pos, Object owner, boolean on) {
 		boolean moved;
 		if (on) {
-			moved = levels.computeIfAbsent(level, key -> ConcurrentHashMap.newKeySet()).add(pos.immutable());
+			moved = levels.computeIfAbsent(level, key -> new ConcurrentHashMap<>()).put(pos.immutable(), owner) == null;
 		} else {
-			Set<BlockPos> here = levels.get(level);
-			moved = here != null && here.remove(pos);
+			Map<BlockPos, Object> here = levels.get(level);
+			moved = here != null && here.remove(pos, owner);
 		}
 		if (moved && level.isClientSide) {
 			changed.accept(level, pos);
@@ -37,7 +38,7 @@ public final class Running {
 
 	/** Работающие приборы этого мира */
 	public Set<BlockPos> at(Level level) {
-		return levels.getOrDefault(level, Set.of());
+		return levels.getOrDefault(level, Map.of()).keySet();
 	}
 
 	/** getter - не всегда мир: при сборке чанка это кусок клиентского мира, тогда смотрим клиентские наборы */
@@ -48,7 +49,7 @@ public final class Running {
 		Level level = getter instanceof Level own ? own : getter instanceof ServerLevelAccessor server ? server.getLevel() : null;
 		for (var entry : levels.entrySet()) {
 			if (level == null ? entry.getKey().isClientSide : entry.getKey() == level) {
-				for (BlockPos pos : entry.getValue()) {
+				for (BlockPos pos : entry.getValue().keySet()) {
 					if (test.test(pos)) {
 						return true;
 					}

@@ -58,7 +58,7 @@ public abstract class PluggedEntity extends BlockEntity {
 
 	private void track() {
 		if (level != null) {
-			running.set(level, worldPosition, !isRemoved() && getBlockState().getValue(LIT));
+			running.set(level, worldPosition, this, !isRemoved() && getBlockState().getValue(LIT));
 		}
 	}
 

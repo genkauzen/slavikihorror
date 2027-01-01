@@ -107,7 +107,7 @@ public final class FrostGlass extends ForwardingBakedModel {
 			if (!frost) {
 				continue;
 			}
-			layer(out, material, side, pane ? .4355f : -.002f, sprite(FROST), -1);
+			whole(out, material, side, pane ? .4355f : -.002f, pos);
 			for (int edge = 0; edge < 4; edge++) {
 				if (open(world, pos, side, edge)) {
 					layer(out, material, side, pane ? .4345f - edge * .0004f : -.003f - edge * .0004f, sprite(EDGE), edge);
@@ -121,6 +121,19 @@ public final class FrostGlass extends ForwardingBakedModel {
 		Direction along = side.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
 		Direction to = edge == 0 ? Direction.DOWN : edge == 1 ? Direction.UP : edge == 2 ? along.getOpposite() : along;
 		return !Frost.glass(world.getBlockState(pos.relative(to)));
+	}
+
+	/** Перья по всему стеклу: узор занимает два блока, поэтому соседние стёкла продолжают друг друга */
+	private static void whole(QuadEmitter out, RenderMaterial material, Direction side, float depth, BlockPos pos) {
+		TextureAtlasSprite sprite = sprite(FROST);
+		boolean x = side.getAxis() == Direction.Axis.Z;
+		out.square(side, 0, 0, 1, 1, depth);
+		for (int i = 0; i < 4; i++) {
+			out.uv(i, sprite.getU(Glass.half(x ? pos.getX() : pos.getZ(), x ? out.x(i) : out.z(i))), sprite.getV(1 - Glass.half(pos.getY(), out.y(i))));
+		}
+		out.color(-1, -1, -1, -1);
+		out.material(material);
+		out.emit();
 	}
 
 	/** edge: -1 - на всё стекло, 0..3 - от края, 4..7 - из угла */

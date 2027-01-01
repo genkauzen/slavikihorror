@@ -549,7 +549,7 @@ public final class Windows {
 							if (a > .01f) {
 								for (int j = 0; j < 4; j++) {
 									float s = (j == 0 || j == 3 ? cell : end) / (float) n, t = (row + (j < 2 ? 0 : 1)) / (float) n;
-									float[] uv = Glass.edge(Math.max(0, edge), s, t);
+									float[] uv = edge < 0 ? new float[]{Glass.half(x ? pos.getX() : pos.getZ(), s), 1 - Glass.half(pos.getY(), t)} : Glass.edge(edge, s, t);
 									double wx = x ? pos.getX() + s : pos.getX() + deep, wz = x ? pos.getZ() + deep : pos.getZ() + s;
 									out.addVertex(at, (float) (wx - eye.x), (float) (pos.getY() + t - eye.y), (float) (wz - eye.z))
 											.setColor(light, light, light, a).setUv(sprite.getU(uv[0]), sprite.getV(uv[1])).setLight(packed);
