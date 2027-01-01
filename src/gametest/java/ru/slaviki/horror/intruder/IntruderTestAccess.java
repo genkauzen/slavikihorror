@@ -26,6 +26,14 @@ public final class IntruderTestAccess {
 		body.senses().heard(player.position(), player, loudness);
 	}
 
+	public static void back(ServerLevel level) {
+		Memory.of(level).back();
+	}
+
+	public static boolean gone(ServerLevel level) {
+		return Memory.of(level).gone(level);
+	}
+
 	/** Поселить человека там, где он стоит */
 	public static void settle(ServerLevel level, ServerPlayer player) {
 		Memory.of(level).person(player).den = player.blockPosition();

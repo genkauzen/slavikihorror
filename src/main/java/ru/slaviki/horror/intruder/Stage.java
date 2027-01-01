@@ -36,7 +36,23 @@ public record Stage(ServerLevel level, ServerPlayer target, House house, int pha
 	}
 
 	boolean inside() {
-		return house != null && house.contains(target.blockPosition());
+		return house != null && holds(house, target);
+	}
+
+	/**
+	 * Человек в этом доме. Сидящий в шкафу или под кроватью стоит не на полу, а внутри мебели: дом такую клетку своей не считал,
+	 * и спрятавшийся выпадал отовсюду - ни в доме, ни на улице, и к нему не подходил ни один трюк
+	 */
+	static boolean holds(House house, ServerPlayer player) {
+		if (house.contains(player.blockPosition())) {
+			return true;
+		}
+		var spot = ru.slaviki.horror.api.Hiding.of(player);
+		if (spot == null) {
+			return false;
+		}
+		BlockPos front = BlockPos.containing(spot.front());
+		return house.contains(front) || net.minecraft.core.Direction.Plane.HORIZONTAL.stream().anyMatch(side -> house.contains(front.relative(side)));
 	}
 
 	/**

@@ -547,7 +547,8 @@ public class StoryTests implements FabricGameTest {
 		test.runAfterDelay(30, () -> level.setDayTime(24000L * 24 + 22710));
 		test.runAfterDelay(55, () -> {
 			test.assertTrue(!Finale.active(level) && Story.won(level) && moments[1] == 1 && moments[2] == 0, "один дожил, а победы нет");
-			test.assertTrue(Memory.of(level).phase(level) <= 1, "изгнан, а всё ещё охотится: " + Memory.of(level).knowledge(level));
+			test.assertTrue(ru.slaviki.horror.intruder.IntruderTestAccess.gone(level), "победили, а он не изгнан");
+			ru.slaviki.horror.intruder.IntruderTestAccess.back(level);      // соседним тестам он ещё нужен
 			level.getDataStorage().set("slavikihorror_intruder", new Memory(1));
 			test.assertTrue(Story.of(level).done(Task.SEE_DAWN) && !Finale.start(level), "после победы всё ещё можно начать");
 			leave(test, first, second);

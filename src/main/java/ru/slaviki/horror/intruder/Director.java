@@ -261,6 +261,7 @@ public final class Director {
 	private void tick() {
 		long now = level.getGameTime();
 		Memory memory = Memory.of(level);
+		memory.pardonExile(level);
 		if (now % Memory.SAMPLE == 0) {
 			Winter.update(level);
 			memory.sample(level);
@@ -431,12 +432,12 @@ public final class Director {
 				tried.remove(player.getUUID());      // вернётся - свой дом осмотрит заново
 				scanFor = player.getUUID();
 				scanAway = true;
-				scan = new House.Scan(level, player.blockPosition());
+				scan = new House.Scan(level, stands(player));
 				return;
 			}
 			House known = houses.get(player.getUUID());
-			boolean here = known != null && known.contains(player.blockPosition());
-			BlockPos home = here ? player.blockPosition() : away(player) ? null : memory.home(player);
+			boolean here = known != null && Stage.holds(known, player);
+			BlockPos home = here ? stands(player) : away(player) ? null : memory.home(player);
 			if (home != null && now - tried.getOrDefault(player.getUUID(), -(long) FRESH) >= FRESH && level.isPositionEntityTicking(home)) {
 				tried.put(player.getUUID(), now);
 				scanFor = player.getUUID();
@@ -445,6 +446,12 @@ public final class Director {
 				return;
 			}
 		}
+	}
+
+	/** Откуда осматривать дом: из шкафа изнутри дома не видно, поэтому от места перед дверцами */
+	private static BlockPos stands(ServerPlayer player) {
+		var spot = ru.slaviki.horror.api.Hiding.of(player);
+		return spot == null ? player.blockPosition() : BlockPos.containing(spot.front());
 	}
 
 	/** Под крышей, но не в шахте */
@@ -456,7 +463,7 @@ public final class Director {
 	/** Под крышей, которую он ещё не знает */
 	private boolean away(ServerPlayer player) {
 		House known = houses.get(player.getUUID());
-		return indoors(player) && (known == null || !known.contains(player.blockPosition()));
+		return indoors(player) && (known == null || !Stage.holds(known, player));
 	}
 
 	/** Без окон и дверей это не дом, а навес или пещера */
@@ -509,8 +516,14 @@ public final class Director {
 			// Т83: один тихий стук. Пока для него нет места, он ждёт.
 			if (stage.inside() && stage.night() && play(KnockAct.ID, target, false) == null) {
 				memory.back();
+				return;
 			}
-			return;
+			if (memory.late(level) < 20 * 60 * 2) {
+				return;
+			}
+			// на вышке, в шахте и в лесу стучать некуда: ждать дома вечно он не станет
+			memory.back();
+			LOG.info("Вернулся без стука");
 		}
 		scheme(memory, target, stage);
 		story(memory, target, stage);
@@ -519,10 +532,10 @@ public final class Director {
 		// чем дольше пусто, тем реже он решает подождать ещё
 		if (weights.isEmpty() || !owes && random.nextFloat() * 1.6f * Math.clamp(1 - (now - dueAt) / 4800f, .2f, 1f) >= sum) {
 			// решил не трогать людей - занят своим, далеко от них
-			if (!memory.returning(level) && random.nextInt(5) < 3 && chores(target, now)) {
+			if (!memory.returning(level) && random.nextInt(3) == 0 && chores(target, now)) {
 				return;
 			}
-			silent(weights.isEmpty() ? "нет подходящих трюков для " + target.getScoreboardName() : "решил подождать", now);
+			silent(weights.isEmpty() ? "нет подходящих трюков для " + target.getScoreboardName() + around(stage) : "решил подождать", now);
 			return;
 		}
 		List<Plan> plans = plans(weights, sum, target, stage);
@@ -664,6 +677,13 @@ public final class Director {
 			LOG.info("Вечер, день {}: хочет {}. Ночь {}", Night.day(level.getDayTime()), memory.story.intent.wish, tonight);
 		}
 		memory.setDirty();
+	}
+
+	/** Обстановка одной строкой: без неё по дневнику не понять, почему ему нечем пугать */
+	private String around(Stage stage) {
+		return String.format(java.util.Locale.ROOT, " (фаза %d, свет %.2f, %s%s%s, дом %s, глубина %d, рядом друзей %d%s; уместны: %s)", stage.phase(), stage.light(), stage.inside() ? "в доме" : stage.outside() ? "снаружи" : "под крышей",
+				StairsAct.tower(stage) ? ", вышка" : "", ru.slaviki.horror.api.Hiding.of(stage.target()) != null ? ", в укрытии" : "", stage.house() == null ? "нет" : stage.house().openings.size() + " проёмов", stage.depth(), stage.friends(12).size(),
+				Crossed.is(stage.target()) ? ", вычеркнут" : "", Trick.ALL.stream().filter(t -> t.weight().applyAsDouble(stage) > 0).map(t -> t.id() + (t.phase() > stage.phase() ? "(рано)" : "")).collect(java.util.stream.Collectors.joining(" ")));
 	}
 
 	/** Почему сейчас ничего не происходит. Одно и то же повторяет не чаще раза в пять минут. */
@@ -813,7 +833,7 @@ public final class Director {
 	/** Осмотреть дом сразу, для команды и тестов */
 	public House look(ServerPlayer player) {
 		BlockPos home = Memory.of(level).home(player);
-		House here = indoors(player) || home == null ? scan(player.blockPosition()) : null;
+		House here = indoors(player) || home == null ? scan(stands(player)) : null;
 		House found = lived(here) ? here : home == null ? null : scan(home);
 		if (found != null) {
 			houses.put(player.getUUID(), found);
@@ -900,7 +920,7 @@ public final class Director {
 	}
 
 	/** Своими делами занимается не чаще: тело одно, и пока он копает в лесу, пугать некому */
-	private static final int CHORES = 20 * 60 * 6;
+	private static final int CHORES = 20 * 60 * 12;
 	private long choredAt = Long.MIN_VALUE / 2;
 
 	private boolean chores(ServerPlayer target, long now) {

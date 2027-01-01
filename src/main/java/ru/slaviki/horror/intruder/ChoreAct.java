@@ -24,7 +24,7 @@ public final class ChoreAct extends Act {
 	static final double MIN = 44, MAX = 84;
 	/** Подошли ближе - уходит, не дожидаясь */
 	private static final double SHY = 26;
-	private static final int DIGS = 20 * 22, LISTENS = 20 * 16, WATCHES = 20 * 20;
+	private static final int DIGS = 20 * 14, LISTENS = 20 * 12, WATCHES = 20 * 12;
 
 	enum Kind { DIG, LISTEN, WATCH, VISIT }
 
@@ -66,7 +66,7 @@ public final class ChoreAct extends Act {
 			level0 = Vec3.atBottomCenterOf(s.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.target().blockPosition()));      // пока вы внизу, он хозяйничает наверху
 		}
 		Vec3 around = level0;
-		for (int i = 0; i < 2 || stops.isEmpty() && i < 4; i++) {
+		for (int i = 0; i < 1 || stops.isEmpty() && i < 4; i++) {
 			Vec3 from = stops.isEmpty() ? around : stops.getLast().stand();
 			boolean near = !stops.isEmpty();
 			Vec3 at = Stage.spot(s.level(), near ? from : around, near ? 9 : MIN, near ? 20 : MAX, p -> {

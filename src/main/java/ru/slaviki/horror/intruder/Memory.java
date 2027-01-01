@@ -270,11 +270,42 @@ public final class Memory extends SavedData {
 
 	/** Последняя ночь выиграна: несколько дней его нет, а потом всё начинается с намёков */
 	void banish(ServerLevel level) {
-		banished = level.getGameTime() + 24000 * 3 + level.random.nextInt(48000);
-		forgot = 0;
-		forgot = Math.max(0, knowledge(level) - 2);
+		banished = level.getGameTime() + 20 * 60 * 15 + level.random.nextInt(20 * 60 * 10);
+		remembers(level);
 		attacks.clear();
 		setDirty();
+	}
+
+	/** Столько «дней» он помнит и после изгнания: возвращается тем же охотником, а не незнакомцем, который неделю только намекает */
+	private static final float KEEPS = 11;
+	/** 0 - мир, где изгоняли по-старому: на 3-5 дней и с полной потерей памяти */
+	private int exile = 1;
+
+	private void remembers(ServerLevel level) {
+		forgot = 0;
+		forgot = Math.max(0, knowledge(level) - KEEPS);
+	}
+
+	/** Мир, где его уже прогнали до 1.5.4: срок сокращается до трёх минут, память возвращается. Один раз */
+	void pardonExile(ServerLevel level) {
+		if (exile > 0) {
+			return;
+		}
+		exile = 1;
+		setDirty();
+		if (forgot <= 0 && banished <= 0) {
+			return;
+		}
+		if (banished > 0) {
+			banished = Math.min(banished, level.getGameTime() + 20 * 60 * 3);
+		}
+		remembers(level);
+		org.slf4j.LoggerFactory.getLogger(Memory.class).info("Изгнание по-новому: вернётся через {} с, фаза {}", Math.max(0, banished - level.getGameTime()) / 20, phase(level));
+	}
+
+	/** Сколько он уже медлит после срока: постучать бывает и некуда */
+	long late(ServerLevel level) {
+		return level.getGameTime() - banished;
 	}
 
 	/** Т83: срок вышел, и он ещё не дал о себе знать */
@@ -507,6 +538,7 @@ public final class Memory extends SavedData {
 		tag.putString("evening", evening.name());
 		tag.putLong("eveningOf", eveningOf);
 		tag.putLong("smash", smashAt);
+		tag.putInt("exile", exile);
 		tag.putLong("banished", banished);
 		tag.putFloat("forgot", forgot);
 		tag.putString("attacks", attacks.stream().map(k -> k ? "1" : "0").collect(java.util.stream.Collectors.joining()));
@@ -527,6 +559,7 @@ public final class Memory extends SavedData {
 			memory.eveningOf = tag.getLong("eveningOf");
 		}
 		memory.smashAt = tag.getLong("smash");
+		memory.exile = tag.getInt("exile");
 		memory.banished = tag.getLong("banished");
 		memory.forgot = tag.getFloat("forgot");
 		tag.getString("attacks").chars().forEach(c -> memory.attacks.addLast(c == '1'));

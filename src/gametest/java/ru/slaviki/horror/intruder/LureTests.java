@@ -255,4 +255,66 @@ public class LureTests implements FabricGameTest {
 			});
 		});
 	}
+
+	/** Мир, где его прогнали до 1.5.4: возвращается за минуты и тем же охотником. Данные как в мире, где это случилось */
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_lure_exile")
+	public void exileEndsSoon(GameTestHelper test) {
+		var level = test.getLevel();
+		long now = level.getGameTime(), day = level.getDayTime();
+		level.setDayTime(24000L * 35 + 18000);
+		var old = new net.minecraft.nbt.CompoundTag();
+		old.putLong("banished", now + 45540);
+		old.putFloat("forgot", 34.7f);
+		old.putFloat("pace", 1.05f);
+		old.putLong("observed", 783500);
+		Memory memory = Memory.load(old, level.registryAccess());
+		int was = memory.phase(level);
+		memory.pardonExile(level);
+		test.assertTrue(was < 2, "данные не те: фаза " + was);
+		test.assertTrue(memory.gone(level) && memory.late(level) >= -20 * 60 * 3, "вернётся нескоро: " + -memory.late(level) / 20 + " с");
+		test.assertTrue(memory.phase(level) >= 3, "вернётся незнакомцем, фаза " + memory.phase(level));
+		Memory again = Memory.load(memory.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess());
+		long late = again.late(level);
+		again.pardonExile(level);
+		test.assertTrue(again.late(level) == late, "сокращает срок дважды");
+		again.banish(level);
+		test.assertTrue(again.late(level) >= -20 * 60 * 25 && again.phase(level) >= 3, "новое изгнание длиннее 25 минут или стирает память");
+		level.setDayTime(day);
+		test.succeed();
+	}
+
+	/** Спрятался в шкафу у себя дома - он всё равно дома, и домашним трюкам есть к кому прийти */
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_lure_inside", timeoutTicks = 200)
+	public void closetIsStillHome(GameTestHelper test) {
+		DoubleTests.Yard yard = new DoubleTests.Yard(test, 547);
+		BlockPos o = yard.o.offset(6, 1, 24);
+		for (BlockPos pos : BlockPos.betweenClosed(o, o.offset(8, 4, 8))) {
+			boolean wall = pos.getX() == o.getX() || pos.getX() == o.getX() + 8 || pos.getZ() == o.getZ() || pos.getZ() == o.getZ() + 8 || pos.getY() == o.getY() + 4;
+			yard.level.setBlock(pos, wall ? Blocks.OAK_PLANKS.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+		}
+		yard.level.setBlock(o.offset(4, 0, 0), Blocks.OAK_DOOR.defaultBlockState(), 3);
+		yard.level.setBlock(o.offset(4, 1, 0), Blocks.OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+		yard.level.setBlock(o.offset(0, 1, 4), Blocks.GLASS.defaultBlockState(), 3);
+		BlockPos base = o.offset(3, 0, 7);
+		WardrobeBlock block = (WardrobeBlock) HomeInit.WARDROBES.values().iterator().next();
+		for (int x = 0; x < 2; x++) {
+			for (int y = 0; y < 2; y++) {
+				yard.level.setBlock(base.offset(x, y, 0), block.partState(Direction.NORTH, x, y), 3);
+			}
+		}
+		yard.target.moveTo(base.getX() + .5, base.getY() + .04, base.getZ() + .55, 180, 0);
+		yard.later(20, () -> {
+			yard.check(ru.slaviki.horror.api.Hiding.of(yard.target) != null, "не спрятался");
+			House house = Director.of(yard.level.getServer()).look(yard.target);
+			yard.check(house != null, "из шкафа не узнал дома");
+			Stage stage = Stage.of(yard.level, yard.target, house, false);
+			yard.check(stage.inside(), "в шкафу дома, а числится не дома");
+			yard.check(Trick.ALL.stream().anyMatch(t -> t.weight().applyAsDouble(stage) > 0 && !Evening.attacks(t.id())), "спрятавшемуся нечем пугать");
+			for (BlockPos pos : BlockPos.betweenClosed(o, o.offset(8, 4, 8))) {
+				yard.level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+			}
+			yard.end();
+			test.succeed();
+		});
+	}
 }

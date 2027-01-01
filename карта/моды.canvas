@@ -206,7 +206,7 @@
 			"y": -520,
 			"width": 900,
 			"height": 180,
-			"text": "# Slaviki Horror · 1.5.3\nFabric 1.21.1 · Сверху Intruder, ниже механики и мир, внизу моды.\n[[состав.md]] · [[анимации.md]] · [[сюжет.canvas]] · [[roadmap.canvas]]"
+			"text": "# Slaviki Horror · 1.5.4\nFabric 1.21.1 · Сверху Intruder, ниже механики и мир, внизу моды.\n[[состав.md]] · [[анимации.md]] · [[сюжет.canvas]] · [[roadmap.canvas]]"
 		},
 		{
 			"id": "263126721d4e008d",
@@ -1948,7 +1948,7 @@
 			"y": 5460,
 			"width": 420,
 			"height": 120,
-			"text": "**Свой мод**\n`slavikihorror-1.5.3.jar`\nНужны Fabric API и drist-cam-api."
+			"text": "**Свой мод**\n`slavikihorror-1.5.4.jar`\nНужны Fabric API и drist-cam-api."
 		},
 		{
 			"id": "07626db00dc39018",
