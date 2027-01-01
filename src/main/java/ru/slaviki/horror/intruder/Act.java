@@ -182,12 +182,27 @@ public abstract class Act {
 	private int holding;
 
 	protected boolean catchIfClose(ServerPlayer player) {
-		if (me.distanceTo(player) > 2.1 || Math.abs(player.getY() - me.getY()) > 2.2 || player.getAbilities().invulnerable || held != null) {
+		if (me.distanceTo(player) > 2.1 || Math.abs(player.getY() - me.getY()) > 2.2 || player.getAbilities().invulnerable || held != null || shielded(player)) {
 			return false;
 		}
 		grab(player);
 		return true;
 	}
+
+	/** Между ними сплошная преграда: стена, закрытая дверь, створка шкафа. Сквозь неё он не хватает никогда */
+	protected final boolean shielded(ServerPlayer player) {
+		Vec3 from = me.position().add(0, Math.min(1.2, me.getBbHeight() * .6), 0);
+		for (double part : new double[]{.85, .5, .15}) {
+			if (level.clip(new net.minecraft.world.level.ClipContext(from, player.position().add(0, player.getBbHeight() * part, 0),
+					net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, me)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Чем спрятанный себя выдал: только для дневника, игроку об этом не говорят. null - поймал на виду */
+	protected String proof;
 
 	private Fate fate;
 	private End end;
@@ -680,7 +695,8 @@ public abstract class Act {
 		if (out.lengthSqr() < .01) {
 			return spot.front();
 		}
-		for (double far = 2; far > .5; far -= .5) {
+		// не дальше вытянутой руки: с двух блоков это выглядело убийством сквозь дверцу
+		for (double far = .9; far > .2; far -= .3) {
 			Vec3 to = spot.front().add(out.normalize().scale(far));
 			if (Sight.standable(level, BlockPos.containing(to))) {
 				return to;
@@ -695,8 +711,17 @@ public abstract class Act {
 	/** Спрятанный в шкафу только что подал голос в шести блоках. Шорох и стук зубов голосом не считаются */
 	protected boolean talking(Hiding.Spot spot) {
 		Senses.Trace trace = me.senses().of(target);
-		return level.getBlockState(spot.block()).getBlock() instanceof WardrobeBlock && level.getGameTime() - trace.heard < 10 && trace.muffled && trace.volume >= VOICE
+		return (trace.kind == ru.slaviki.horror.api.Noise.Kind.VOICE || trace.kind == ru.slaviki.horror.api.Noise.Kind.RADIO) && level.getBlockState(spot.block()).getBlock() instanceof WardrobeBlock && level.getGameTime() - trace.heard < 10 && trace.muffled && trace.volume >= VOICE
 				&& me.position().distanceTo(spot.front()) <= 6;
+	}
+
+	/** Второй звук у самой дверцы: человек внутри. Тихий шорох может быть и мышью */
+	protected static boolean betrays(Senses.Trace trace) {
+		return trace.muffled && (trace.kind == ru.slaviki.horror.api.Noise.Kind.VOICE || trace.kind == ru.slaviki.horror.api.Noise.Kind.RADIO || trace.volume >= VOICE);
+	}
+
+	protected static String proof(Senses.Trace trace) {
+		return trace.kind.name().toLowerCase(java.util.Locale.ROOT);
 	}
 
 	/** На каком тике у шкафа начинает стучать */
@@ -782,6 +807,10 @@ public abstract class Act {
 			charge();
 			return false;
 		}
+		if (leaving < 0 && pinned()) {
+			run();
+			return false;
+		}
 		if (composes() || climbsOut()) {
 			at--;
 			return false;
@@ -805,6 +834,11 @@ public abstract class Act {
 			me.ejectPassengers();        // бросил тело в чаще
 		}
 		return !me.isVehicle() && walkAway() || me.isVehicle() && walkAway() && drop();
+	}
+
+	/** Заперт нарочно, и трюк сам знает, что с этим делать: не обходит и не выскакивает */
+	protected boolean pinned() {
+		return false;
 	}
 
 	/** Идёт, а с места не сдвигается: яма или уступ выше шага. Берётся за край и вылезает. true - занят этим */
@@ -1097,7 +1131,7 @@ public abstract class Act {
 			}
 			return;
 		}
-		if (grabs && !charge.isRemoved() && charge.isAlive() && me.distanceTo(charge) < 2.3 && Math.abs(charge.getY() - me.getY()) < 2.2 && !charge.getAbilities().invulnerable) {
+		if (grabs && !charge.isRemoved() && charge.isAlive() && !shielded(charge) && me.distanceTo(charge) < 2.3 && Math.abs(charge.getY() - me.getY()) < 2.2 && !charge.getAbilities().invulnerable) {
 			ServerPlayer caught = charge;
 			charge = null;
 			grab(caught);

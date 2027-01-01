@@ -1,0 +1,15 @@
+# Строка цели на экране глазами игрока
+time set 9000
+weather clear
+tp @s ~14 ~2 ~16 140 -5
+cam off
+view first
+hud on
+wait 90
+window goal_day
+time set 18000
+hold minecraft:candle
+wait 60
+window goal_candle
+view cam
+hud off

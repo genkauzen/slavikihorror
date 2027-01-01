@@ -1,0 +1,22 @@
+# Свеча, гирлянда и факел в руке ночью глазами игрока; строка цели по-русски
+include set_tower
+time set 18000
+season set mid_winter
+weather clear
+gamemode survival @s
+effect give @s minecraft:resistance 900 5 true
+tp @s ~10 ~1 ~12 140 25
+cam off
+view first
+hud on
+hold minecraft:air
+wait 60
+window cn_none
+hold minecraft:candle
+wait 50
+window cn_candle
+hold minecraft:torch
+wait 50
+window cn_torch
+view cam
+hud off

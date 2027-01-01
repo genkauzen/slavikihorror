@@ -1,0 +1,38 @@
+# Ночь 1.5.2: вышка, снег. Полная картинка против ванили с мостика и с земли, комната
+include set_tower
+season set mid_winter
+winter 1
+weather clear
+hud off
+intruder off
+time set 18000
+story power
+bright 0.5
+look full
+wait 30
+cam 14 2 16 look 0 8 0 fov 80
+settle
+wait 60
+shot n152_m0
+wait 175
+shot n152_m1
+wait 175
+shot n152_m2
+wait 175
+shot n152_m3
+wait 175
+shot n152_m4
+wait 175
+shot n152_m5
+wait 175
+shot n152_m6
+wait 175
+shot n152_m7
+look vanilla
+wait 20
+shot n152_yard_vanilla
+look full
+cam -2.6 27.2 3.2 look 1.6 25.4 -2.4 fov 84
+settle
+wait 30
+shot n152_room

@@ -133,8 +133,20 @@ public final class StoryNet {
 		}
 	}
 
+	/** Строка цели на экране: главное и одно рядом, см. Goals.packet */
+	public record Goal(CompoundTag view) implements CustomPacketPayload {
+		public static final Type<Goal> TYPE = StoryNet.type("goal");
+		public static final StreamCodec<ByteBuf, Goal> CODEC = ByteBufCodecs.COMPOUND_TAG.map(Goal::new, Goal::view);
+
+		@Override
+		public Type<Goal> type() {
+			return TYPE;
+		}
+	}
+
 	static void init() {
 		Status.init();
+		PayloadTypeRegistry.playS2C().register(Goal.TYPE, Goal.CODEC);
 		PayloadTypeRegistry.playS2C().register(Lights.TYPE, Lights.CODEC);
 		PayloadTypeRegistry.playS2C().register(RadioView.TYPE, RadioView.CODEC);
 		PayloadTypeRegistry.playC2S().register(RadioAct.TYPE, RadioAct.CODEC);

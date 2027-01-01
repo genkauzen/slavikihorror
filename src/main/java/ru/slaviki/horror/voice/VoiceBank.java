@@ -316,6 +316,11 @@ final class VoiceBank implements Voices {
 			ears.stream().filter(p -> !voice.mics.instead(p.getUUID(), level, at, range)).forEach(p -> playing.add(new Clip(chat, phrase, p, at, level, range, volume, radio)));
 			leaking.add(new Leak(chat, phrase, level, at, range, volume));
 		});
+		var director = ru.slaviki.horror.intruder.Director.of(level.getServer());
+		var body = director == null ? null : director.body();
+		if (!radio && body != null && body.level() == level && speaker.equals(body.mimic()) && body.eyes().distanceTo(at) < 3) {
+			body.talks(phrase.ticks());
+		}
 		PhraseStore.LOG.info("Подмена голоса [{}]: {} -> {}, настроение {}, длина {} тик., текст: {}",
 				mode, speakerLabel(speaker), listener.getScoreboardName(), phrase.mood, phrase.ticks(), snippet(phrase.text));
 		return phrase.ticks();

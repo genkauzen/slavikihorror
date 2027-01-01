@@ -33,6 +33,7 @@ public final class ParkMap {
 	/** Места не двигаются: считаем один раз на точку */
 	private static final Map<ServerLevel, Map<BlockPos, List<Mark>>> KNOWN = new WeakHashMap<>();
 	private static final Map<ServerLevel, Map<String, Mark>> NEAREST_CACHE = new WeakHashMap<>();
+	private static final Map<ServerLevel, Map<String, BlockPos>> POS_CACHE = new WeakHashMap<>();
 
 	private ParkMap() {
 	}
@@ -252,6 +253,13 @@ public final class ParkMap {
 
 	/** Ближайшая координата любого Sites-места (в том числе CASTLE, CRYPT, HIS) */
 	public static BlockPos nearestPos(ServerLevel level, BlockPos at, String kind, java.util.Collection<BlockPos> skip, double maxDist) {
+		// строка цели спрашивает это раз в две секунды: на том же пятачке ответ тот же
+		String cacheKey = kind + "@" + (at.getX() >> 6) + "," + (at.getZ() >> 6) + ":" + (int) maxDist + ":" + skip.hashCode();
+		Map<String, BlockPos> cache = POS_CACHE.computeIfAbsent(level, l -> new HashMap<>());
+		BlockPos cached = cache.get(cacheKey);
+		if (cached != null) {
+			return cached;
+		}
 		String setName = Sites.set(kind);
 		var setId = StoryInit.id(setName);
 		var set = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getHolder(ResourceKey.create(Registries.STRUCTURE_SET, setId)).orElse(null);
@@ -300,6 +308,7 @@ public final class ParkMap {
 					.min(Comparator.comparingDouble(pos -> Math.hypot(pos.getX() - at.getX(), pos.getZ() - at.getZ())))
 					.orElse(null);
 			if (found != null) {
+				cache.put(cacheKey, found.immutable());
 				return found.immutable();
 			}
 		}

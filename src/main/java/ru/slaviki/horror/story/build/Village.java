@@ -238,6 +238,9 @@ final class Village {
 				p.set(0, 3, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 				Parts.tree(p, 2, 1, 0);
 				p.set(1, 1, 0, StoryInit.GIFT.defaultBlockState().setValue(GiftBlock.WRAP, GiftBlock.HIS));
+				// две кружки, и над одной ещё пар
+				p.set(0, 1, -2, Blocks.BOOKSHELF);
+				p.set(0, 2, -2, ru.slaviki.horror.home.MugsBlock.of(2, 1));
 			}
 			case OPEN -> {
 				// дверь не закрыли в начале декабря
@@ -251,10 +254,23 @@ final class Village {
 				p.set(1, 1, -1, Parts.slab(Blocks.SPRUCE_SLAB, false));
 				p.set(-2, 3, 2, Blocks.COBWEB);
 			}
-			default -> p.set(0, 2, -2, Castle.candle(2, false));
+			default -> {
+				// свечи горят, хотя зажечь их некому. Слабее фонаря в заколоченном доме: с улицы первым виден он
+				p.set(0, 1, -2, Blocks.BARREL);
+				p.set(0, 2, -2, Castle.candle(3, true));
+				p.set(-1, 2, -1, Castle.candle(4, true));
+				p.set(2, 2, 0, Blocks.POTTED_SPRUCE_SAPLING);
+				// гирлянда над кроватями, до первой руки
+				for (int x = 0; x <= 2; x++) {
+					Parts.garland(p, x, 3, -2, SOUTH);
+				}
+				// лишний стул повёрнут от стола к окну
+				p.set(-2 + yard.beds, 1, 2, Parts.stair(Blocks.SPRUCE_STAIRS, NORTH));
+			}
 		}
-		if (yard.fate == Fate.KEPT) {
-			p.set(0, 1, -2, Blocks.BARREL);
+		if (yard.fate != Fate.FALLEN) {
+			Block stripe = yard.bed == Blocks.BLUE_BED ? Blocks.BLUE_CARPET : yard.bed == Blocks.BROWN_BED ? Blocks.BROWN_CARPET : Blocks.RED_CARPET;
+			Parts.rug(p, -2, 0, 1, 0, 1, stripe, Blocks.WHITE_CARPET);
 		}
 	}
 

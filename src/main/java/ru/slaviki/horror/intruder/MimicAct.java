@@ -25,6 +25,7 @@ import ru.slaviki.horror.voice.Speech;
 public final class MimicAct extends Act {
 	public static final String ID = "mimic";
 	private final ServerPlayer friend;
+	private final Hands hands;
 	private Vec3 center;
 	private Vec3 goal;
 	private int task;
@@ -45,6 +46,7 @@ public final class MimicAct extends Act {
 	private MimicAct(Stage s, ServerPlayer friend, Vec3 center) {
 		super(ID, s.level(), s.target());
 		this.friend = friend;
+		hands = new Hands(this, friend);
 		this.center = center;
 	}
 
@@ -168,6 +170,9 @@ public final class MimicAct extends Act {
 			me.getNavigation().stop();
 			next();
 			return;
+		}
+		if (chest == null) {
+			hands.tick();
 		}
 		act();
 		if (at > 20 * 14) {

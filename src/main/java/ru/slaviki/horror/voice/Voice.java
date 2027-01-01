@@ -369,7 +369,7 @@ public final class Voice {
 			for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
 				double blocks = this.recorder.loudness(player.getUUID());
 				if (blocks > 0.0 && player.isAlive() && !player.isSpectator()) {
-					Noise.make(player.serverLevel(), player.getEyePosition(), player, blocks);
+					Noise.make(player.serverLevel(), player.getEyePosition(), player, blocks, Noise.Kind.VOICE);
 				}
 			}
 		}

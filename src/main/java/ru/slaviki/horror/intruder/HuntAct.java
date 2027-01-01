@@ -119,7 +119,8 @@ public final class HuntAct extends Act {
 
 	@Override
 	protected double rough() {
-		return 6;
+		// кто сидит тихо в укрытии, о том он знает только «где-то в этих местах»
+		return Hiding.of(target) != null ? 20 : 8;
 	}
 
 	@Override
@@ -155,6 +156,7 @@ public final class HuntAct extends Act {
 		if (near != null && !found && mode != Mode.SPARE && (trace.hid != null || talking(near))) {
 			found = true;
 			saw = trace.hid != null;
+			proof = saw ? "saw" : proof(trace);
 			suspect = near;
 			to(Mode.LISTEN);
 		}
@@ -332,17 +334,23 @@ public final class HuntAct extends Act {
 			}
 			case LISTEN -> {
 				// стоит у самой дверцы. Любой звук внутри - конец.
+				if (opened > 0) {
+					pulls();
+					return;
+				}
 				if (found && Hiding.of(target) == null || sees) {
 					found = saw = false;      // сам вылез или уже вытащен
+					proof = null;
 					to(Mode.CHASE);
 					return;
 				}
 				Vec3 doors = Vec3.atCenterOf(suspect.block()).add(0, .6, 0);
-				if (me.position().distanceTo(suspect.front()) > (beat > 0 ? 3 : 2.4)) {
+				boolean wall = !Sight.clear(level, me.position().add(0, 1.2, 0), suspect.front().add(0, 1.2, 0));
+				if (wall || me.position().distanceTo(suspect.front()) > (beat > 0 ? found ? 1.9 : 3 : found ? 1.3 : 2.4)) {
 					// сначала дойти по-настоящему: через стену он из шкафа не достанет
 					me.look(doors, saw ? 30 : 10);
 					me.steps(saw ? Intruder.Steps.HEAVY : Intruder.Steps.PLAYER);
-					arriveSoft(suspect.front(), saw ? Intruder.RUN : Intruder.WALK, 1.8);
+					arriveSoft(suspect.front(), saw ? Intruder.RUN : Intruder.WALK, found ? 1.1 : 1.8);
 					if (at > 20 * 10) {
 						if (found || inside(suspect)) {
 							ends("не дошёл до укрытия");
@@ -355,14 +363,21 @@ public final class HuntAct extends Act {
 				}
 				beat++;
 				if (found) {
-					// он знает. Полсекунды тишины у самой щели - и дверцы настежь
-					me.shuffle(outside(suspect), .3);
+					// он знает. Секунда тишины у самой щели, ладонь ложится на дверцу
+					me.shuffle(outside(suspect), .2);
 					me.look(doors, 30);
 					me.bend(.6f);
 					me.face(0, .5f);
-					if (beat > 10) {
-						dragOut(target);
-						grab(target);
+					me.raiseHand((float) (suspect.block().getY() + 1.3 - me.getY()));
+					if (beat == 8) {
+						me.tap();
+						sound(IntruderSounds.KNOCK_WARDROBE, doors, .8f, .9f);
+					}
+					if (beat > (saw ? 12 : 22)) {
+						// дверцы настежь: сперва человек видит его лицо
+						rip(suspect.block());
+						scared(.4f);
+						opened = 1;
 					}
 					return;
 				}
@@ -374,12 +389,13 @@ public final class HuntAct extends Act {
 				if (beat <= 8) {
 					heeded = Math.max(heeded, trace.heard);      // пока подходил, всё ещё первый
 				}
-				Hiding.Spot real = beat > 8 && trace.muffled && trace.heard > heeded ? source(trace, 1.5) : null;
+				Hiding.Spot real = beat > 8 && betrays(trace) && trace.heard > heeded ? source(trace, 1.5) : null;
 				if (real != null) {
 					heeded = trace.heard;
 					suspect = real;
 					if (inside(real)) {
 						found = true;
+						proof = proof(trace);
 						beat = 0;
 						return;
 					}
@@ -440,7 +456,8 @@ public final class HuntAct extends Act {
 						Hiding.Spot real = source(trace, 1.5);
 						suspect = real == null ? suspect : real;
 						heeded = trace.heard;
-						found = inside(suspect);
+						found = betrays(trace) && inside(suspect);
+						proof = found ? proof(trace) : null;
 						rustled = true;
 						to(Mode.LISTEN);
 					} else if (at > 60 + 160 + patience * 20) {
@@ -523,6 +540,7 @@ public final class HuntAct extends Act {
 			return;
 		}
 		found = saw = false;
+		proof = null;
 		suspect = null;
 		to(Mode.SPARE);
 	}
@@ -618,6 +636,37 @@ public final class HuntAct extends Act {
 			hidden = -1000;
 			Memory.of(level).person(target).hid(lastNook);
 		}
+	}
+
+	/** Тиков с распахнутых дверец: он стоит в проёме, и только потом руки */
+	private int opened;
+	private static final int STARES = 11;
+
+	private void pulls() {
+		opened++;
+		me.raiseHand(0);
+		me.turnTo(target.position(), 30);
+		me.look(target.getEyePosition(), 40);
+		me.bend(.55f);
+		me.face(Math.min(.7f, opened * .07f), .15f);
+		if (opened < STARES) {
+			me.reach(opened > 6);
+			me.shuffle(outside(suspect), .14);
+			return;
+		}
+		opened = 0;
+		me.reach(false);
+		Hiding.Spot still = Hiding.of(target);
+		boolean here = still != null ? inside(suspect) : target.position().distanceTo(Vec3.atBottomCenterOf(suspect.block())) < 2.6;
+		if (!here || me.distanceTo(target) > 3.2) {
+			found = saw = false;      // успел выскочить
+			proof = null;
+			to(Mode.CHASE);
+			return;
+		}
+		org.slf4j.LoggerFactory.getLogger(HuntAct.class).info("Вытащил из укрытия: {} в {}, выдало: {}", target.getScoreboardName(), suspect.block().toShortString(), proof);
+		dragOut(target);
+		grab(target);
 	}
 
 	/** Сидит ли человек именно здесь. Сам он этого не знает, это для сцены */

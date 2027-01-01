@@ -17,11 +17,14 @@ import ru.slaviki.horror.night.Storm;
 public final class DarkNight {
 	/** Сколько видно ночью под открытым небом: только силуэты */
 	private static final float OPEN_NIGHT = .11f;
-	private static final float SKY = .30f;
+	private static final float SKY = .24f;
 	/** То же под тучами: снег чуть светится сам, но дальше нескольких шагов без фонаря не видно ничего */
 	private static final float RAIN_NIGHT = .05f, RAIN_SKY = .15f;
-	/** Зимой снег отражает небо: ночь синяя, а не чёрная, силуэты видно и в чаще, и в метель */
-	private static final float SNOW_NIGHT = .34f, SNOW_RAIN_NIGHT = .20f, SNOW_RAIN_SKY = .24f;
+	/**
+	 * Снег отражает небо, но светлее ванильной ночи от этого не становится: под ногами синий полумрак, в десяти шагах силуэты, дальше чернота.
+	 * При .34 полная картинка была ярче выключенной, и ночью в лесу было видно до опушки
+	 */
+	private static final float SNOW_NIGHT = .17f, SNOW_RAIN_NIGHT = .09f, SNOW_RAIN_SKY = .15f;
 
 	/** Отсвет молнии: ванильная вспышка длится пару тиков, глаз не успевает понять, кто там стоит. Гаснет мерцая. */
 	private static float flash;
@@ -54,7 +57,8 @@ public final class DarkNight {
 	/** Сколько света даёт открытое ночное небо */
 	private static float night(ClientLevel level) {
 		float snow = Atmosphere.snow();
-		return Mth.lerp(clouds(level), Mth.lerp(snow, OPEN_NIGHT, SNOW_NIGHT), Mth.lerp(snow, RAIN_NIGHT, SNOW_RAIN_NIGHT));
+		float clouds = clouds(level);
+		return Mth.lerp(clouds, Night.gleam(level.getGameTime()), 1) * Mth.lerp(clouds, Mth.lerp(snow, OPEN_NIGHT, SNOW_NIGHT), Mth.lerp(snow, RAIN_NIGHT, SNOW_RAIN_NIGHT));
 	}
 
 	private static float daylight(ClientLevel level) {

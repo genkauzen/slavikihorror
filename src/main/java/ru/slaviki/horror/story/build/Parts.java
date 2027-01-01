@@ -96,6 +96,23 @@ final class Parts {
 		}
 	}
 
+	/** Нитка, которая уже горит: свет небольшой, у самой стены */
+	static void lights(Plan p, int x, int y, int z, Direction out) {
+		if (p.empty(x, y, z)) {
+			p.set(x, y, z, StoryInit.GARLAND.defaultBlockState().setValue(ru.slaviki.horror.story.yule.GarlandBlock.FACING, out)
+					.setValue(ru.slaviki.horror.story.yule.GarlandBlock.LIT, true));
+		}
+	}
+
+	/** Половик: ложится только в пустые клетки, мебель обходит. Цвета идут полосами вдоль x */
+	static void rug(Plan p, int x1, int z1, int x2, int z2, int y, Block... stripes) {
+		for (int x = x1; x <= x2; x++) {
+			for (int z = z1; z <= z2; z++) {
+				p.add(x, y, z, stripes[(x - x1) % stripes.length].defaultBlockState());
+			}
+		}
+	}
+
 	static void tree(Plan p, int x, int y, int z) {
 		p.set(x, y, z, StoryInit.TREE.defaultBlockState());
 		p.set(x, y + 1, z, StoryInit.TREE.defaultBlockState().setValue(ru.slaviki.horror.story.yule.TreeBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));

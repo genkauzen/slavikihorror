@@ -91,11 +91,22 @@ public final class Masks {
 		draw.accept(new Tint(buffers.getBuffer(RenderType.entityDecal(texture)), 255, dark));
 	}
 
+	private static final Map<UUID, Long> SPEAKS = new java.util.HashMap<>();
+
+	/** Голосовой чат спрашивает, горит ли значок над этим лицом: маска говорит не пакетами чата, сам он о ней не знает */
+	public static boolean speaks(UUID face) {
+		Long when = SPEAKS.get(face);
+		return when != null && System.currentTimeMillis() - when < 200;
+	}
+
 	static void render(Intruder body, float yaw, float partial, PoseStack poses, MultiBufferSource buffers, int light) {
 		State state = STATES.get(body);
 		Mask mask = state.mask;
 		if (mask == null) {
 			return;
+		}
+		if (body.talking()) {
+			SPEAKS.put(mask.getUUID(), System.currentTimeMillis());
 		}
 		mask.setId(body.getId());      // видения про него действуют и на маску
 		mask.dress(body);

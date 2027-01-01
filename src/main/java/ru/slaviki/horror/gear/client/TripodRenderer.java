@@ -37,12 +37,6 @@ final class TripodRenderer implements BlockEntityRenderer<TripodEntity> {
 		pose.mulPose(Axis.XP.rotationDegrees(-camera.pitch()));
 		pose.translate(-.5, -TripodEntity.PIVOT, -.5);
 		model(HEAD, pose, buffers, 1, 1, 1, light, overlay);
-		if (camera.light()) {
-			pose.pushPose();
-			pose.translate(-3.4 / 16, 0, -.5 / 16);
-			model(LAMP, pose, buffers, 1f, .96f, .82f, LightTexture.FULL_BRIGHT, overlay);
-			pose.popPose();
-		}
 		if (camera.works() && blink(camera.getLevel().getGameTime(), camera.getBlockPos(), 30, 5)) {
 			model(LAMP, pose, buffers, 1, .13f, .07f, LightTexture.FULL_BRIGHT, overlay);
 		}

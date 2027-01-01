@@ -114,6 +114,15 @@ public class WardrobeEntity extends BlockEntity {
 		return true;
 	}
 
+	/** Где встать перед дверцами и середина внутри */
+	public net.minecraft.world.phys.Vec3 front() {
+		return WardrobeSpace.world(worldPosition, facing(), new net.minecraft.world.phys.Vec3(1, 0, -.8));
+	}
+
+	public net.minecraft.world.phys.Vec3 middle() {
+		return WardrobeSpace.world(worldPosition, facing(), new net.minecraft.world.phys.Vec3(1, WardrobeSpace.FLOOR / 16, .5));
+	}
+
 	/** Вытаскивают: обе настежь рывком */
 	public void burst() {
 		for (int side = 0; side < 2; side++) {
@@ -182,7 +191,7 @@ public class WardrobeEntity extends BlockEntity {
 		level.playSound(null, at.x, at.y, at.z, closed ? HomeInit.WARDROBE_CLOSE : HomeInit.WARDROBE_OPEN, SoundSource.BLOCKS,
 				(float) loud / 16, .9f + level.random.nextFloat() * .2f);
 		Player source = mover[side] != null && !mover[side].isRemoved() ? mover[side] : null;
-		Noise.make((ServerLevel) level, at, source, loud);
+		Noise.make((ServerLevel) level, at, source, loud, Noise.Kind.DOOR);
 	}
 
 	/** Стенка дверцы появляется и пропадает в блоках передней колонки */

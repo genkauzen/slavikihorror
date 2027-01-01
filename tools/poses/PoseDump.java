@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.StringJoiner;
 
 import ru.slaviki.horror.client.intruder.Muscles;
+import ru.slaviki.horror.client.intruder.PoseContacts;
 import ru.slaviki.horror.client.intruder.Skeleton;
 
 /** Проигрывает цепочки действий на месте тем же кодом, что игра, и пишет позы кадров для render.py и clip.py. Ходьбу с настоящей землёй пишет tools/gait */
@@ -20,6 +21,7 @@ public class PoseDump {
 	}
 
 	public static void main(String[] args) throws Exception {
+		SkinCheck skin = args.length > 1 && args[1].equals("check") ? new SkinCheck() : null;
 		Map<String, Clip> clips = new LinkedHashMap<>();
 		clips.put("walk", new Clip(4, (t, o, s) -> {
 			o.head = (float) Math.toDegrees(t > 3 ? -.9f * Math.min(1, (t - 3) / .27f) : 0);
@@ -145,6 +147,12 @@ public class PoseDump {
 			o.pitch = .4f;
 			return 0;
 		}));
+		clips.put("slab", new Clip(4, (t, o, s) -> {
+			o.head = 55 * (float)Math.sin(2 * t);
+			o.reach = t > 1 && t < 3;
+			o.jaw = t > 2 ? .8f : 0;
+			return 1.6f;
+		}));
 		StringJoiner out = new StringJoiner(",\n", "{\n", "\n}\n");
 		Map<String, StringBuilder> text = new LinkedHashMap<>();
 		clips.forEach((name, clip) -> {
@@ -152,6 +160,7 @@ public class PoseDump {
 			Muscles muscles = new Muscles();
 			Muscles.Orders orders = new Muscles.Orders();
 			Skeleton skeleton = new Skeleton();
+			PoseContacts contacts = new PoseContacts();
 			Skeleton.State s = muscles.state;
 			StringJoiner frames = new StringJoiner(",\n", "[", "]");
 			for (int f = 0; f < clip.seconds * FPS; f++) {
@@ -165,7 +174,25 @@ public class PoseDump {
 				s.speed += (gait - s.speed) * (float) (1 - Math.exp(-Math.min(dt, 1) * 7));
 				s.phase += (float) (speed / FPS * Math.PI / ru.slaviki.horror.intruder.Gait.stride(s.speed, s.bend));
 				muscles.tick(orders, dt);
-				skeleton.pose(s);
+				contacts.begin(0, 1, 1);
+				contacts.add(-4, -.1875, -4, 4, 0, 4);
+				if (name.equals("slab") || name.equals("fold") && f > 60) contacts.add(-4, 2, -4, 4, 2.5, 4);
+				if (name.equals("door") && t > .5f && t < 2.2f) {
+					contacts.add(-1.5, 0, -1, -.5, 4, 1);
+					contacts.add(.5, 0, -1, 1.5, 4, 1);
+				}
+				if (name.startsWith("peek")) contacts.add(-.5, 0, 1, .5, 6, 2);
+				if (name.equals("knock")) contacts.add(-2, 0, 1.5, 2, 4, 1.625);
+				if (name.equals("window")) {
+					contacts.add(-2.5, 0, 1.5, 2.5, 1, 2.5);
+					contacts.add(-2.5, 2, 1.5, 2.5, 4, 2.5);
+					contacts.add(-2.5, 1, 1.5, -.5, 2, 2.5);
+					contacts.add(.5, 1, 1.5, 2.5, 2, 2.5);
+				}
+				if (name.equals("climb")) contacts.add(-2, 0, .95, 2, 7, 1.95);
+				if (!orders.hang && !orders.climb) s.bend = Math.max(s.bend, contacts.bend());
+				skeleton.pose(s, contacts);
+				if (skin != null) skin.check(name, f, skeleton, contacts);
 				rows.append("0 0 0 0");
 				for (int i = 0; i <= Skeleton.PARTS.length; i++) {
 					for (float v : (i < Skeleton.PARTS.length ? skeleton.parts[i] : skeleton.chest).get(new float[16])) {
@@ -195,6 +222,7 @@ public class PoseDump {
 			}
 			out.add("\"" + name + "\": " + frames);
 		});
+		if (skin != null) skin.report();
 		Files.writeString(Path.of(args[0]), out.toString());
 		for (Map.Entry<String, StringBuilder> one : text.entrySet()) {
 			Files.writeString(Path.of(args[0]).resolveSibling(one.getKey() + ".txt"), one.getValue().toString());

@@ -36,3 +36,5 @@ blender/renders/
 /showcase/sound/
 *.mp4
 *.zip
+
+/.graphify-local/

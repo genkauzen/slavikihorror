@@ -19,6 +19,8 @@
 		"fabric-gametest": [
 			"ru.slaviki.horror.world.WorldTests",
 			"ru.slaviki.horror.update.UpdateTests",
+			"ru.slaviki.horror.intruder.ClosetTests",
+			"ru.slaviki.horror.intruder.LureTests",
 			"ru.slaviki.horror.intruder.ClueTests",
 			"ru.slaviki.horror.intruder.MaskTests",
 			"ru.slaviki.horror.intruder.GalleryTests",
@@ -54,6 +56,7 @@
 			"ru.slaviki.tests.StoryBuildTests",
 			"ru.slaviki.tests.ParkTests",
 			"ru.slaviki.horror.story.HisTowerTests",
+			"ru.slaviki.horror.story.GoalsTests",
 			"ru.slaviki.horror.story.zip.ZipTests",
 			"ru.slaviki.tests.StoryTests",
 			"ru.slaviki.tests.CaseTests",

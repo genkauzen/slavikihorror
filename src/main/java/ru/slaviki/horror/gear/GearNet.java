@@ -30,9 +30,9 @@ public final class GearNet {
 	// ---------- планшет ----------
 
 	/** alarmAgo - секунд с последнего сигнала, -1 - не было; here - в этом же измерении; yaw - куда смотрит; name - как её назвали игроки, обычно пусто */
-	public record CamInfo(BlockPos pos, boolean here, float charge, int alarmAgo, float yaw, boolean light, String name, CamSpot spot) {
+	public record CamInfo(BlockPos pos, boolean here, float charge, int alarmAgo, float yaw, String name, CamSpot spot) {
 		public CamInfo(BlockPos pos, boolean here, float charge, int alarmAgo, float yaw) {
-			this(pos, here, charge, alarmAgo, yaw, false, "", CamSpot.UNKNOWN);
+			this(pos, here, charge, alarmAgo, yaw, "", CamSpot.UNKNOWN);
 		}
 	}
 
@@ -74,7 +74,7 @@ public final class GearNet {
 			buf.writeUtf(owner);
 			buf.writeCollection(cams, (to, cam) -> {
 				to.writeBlockPos(cam.pos).writeBoolean(cam.here).writeFloat(cam.charge);
-				to.writeInt(cam.alarmAgo).writeFloat(cam.yaw).writeBoolean(cam.light);
+				to.writeInt(cam.alarmAgo).writeFloat(cam.yaw);
 				to.writeUtf(cam.name).writeUtf(cam.spot.kind()).writeUtf(cam.spot.site()).writeVarInt(cam.spot.height() + 1024);
 			});
 			buf.writeCollection(marks, (to, mark) -> {
@@ -96,7 +96,7 @@ public final class GearNet {
 			int kind = buf.readByte();
 			float charge = buf.readFloat();
 			return new TabletState(kind, buf.readUtf(), charge,
-					buf.readList(from -> new CamInfo(from.readBlockPos(), from.readBoolean(), from.readFloat(), from.readInt(), from.readFloat(), from.readBoolean(),
+					buf.readList(from -> new CamInfo(from.readBlockPos(), from.readBoolean(), from.readFloat(), from.readInt(), from.readFloat(),
 							from.readUtf(), new CamSpot(from.readUtf(), from.readUtf(), from.readVarInt() - 1024))),
 					buf.readList(from -> {
 						int x = from.readInt(), z = from.readInt(), color = from.readInt();
@@ -159,7 +159,6 @@ public final class GearNet {
 	/** Что игрок нажал: index камеры, UNWATCH - выключить камеру, CLOSE - убрать планшет, -3..-5 - кнопки настенного монитора.*/
 	public record TabletAction(int action) implements CustomPacketPayload {
 		public static final int CLOSE = -2, UNWATCH = -1, TOGGLE_NIGHT = -3, TOGGLE_SOUND = -4, TOGGLE_POWER = -5;
-		public static final int TOGGLE_LIGHT = -6, CAM_PING = -7;
 		public static final Type<TabletAction> TYPE = GearNet.type("tablet_action");
 		static final StreamCodec<FriendlyByteBuf, TabletAction> CODEC = CustomPacketPayload.codec((p, buf) -> buf.writeByte(p.action), buf -> new TabletAction(buf.readByte()));
 
@@ -473,9 +472,6 @@ public final class GearNet {
 					break;
 				case GearNet.TabletAction.UNWATCH:
 					Watch.unwatch(context.player());
-					break;
-				case GearNet.TabletAction.TOGGLE_LIGHT, GearNet.TabletAction.CAM_PING:
-					Watch.camAction(context.player(), p.action);
 					break;
 				case GearNet.TabletAction.TOGGLE_NIGHT, GearNet.TabletAction.TOGGLE_SOUND, GearNet.TabletAction.TOGGLE_POWER:
 					Watch.monitorAction(context.player(), p.action);

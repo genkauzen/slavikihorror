@@ -37,7 +37,7 @@ public final class DoubleAct extends Act {
 	static final int LOST = 20 * 5;
 	private static final int REST = 36000;
 
-	private enum Part { COMES, WALKS, LEADS, WAITS, CREEPS, BACKS, MEETS, TURNS }
+	private enum Part { COMES, WALKS, LEADS, WAITS, CREEPS, BACKS, MEETS, TURNS, PIT }
 	private enum TowerStep { NONE, TO_FOOT, PAUSE_FOOT, CLIMB, AT_HATCH, DONE }
 	private static final String[] TOWER_FOOT_INTENTS = {"hello", "me", "here"};
 	private static final String[] TOWER_HATCH_INTENTS = {"me", "here", "tower"};
@@ -45,6 +45,7 @@ public final class DoubleAct extends Act {
 	private static final int LATE = 16, STEPS = 3;
 
 	private final Tells tells = new Tells(this);
+	private final Hands hands;
 	/** Тесты подставляют свой замысел */
 	Ruse ruse;
 	private final ServerPlayer friend;
@@ -76,6 +77,7 @@ public final class DoubleAct extends Act {
 	private DoubleAct(Stage s, ServerPlayer friend, List<Vec3> from, Vec3 near, BlockPos towerHatch, List<BlockPos> towerSteps) {
 		super(ID, s.level(), s.target());
 		this.friend = friend;
+		hands = new Hands(this, friend);
 		this.from = from;
 		this.near = near;
 		this.towerHatch = towerHatch;
@@ -251,6 +253,14 @@ public final class DoubleAct extends Act {
 			met(real);
 			return;
 		}
+		if (part == Part.PIT) {
+			pit();
+			return;
+		}
+		if (sunk > 0) {
+			me.getNavigation().stop();      // под чужим лицом по стенам не лазают
+			return;
+		}
 		if (total % 5 == 0 && meets(real)) {
 			meeting(real);
 			return;
@@ -320,6 +330,12 @@ public final class DoubleAct extends Act {
 		}
 		if (!onTower && (part == Part.WALKS || calls()) && converses(known)) {
 			return;
+		}
+		if (chest == null) {
+			hands.tick();
+		}
+		if (part == Part.WALKS && total % 20 == 0 && total > 20 * 8 && trace.visible && hands.shares(target)) {
+			ruse.word(.1f);      // поделился - свой
 		}
 		if ((part == Part.WALKS || part == Part.WAITS) && rummageTick(known)) {
 			return;
@@ -925,6 +941,9 @@ public final class DoubleAct extends Act {
 
 	/** Туда, где темно и куда не ходят остальные */
 	private void lead(Vec3 known) {
+		// по дороге к их же заданию и вниз, в глубину: за тем, кто идёт туда же, идут не раздумывая
+		BlockPos task = ru.slaviki.horror.story.GoalSpot.of(level, target);
+		Vec3 road = task == null ? Vec3.ZERO : Hands.ahead(known, Vec3.atBottomCenterOf(task));
 		java.util.function.ToDoubleFunction<Vec3> dark = p -> {
 			double others = 40;
 			for (ServerPlayer player : level.players()) {
@@ -933,9 +952,11 @@ public final class DoubleAct extends Act {
 					others = Math.min(others, player.position().distanceTo(p));
 				}
 			}
-			return others < 14 ? 0 : 16 - level.getMaxLocalRawBrightness(BlockPos.containing(p).above()) + others * .25 + random.nextDouble() * 3;
+			return others < 14 ? 0 : 16 - level.getMaxLocalRawBrightness(BlockPos.containing(p).above()) + others * .25 + random.nextDouble() * 3
+					+ Math.max(-3, Hands.ahead(known, p).dot(road) * 7) + Math.clamp((known.y - p.y) * 1.2, -3, 8);
 		};
 		boolean deep = Stage.under(level, me.blockPosition());
+		descends |= legs > 0 && known.y - me.getY() > -1 && deep;
 		goal = deep ? null : Stage.spot(level, known, 9, 17, dark);
 		if (goal == null || !me.go(goal, PACE)) {
 			// в шахте на любой высоте, в доме и на уступе - только туда, куда правда можно дойти
@@ -1009,9 +1030,11 @@ public final class DoubleAct extends Act {
 			}
 			if (++legs > 2 || legs > 1 && random.nextBoolean()) {
 				if (alone()) {
-					ends("заманил");
-					part = Part.TURNS;
-					next();
+						ends("заманил");
+						trap = Snare.pick(random, lastTrap, deepHere());
+						lastTrap = trap;
+						part = Part.TURNS;
+						next();
 					return;
 				}
 				if (legs > 3) {
@@ -1046,8 +1069,316 @@ public final class DoubleAct extends Act {
 		return level.players().stream().noneMatch(p -> p != target && !p.isSpectator() && p.isAlive() && p.distanceTo(target) < 20);
 	}
 
+	// ---------- яма ----------
+
+	/** Сколько раз подряд выходило, что выбраться некуда */
+	private int sunk;
+	private int watchless, woreAt;
+	private java.util.UUID wears;
+	private Ledge rim;
+	/** Играет человека, потом перестаёт, потом меняет лица, потом вспоминает, какого он роста */
+	static final int BEGS = 20 * 22, STARES = 20 * 38, FACES = 20 * 62;
+
+	/** Его столкнули: стены выше прыжка, топтаться негде, а сверху кто-то стоит */
+	private boolean trapped() {
+		boolean deep = me.onGround() && level.players().stream().anyMatch(p -> Party.plays(p) && p.getY() - me.getY() > 1.6 && p.distanceTo(me) < 14)
+				&& walled(me.blockPosition());
+		sunk = deep ? sunk + 1 : 0;
+		return sunk >= 3;
+	}
+
+	/** Человек отсюда не выйдет: шагами и прыжком в один блок набирается меньше девяти клеток. Сам он залез бы и на три, поэтому его пути тут не годятся */
+	private boolean walled(BlockPos from) {
+		java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(List.of(from));
+		java.util.Set<BlockPos> seen = new java.util.HashSet<>(queue);
+		while (!queue.isEmpty()) {
+			BlockPos here = queue.poll();
+			for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+				for (int dy = 1; dy >= -3; dy--) {
+					BlockPos to = here.relative(side).above(dy);
+					if (Sight.standable(level, to) && (dy < 1 || level.getBlockState(here.above(2)).getCollisionShape(level, here.above(2)).isEmpty())) {
+						if (seen.add(to)) {
+							queue.add(to);
+						}
+						break;
+					}
+				}
+			}
+			if (seen.size() >= 9) {
+				return false;
+			}
+		}
+		return !level.getBlockState(from).is(net.minecraft.tags.BlockTags.CLIMBABLE);
+	}
+
+	@Override
+	protected boolean pinned() {
+		if (part != Part.PIT && part != Part.TURNS && me.mimic() != null && me.tickCount % 4 == 0 && trapped()) {
+			part = Part.PIT;
+			closeChest();
+			me.setShiftKeyDown(false);
+			next();
+		}
+		return part == Part.PIT || sunk > 0 && part != Part.TURNS && me.mimic() != null;
+	}
+
+	int sunk() {
+		return part == Part.PIT ? at : -1;
+	}
+
+	/** Кто сейчас смотрит в яму */
+	private ServerPlayer above() {
+		ServerPlayer best = null;
+		for (ServerPlayer player : level.players()) {
+			if (Party.plays(player) && player.distanceTo(me) < 16 && Sight.looks(player, me.position().add(0, 1.3, 0), 40) && (best == null || player.distanceToSqr(me) < best.distanceToSqr(me))) {
+				best = player;
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Все всё поняли и смотрят сверху. Сначала он упрямо доигрывает человека: прыгает, машет, зовёт. Потом замолкает и просто стоит, задрав голову.
+	 * Потом примеряет лица тех, кто смотрит, одно за другим. А потом распрямляется: яма для человека глубокая, ему она по грудь.
+	 * Отвернулись все разом - ямы хватает и на это: она уже пустая.
+	 */
+	private void pit() {
+		if (rim != null) {
+			if (me.haul(rim) || at > 20 * 7) {
+				me.letGo();
+				rim = null;
+				hunts();
+			}
+			return;
+		}
+		me.getNavigation().stop();
+		ServerPlayer eye = above();
+		watchless = eye == null ? watchless + 1 : 0;
+		ServerPlayer who = eye == null ? target : eye;
+		if (at > BEGS && watchless > 50 && !Sight.anyoneSees(level, me.position()) && Sight.nearest(level, me.position()) > 2.5) {
+			slipsOut();
+			return;
+		}
+		if (at < BEGS) {
+			me.look(who.getEyePosition(), 16);
+			me.turnTo(who.position(), 14);
+			if (me.onGround() && at % 34 < 3) {
+				me.getJumpControl().jump();
+			}
+			if (at % 90 == 40) {
+				me.swing(InteractionHand.MAIN_HAND);
+			}
+			if (at == 60 || at == 260) {
+				Voices.Bank.get().playBeside(level, friend.getUUID(), EnumSet.of(Voices.Mood.HELP, Voices.Mood.CALL), me.eyes(), who, .9f);
+			}
+			return;
+		}
+		// больше ни одного человеческого движения: только голова идёт за тем, кто ходит по краю
+		me.look(who.getEyePosition(), 4);
+		if (at == BEGS) {
+			scared(.3f);
+			me.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		}
+		if (at < STARES) {
+			me.face(0, Math.min(.4f, (at - BEGS) * .004f));
+			return;
+		}
+		if (at < FACES) {
+			if (at >= woreAt + 20 * 6 && eye != null && !eye.getUUID().equals(wears)) {
+				// моргнул - и снизу на вас смотрите вы
+				wears = eye.getUUID();
+				woreAt = at;
+				me.disguise(eye);
+				me.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				sound(IntruderSounds.HANDLE, me.eyes(), .5f, .5f);
+				scared(.3f);
+				Voices.Bank.get().playBeside(level, wears, EnumSet.allOf(Voices.Mood.class), me.eyes(), level.players().stream().filter(p -> p != eye && p.distanceTo(me) < 16).findFirst().orElse(eye), .7f);
+			}
+			return;
+		}
+		rim = Ledge.above(level, me.blockPosition());
+		ends("вылез из ямы");
+		Memory.of(level).person(target).sharper();
+		scared(.8f);
+		peak();
+		unmask();
+		me.face(.6f, .2f);
+		sting(who);
+		next();
+		if (rim == null) {
+			hunts();       // накрыли сверху: дальше решает сила
+			if (followUp() == null) {
+				leapAway(true);
+			}
+		}
+	}
+
+	/** Пока никто не смотрел: яма пуста, а от края уходит цепочка босых следов */
+	private void slipsOut() {
+		ends("яма опустела");
+		Memory.of(level).person(target).sharper();
+		scared(.5f);
+		Vec3 out = nearbySpot(me.position(), 6, 16, p -> Sight.anyoneSees(level, p) || p.y < me.getY() + 1 ? 0 : 1 + random.nextDouble());
+		undresses();
+		if (out != null) {
+			me.moveTo(out.x, out.y, out.z);
+		}
+		settled();
+		leave(Intruder.CREEP);
+	}
+
+	/** Чем кончится, если за ним пошли. Два раза подряд одинаково не бывает */
+	private Snare trap = Snare.FACE;
+	private static Snare lastTrap = Snare.FACE;
+	private boolean descends, turned;
+	private Vec3 wall, lair;
+
+	private boolean deepHere() {
+		return descends || Stage.under(level, me.blockPosition());
+	}
+
+	/** Для съёмки и тестов */
+	void spring(Snare how) {
+		ends("заманил");
+		trap = how;
+		part = Part.TURNS;
+		next();
+	}
+
+	Snare trap() {
+		return trap;
+	}
+
+	/** Лицо снял молча, пока никто не видит */
+	private void undresses() {
+		me.setShiftKeyDown(false);
+		me.mimic(null);
+		me.face(0, 0);
+	}
+
+	private void hunts() {
+		if (Memory.of(level).phase(level) > 2 && !Memory.of(level).peaceful(level)) {
+			follow(HuntAct.ID);
+		} else {
+			if (me.distanceTo(target) < 6 && fresh(target)) {
+				jumpscare(target, 0);
+			}
+			leave(Intruder.RUN);
+		}
+	}
+
+	/** Встал лицом в стену и не отзывается. Подойдёшь или простоишь рядом - голова поворачивается сама, без плеч */
+	private void faceless() {
+		me.getNavigation().stop();
+		if (wall == null) {
+			Vec3 away = me.position().subtract(target.position()).multiply(1, 0, 1).normalize();
+			wall = me.eyes().add((away.lengthSqr() < .01 ? me.getViewVector(1).multiply(1, 0, 1).normalize() : away).scale(4));
+		}
+		boolean near = me.distanceTo(target) < 2.8;
+		if (!turned && at < 20 * 12 && !(near && at > 24)) {
+			me.turnTo(wall, 10);
+			me.look(wall, 8);
+			return;
+		}
+		if (!turned) {
+			turned = true;
+			scared(.5f);
+			me.look(target.getEyePosition(), 60);      // голова - рывком, тело ещё к стене
+			sound(IntruderSounds.HANDLE, me.eyes(), .7f, .5f);
+			next();
+			return;
+		}
+		me.look(target.getEyePosition(), 60);
+		if (at == 9) {
+			scared(.3f);
+			unmask();
+			peak();
+		} else if (at > 22) {
+			hunts();
+		}
+	}
+
+	/** Гаснет весь огонь вокруг. Секунда черноты - и друга впереди уже нет, а дышат за спиной */
+	private void darkens() {
+		if (at == 1) {
+			me.getNavigation().stop();
+			me.look(target.getEyePosition(), 20);
+			Snare.douse(level, me.blockPosition(), 8);
+			scared(.4f);
+			sound(IntruderSounds.SLAM, me.position(), .6f, .5f);
+		} else if (at == 6) {
+			undresses();
+			me.steps(Intruder.Steps.SILENT);
+			Vec3 back = target.getViewVector(1).multiply(-1, 0, -1).normalize();
+			lair = nearbySpot(target.position().add(back.scale(4)), 0, 3, p -> Sight.looks(target, p.add(0, 1.4, 0), 60) ? 0 : 3 - p.distanceTo(target.position().add(back.scale(3))) * .3);
+		} else if (at > 6) {
+			boolean there = lair == null || arriveSoft(lair, Intruder.WALK, 1.2);
+			me.look(target.getEyePosition(), 20);
+			if (there) {
+				me.turnTo(target.position(), 20);
+			}
+			if (there && (Sight.looks(target, me.eyes(), 40) || me.distanceTo(target) < 2.4) || at > 20 * 7) {
+				me.face(.9f, .1f);
+				scared(.4f);
+				sound(IntruderSounds.LUNGE, me.eyes(), 1, 1);
+				peak();
+				hunts();
+			}
+		}
+	}
+
+	/** Свернул за угол, и его там нет. Следы обрываются, а голос друга зовёт уже из глубины */
+	private void vanishes() {
+		if (at == 1) {
+			me.traceless = true;
+			lair = nearbySpot(me.position(), 4, 14, p -> Sight.clear(level, target.getEyePosition(), p.add(0, 1.4, 0)) ? 0 : 3 + (known(p) ? 1 : 0) + random.nextDouble());
+		}
+		if (lair == null) {
+			trap = Snare.FACE;
+			next();
+			return;
+		}
+		boolean gone = arriveSoft(lair, SPRINT, 1.3) || at > 20 * 8;
+		if (gone && !Sight.anyoneSees(level, me.position())) {
+			scared(.5f);
+			Vec3 deeper = me.position();
+			java.util.UUID who = friend.getUUID();
+			Omens.Later.in(level, 20 * 4, () -> Voices.Bank.get().play(level, who, EnumSet.of(Voices.Mood.COME, Voices.Mood.CALL), deeper, target, .7f));
+			ends("увёл и пропал");
+			undresses();
+			if (Memory.of(level).phase(level) > 2 && !Memory.of(level).peaceful(level) && random.nextBoolean()) {
+				follow(HuntAct.ID);
+			} else {
+				leave(Intruder.CREEP);
+			}
+		} else if (at > 20 * 14) {
+			trap = Snare.FACE;      // с него не сводят глаз
+			next();
+		}
+	}
+
+	private boolean known(Vec3 p) {
+		return p.y < me.getY() - 1;
+	}
+
 	/** Постоял лицом к лицу, и лицо поехало */
 	private void turns() {
+		switch (trap) {
+			case WALL -> {
+				faceless();
+				return;
+			}
+			case DARK -> {
+				darkens();
+				return;
+			}
+			case GONE -> {
+				vanishes();
+				return;
+			}
+			default -> {
+			}
+		}
 		me.getNavigation().stop();
 		me.turnTo(target.position(), 14);
 		me.look(target.getEyePosition(), 9);
@@ -1056,14 +1387,7 @@ public final class DoubleAct extends Act {
 			unmask();
 			peak();
 		} else if (at > 40) {
-			if (Memory.of(level).phase(level) > 2 && !Memory.of(level).peaceful(level)) {
-				follow(HuntAct.ID);
-			} else {
-				if (me.distanceTo(target) < 6 && fresh(target)) {
-					jumpscare(target, 0);
-				}
-				leave(Intruder.RUN);
-			}
+			hunts();
 		}
 	}
 
@@ -1113,7 +1437,10 @@ public final class DoubleAct extends Act {
 			super.touched();
 			return;
 		}
-		if (part == Part.TURNS || leaves()) {
+		if (part == Part.TURNS || part == Part.PIT || leaves()) {
+			if (part == Part.PIT && at < BEGS) {
+				flinch(me);
+			}
 			return;
 		}
 		flinch(me);

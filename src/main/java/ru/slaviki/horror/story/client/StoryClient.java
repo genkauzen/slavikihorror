@@ -25,6 +25,7 @@ public class StoryClient implements ClientModInitializer {
 		WaymarkGlow.init();
 		ZipRenderer.init();
 		StatusHud.init();
+		GoalHud.init();
 		RadioBlock.hiss = RadioHiss::at;
 		ClientPlayNetworking.registerGlobalReceiver(StoryNet.RadioView.TYPE, (payload, context) -> {
 			boolean mine = context.client().screen instanceof RadioScreen screen && screen.pos.equals(payload.pos());

@@ -505,6 +505,10 @@ public final class Director {
 		float sum = (float) weights.values().stream().mapToDouble(w -> w).sum();
 		// чем дольше пусто, тем реже он решает подождать ещё
 		if (weights.isEmpty() || !owes && random.nextFloat() * 1.6f * Math.clamp(1 - (now - dueAt) / 4800f, .2f, 1f) >= sum) {
+			// решил не трогать людей - занят своим, далеко от них
+			if (!memory.returning(level) && random.nextInt(5) < 3 && play(ChoreAct.ID, target, false) == null) {
+				return;
+			}
 			silent(weights.isEmpty() ? "нет подходящих трюков для " + target.getScoreboardName() : "решил подождать", now);
 			return;
 		}
@@ -531,6 +535,7 @@ public final class Director {
 		int people = Party.size(level);
 		boolean bored = people > 2 && level.players().stream().allMatch(p -> now - memory.person(p).lastScene > 14400L);
 		boolean promised = target.getUUID().equals(this.promised) && now < wantedUntil, spares = spares(memory, now) || peakedOn == Night.day(level.getDayTime());
+		boolean hides = ru.slaviki.horror.api.Hiding.of(target) != null;
 		Map<Trick, Float> weights = new java.util.LinkedHashMap<>();
 		for (Trick trick : Trick.ALL) {
 			String id = trick.id();
@@ -557,6 +562,9 @@ public final class Director {
 				weight *= Guise.due(memory, now, people);
 			}
 			weight *= tempo.pull(id);
+			if (hides && Evening.attacks(id)) {
+				weight *= .3;      // затаился и молчит: прийти прямо к шкафу значило бы подглядывать
+			}
 			if (bored) {
 				weight *= Evening.divides(id) ? 3 : id.equals("hunt") ? .3 : 1;
 			}
@@ -850,6 +858,12 @@ public final class Director {
 	private String stagePlan(Act act, boolean force) {
 		List<Vec3> own = act.entries();
 		String problem = "неоткуда выйти незаметно";
+		if (!force && buried(act.target())) {
+			own = mouths(act.target());
+			if (own.isEmpty()) {
+				return "в шахту нет хода с поверхности";
+			}
+		}
 		for (Vec3 door : own.isEmpty() ? entries(act.stage()) : own) {
 			problem = enter(act, door, force);
 			if (problem == null) {
@@ -857,6 +871,41 @@ public final class Director {
 			}
 		}
 		return problem;
+	}
+
+	/** Человек в шахте или в пещере. Замок и склеп - его дом, там он под землёй хозяин */
+	private boolean buried(ServerPlayer player) {
+		BlockPos at = player.blockPosition();
+		return !Finale.active(level) && Stage.under(level, at) && !Stage.aloft(level, at)
+				&& !ru.slaviki.horror.story.Sites.inside(level, at, ru.slaviki.horror.story.Sites.CASTLE) && !ru.slaviki.horror.story.Sites.inside(level, at, ru.slaviki.horror.story.Sites.CRYPT);
+	}
+
+	/** Сколько шагов от человека до неба он готов пройти под землёй */
+	private static final int DESCENT = 72;
+
+	/**
+	 * Входы в шахту: места под открытым небом, от которых до человека правда можно дойти ногами. Из камня в глубине он не появляется:
+	 * закрыли вход дверью, засыпали или ушли глубоко - не придёт.
+	 */
+	List<Vec3> mouths(ServerPlayer target) {
+		List<Reach.Spot> spots = new ArrayList<>(Reach.around(level, target.blockPosition(), DESCENT));
+		net.minecraft.Util.shuffle(spots, random);
+		List<Vec3> good = new ArrayList<>();
+		int looks = 0;
+		for (Reach.Spot spot : spots) {
+			BlockPos feet = BlockPos.containing(spot.at());
+			if (good.size() >= 4 || looks >= 120) {
+				break;
+			}
+			if (spot.steps() < 14 || !level.canSeeSky(feet) || level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ()) > feet.getY() + 1 || !level.isPositionEntityTicking(feet) || good.stream().anyMatch(d -> d.distanceTo(spot.at()) < 4)) {
+				continue;
+			}
+			looks++;
+			if (Sight.nearest(level, spot.at()) > 12 && !Sight.anyoneSees(level, spot.at())) {
+				good.add(spot.at());
+			}
+		}
+		return good;
 	}
 
 	/** Поставить тело в точку и начать трюк */

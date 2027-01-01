@@ -253,6 +253,14 @@ final class ParkPlaces {
 		p.fill(-8, y + 3, -2, -8, y + 5, -2, Places.BASE);
 		p.set(-8, y + 6, -2, Blocks.COBBLESTONE_WALL);
 		p.set(-7, y + 3, -1, hanging());
+		// половик от двери к койке, дрова, нитка над койкой. Кружек две, а койка одна
+		p.add(-7, y, 0, Blocks.RED_CARPET.defaultBlockState());
+		p.add(-7, y, -1, Blocks.RED_CARPET.defaultBlockState());
+		p.set(-6, y, -2, logZ);
+		p.set(-6, y + 1, -2, MugsBlock.of(2, 0));
+		for (int z = -1; z <= 1; z++) {
+			Parts.lights(p, -8, y + 2, z, EAST);
+		}
 		// щит у дороги: на нём все наши места
 		p.fill(-5, y + 1, 0, -5, y + 1, 0, logZ);
 		p.set(-6, y + 1, 0, StoryInit.CHART.defaultBlockState().setValue(PropBlock.FACING, WEST));
@@ -410,6 +418,10 @@ final class ParkPlaces {
 		p.mark("chest", 3, y, -6);
 		p.set(2, y, -6, Blocks.CRAFTING_TABLE);
 		p.set(2, y + 1, -6, MugsBlock.of(4, 0));
+		// между лежанками бочка со свечой, на досках половик
+		p.set(-2, y, -6, Parts.barrel(Direction.UP));
+		p.set(-2, y + 1, -6, Castle.candle(2, true));
+		Parts.rug(p, 0, -6, 1, -5, y, Blocks.BROWN_CARPET);
 		// поленница по толщине: от бревна до щепки, ряд к ряду
 		Block[] sizes = {Blocks.SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_FENCE, Blocks.POTTED_DEAD_BUSH};
 		int pile = Integer.MIN_VALUE;

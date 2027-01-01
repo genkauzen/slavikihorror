@@ -42,6 +42,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Камера на штативе. Ноги - модель блока, голова поворачивается отдельно, см. client/TripodRenderer. */
 public class TripodBlock extends BaseEntityBlock {
+	/** Остался в сохранённых мирах: камера больше не светит, штатив гасит его сам */
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	private static final MapCodec<TripodBlock> CODEC = simpleCodec(TripodBlock::new);
 	private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 16, 13);
@@ -56,10 +57,10 @@ public class TripodBlock extends BaseEntityBlock {
 		builder.add(LIT);
 	}
 
-	static void setLit(Level level, BlockPos pos, boolean lit) {
+	static void unlight(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		if (state.getBlock() instanceof TripodBlock && state.getValue(LIT) != lit) {
-			level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
+		if (state.getBlock() instanceof TripodBlock) {
+			level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
 		}
 	}
 

@@ -19,7 +19,7 @@ public enum Intent {
 		}
 	},
 	/** Обошёл дом, проверил окна и свет, вошёл */
-	ENTER("попасть в дом", List.of(Set.of("prowl", "roof", "camera"), Set.of("knock", "stare", "power", "rime", "garland", "mirror"), Set.of("door", "burst", "stairs", "gallery"))) {
+	ENTER("попасть в дом", List.of(Set.of("prowl", "roof", "camera"), Set.of("knock", "stare", "power", "rime", "garland", "mirror", "closet"), Set.of("door", "burst", "stairs", "gallery"))) {
 		@Override
 		double fit(View v) {
 			return !v.house || v.gentle ? 0 : .6 + (v.lit ? .5 : 0);
@@ -33,14 +33,14 @@ public enum Intent {
 		}
 	},
 	/** Мелькнул, пошёл следом, довёл до двери и постучал */
-	ESCORT("проводить до двери", List.of(Set.of("dash", "peek", "scarecrow", "snow", "inspect"), Set.of("follow", "trail"), Set.of("knock", "door", "stare", "guest", "rime"))) {
+	ESCORT("проводить до двери", List.of(Set.of("dash", "peek", "scarecrow", "snow", "inspect", "chore"), Set.of("follow", "trail"), Set.of("knock", "door", "stare", "guest", "rime"))) {
 		@Override
 		double fit(View v) {
 			return v.house ? .45 + (v.outside ? .7 : 0) : 0;
 		}
 	},
 	/** Обошёл всех, заглянул, ушёл. Ничего не сделал */
-	COUNT("просто посчитать", List.of(Set.of("prowl", "peek", "inspect"), Set.of("roof", "stare", "camp", "mine", "tally", "echo"))) {
+	COUNT("просто посчитать", List.of(Set.of("prowl", "peek", "inspect", "chore"), Set.of("roof", "stare", "camp", "mine", "tally", "echo"))) {
 		@Override
 		double fit(View v) {
 			return v.gentle ? 1.2 : .25;

@@ -158,6 +158,9 @@ public final class HeldLight {
 		if (ru.slaviki.horror.gear.Flashlight.on(stack)) {
 			return Atmosphere.customSky() ? 0 : 12;      // без нашей картинки луча нет: светит вокруг, как факел
 		}
+		if (stack.is(net.minecraft.tags.ItemTags.CANDLES)) {
+			return 9;      // в руке она нарисована горящей, значит, и светит
+		}
 		return stack.getItem() instanceof BlockItem item ? item.getBlock().defaultBlockState().getLightEmission() : 0;
 	}
 

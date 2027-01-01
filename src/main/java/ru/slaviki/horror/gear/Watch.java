@@ -329,27 +329,6 @@ public final class Watch {
 		}
 	}
 
-	public static void camAction(ServerPlayer player, int action) {
-		Session session = session(player);
-		if (session == null || session.cam == null || !session.level.isLoaded(session.cam.pos.pos())
-				|| !(session.level.getBlockEntity(session.cam.pos.pos()) instanceof TripodEntity camera)) {
-			return;
-		}
-		Session driver = driver(session.cam.pos);
-		if (driver != null && driver != session) {
-			return;
-		}
-		if (action == GearNet.TabletAction.TOGGLE_LIGHT) {
-			camera.toggleLight();
-			sendState(session, false);
-			if (session.monitorPos != null) {
-				syncMonitor(session.level, session.monitorPos);
-			}
-		} else if (action == GearNet.TabletAction.CAM_PING) {
-			camera.ping();
-		}
-	}
-
 	/** Крутит камеру с планшета. Клиент уже повернул свой взгляд сам, поэтому назад ему ничего не шлём. */
 	public static void aim(ServerPlayer player, float yaw, int step) {
 		Session session = session(player), driver = session == null || session.cam == null ? null : driver(session.cam.pos);
@@ -696,7 +675,7 @@ public final class Watch {
 		if (tablet != null) {
 			for (GearState.Cam cam : tablet.cams) {
 				boolean here = cam.pos.dimension() == player.level().dimension();
-				cams.add(new GearNet.CamInfo(cam.pos.pos(), here, cam.part(now), cam.alarmAt == 0 ? -1 : (int) ((now - cam.alarmAt) / 20), cam.yaw, cam.light, cam.name, cam.spot));
+				cams.add(new GearNet.CamInfo(cam.pos.pos(), here, cam.part(now), cam.alarmAt == 0 ? -1 : (int) ((now - cam.alarmAt) / 20), cam.yaw, cam.name, cam.spot));
 			}
 		}
 		List<GearNet.MarkInfo> marks = new ArrayList<>();

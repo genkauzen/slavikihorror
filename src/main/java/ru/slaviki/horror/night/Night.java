@@ -27,6 +27,24 @@ public final class Night {
 		return 1 - smooth((t - dusk) / (float) (DARK - DUSK));
 	}
 
+	/** Сколько длится одно облако и выход луны, в тиках */
+	private static final int CLOUD = 20 * 75;
+
+	/**
+	 * Луна за рваными тучами: почти всё время глухо, и раз в минуту-полторы лес на несколько секунд проступает весь. Кто стоял в темноте, тот виден.
+	 * Одно и то же у всех игроков: считается по времени мира. В среднем около .8
+	 */
+	public static float gleam(long gameTime) {
+		long turn = Math.floorDiv(gameTime, CLOUD);
+		// у каждого облака своя дыра: в своё время и своей длины
+		long mix = turn * 0x9E3779B97F4A7C15L;
+		mix ^= mix >>> 31;
+		int from = CLOUD / 5 + (int) Math.floorMod(mix, CLOUD / 2L), length = 20 * (6 + (int) Math.floorMod(mix >>> 20, 7L));
+		float into = Math.floorMod(gameTime, (long) CLOUD) - from;
+		float open = smooth(into / 40) * smooth((length - into) / 50);
+		return .62f + 1.25f * open;
+	}
+
 	/** Номер дня с начала мира, первый день - 1 */
 	public static long day(long dayTime) {
 		return Math.floorDiv(dayTime, 24000L) + 1;

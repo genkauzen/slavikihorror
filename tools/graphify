@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+  session)
+    report=src/graphify-out/GRAPH_REPORT.md
+    if [ -s src/graphify-out/graph.json ] && [ -s "$report" ]; then
+      printf 'Graphify · src '
+      grep -m1 ' nodes .* edges ' "$report" || true
+      echo 'Перед поиском по коду выполни ./tools/graphify query "имена классов" --budget 600. Проверяй INFERRED по исходникам. Граф обновляется автоматически.'
+    else
+      echo 'Индекс Graphify пока недоступен. Проверь .graphify-local/watch.err.'
+    fi
+    ;;
+  hook-guard)
+    GRAPHIFY_OUT=src/graphify-out .graphify-venv/bin/graphify "$@" | sed 's|`graphify |`./tools/graphify |g'
+    ;;
+  query|explain|path|def|callers|callees|chain|importers|tests|outline)
+    export GRAPHIFY_OUT=src/graphify-out
+    exec .graphify-venv/bin/graphify "$@"
+    ;;
+  *) echo 'Использование: ./tools/graphify query|explain|path|def|callers|callees|chain|importers|tests|outline …' >&2; exit 2 ;;
+esac

@@ -1,19 +1,15 @@
 package ru.slaviki.horror.gear;
 
-import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
-import ru.slaviki.horror.api.Noise;
 import ru.slaviki.horror.intruder.Feast;
 
 /** Камера на штативе: куда смотрит, сколько заряда, чей планшет */
@@ -29,9 +25,6 @@ public class TripodEntity extends BatteryEntity {
 	public static final double PIVOT = 12.5 / 16;
 	private static final double LENS = 5.5 / 16;
 
-	public static final Set<TripodEntity> CLIENT_LIT = java.util.concurrent.ConcurrentHashMap.newKeySet();
-	private boolean light;
-	private long lastPing = -100;
 	private float yaw;
 	private int tilt;
 	private UUID tablet;
@@ -52,8 +45,6 @@ public class TripodEntity extends BatteryEntity {
 
 	public void behead() {
 		headless = true;
-		light = false;
-		syncLit();
 		changed();
 	}
 
@@ -160,70 +151,6 @@ public class TripodEntity extends BatteryEntity {
 		}
 	}
 
-	public boolean light() {
-		return light && works() && !headless;
-	}
-
-	public boolean toggleLight() {
-		if (headless || gripped() || !works()) {
-			boolean wasLit = light;
-			light = false;
-			syncLit();
-			if (wasLit) {
-				changed();
-			}
-			return false;
-		}
-		light = !light;
-		syncLit();
-		changed();
-		if (level != null) {
-			level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, .45f, light ? 1.5f : 1.2f);
-		}
-		return light;
-	}
-
-	public boolean ping() {
-		if (headless || gripped() || !works() || !(level instanceof ServerLevel server)) {
-			return false;
-		}
-		long now = server.getGameTime();
-		if (lastPing >= 0 && now - lastPing < 60) {
-			return false;
-		}
-		lastPing = now;
-		server.playSound(null, worldPosition, Things.SENSOR, SoundSource.BLOCKS, 1.0f, 1.35f);
-		Noise.make(server, lens(), null, 22);
-		return true;
-	}
-
-	private void syncLit() {
-		if (level == null) {
-			return;
-		}
-		if (!level.isClientSide) {
-			TripodBlock.setLit(level, worldPosition, light());
-		} else if (light()) {
-			CLIENT_LIT.add(this);
-		} else {
-			CLIENT_LIT.remove(this);
-		}
-	}
-
-	@Override
-	public void setLevel(Level level) {
-		super.setLevel(level);
-		if (level.isClientSide) {
-			syncLit();
-		}
-	}
-
-	@Override
-	public void setRemoved() {
-		CLIENT_LIT.remove(this);
-		super.setRemoved();
-	}
-
 	private static final int RENAME = 1200;
 	/** Место ещё не названо с тех пор, как чанк загрузился */
 	private boolean unnamed = true;
@@ -233,13 +160,8 @@ public class TripodEntity extends BatteryEntity {
 			unnamed = false;      // вокруг могли построить дом или поставить метку
 			CamSpot.name(this);
 		}
-		if (light() && level.getGameTime() % 20 == 0) {
-			setCharge(Math.max(0, charge() - 20));
-		}
-		if (light && (!works() || headless)) {
-			light = false;
-			syncLit();
-			changed();
+		if (getBlockState().getValue(TripodBlock.LIT)) {
+			TripodBlock.unlight(level, worldPosition);      // мир из версии, где камера умела светить
 		}
 		if (headless) {
 			// его спугнули, прогнали или мир перезапустили посреди еды: исход тот же, и доводит его сам штатив
@@ -256,7 +178,6 @@ public class TripodEntity extends BatteryEntity {
 	@Override
 	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.saveAdditional(tag, registries);
-		tag.putBoolean("light", light);
 		tag.putFloat("yaw", yaw);
 		tag.putInt("tilt", tilt);
 		tag.putInt("tiltDeg", (int) pitch());
@@ -281,10 +202,6 @@ public class TripodEntity extends BatteryEntity {
 		}
 		number = tag.getInt("number");
 		headless = tag.getBoolean("headless");
-		light = tag.getBoolean("light");
-		if (level != null && level.isClientSide) {
-			syncLit();
-		}
 		tablet = tag.hasUUID("tablet") ? tag.getUUID("tablet") : null;
 	}
 }

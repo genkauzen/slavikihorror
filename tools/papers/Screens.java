@@ -216,6 +216,30 @@ public final class Screens {
 		return tag;
 	}
 
+	/** Одно дело рядом, как его собирает Goals.side */
+	private static CompoundTag side(String kind, String id) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("Kind", kind);
+		tag.putString("Id", id);
+		boolean timer = id.equals("camp_fire") || id.equals("hut_night") || id.equals("monitor");
+		int goal = timer ? 120 : id.equals("firewood") ? 16 : id.equals("fires") ? 3 : id.equals("village_plates") ? 5 : 1;
+		tag.putInt("Have", timer ? 40 : goal / 2);
+		tag.putInt("Goal", goal);
+		tag.putBoolean("Timer", timer);
+		if (id.equals("two_halves")) {
+			tag.putString("Half", "x");
+			tag.putInt("Val", -1205);
+		} else if (id.equals("dead_air")) {
+			tag.putBoolean("NearEar", true);
+		} else {
+			tag.putInt("Way", 7);
+			tag.putInt("Far", 1340);
+			tag.putInt("X", -1205);
+			tag.putInt("Z", 2274);
+		}
+		return tag;
+	}
+
 	/** stage: 0 - только проснулись, 1 - середина, 2 - известно всё */
 	private static CompoundTag view(int stage, String[] tasks, int[] goals, String errand) {
 		CompoundTag view = new CompoundTag();
@@ -238,25 +262,9 @@ public final class Screens {
 		lead.putInt("X", 60);
 		lead.putInt("Z", -160);
 		view.put("Lead", lead);
-		CompoundTag board = new CompoundTag();
-		board.putInt("Done", 0);
-		board.putInt("Cap", 4);
-		CompoundTag farOut = new CompoundTag();
-		farOut.putString("Id", "well_light");
-		farOut.putInt("Have", 0);
-		farOut.putInt("Goal", 1);
-		farOut.putString("Site", "well");
-		farOut.putInt("Way", 4);
-		farOut.putInt("Far", 250);
-		farOut.putInt("X", -72);
-		farOut.putInt("Z", 440);
-		board.put("Far", farOut);
-		CompoundTag nearOut = new CompoundTag();
-		nearOut.putString("Id", "zip_rig");
-		nearOut.putInt("Have", 0);
-		nearOut.putInt("Goal", 1);
-		board.put("Near", nearOut);
-		view.put("Board", board);
+		lead.putString("Kind", "lead");
+		view.put("Side", side("errand", errand));
+		view.putBoolean("NetDone", stage == 2);
 		ListTag relics = new ListTag();
 		String[] relicIds = {"ledger", "soil", "bell"};
 		for (int i = 0; i < 3; i++) {
@@ -286,13 +294,6 @@ public final class Screens {
 			cache.putInt("DaysLeft", 3);
 			view.put("Cache", cache);
 		}
-		view.putString("Errand", errand);
-		view.putInt("ErrandHave", 0);
-		view.putInt("ErrandGoal", 1);
-		view.putInt("ErrandWay", 1);
-		view.putInt("ErrandFar", 340);
-		view.putInt("ErrandX", -205);
-		view.putInt("ErrandZ", 274);
 		int[] found = stage == 0 ? new int[0] : stage == 1 ? new int[]{0, 1, 2, 27, 3, 4, 31, 5, 33, 8, 29} : java.util.stream.IntStream.range(0, ru.slaviki.horror.story.Notes.COUNT).toArray();
 		view.putIntArray("Found", found);
 		view.putIntArray("Notes", java.util.Arrays.stream(found).sorted().toArray());
@@ -366,12 +367,10 @@ public final class Screens {
 				{"hear_sector", "find_castle", "three_things", "know_rules"},
 				{"lay_things", "see_dawn", "trusted"}};
 		int[][] goals = {{1, 1, 1, 1}, {3, 1, 1, 1, 3}, {1, 1, 3, 1}, {3, 1, 1}};
-		String[] outingsFar = {"well_light", "camp_pit", "zip_ride", "scratched", "camp_fire", "hut_night", "village_plates", "crypt_candles", "village_lamp", "his_tower", "castle_lamps"};
-		String[] outingsNear = {"zip_rig", "two_halves", "monitor", "dead_air", "echo_line"};
 		String[] leads = {"last_hold", "after_line", "after_echo", "after_post", "after_book", "after_end", "last_wait", "start_tower", "start_power", "start_note", "start_map", "net_line", "net_known", "net_find", "net_camp", "net_answer", "stuck_sector", "thing_ledger", "thing_soil", "thing_bell", "stuck_castle", "thing_rules", "last_lost", "last_voice", "last_lay"};
 		for (String lang : new String[]{"ru_ru", "en_us", "de_de"}) {
 			JsonObject words = JsonParser.parseString(Files.readString(RES.resolve("slaviki_story/lang/" + lang + ".json"))).getAsJsonObject();
-			List<String> errands = words.keySet().stream().filter(key -> key.startsWith("errand.slaviki_story.") && !key.endsWith(".way")).map(key -> key.substring(21)).toList();
+			List<String> errands = words.keySet().stream().filter(key -> key.startsWith("errand.slaviki_story.") && !key.endsWith(".way") && !key.endsWith(".step")).map(key -> key.substring(21)).toList();
 			for (int act = 0; act < 4; act++) {
 				for (String errand : errands) {
 					for (int stage = 0; stage < 3; stage++) {
@@ -384,10 +383,12 @@ public final class Screens {
 					}
 				}
 			}
+			String[] outings = java.util.Arrays.stream(ru.slaviki.horror.story.Outing.values()).map(ru.slaviki.horror.story.Outing::id).toArray(String[]::new);
 			for (String ld : leads) {
-				for (int i = 0; i < Math.max(outingsFar.length, outingsNear.length); i++) {
+				for (int i = 0; i < outings.length; i++) {
 					CompoundTag view = view(1, acts[1], goals[1], "skier");
 					CompoundTag l = new CompoundTag();
+					l.putString("Kind", "lead");
 					l.putString("Id", ld);
 					l.putInt("Way", 2);
 					l.putInt("Far", 250);
@@ -395,10 +396,9 @@ public final class Screens {
 					l.putInt("Z", 727);
 					l.putInt("Arg", 25);
 					view.put("Lead", l);
-					CompoundTag b = view.getCompound("Board");
-					b.getCompound("Far").putString("Id", outingsFar[i % outingsFar.length]);
-					b.getCompound("Near").putString("Id", outingsNear[i % outingsNear.length]);
-					check(JournalArt.draw(new Sheet(316, 236, 1, lang), new JournalArt.State(view, 0, 0, -1, -1)).over, lang + " лид " + ld + " / " + outingsFar[i % outingsFar.length] + " / " + outingsNear[i % outingsNear.length]);
+					view.put("Side", side("outing", outings[i]));
+					view.putBoolean("ShiftNew", i % 2 == 0);
+					check(JournalArt.draw(new Sheet(316, 236, 1, lang), new JournalArt.State(view, 0, 0, -1, -1)).over, lang + " лид " + ld + " / " + outings[i]);
 				}
 			}
 			for (int tab = 1; tab < JournalArt.TABS; tab++) {
@@ -433,34 +433,46 @@ public final class Screens {
 			JournalArt.draw(sheet, new JournalArt.State(view(1, acts[1], goals[1], "skier"), 0, 0, 230, 40));
 			sheet.save("window_" + w[0]);
 		}
-		// записки: влезает ли текст на лист. Размеры те же, что в NoteScreen
+		// записки: влезает ли текст на лист и где рисунок. Размеры те же, что в NoteScreen
 		for (String lang : new String[]{"ru_ru", "en_us", "de_de"}) {
+			int under = 0, back = 0;
 			for (int id = 0; id < ru.slaviki.horror.story.Notes.COUNT; id++) {
-				ResourceLocation back = ResourceLocation.fromNamespaceAndPath("slaviki_story", "textures/gui/draw/" + id + ".png");
+				ResourceLocation drawing = ResourceLocation.fromNamespaceAndPath("slaviki_story", "textures/gui/draw/" + id + ".png");
+				ResourceLocation paper = ResourceLocation.fromNamespaceAndPath("slaviki_story", "textures/gui/note.png");
 				boolean drawn = java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/assets/slaviki_story/textures/gui/draw/" + id + ".png"));
-				Sheet sheet = new Sheet(186 * 8, 230 * 4, 4, lang);
-				sheet.picture(ResourceLocation.fromNamespaceAndPath("slaviki_story", "textures/gui/note.png"), 0, 0, 186, 230, 0, 0, 1, 1, 1, 1, -1);
+				Sheet sheet = new Sheet(372 * 4, 230 * 4, 4, lang);
+				// два листа рядом от самого угла картинки
+				int x0 = -sheet.ox / 4, y0 = -sheet.oy / 4;
+				sheet.picture(paper, x0, y0, 186, 230, 0, 0, 1, 1, 1, 1, -1);
 				int y = 15;
 				for (String line : sheet.wrap(sheet.tr("note.slaviki_story." + id + ".title"), 150)) {
-					sheet.text(line, 17, y, 0xFF6B5A44);
+					sheet.text(line, x0 + 17, y0 + y, 0xFF6B5A44);
 					y += 10;
 				}
 				List<String> lines = sheet.wrap(sheet.tr("note.slaviki_story." + id + ".text"), 150);
-				int step = Math.clamp((drawn ? 170 : 184) / Math.max(1, lines.size()), 8, 11);
 				y += 6;
+				int[] small = drawn ? NoteScreen.under(y + lines.size() * NoteScreen.step(lines.size(), false)) : null;
+				int step = NoteScreen.step(lines.size(), drawn && small == null);
 				for (String line : lines) {
-					sheet.text(line, 17, y, 0xFF2A2018);
+					sheet.text(line, x0 + 17, y0 + y, 0xFF2A2018);
 					y += step;
 				}
-				check(y - (drawn ? 211 : 224), lang + " записка " + id);
+				check(y - (drawn && small == null ? 211 : 224), lang + " записка " + id);
 				if (drawn) {
-					sheet.picture(ResourceLocation.fromNamespaceAndPath("slaviki_story", "textures/gui/note.png"), 186, 0, 186, 230, 0, 0, 1, 1, 1, 1, -1);
-					sheet.picture(back, 204, 16, 150, 190, 0, 0, 450, 570, 450, 570, -1);
-				}
-				if (id >= 27 && (id <= 38 || id >= 44)) {
+					if (small != null) {
+						under++;
+						sheet.picture(drawing, x0 + small[0], y0 + small[1], small[2], small[3], 0, 0, 450, 570, 450, 570, -1);
+					} else {
+						back++;
+						String turn = sheet.tr("note.slaviki_story.back");
+						sheet.text(turn, x0 + 169 - sheet.textWidth(turn), y0 + 212, 0xFF6B5334);
+					}
+					sheet.picture(paper, x0 + 186, y0, 186, 230, 0, 0, 1, 1, 1, 1, -1);
+					sheet.picture(drawing, x0 + 204, y0 + 16, 150, 190, 0, 0, 450, 570, 450, 570, -1);
 					sheet.save("note_" + lang.substring(0, 2) + "_" + id);
 				}
 			}
+			System.out.println(lang + ": рисунок под текстом у " + under + ", на обороте у " + back);
 		}
 		Sheet hover = new Sheet(1280, 960, 4, "ru_ru");
 		JournalArt.draw(hover, new JournalArt.State(view(2, acts[3], goals[3], "line"), 4, 0, 60, 50));

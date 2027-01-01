@@ -39,13 +39,21 @@ public final class IntruderInit {
 		Director.init();
 		ru.slaviki.horror.night.Storm.init();
 		Threats.register(TYPE, new Threats.Threat(30, true));
-		Noise.listen((level, at, source, loudness) -> {
-			if (source instanceof net.minecraft.server.level.ServerPlayer player && loudness >= Stage.LOUD) {
-				Memory.of(level).person(player).loudAt = level.getGameTime();
+		Noise.listen(new Noise.Listener() {
+			@Override
+			public void heard(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.entity.player.Player source, double loudness) {
+				heard(level, at, source, loudness, Noise.Kind.OTHER);
 			}
-			Intruder body = Director.current() == null ? null : Director.current().body();
-			if (body != null && body.level() == level) {
-				body.senses().heard(at, source, loudness);
+
+			@Override
+			public void heard(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.entity.player.Player source, double loudness, Noise.Kind kind) {
+					if (source instanceof net.minecraft.server.level.ServerPlayer player && loudness >= Stage.LOUD) {
+						Memory.of(level).person(player).loudAt = level.getGameTime();
+					}
+					Intruder body = Director.current() == null ? null : Director.current().body();
+					if (body != null && body.level() == level) {
+						body.senses().heard(at, source, loudness, kind);
+					}
 			}
 		});
 		if (!ru.slaviki.horror.Debug.ON) {

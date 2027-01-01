@@ -49,7 +49,7 @@ float dark(vec3 ray, float len) {
 	for (int k = 0; k < uLamps; k++) {
 		light.r = max(light.r, uLamp[k].w * 1.8 * (1.0 - length(ray - uLamp[k].xyz) / 10.5));
 	}
-	float have = max(pow(light.r, 1.15), smoothstep(0.0, 0.6, light.g) * uNight);
+	float have = max(pow(light.r, 0.95), smoothstep(0.0, 0.6, light.g) * uNight);
 	for (int k = 0; k < uBeams; k++) {
 		have += beam(k, ray);
 	}

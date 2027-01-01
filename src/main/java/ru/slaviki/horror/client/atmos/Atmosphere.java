@@ -277,7 +277,9 @@ public final class Atmosphere {
 		float flash = DarkNight.flash() * .8f;
 		// ночью холодная синева, днём серое небо
 		double r = Mth.lerp(day, .078, .56 + .10 * cold) + flash * .30, g = Mth.lerp(day, .112, .62 + .08 * cold) + flash * .34, b = Mth.lerp(day, .160, .68 + .06 * cold) + flash * .42;
-		double black = Mth.lerp(day, 1 - .85f * DarkNight.clouds(level), 1);        // в дождь ночной туман не светится
+		// в дождь ночной туман не светится; в ясную ночь он почти чёрный и наливается синим, только когда выходит луна: тогда и видно, кто в нём стоял
+		double moon = .30 + .55 * (Night.gleam(level.getGameTime()) - .62) / 1.25;
+		double black = Mth.lerp(day, (1 - .85f * DarkNight.clouds(level)) * moon, 1);
 		r *= black;
 		g *= black;
 		b *= black;

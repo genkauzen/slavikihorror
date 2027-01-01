@@ -429,6 +429,7 @@ public class IntruderTests implements FabricGameTest {
 		Hiding.enter(target, new Hiding.Spot(test.absolutePos(new BlockPos(6, 2, 6)), front, .6f, p -> pulled[0] = true));
 		Intruder body = intruder(test, new BlockPos(2, 2, 2), target);
 		hunt(test, target, body);
+		body.senses().hint(target, 5);      // сам он знал бы только «где-то в двадцати блоках»
 		test.runAfterDelay(120, () -> {
 			test.assertTrue(target.isAlive() && !pulled[0], "нашёл молчащего");
 			test.assertTrue(!body.senses().sees(target), "видит сквозь шкаф");

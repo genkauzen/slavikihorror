@@ -27,7 +27,6 @@ public final class GearState extends SavedData {
 	public static final class Cam {
 		public final GlobalPos pos;
 		public float yaw;
-		public boolean light;
 		public float pitch;
 		public long emptyAt;
 		/** Когда последний раз подала сигнал, 0 - никогда */
@@ -149,7 +148,6 @@ public final class GearState extends SavedData {
 		for (Tablet tablet : holders(camera.where())) {
 			Cam cam = tablet.cams.get(tablet.index(camera.where()));
 			cam.yaw = camera.yaw();
-			cam.light = camera.light();
 			cam.pitch = camera.pitch();
 			cam.emptyAt = camera.emptyAt();
 			setDirty();
@@ -243,7 +241,6 @@ public final class GearState extends SavedData {
 	private static Cam readCam(CompoundTag from) {
 		Cam cam = new Cam(readPos(from));
 		cam.yaw = from.getFloat("yaw");
-		cam.light = from.getBoolean("light");
 		cam.pitch = from.getFloat("pitch");
 		cam.emptyAt = from.getLong("empty");
 		cam.alarmAt = from.getLong("alarm");
@@ -272,9 +269,6 @@ public final class GearState extends SavedData {
 				CompoundTag one = new CompoundTag();
 				write(one, cam.pos);
 				one.putFloat("yaw", cam.yaw);
-				if (cam.light) {
-					one.putBoolean("light", true);
-				}
 				one.putFloat("pitch", cam.pitch);
 				one.putLong("empty", cam.emptyAt);
 				one.putLong("alarm", cam.alarmAt);

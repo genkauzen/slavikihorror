@@ -82,6 +82,14 @@ public final class Story extends SavedData {
 	private final Set<Integer> errandSeen = new HashSet<>();
 	private final Deque<Errand> recent = new ArrayDeque<>();
 
+	/** Какое побочное дело кому показано и что кому послано строкой цели; только на этот запуск, см. Goals */
+	final Map<UUID, String> shown = new java.util.HashMap<>();
+	final Map<UUID, CompoundTag> sent = new java.util.HashMap<>();
+
+	long errandDay() {
+		return errandDay;
+	}
+
 	public static Story of(ServerLevel level) {
 		return of(level.getServer());
 	}
@@ -846,7 +854,12 @@ public final class Story extends SavedData {
 		if (cache != null) {
 			tag.put("Cache", cache);
 		}
-		tag.put("Lead", Lead.of(level, this, reader));
+		tag.put("Lead", Goals.main(level, this, reader));
+		CompoundTag side = Goals.side(level, this, reader);
+		if (side != null) {
+			tag.put("Side", side);
+		}
+		tag.putBoolean("NetDone", done.contains(Task.THREE_TOWERS));
 		tag.put("Board", board.view(level, this, reader));
 		tag.putBoolean("Extra", extra >= 0 && extra == day - 1);
 		tag.putBoolean("Shift", shift.any());

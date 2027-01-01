@@ -23,6 +23,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -67,6 +68,7 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 	/** Сглаженная поза одного тела: сервер говорит «выгляни», а мышцы делают это не мгновенно */
 	private static final class Body {
 		final Skeleton skeleton = new Skeleton();
+		final PoseContacts contacts = new PoseContacts();
 		Muscles muscles = new Muscles();
 		final Muscles.Orders orders = new Muscles.Orders();
 		final Face face = new Face();
@@ -90,6 +92,7 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 	private static final ResourceLocation CAMERA = ru.slaviki.horror.gear.Things.id("textures/block/camera.png"), CAMERA_HEAD = ru.slaviki.horror.gear.Things.id("models/block/camera_head.json");
 
 	private final Map<Intruder, Body> bodies = new WeakHashMap<>();
+	private float[] skinBuffer = new float[0];
 	private final Vector3f point = new Vector3f(), normal = new Vector3f();
 
 	private IntruderRenderer(EntityRendererProvider.Context context) {
@@ -142,23 +145,17 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 		}
 
 		IntruderRenderer.Body body = this.bodies.computeIfAbsent(entity, e -> new IntruderRenderer.Body());
-		update(entity, body, partial);
+		update(entity, body, partial, morph);
 		float turn = Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot);
 		Vec3 at = entity.getPosition(partial);
 		poses.pushPose();
 		poses.translate(0.0, entity.sunk(partial), 0.0);
 		if (morph.active()) {
-			Skeleton.State s = body.muscles.state;
-			float bend = s.bend;
-			float grow = morph.growth();
-			float wide = Mth.lerp(grow, 0.72F, 1.0F);
-			s.bend = Math.max(bend, 0.55F * (1.0F - grow));
-			body.skeleton.pose(s);
-			s.bend = bend;
-			poses.scale(wide, Mth.lerp(grow, 0.66F, 1.0F), wide);
+			float wide = Mth.lerp(morph.growth(), .72f, 1);
+			poses.scale(wide, Mth.lerp(morph.growth(), .66f, 1), wide);
 			poses.mulPose(Axis.YP.rotationDegrees(-turn));
 			Masks.dissolve(
-				buffers, this.getTextureLocation(entity), morph.body(), 0.75F * (1.0F - grow), out -> this.draw(entity, body, at, turn, poses, out, light)
+				buffers, this.getTextureLocation(entity), morph.body(), 0.75F * (1.0F - morph.growth()), out -> this.draw(entity, body, at, turn, poses, out, light)
 			);
 		} else {
 			poses.mulPose(Axis.YP.rotationDegrees(-turn));
@@ -276,12 +273,12 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 			int hand = part == HAND_L ? 0 : part == HAND_R ? 1 : -1;
 			float[] v = features ? FACE[part].shape(body.face.weights) : hand >= 0 ? FINGERS[hand].shape(body.curl[hand], body.spread[hand], body.thumb[hand]) : m;
 			int shift = v == m ? 0 : from * 8;
-			PoseStack.Pose pose = poses.last();
-			for (int i = from * 8; i < to * 8; i += 8) {
+			startPart(body, to - from);
+			for (int i = from * 8, j = 0; i < to * 8; i += 8, j += 6) {
 				body.skeleton.skin(part, v, i - shift, point, normal);
-				out.addVertex(pose, point.x, point.y, point.z).setColor(color).setUv(m[i + 3], m[i + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(lit)
-						.setNormal(pose, normal.x, normal.y, normal.z);
+				cache(body, j);
 			}
+			emit(body, poses.last(), out, m, from, to, color, lit);
 		}
 	}
 
@@ -305,19 +302,45 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 			double time = (entity.tickCount + partial) / 20.;
 			// в мешке кто-то есть: замрёт, потом толкнётся
 			float push = sack ? (float) (Math.max(0, Math.sin(time * .9) - .55) * Math.sin(time * 11) * .11) : 0;
-			poses.pushPose();
-			poses.mulPose(bone);
-			PoseStack.Pose pose = poses.last();
-			for (int i = from * 8; i < to * 8; i += 8) {
+			startPart(body, to - from);
+			for (int i = from * 8, j = 0; i < to * 8; i += 8, j += 6) {
 				float x = m[i], y = m[i + 1], z = m[i + 2];
 				if (sack) {
 					float bulge = push * (float) Math.exp(-14 * ((x - .22f) * (x - .22f) + (y - 2.1f) * (y - 2.1f)));
 					z -= bulge * 2;
 					x += bulge;
 				}
-				out.addVertex(pose, x, y, z).setColor(-1).setUv(m[i + 3], m[i + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(lit).setNormal(pose, m[i + 5], m[i + 6], m[i + 7]);
+				bone.transformPosition(x, y, z, point);
+				bone.transformDirection(m[i + 5], m[i + 6], m[i + 7], normal).normalize();
+				cache(body, j);
 			}
-			poses.popPose();
+			emit(body, poses.last(), out, m, from, to, -1, lit);
+		}
+	}
+
+	// Общий буфер на самую крупную часть тела или одежды. Скиннинг выполняется один раз.
+	private void startPart(Body body, int vertices) {
+		if (skinBuffer.length < vertices * 6) skinBuffer = new float[vertices * 6];
+		body.contacts.startPart();
+	}
+
+	private void cache(Body body, int j) {
+		body.contacts.include(point);
+		skinBuffer[j] = point.x;
+		skinBuffer[j + 1] = point.y;
+		skinBuffer[j + 2] = point.z;
+		skinBuffer[j + 3] = normal.x;
+		skinBuffer[j + 4] = normal.y;
+		skinBuffer[j + 5] = normal.z;
+	}
+
+	private void emit(Body body, Pose pose, VertexConsumer out, float[] m, int from, int to, int color, int lit) {
+		boolean guard = body.contacts.touches();
+		for (int i = from * 8, j = 0; i < to * 8; i += 8, j += 6) {
+			point.set(skinBuffer[j], skinBuffer[j + 1], skinBuffer[j + 2]);
+			if (guard) body.contacts.guard(point);
+			out.addVertex(pose, point.x, point.y, point.z).setColor(color).setUv(m[i + 3], m[i + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(lit)
+					.setNormal(pose, skinBuffer[j + 3], skinBuffer[j + 4], skinBuffer[j + 5]);
 		}
 	}
 
@@ -327,7 +350,7 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 	}
 
 	/** Два огонька в глазницах: под землёй сначала видно только их */
-	private static void glints(Body body, PoseStack poses, MultiBufferSource buffers, float far, float light) {
+	private void glints(Body body, PoseStack poses, MultiBufferSource buffers, float far, float light) {
 		poses.pushPose();
 		poses.mulPose(body.skeleton.parts[0]);
 		PoseStack.Pose pose = poses.last();
@@ -335,6 +358,8 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 		for (int side = -1; side <= 1; side += 2) {
 			// взгляд: огонёк смещается в глазнице туда, куда смотрит
 			float x = side * .108f + .030f * body.face.eyeX, y = 3.262f + .018f * body.face.eyeY, z = .70f, r = Mth.clamp(.0032f * far, .016f, .05f);     // издалека не гаснут
+			body.skeleton.parts[0].transformPosition(x, y, z, point);
+			if (body.contacts.blocked(point, r)) continue;
 			float[][] corners = {{x - r, y - r}, {x + r, y - r}, {x + r, y + r}, {x - r, y + r}};
 			for (float[] c : corners) {
 				out.addVertex(pose, c[0], c[1], z).setColor((int) (0xD8 * light) << 16 | (int) (0xE0 * light) << 8 | (int) (0xC8 * light) | 0xFF000000).setUv(.5f, .5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 0, 1);
@@ -343,7 +368,7 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 		poses.popPose();
 	}
 
-	private static void update(Intruder entity, IntruderRenderer.Body body, float partial) {
+	private static void update(Intruder entity, IntruderRenderer.Body body, float partial, Morph morph) {
 		Skeleton.State s = body.muscles.state;
 		Muscles.Orders o = body.orders;
 		entity.wake();
@@ -399,9 +424,19 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 		o.pitch = Mth.lerp(partial, entity.xRotO, entity.getXRot()) * (float) (Math.PI / 180.0);
 		o.neck = entity.guise() == Intruder.Guise.SANTA ? 178.0F : 88.0F;
 		o.sharp = entity.holdsVictim() || entity.reaches() || entity.jaw() > 0.6F;
+		float grow = morph.active() ? morph.growth() : 1;
+		PoseContacts contacts = body.contacts;
+		contacts.begin(bodyYaw * Mth.DEG_TO_RAD, Mth.lerp(grow, .72f, 1), Mth.lerp(grow, .66f, 1));
+		BlockPos tripod = entity.feasts();
+		AABB bounds = new AABB(o.x - 3, o.y - 1.8, o.z - 3, o.x + 3, o.y + 5, o.z + 3);
+		for (var shape : entity.level().getBlockCollisions(entity, bounds)) {
+			if (tripod != null && tripod.equals(BlockPos.containing(shape.bounds().getCenter()))) continue;
+			shape.forAllBoxes((x, y, z, x1, y1, z1) -> contacts.add(x - o.x, y - o.y, z - o.z, x1 - o.x, y1 - o.y, z1 - o.z));
+		}
 		terrain(entity, s, o, partial, bodyYaw);
 		feast(entity, body, partial, dt, bodyYaw);
 		body.muscles.tick(o, dt);
+		if (!o.hang && !o.climb) s.bend = Math.max(s.bend, contacts.bend());
 		s.lens = null;
 		if (s.knock > 0.0F && CameraView.active() && !CameraView.carried()) {
 			Vec3 d = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(o.x, o.y, o.z);
@@ -423,7 +458,8 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 
 		GrabView.act(entity, s, body.skeleton, partial);
 		body.course.act(s, body.skeleton, body.feast, body.tripod, dt);
-		body.skeleton.pose(s);
+		s.bend = Math.max(s.bend, .55f * (1 - grow));
+		body.skeleton.pose(s, contacts);
 		GrabView.seen(entity, s, body.skeleton, partial);
 		System.arraycopy(s.curl, 0, body.curl, 0, 2);
 		System.arraycopy(s.spread, 0, body.spread, 0, 2);
@@ -456,14 +492,14 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 		body.muscles = new Muscles();
 		body.muscles.state.time = (float) now;
 		body.muscles.tick(o, 10);
-		body.skeleton.pose(body.muscles.state);
+		body.skeleton.pose(body.muscles.state, body.contacts);
 		if (Trace.fault(body.skeleton) != null) {
 			// врут и ноги: пусть стоит и без походки
 			o.gait = null;
 			entity.gait().forget();
 			body.muscles = new Muscles();
 			body.muscles.tick(o, 10);
-			body.skeleton.pose(body.muscles.state);
+			body.skeleton.pose(body.muscles.state, body.contacts);
 		}
 	}
 

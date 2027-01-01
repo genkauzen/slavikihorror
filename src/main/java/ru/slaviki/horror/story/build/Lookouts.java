@@ -95,9 +95,10 @@ final class Lookouts {
 				Parts.garland(p, side.getStepX() * EAVES + along.getStepX() * i, deck + 3, side.getStepZ() * EAVES + along.getStepZ() * i, side);
 			}
 		}
-		// в комнате одна нитка: над кроватью
-		for (int z = -IN + 1; z <= 0; z++) {
-			Parts.garland(p, IN, deck + 3, z, WEST);
+		// в комнате нитка под потолком над кроватью и дальше над южным окном. Выключатель её не гасит: без верхней лампы остаётся тёплый край
+		for (int i = -IN + 1; i < IN; i++) {
+			Parts.garland(p, IN, deck + 3, i, WEST);
+			Parts.garland(p, i, deck + 3, IN, NORTH);
 		}
 		int y = ground.at(9, 5);
 		p.drop(9, y - 1, 5, Blocks.COARSE_DIRT.defaultBlockState());
@@ -350,11 +351,13 @@ final class Lookouts {
 
 	/**
 	 * Посередине простой стол под лампой, вокруг него ходят. Северо-восточный угол - пост: экран, рация, лампа, папки.
-	 * Северо-западный - шкаф. Кровать под восточным окном, в ногах печка и кухня. Приборы всегда на одних местах: их находят в темноте.
+	 * Северо-западный - шкаф. Кровать под восточным окном, в ногах печка и кухня, дальше вдоль южного окна дрова и угол с книгами.
+	 * Вещи стоят только у стен: середина свободна и для людей, и для него. Приборы всегда на одних местах: их находят в темноте.
+	 * Свечей нет нарочно: свеча здесь появляется сама и только одна (Omens).
 	 */
 	private static void furnish(Plan p, int deck, int wave) {
 		int y = deck + 1;
-		Block[][] own = {{Blocks.GREEN_CARPET, Blocks.GREEN_BED}, {Blocks.BROWN_CARPET, Blocks.BROWN_BED}, {Blocks.GRAY_CARPET, Blocks.GRAY_BED}};
+		Block[][] own = {{Blocks.RED_CARPET, Blocks.GREEN_BED}, {Blocks.BROWN_CARPET, Blocks.BROWN_BED}, {Blocks.RED_CARPET, Blocks.GRAY_BED}};
 		Block[] taste = own[p.random.nextInt(own.length)];
 		p.set(0, y, 0, StoryInit.TABLE);
 		p.set(0, y + 1, 0, ru.slaviki.horror.home.MugsBlock.of(4, 0));     // прежняя смена, четверо
@@ -392,6 +395,18 @@ final class Lookouts {
 		// коптильня готовит вдвое быстрее, в котле вода
 		p.set(IN - 1, y, IN, Blocks.SMOKER.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING, NORTH));
 		p.set(IN - 2, y, IN, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+
+		// дрова и угол с книгами под южным окном: лампа низко, стул придвинут к самому стеклу, лицом наружу. На столе кружек по числу смены, эта лишняя
+		p.set(0, y, IN, Parts.log(Blocks.SPRUCE_LOG, Direction.Axis.Z));
+		p.set(0, y + 1, IN, ru.slaviki.horror.home.MugsBlock.of(1, 0));
+		p.set(-1, y, IN, Parts.stair(STEP, NORTH));
+		p.set(-2, y, IN, Blocks.BOOKSHELF);
+		p.set(-2, y + 1, IN, StoryInit.DESK_LAMP.defaultBlockState().setValue(DeskLampBlock.FACING, NORTH));
+		p.set(-IN, y, IN, Blocks.BOOKSHELF);
+		p.set(-IN, deck + 3, -IN, Blocks.POTTED_SPRUCE_SAPLING);     // на шкафу
+		// половик от кровати до книг
+		Parts.rug(p, -2, 2, 2, 2, y, taste[0]);
+		p.add(2, y, 0, taste[0].defaultBlockState());
 
 		p.set(-IN, y + 1, 0, StoryInit.CHART.defaultBlockState().setValue(PropBlock.FACING, EAST));
 		p.set(-IN, y + 1, IN, StoryInit.CLOCK.defaultBlockState().setValue(PropBlock.FACING, EAST));

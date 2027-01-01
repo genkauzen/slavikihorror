@@ -96,6 +96,8 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	private static final EntityDataAccessor<Byte> MOOD = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Vector3f> GAZE = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.VECTOR3);
 	/** Дыхание: 0 - затаил, 1 - спокойное, 2 - набегался */
+	/** Сейчас звучит чужой голос из его рта: над маской горит тот же значок голосового чата, что и над живым */
+	private static final EntityDataAccessor<Boolean> TALKS = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Float> BREATH = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.FLOAT);
 
 	/** Как звучат шаги */
@@ -166,7 +168,9 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 			pos.set(Mth.floor(x), by, Mth.floor(z));
 			var shape = level.getBlockState(pos).getCollisionShape(level, pos);
 			if (!shape.isEmpty()) {
-				double top = by + shape.max(net.minecraft.core.Direction.Axis.Y) - y;
+				// У ступени и края люка высота зависит от точки под подошвой. Для оси Y порядок координат Z, X.
+				double top = by + shape.max(net.minecraft.core.Direction.Axis.Y, z - pos.getZ(), x - pos.getX()) - y;
+				if (top == Double.NEGATIVE_INFINITY) continue;
 				return top > 1.1 || top < -1.2 ? 0 : (float) top;
 			}
 		}
@@ -203,7 +207,7 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(BEND, 0f).define(HIDE, false).define(FEAST, Optional.empty()).define(FEAST_FROM, 0L).define(PEEK, 0f).define(KNOCK_Y, 0f).define(SILL, 0f).define(JAW, 0f).define(TILT, 0f).define(STEPS, (byte) 1).define(GESTURE, (byte) 0).define(GESTURE_Y, 1f)
-				.define(MIMIC, Optional.empty()).define(LAYERS, (byte) 0x7F).define(PIT, false).define(SHOD, false).define(GUISE, (byte) 0).define(HANG, false).define(HOLD, false).define(CLIMB, false).define(CRAWL, false).define(CROSS, false).define(REACH, false).define(MANNER, (byte) 0).define(MOOD, (byte) 0).define(GAZE, LOOSE).define(BREATH, 1f).define(GRIP, LOOSE);
+				.define(MIMIC, Optional.empty()).define(LAYERS, (byte) 0x7F).define(PIT, false).define(SHOD, false).define(GUISE, (byte) 0).define(HANG, false).define(HOLD, false).define(CLIMB, false).define(CRAWL, false).define(CROSS, false).define(REACH, false).define(MANNER, (byte) 0).define(MOOD, (byte) 0).define(GAZE, LOOSE).define(BREATH, 1f).define(GRIP, LOOSE).define(TALKS, false);
 	}
 
 	@Override
@@ -530,6 +534,20 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 		entityData.set(MIMIC, Optional.ofNullable(player));
 		// человек на ступеньку запрыгивает, а не перетекает через неё
 		getAttribute(Attributes.STEP_HEIGHT).setBaseValue(player == null ? 1.05 : .6);
+	}
+
+	private int talksTo;
+
+	/** Говорит чужим голосом столько тиков */
+	public void talks(int ticks) {
+		if (mimic() != null && ticks > 0) {
+			talksTo = tickCount + ticks;
+			entityData.set(TALKS, true);
+		}
+	}
+
+	public boolean talking() {
+		return entityData.get(TALKS);
 	}
 
 	/** Стать этим человеком целиком: лицо, слои скина, броня и то, что у него сейчас в руках */
@@ -1109,6 +1127,9 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	public void tick() {
 		super.tick();
 		if (!level().isClientSide) {
+			if (entityData.get(TALKS) && tickCount > talksTo) {
+				entityData.set(TALKS, false);
+			}
 			return;
 		}
 		breathe();

@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -331,7 +330,7 @@ public class HomeTests implements FabricGameTest {
 
 	/** Звук от самого игрока: Noise доходит только до того Intruder, что на сцене у режиссёра, а это слышит любой */
 	private static void voice(GameTestHelper test, ServerPlayer player) {
-		test.getLevel().gameEvent(player, GameEvent.BLOCK_PLACE, player.position());
+		IntruderTestAccess.speaks(player, 24);
 	}
 
 	private static Intruder hunter(GameTestHelper test, BlockPos at, ServerPlayer target) {
@@ -401,7 +400,7 @@ public class HomeTests implements FabricGameTest {
 			near[0] = body[0].act() instanceof HuntAct act && act.state().startsWith("LISTEN") && body[0].position().distanceTo(player.position()) < 2.6 ? near[0] + 1 : 0;
 			if (near[0] == 30) {
 				again[0] = true;
-				IntruderTestAccess.hears(body[0], player, 7);
+				IntruderTestAccess.hears(body[0], player, 12);      // тише пяти блоков сквозь доски - это ещё не человек
 			}
 		});
 		test.succeedWhen(() -> {

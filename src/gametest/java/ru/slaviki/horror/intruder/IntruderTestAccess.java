@@ -26,6 +26,12 @@ public final class IntruderTestAccess {
 		body.senses().heard(player.position(), player, loudness);
 	}
 
+	/** Заговорил вслух: слышат все тела рядом, даже не стоящие на сцене у режиссёра */
+	public static void speaks(ServerPlayer player, double loudness) {
+		player.serverLevel().getEntitiesOfClass(Intruder.class, player.getBoundingBox().inflate(16))
+				.forEach(body -> body.senses().heard(player.position(), player, loudness, ru.slaviki.horror.api.Noise.Kind.VOICE));
+	}
+
 	public static boolean holds(Act act) {
 		return act.holding();
 	}

@@ -19,8 +19,8 @@ import static ru.slaviki.horror.gear.client.Paper.*;
 
 /**
  * Папка следователя. Вкладка «Дело» имеет два разворота:
- * 1) «Сейчас» (главная цель Lead, дела, Хвосты) и «На сегодня» (2 вылазки с доски, поручение к ночи, эфир);
- * 2) «Сводка» (три вещи, сеть, зацепки, ящик смены, помощники, мини-карта).
+ * 1) «Сейчас» (главная цель) и «Заодно» (одно побочное дело), см. Goals;
+ * 2) справка: три вещи с третьего акта, сеть, пока не сделана, зацепки, мини-карта.
  */
 public final class JournalArt {
 	public static final int TABS = 5;
@@ -91,10 +91,6 @@ public final class JournalArt {
 		return c.tr("journal.slaviki_story." + key, args);
 	}
 
-	private String way(String key) {
-		return c.tr("way.slaviki_story." + view.getInt(key));
-	}
-
 	private static String xz(int x, int z) {
 		return "X " + x + ", Z " + z;
 	}
@@ -103,252 +99,104 @@ public final class JournalArt {
 		return "X" + x + " Z" + z;
 	}
 
-	// ---------- вкладка «Дело», разворот 1: «Сейчас» / «На сегодня» ----------
+	// ---------- вкладка «Дело», разворот 1: «Сейчас» / «Заодно» ----------
 
 	private void first() {
-		int act = view.getInt("Act");
 		boolean won = view.getBoolean("Won");
 		long day = view.getLong("Day");
 		long wonDay = view.contains("WonDay") ? view.getLong("WonDay") : -1;
 		int jan = wonDay > 0 ? (int) Math.max(1, day - wonDay + 1) : (int) Math.max(1, day - 31);
 		int y = p.write(won ? tr("january", jan) : day > 31 ? tr("again") : tr("december", day), LEFT + 14, HEAD, WIDE - 14, FADED);
-		y = p.head(tr(won ? "after" : "act_" + act), LEFT + 14, y + 1, WIDE - 14, RED);
-
-		// главная цель (Lead)
-		CompoundTag lead = view.contains("Lead", Tag.TAG_COMPOUND) ? view.getCompound("Lead") : null;
-		String leadId = lead == null ? "" : lead.getString("Id");
-		if (lead != null && !leadId.isEmpty()) {
-			String goal = lead.contains("Arg")
-					? c.tr("lead.slaviki_story." + leadId, lead.getInt("Arg"))
-					: c.tr("lead.slaviki_story." + leadId);
-			String step = lead.contains("Arg")
-					? c.tr("lead.slaviki_story." + leadId + ".step", lead.getInt("Arg"))
-					: c.tr("lead.slaviki_story." + leadId + ".step");
-			int boxTop = y + 1;
-			int goalRows = p.lines(goal, WIDE - 6);
-			int stepRows = p.lines(step, WIDE - 6);
-			boolean hasArrow = lead.contains("Way") && lead.contains("Far");
-			String leadCoord = hasArrow && lead.contains("X") && lead.contains("Z") ? xz(lead.getInt("X"), lead.getInt("Z")) : "";
-			int coordRows = leadCoord.isEmpty() ? 0 : 9;
-			int boxH = (goalRows + stepRows) * 9 + (hasArrow ? 10 + coordRows : 0) + 5;
-			p.canvas().rect(LEFT - 2, boxTop, WIDE + 2, boxH, 0x246A5236);
-			p.canvas().outline(LEFT - 2, boxTop, WIDE + 2, boxH, 0x778A6E48);
-			int ry = p.write(goal, LEFT + 1, boxTop + 3, WIDE - 6, RED);
-			ry = p.write(step, LEFT + 1, ry, WIDE - 6, INK);
-			if (hasArrow) {
-				p.icon(Icon.way(lead.getInt("Way")), LEFT, ry - 2, 10, RED);
-				ry = p.write(tr("far", lead.getInt("Far")), LEFT + 12, ry, WIDE - 15, RED);
-				if (!leadCoord.isEmpty()) {
-					p.write(leadCoord, LEFT + 12, ry, WIDE - 15, BLUE);
-				}
-			}
-			y = boxTop + boxH + 4;
-		}
-
-		// список дел + хвосты + сноска
-		ListTag tasks = view.getList("Tasks", Tag.TAG_COMPOUND);
-		ListTag tails = view.getList("Tails", Tag.TAG_COMPOUND);
-		List<String> foot = new ArrayList<>();
-		if (view.getBoolean("Extra")) {
-			foot.add(tr("extra"));
-		}
-		if (view.getBoolean("Finale")) {
-			foot.add(tr("finale"));
-		} else if (view.contains("Retry")) {
-			foot.add(tr("retry", view.getLong("Retry")));
-		} else if (view.contains("Early")) {
-			foot.add(tr("early", view.getInt("Early")));
-		} else if (view.contains("AutoDay")) {
-			foot.add(tr("auto", view.getInt("AutoDay")));
-		} else if (view.contains("Castle")) {
-			String cText = tr("castle", way("Castle"), view.getInt("Far"));
-			if (view.contains("CastleX") && view.contains("CastleZ")) {
-				cText += " (" + xz(view.getInt("CastleX"), view.getInt("CastleZ")) + ")";
-			}
-			foot.add(cText);
-		}
-		int footH = 0;
-		for (String line : foot) {
-			footH += p.lines(line, WIDE) * 9 + 1;
-		}
-		// невыполненные дела (показываем сначала их, выполненные только если хватает места)
-		int taskH = 0;
-		int maxBottom = FOOT - 4 - footH;
-		String skipId = leadTaskSkip(leadId);
-		List<CompoundTag> pendingTasks = new ArrayList<>();
-		List<CompoundTag> doneTasks = new ArrayList<>();
-		for (int i = 0; i < tasks.size(); i++) {
-			CompoundTag t = tasks.getCompound(i);
-			if (t.getString("Id").equals(skipId)) {
-				continue;
-			}
-			if (done(t)) {
-				doneTasks.add(t);
-			} else {
-				pendingTasks.add(t);
-			}
-		}
-		for (CompoundTag t : pendingTasks) {
-			int need = p.lines(task(t), WIDE - 14) * 9 + 2;
-			if (y + taskH + need <= maxBottom) {
-				p.icon(Icon.BOX, LEFT - 1, y + taskH - 2, 11, INK);
-				p.write(task(t), LEFT + 13, y + taskH, WIDE - 14, INK);
-				taskH += need;
-			}
-		}
-		y += taskH;
-		for (CompoundTag t : doneTasks) {
-			int need = p.lines(task(t), WIDE - 14) * 9 + 1;
-			if (y + need <= maxBottom) {
-				p.icon(Icon.DONE, LEFT - 1, y - 2, 11, GREEN);
-				p.write(task(t), LEFT + 13, y, WIDE - 14, PALE);
-				y += need;
-			}
-		}
-		if (!tails.isEmpty() && y + 19 <= maxBottom) {
-			y = p.write(tr("tails"), LEFT, y + 1, WIDE, FADED);
-			for (int i = 0; i < tails.size() && i < 2; i++) {
-				CompoundTag t = tails.getCompound(i);
-				int need = p.lines(task(t), WIDE - 14) * 9 + 1;
-				if (y + need <= maxBottom) {
-					p.icon(Icon.BOX, LEFT - 1, y - 2, 11, FADED);
-					p.write(task(t), LEFT + 13, y, WIDE - 14, FADED);
-					y += need;
-				}
-			}
-		}
-		for (String line : foot) {
-			y = p.write(line, LEFT, y + 1, WIDE, RED);
+		y = p.head(tr("now"), LEFT + 14, y + 1, WIDE - 14, RED) + 2;
+		if (view.contains("Lead", Tag.TAG_COMPOUND)) {
+			y = card(view.getCompound("Lead"), LEFT, y);
 		}
 		p.over = Math.max(p.over, y - FOOT);
 
-		// правая страница: «На сегодня» (доска 2 вылазок + поручение к ночи + эфир)
-		rightBoard();
-	}
-
-	private static String leadTaskSkip(String leadId) {
-		return switch (leadId) {
-			case "start_tower" -> "find_tower";
-			case "start_power" -> "start_generator";
-			case "start_note" -> "read_note";
-			case "start_map" -> "read_map";
-			case "net_line" -> "leave_line";
-			case "net_known", "net_find" -> "three_towers";
-			case "net_camp" -> "search_camp";
-			case "net_answer" -> "answer_shift";
-			case "stuck_sector" -> "hear_sector";
-			case "stuck_castle" -> "find_castle";
-			case "thing_rules" -> "know_rules";
-			case "last_lay" -> "lay_things";
-			case "after_line" -> "last_line";
-			case "after_echo" -> "hear_echo";
-			case "after_post" -> "foreign_post";
-			case "after_book" -> "own_names";
-			default -> "";
-		};
-	}
-
-	private void rightBoard() {
-		int ry = p.head(tr("board"), RIGHT + 14, HEAD, WIDE - 14, RED) + 1;
-		int slip = errand();
-		int airH = view.getBoolean("Shift") ? 20 : 0;
-		int limit = slip - airH - 2;
-		CompoundTag board = view.contains("Board", Tag.TAG_COMPOUND) ? view.getCompound("Board") : null;
-		int doneToday = board == null ? 0 : board.getInt("Done");
-		int cap = board == null ? 4 : Math.max(1, board.getInt("Cap"));
-		if (doneToday >= cap) {
-			ry = p.write(tr("enough"), RIGHT, ry, WIDE, GREEN) + 3;
-		} else if (board != null) {
-			for (String slot : new String[]{"Far", "Near"}) {
-				if (!board.contains(slot, Tag.TAG_COMPOUND)) {
-					continue;
-				}
-				CompoundTag o = board.getCompound(slot);
-				String id = o.getString("Id");
-				int have = o.getInt("Have"), goal = o.getInt("Goal");
-				String text = c.tr("outing.slaviki_story." + id) + (goal > 1 ? " " + have + "/" + goal : "");
-				int textRows = p.lines(text, WIDE - 16);
-				String sub = "";
-				if (o.getBoolean("HalfBoth")) {
-					sub = "X " + o.getInt("X") + ", Z " + o.getInt("Z");
-				} else if (o.contains("Half")) {
-					sub = tr("half." + o.getString("Half"), o.getInt("Val"));
-				} else if (o.getBoolean("NearEar")) {
-					sub = tr("near.ear");
-				}
-				boolean hasArrow = o.contains("Way") && !o.getBoolean("NearEar");
-				String dir = hasArrow ? (o.contains("Far") ? tr("far", o.getInt("Far")) : wayFrom(o.getInt("Way"))) : "";
-				String oCoord = hasArrow && o.contains("X") && o.contains("Z") ? xz(o.getInt("X"), o.getInt("Z")) : "";
-				int subRows = sub.isEmpty() ? 0 : p.lines(sub, WIDE - 16);
-				int need = textRows * 9 + (hasArrow ? 10 + (oCoord.isEmpty() ? 0 : 9) : 0) + subRows * 9 + 6;
-				if (ry + need > limit) {
-					continue;
-				}
-				String site = o.getString("Site");
-				p.icon(KINDS.getOrDefault(site, Icon.PIN), RIGHT - 2, ry - 2, 13, INK);
-				int ny = p.write(text, RIGHT + 14, ry, WIDE - 16, INK);
-				if (!sub.isEmpty()) {
-					ny = p.write(sub, RIGHT + 14, ny, WIDE - 16, BLUE);
-				}
-				if (hasArrow) {
-					p.icon(Icon.way(o.getInt("Way")), RIGHT + 13, ny - 2, 10, RED);
-					ny = p.write(dir, RIGHT + 25, ny, WIDE - 27, RED);
-					if (!oCoord.isEmpty()) {
-						ny = p.write(oCoord, RIGHT + 25, ny, WIDE - 27, BLUE);
-					}
-				}
-				ry = ny + 3;
-				p.canvas().rect(RIGHT, ry - 2, WIDE, 1, 0x336A5236);
-			}
+		int ry = p.head(tr("also"), RIGHT + 14, HEAD, WIDE - 14, RED) + 2;
+		if (view.contains("Side", Tag.TAG_COMPOUND)) {
+			ry = card(view.getCompound("Side"), RIGHT, ry);
+		} else {
+			ry = p.write(tr("nothing"), RIGHT, ry, WIDE, FADED);
 		}
-		if (view.getBoolean("Shift")) {
-			air(RIGHT + 2, Math.min(ry, slip - 18));
+		boolean waiting = view.getBoolean("ShiftNew");
+		if (waiting) {
+			air(RIGHT + 2, FOOT - 22);
 		}
-		p.over = Math.max(p.over, ry - slip - 2);
+		p.over = Math.max(p.over, ry - (waiting ? FOOT - 26 : FOOT));
 	}
 
-	private String wayFrom(int dir) {
-		return c.tr("way.slaviki_story." + dir);
-	}
-
-	private static boolean done(CompoundTag task) {
-		return task.getInt("Have") >= task.getInt("Goal");
-	}
-
-	private String task(CompoundTag task) {
-		return c.tr("task.slaviki_story." + task.getString("Id")) + (task.getInt("Goal") > 1 ? " " + task.getInt("Have") + "/" + task.getInt("Goal") : "");
-	}
-
-	/** Поручение к ночи - листок на скотче внизу правой страницы. Возвращает, где он начинается. */
-	private int errand() {
-		if (!view.contains("Errand")) {
-			return FOOT;
+	/** Что, как и где. Возвращает, где кончилась карточка */
+	private int card(CompoundTag goal, int x, int top) {
+		String key = goal.getString("Kind") + ".slaviki_story." + goal.getString("Id");
+		Object[] args = goal.contains("Arg") ? new Object[]{goal.getInt("Arg")} : new Object[0];
+		int have = goal.getInt("Have"), want = goal.getInt("Goal");
+		String name = c.tr(key, args), step = c.tr(key + ".step", args);
+		String progress = goal.getBoolean("Timer") ? have > 0 ? tr("left", want - have) : "" : want > 1 ? tr("progress", have, want) : "";
+		String sub = goal.getBoolean("HalfBoth") ? xz(goal.getInt("X"), goal.getInt("Z"))
+				: goal.contains("Half") ? tr("half." + goal.getString("Half"), goal.getInt("Val"))
+				: goal.getBoolean("NearEar") ? tr("near.ear") : "";
+		boolean way = goal.contains("Way") && !goal.getBoolean("NearEar");
+		String dir = !way ? "" : goal.contains("Far") ? tr("far", goal.getInt("Far")) : c.tr("way.slaviki_story." + goal.getInt("Way"));
+		String at = way && goal.contains("X") ? xz(goal.getInt("X"), goal.getInt("Z")) : "";
+		int rows = p.lines(name, WIDE - 6) + p.lines(step, WIDE - 6) + (progress.isEmpty() ? 0 : 1) + (sub.isEmpty() ? 0 : p.lines(sub, WIDE - 6));
+		int h = rows * 9 + (way ? 10 + (at.isEmpty() ? 0 : 9) : 0) + 7;
+		p.canvas().rect(x - 2, top, WIDE + 2, h, 0x246A5236);
+		p.canvas().outline(x - 2, top, WIDE + 2, h, 0x778A6E48);
+		int y = p.write(name, x + 1, top + 3, WIDE - 6, RED);
+		y = p.write(step, x + 1, y + 1, WIDE - 6, INK);
+		if (!progress.isEmpty()) {
+			y = p.write(progress, x + 1, y, WIDE - 6, GREEN);
 		}
-		int have = view.getInt("ErrandHave"), goal = view.getInt("ErrandGoal");
-		boolean done = have >= goal, way = view.contains("ErrandWay");
-		String name = c.tr("errand.slaviki_story." + view.getString("Errand")) + (goal > 1 ? " " + have + "/" + goal : "");
-		String eCoord = way && view.contains("ErrandX") && view.contains("ErrandZ") ? xz(view.getInt("ErrandX"), view.getInt("ErrandZ")) : "";
-		int rows = p.lines(name, WIDE - 22) + (way ? 1 + (eCoord.isEmpty() ? 0 : 1) : 0);
-		int h = Math.max(46, rows * 9 + 22), y = FOOT - 11 - h;
-		p.picture(id("slip"), RIGHT - 5, y, 136, h, -1);
-		String today = tr("night");
-		c.text(today, RIGHT + (WIDE - c.textWidth(today)) / 2f, y + 7, RED);
-		p.icon(done ? Icon.DONE : Icon.BOX, RIGHT + 3, y + 16, 11, done ? GREEN : INK);
-		int row = p.write(name, RIGHT + 17, y + 18, WIDE - 22, done ? PALE : INK);
+		if (!sub.isEmpty()) {
+			y = p.write(sub, x + 1, y, WIDE - 6, BLUE);
+		}
 		if (way) {
-			p.icon(Icon.way(view.getInt("ErrandWay")), RIGHT + 3, row - 2, 11, RED);
-			row = p.write(tr("far", view.getInt("ErrandFar")), RIGHT + 17, row, WIDE - 22, RED);
-			if (!eCoord.isEmpty()) {
-				p.write(eCoord, RIGHT + 17, row, WIDE - 22, BLUE);
+			p.icon(Icon.way(goal.getInt("Way")), x, y - 1, 10, RED);
+			y = p.write(dir, x + 12, y + 1, WIDE - 15, RED);
+			if (!at.isEmpty()) {
+				p.write(at, x + 12, y, WIDE - 15, BLUE);
 			}
 		}
-		return y;
+		return top + h + 4;
 	}
 
 	// ---------- вкладка «Дело», разворот 2: «Сводка» ----------
 
 	private void summary() {
-		int y = p.head(tr("things"), LEFT + 14, HEAD, WIDE - 14, RED) + 2;
+		boolean things = view.getInt("Act") >= 3, net = !view.getBoolean("NetDone");
+		int y = HEAD;
+		if (things) {
+			y = things(y) + 2;
+		}
+		if (net) {
+			y = net(y);
+		}
+		p.over = Math.max(p.over, y - FOOT);
+
+		// правая страница: «Зацепки» + мини-карта. Если слева пусто, зацепки переезжают туда
+		boolean left = !things && !net;
+		int x = left ? LEFT : RIGHT;
+		int ry = p.head(tr("clues"), x + 14, HEAD, WIDE - 14, RED) + 2;
+		boolean castleKnown = view.getBoolean("CastleKnown");
+		ry = p.write(castleKnown ? tr("clues.done") : tr("clues.need", view.getInt("NotesCount")), x, ry, WIDE, castleKnown ? GREEN : INK) + 3;
+		if (view.contains("Cache", Tag.TAG_COMPOUND)) {
+			CompoundTag cache = view.getCompound("Cache");
+			ry = p.write(tr("cache", cache.getInt("X"), cache.getInt("Z"), cache.getInt("DaysLeft")), x, ry, WIDE, BLUE) + 3;
+		} else {
+			ry = p.write(tr("cache.none"), x, ry, WIDE, FADED) + 3;
+		}
+		int helpers = view.getInt("Helpers");
+		ry = p.write(helpers > 0 ? tr("helpers", helpers) : tr("helpers.none"), x, ry, WIDE, helpers > 0 ? GREEN : FADED) + 3;
+		if (view.getBoolean("Shift")) {
+			ry = air(x + 2, ry + 2);
+		}
+		p.over = Math.max(p.over, ry - (left ? FOOT : 150));
+		map(RIGHT - 3, 152, 134, 56, "mini");
+	}
+
+	private int things(int top) {
+		int y = p.head(tr("things"), LEFT + 14, top, WIDE - 14, RED) + 2;
 		ListTag relics = view.getList("Relics", Tag.TAG_COMPOUND);
 		for (int i = 0; i < relics.size(); i++) {
 			CompoundTag r = relics.getCompound(i);
@@ -379,7 +227,11 @@ public final class JournalArt {
 			}
 			y = ny + 4;
 		}
-		y = p.head(tr("net"), LEFT + 14, y + 2, WIDE - 14, RED) + 1;
+		return y;
+	}
+
+	private int net(int top) {
+		int y = p.head(tr("net"), LEFT + 14, top, WIDE - 14, RED) + 1;
 		y = p.write(tr("net.live", view.getInt("LiveTowers")), LEFT, y, WIDE, view.getInt("LiveTowers") >= 3 ? GREEN : INK) + 2;
 		if (view.contains("NetWay") && view.contains("NetFar")) {
 			String label = tr(view.getBoolean("NetDark") ? "net.dark" : "net.next");
@@ -389,25 +241,7 @@ public final class JournalArt {
 				y = p.write(xz(view.getInt("NetX"), view.getInt("NetZ")), LEFT + 12, y, WIDE - 12, BLUE);
 			}
 		}
-		p.over = Math.max(p.over, y - FOOT);
-
-		// правая страница: «Зацепки» + мини-карта
-		int ry = p.head(tr("clues"), RIGHT + 14, HEAD, WIDE - 14, RED) + 2;
-		boolean castleKnown = view.getBoolean("CastleKnown");
-		ry = p.write(castleKnown ? tr("clues.done") : tr("clues.need", view.getInt("NotesCount")), RIGHT, ry, WIDE, castleKnown ? GREEN : INK) + 3;
-		if (view.contains("Cache", Tag.TAG_COMPOUND)) {
-			CompoundTag cache = view.getCompound("Cache");
-			ry = p.write(tr("cache", cache.getInt("X"), cache.getInt("Z"), cache.getInt("DaysLeft")), RIGHT, ry, WIDE, BLUE) + 3;
-		} else {
-			ry = p.write(tr("cache.none"), RIGHT, ry, WIDE, FADED) + 3;
-		}
-		int helpers = view.getInt("Helpers");
-		ry = p.write(helpers > 0 ? tr("helpers", helpers) : tr("helpers.none"), RIGHT, ry, WIDE, helpers > 0 ? GREEN : FADED) + 3;
-		if (view.getBoolean("Shift")) {
-			ry = air(RIGHT + 2, ry + 2);
-		}
-		p.over = Math.max(p.over, ry - 150);
-		map(RIGHT - 3, 152, 134, 56, "mini");
+		return y;
 	}
 
 	/** Чем больше узнали и чем он ближе, тем яснее снимок */
@@ -548,15 +382,10 @@ public final class JournalArt {
 				return true;
 			}
 		}
-		if (view.contains("Board", Tag.TAG_COMPOUND)) {
-			CompoundTag board = view.getCompound("Board");
-			for (String slot : new String[]{"Far", "Near"}) {
-				if (board.contains(slot, Tag.TAG_COMPOUND)) {
-					CompoundTag o = board.getCompound(slot);
-					if (o.contains("X") && !o.getBoolean("HalfBoth") && Math.hypot(px - o.getInt("X"), pz - o.getInt("Z")) < 48) {
-						return true;
-					}
-				}
+		if (view.contains("Side", Tag.TAG_COMPOUND)) {
+			CompoundTag side = view.getCompound("Side");
+			if (side.contains("X") && !side.getBoolean("HalfBoth") && Math.hypot(px - side.getInt("X"), pz - side.getInt("Z")) < 48) {
+				return true;
 			}
 		}
 		return false;
@@ -568,7 +397,7 @@ public final class JournalArt {
 		for (int i = 0; i < raw.size(); i++) {
 			places.add(raw.getCompound(i));
 		}
-		// цели текущего Lead и вылазок всегда сверху; последняя смерть / невыпотрошенное тело - самым первым
+		// цели главного и побочного дела всегда сверху; последняя смерть / невыпотрошенное тело - самым первым
 		places.sort(Comparator.comparing((CompoundTag tag) -> !isTarget(tag)));
 		if (view.contains("LastDeath", Tag.TAG_COMPOUND)) {
 			CompoundTag ld = view.getCompound("LastDeath").copy();

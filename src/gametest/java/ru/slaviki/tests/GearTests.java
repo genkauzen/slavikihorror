@@ -221,37 +221,29 @@ public class GearTests implements FabricGameTest {
 
 	// ---------- планшет и камеры ----------
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 120)
-	public void cameraInteractiveLightPingAnd15Limit(GameTestHelper test) {
-		test.assertTrue(Tablets.MAX_CAMERAS == 15, "лимит камер изменился");
-		Shared s = new Shared(test, 1);
-		TripodEntity camera = s.camera;
-		camera.setCharge(200);
+	/** Камера из версии, где она умела светить: и блок, и запись в NBT говорят «свет включён» */
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void oldLitCameraLoadsDark(GameTestHelper test) {
+		ServerPlayer player = player(test, AT.north(2));
+		TripodEntity camera = camera(test, player, AT, 0);
 		BlockPos pos = camera.getBlockPos();
-		test.assertTrue(camera.toggleLight() && camera.light() && test.getLevel().getBlockState(pos).getValue(TripodBlock.LIT), "свет не включился");
-		test.assertTrue(!camera.toggleLight() && !camera.light() && !test.getLevel().getBlockState(pos).getValue(TripodBlock.LIT), "свет не выключился");
-		Vec3 lens = camera.lens();
-		int[] signals = {0};
-		Noise.listen((level, at, source, loudness) -> {
-			if (at.equals(lens) && source == null && loudness >= 20) {
-				signals[0]++;
-			}
-		});
-		test.assertTrue(camera.ping() && signals[0] == 1, "нет шума у объектива");
-		test.assertTrue(!camera.ping() && signals[0] == 1, "повторный сигнал без задержки");
-		camera.toggleLight();
-		long before = camera.emptyAt();
-		test.runAfterDelay(22, () -> {
-			test.assertTrue(camera.emptyAt() <= before - 20, "свет не расходует дополнительный заряд");
-			camera.setCharge(0);
-			test.assertTrue(!camera.light() && !camera.toggleLight() && !camera.ping(), "камера работает без заряда");
-			test.assertTrue(!test.getLevel().getBlockState(pos).getValue(TripodBlock.LIT), "разряженный штатив светится");
-			s.end();
+		var registries = test.getLevel().registryAccess();
+		CompoundTag old = camera.saveWithFullMetadata(registries);
+		old.putBoolean("light", true);
+		test.getLevel().setBlockAndUpdate(pos, camera.getBlockState().setValue(TripodBlock.LIT, true));
+		camera.loadWithComponents(old, registries);
+		test.assertTrue(!camera.saveWithFullMetadata(registries).contains("light"), "старый свет пережил загрузку");
+		test.runAfterDelay(2, () -> {
+			test.assertTrue(!test.getLevel().getBlockState(pos).getValue(TripodBlock.LIT), "старый штатив всё ещё светится");
+			test.assertTrue(test.getLevel().getBlockEntity(pos) == camera, "камера пересоздалась");
+			leave(test, player);
+			test.succeed();
 		});
 	}
 
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void fifteenCamerasPerPerson(GameTestHelper test) {
+		test.assertTrue(Tablets.MAX_CAMERAS == 15, "лимит камер изменился");
 		ServerPlayer owner = player(test, new BlockPos(1, 2, 6));
 		ServerPlayer friend = player(test, new BlockPos(2, 2, 6));
 		TripodEntity[] cameras = new TripodEntity[16];
@@ -1463,6 +1455,6 @@ public class GearTests implements FabricGameTest {
 	}
 
 	private static ru.slaviki.horror.gear.GearNet.CamInfo plan(int x, int z, String kind, String site, int height) {
-		return new ru.slaviki.horror.gear.GearNet.CamInfo(new BlockPos(x, 64 + height, z), true, 1, -1, 0, false, "", new ru.slaviki.horror.gear.CamSpot(kind, site, height));
+		return new ru.slaviki.horror.gear.GearNet.CamInfo(new BlockPos(x, 64 + height, z), true, 1, -1, 0, "", new ru.slaviki.horror.gear.CamSpot(kind, site, height));
 	}
 }

@@ -33,7 +33,6 @@ import ru.slaviki.horror.gear.Battery;
 import ru.slaviki.horror.gear.Flashlight;
 import ru.slaviki.horror.gear.SearchlightBlock;
 import ru.slaviki.horror.gear.Things;
-import ru.slaviki.horror.gear.TripodEntity;
 import ru.slaviki.horror.intruder.Intruder;
 
 /** Лучи фонариков в этом кадре: свой, друзей и того, кто притворяется другом. Рисуют их beam.fsh, fog.fsh и flakes.vsh */
@@ -107,18 +106,6 @@ public final class Beam {
 				brightness = .7f + (float) (.17 * Math.sin(phase * .6) + .08 * Math.sin(phase * 1.7));
 			}
 			NOW.add(new One(at, aim, at.distanceToSqr(eye), brightness, 1));
-		}
-		TripodEntity.CLIENT_LIT.removeIf(cam -> cam.isRemoved() || cam.getLevel() != level || !cam.light());
-		var camEntity = Minecraft.getInstance().getCameraEntity();
-		for (TripodEntity cam : TripodEntity.CLIENT_LIT) {
-			boolean viewingThis = camEntity != null && camEntity != self && cam.getBlockPos().closerToCenterThan(eye, 1.5);
-			float camYaw = viewingThis ? camEntity.getViewYRot(partial) : cam.yaw(partial);
-			float camPitch = viewingThis ? camEntity.getViewXRot(partial) : cam.pitch();
-			Vec3 at = viewingThis ? eye : TripodEntity.lens(cam.getBlockPos(), camYaw, camPitch);
-			double dist = at.distanceToSqr(eye);
-			if (dist <= FAR * FAR) {
-				NOW.add(new One(at, Vec3.directionFromRotation(camPitch, camYaw), dist, 1f, 1));
-			}
 		}
 		for (BlockPos pos : Things.BEAMS.at(level)) {
 			var state = level.getBlockState(pos);

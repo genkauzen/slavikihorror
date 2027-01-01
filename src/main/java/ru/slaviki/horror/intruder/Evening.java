@@ -10,11 +10,11 @@ import net.minecraft.util.RandomSource;
  */
 public enum Evening {
 	/** Почти не показывается. После страшной ночи тишина пугает сама. */
-	QUIET(Set.of()),
+	QUIET(Set.of(ChoreAct.ID)),
 	/** Смотрит и идёт следом */
-	WATCH(Set.of(PeekAct.ID, StareAct.ID, FollowAct.ID, DashAct.ID, ScarecrowAct.ID, FlashAct.ID, TrailAct.ID, SnowAct.ID, SantaAct.ID, TallyAct.ID, EchoAct.ID, MirrorAct.ID, InspectAct.ID, FourthAct.ID)),
+	WATCH(Set.of(PeekAct.ID, StareAct.ID, FollowAct.ID, DashAct.ID, ScarecrowAct.ID, FlashAct.ID, TrailAct.ID, SnowAct.ID, SantaAct.ID, TallyAct.ID, EchoAct.ID, MirrorAct.ID, InspectAct.ID, FourthAct.ID, ChoreAct.ID)),
 	/** Проверяет дом: окна, крыша, лестница, свет */
-	HOUSE(Set.of(ProwlAct.ID, KnockAct.ID, RoofAct.ID, StairsAct.ID, GalleryAct.ID, LurkAct.ID, PowerAct.ID, SmashAct.ID, FootAct.ID, SnuffAct.ID, DoorAct.ID, RimeAct.ID, GarlandAct.ID, GuestAct.ID, MirrorAct.ID)),
+	HOUSE(Set.of(ProwlAct.ID, KnockAct.ID, RoofAct.ID, StairsAct.ID, GalleryAct.ID, LurkAct.ID, PowerAct.ID, SmashAct.ID, FootAct.ID, SnuffAct.ID, DoorAct.ID, RimeAct.ID, GarlandAct.ID, GuestAct.ID, MirrorAct.ID, ClosetAct.ID)),
 	/** Разделяет людей: голоса, приманка, третий за спиной */
 	FRIENDS(Set.of(MimicAct.ID, DoubleAct.ID, Trial.ID, BehindAct.ID, LureAct.ID, CampAct.ID, BetweenAct.ID, FourthAct.ID)),
 	/** Охотится */
@@ -51,7 +51,7 @@ public enum Evening {
 		if (peaceful() && attacks(trick)) {
 			return 0;       // в тихую ночь не нападает: спокойный эфир и верное «это не ты» должны чего-то стоить
 		}
-		return this == QUIET ? .25f : tricks.contains(trick) ? 2.4f : .6f;
+		return this == QUIET ? trick.equals(ChoreAct.ID) ? 1.6f : .25f : tricks.contains(trick) ? 2.4f : .6f;
 	}
 
 	boolean has(String trick) {

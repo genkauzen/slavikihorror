@@ -20,6 +20,7 @@ import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.api.Hiding;
+import ru.slaviki.horror.api.Noise;
 
 /** Всё, что Intruder знает о людях рядом. Только увиденное и услышанное: координат игроков трюки у сервера не берут. */
 public final class Senses implements GameEventListener {
@@ -37,6 +38,7 @@ public final class Senses implements GameEventListener {
 		/** Последний звук шёл изнутри мебели: глухо, но понятно, что из шкафа или из-под кровати. volume - каким громким он был для него */
 		public boolean muffled;
 		public double volume;
+		public Noise.Kind kind = Noise.Kind.OTHER;
 		/** Насколько ошибается точка, в блоках */
 		public double error;
 		/** Когда в последний раз видел своими глазами */
@@ -126,7 +128,7 @@ public final class Senses implements GameEventListener {
 			}
 			// ползком почти не слышно, но вплотную шорох выдаёт
 			if (player.isVisuallyCrawling() && player.getKnownMovement().horizontalDistanceSqr() > .0004 && player.distanceToSqr(me) < 5 * 5) {
-				hear(player, 5);
+				hear(player, 5, Noise.Kind.STEP);
 			}
 		}
 	}
@@ -285,7 +287,10 @@ public final class Senses implements GameEventListener {
 		return ru.slaviki.horror.gear.Flashlight.on(stack) || stack.getItem() instanceof BlockItem item && item.getBlock().defaultBlockState().getLightEmission() > 6;
 	}
 
-	private void hear(Player player, double loudness) {
+	/** Внутри шкафа тесно: переступил или толкнули плечом - это не шаги. В блоках за тик */
+	private static final double SHUFFLE = .07;
+
+	private void hear(Player player, double loudness, Noise.Kind kind) {
 		Vec3 from = player.position();
 		double distance = from.distanceTo(me.position());
 		loudness *= ru.slaviki.horror.night.Cold.loud(player);      // зубы стучат
@@ -294,6 +299,9 @@ public final class Senses implements GameEventListener {
 		}
 		Hiding.Spot hidden = Hiding.of(player);
 		if (hidden != null) {
+			if (kind == Noise.Kind.STEP && player.getKnownMovement().horizontalDistanceSqr() < SHUFFLE * SHUFFLE) {
+				return;
+			}
 			loudness *= hidden.muffle();
 		}
 		// спрятанного глушит само укрытие, стены считаем до места перед ним
@@ -311,6 +319,7 @@ public final class Senses implements GameEventListener {
 		trace.heard = me.level().getGameTime();
 		trace.muffled = hidden != null;
 		trace.volume = loudness;
+		trace.kind = kind;
 	}
 
 	/** Музыка или нота, на которую ещё не ходил, и когда она звучала в последний раз */
@@ -361,10 +370,14 @@ public final class Senses implements GameEventListener {
 		return true;
 	}
 
-	/** Шум от наших модов: голос, рация, скрип шкафа */
 	void heard(Vec3 at, Player source, double loudness) {
+		heard(at, source, loudness, Noise.Kind.OTHER);
+	}
+
+	/** Шум от наших модов: голос, рация, скрип шкафа */
+	void heard(Vec3 at, Player source, double loudness, Noise.Kind kind) {
 		if (source != null && !source.isSpectator() && source.level() == me.level()) {
-			hear(source, loudness);
+			hear(source, loudness, kind);
 		}
 	}
 
@@ -415,7 +428,8 @@ public final class Senses implements GameEventListener {
 			loudness *= player.getBlockStateOn().is(net.minecraft.tags.BlockTags.SNOW) || player.getInBlockState().is(net.minecraft.tags.BlockTags.SNOW)
 					? ru.slaviki.horror.night.Storm.air(level, player.blockPosition().above()).crisp() ? 1.3 * ru.slaviki.horror.night.Weather.crunch() : 1 : 1;
 		}
-		hear(player, loudness);
+		hear(player, loudness, event.is(GameEvent.STEP.key()) ? Noise.Kind.STEP
+				: event.is(GameEvent.BLOCK_OPEN.key()) || event.is(GameEvent.BLOCK_CLOSE.key()) ? Noise.Kind.DOOR : Noise.Kind.OTHER);
 		return true;
 	}
 

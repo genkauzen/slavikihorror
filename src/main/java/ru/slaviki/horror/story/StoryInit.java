@@ -68,8 +68,8 @@ public class StoryInit implements ModInitializer {
 				.lightLevel(state -> state.getValue(CageLampBlock.LIT) ? glow : 0).pushReaction(PushReaction.DESTROY);
 	}
 
-	public static final Block GARLAND = device("garland", new ru.slaviki.horror.story.yule.GarlandBlock(light(4).noCollission()));
-	public static final Block TREE = device("yule_tree", new ru.slaviki.horror.story.yule.TreeBlock(light(7)));
+	public static final Block GARLAND = device("garland", new ru.slaviki.horror.story.yule.GarlandBlock(light(7).noCollission()));
+	public static final Block TREE = device("yule_tree", new ru.slaviki.horror.story.yule.TreeBlock(light(9)));
 	/** Предмет помнит обёртку: его свёрток остаётся его свёртком и в руках */
 	public static final Block GIFT = device("gift", new ru.slaviki.horror.story.yule.GiftBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
 			.strength(.3f).sound(SoundType.WOOL).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY)));
@@ -91,7 +91,7 @@ public class StoryInit implements ModInitializer {
 	/** Рация его вышки: с виду такая же, но в сеть вышек не входит */
 	public static final Block DEAD_RADIO = block("dead_radio", new PropBlock(wood().noLootTable(), false));
 	public static final Block DESK_LAMP = device("desk_lamp", new DeskLampBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(.5f)
-			.sound(SoundType.LANTERN).noOcclusion().lightLevel(state -> state.getValue(CageLampBlock.LIT) ? 10 : 0).pushReaction(PushReaction.DESTROY)));
+			.sound(SoundType.LANTERN).noOcclusion().lightLevel(state -> state.getValue(CageLampBlock.LIT) ? 12 : 0).pushReaction(PushReaction.DESTROY)));
 	public static final Block SARCOPHAGUS = block("sarcophagus", new SarcophagusBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
 			.strength(50, 1200).sound(SoundType.POLISHED_DEEPSLATE).noOcclusion().pushReaction(PushReaction.BLOCK)));
 	public static final Block DOOR_BELL = block("bell", new DoorBellBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD)
@@ -245,6 +245,7 @@ public class StoryInit implements ModInitializer {
 			tab.accept(SARCOPHAGUS);
 		});
 		StoryNet.init();
+		Goals.init();
 		ru.slaviki.horror.story.build.Woods.init();
 		RadioStation.init();
 		StoryLoot.init();
@@ -267,6 +268,7 @@ public class StoryInit implements ModInitializer {
 		ServerTickEvents.END_WORLD_TICK.register(level -> Towers.of(level).tick(level));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			Story.of(server).tick(server);
+			Goals.tick(server);
 			ru.slaviki.horror.story.yule.Yule.of(server).tick(server.overworld());
 			ru.slaviki.horror.story.yule.Feast.of(server).tick(server.overworld());
 			ru.slaviki.horror.story.trail.Haunt.tick(server.overworld());

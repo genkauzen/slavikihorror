@@ -220,6 +220,15 @@ final class WinterPlaces {
 		chest(p, -4, 1, 0, Parts.barrel(Direction.UP), "bus");
 		chest(p, 1, 1, -1, Parts.facing(Blocks.CHEST, SOUTH), "bus_cab");
 		lamp(p, 0, 3, 0);
+		// обжились, пока ждали: нитка от аккумулятора, откидной столик, половик, карта за креслом. Мест три, кружек четыре
+		for (int x = -4; x <= 1; x++) {
+			Parts.lights(p, x, 3, -1, SOUTH);
+		}
+		p.set(-1, 1, -1, Parts.slab(Blocks.SPRUCE_SLAB, true));
+		p.set(-1, 2, -1, ru.slaviki.horror.home.MugsBlock.of(4, 0));
+		Parts.rug(p, -3, 0, -2, 0, 1, Blocks.BROWN_CARPET);
+		Parts.rug(p, 0, 0, 1, 0, 1, Blocks.BROWN_CARPET);
+		p.set(1, 2, -1, StoryInit.CHART.defaultBlockState().setValue(PropBlock.FACING, SOUTH));
 		// намело в салон под выбитым окном
 		snow(p, -1, 1, 0, 2);
 		// сугроб с наветренной стороны, выше к корме
@@ -370,13 +379,22 @@ final class WinterPlaces {
 		p.fill(-2, 0, -2, -1, 1, -2, Parts.barrel(SOUTH));
 		p.set(-2, 2, -2, Parts.barrel(SOUTH));
 		chest(p, 0, 0, -2, Parts.barrel(Direction.UP), "post");
-		p.fill(-1, 0, 1, 1, 0, 1, Blocks.RED_CARPET.defaultBlockState());
+		Parts.rug(p, -1, 0, 1, 1, 0, Blocks.RED_CARPET);
+		p.set(-1, 1, -1, ru.slaviki.horror.home.MugsBlock.of(3, 0));
+		p.set(0, 1, -1, StoryInit.DESK_LAMP.defaultBlockState().setValue(ru.slaviki.horror.story.DeskLampBlock.FACING, SOUTH).setValue(ru.slaviki.horror.story.CageLampBlock.LIT, true));
 		p.set(-2, 0, 1, Parts.stair(Blocks.SPRUCE_STAIRS, WEST));
 		p.set(2, 0, 1, Blocks.BOOKSHELF);
 		p.set(2, 1, 1, Blocks.POTTED_SPRUCE_SAPLING);
-		lamp(p, 0, 2, 0);
+		// вместо одного фонаря посередине: топится печь, на конторке лампа, горят нитки над полками и над окнами
+		for (int i = -2; i <= 2; i++) {
+			if (i > -2 && i < 2) {
+				Parts.lights(p, i, 2, -2, SOUTH);
+			}
+			Parts.lights(p, i, 2, 2, NORTH);
+		}
+		p.set(2, 0, 2, Parts.log(Blocks.SPRUCE_LOG, Direction.Axis.Z));     // дрова в углу
 		// печь и труба, над трубой дым
-		p.set(2, 0, -2, Parts.furnace(SOUTH));
+		p.set(2, 0, -2, Parts.furnace(SOUTH).setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, true));
 		p.fill(2, 1, -2, 2, 2, -2, Blocks.BRICK_WALL.defaultBlockState());
 		p.fill(2, 3, -2, 2, 7, -2, Blocks.BRICKS.defaultBlockState());
 		p.set(2, 8, -2, Blocks.CAMPFIRE);

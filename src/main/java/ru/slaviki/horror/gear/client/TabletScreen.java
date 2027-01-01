@@ -323,7 +323,7 @@ final class TabletScreen extends Screen {
 		return new TabletArt.State(
 				activeTab, this.data, this.wanted, live, CameraView.noise() * 0.75F, time, time + CameraView.glitch().lie(), Night.day(time), CameraView.yaw(),
 				NightEye.on(), CameraView.wheel(), view, tapeFilter, tapeScroll, tapeState, mouseX, mouseY, this.frame,
-				new SchemeArt.Scheme(tier, listScroll, scheme, naming), CameraView.zoom(), wanted >= 0 && wanted < data.cams().size() && data.cams().get(wanted).light()
+				new SchemeArt.Scheme(tier, listScroll, scheme, naming), CameraView.zoom()
 		);
 	}
 
@@ -502,8 +502,6 @@ final class TabletScreen extends Screen {
 			case TabletArt.CAM_PREV, TabletArt.CAM_NEXT -> watch(TabletArt.neighbor(st, hit));
 			case TabletArt.SCHEME -> watch(wanted);
 			case TabletArt.CAM_ZOOM -> CameraView.cycleZoom();
-			case TabletArt.CAM_LIGHT -> GearClient.send(new GearNet.TabletAction(GearNet.TabletAction.TOGGLE_LIGHT));
-			case TabletArt.CAM_PING -> GearClient.send(new GearNet.TabletAction(GearNet.TabletAction.CAM_PING));
 			case TabletArt.PTZ_LEFT, TabletArt.PTZ_RIGHT -> {
 				spin = hit == TabletArt.PTZ_LEFT ? -1 : 1;
 				CameraView.aim(spin * 6.5f, 0);
@@ -759,8 +757,6 @@ final class TabletScreen extends Screen {
 	private boolean cameraKey(int key, int scan) {
 		switch (key) {
 			case GLFW.GLFW_KEY_N -> night();
-			case GLFW.GLFW_KEY_F -> GearClient.send(new GearNet.TabletAction(GearNet.TabletAction.TOGGLE_LIGHT));
-			case GLFW.GLFW_KEY_G -> GearClient.send(new GearNet.TabletAction(GearNet.TabletAction.CAM_PING));
 			case GLFW.GLFW_KEY_Z -> CameraView.cycleZoom();
 			case GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> CameraView.zoomBy(1);
 			case GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> CameraView.zoomBy(-1);

@@ -24,7 +24,7 @@ public final class Eyes {
 	/** Сила света лампы по уровню 0-15: у лампы ярко, через шесть блоков полумрак, дальше почти темно */
 	public static float lamp(float block) {
 		float x = Mth.clamp(block / 15, 0, 1), dark = Mth.clamp(block / 8, 0, 1);
-		return Math.min((float) Math.pow(x, 1.15), dark * dark * (3 - 2 * dark));
+		return Math.min((float) Math.pow(x, .95), dark * dark * (3 - 2 * dark));
 	}
 
 	/** К какому свету глаза привыкли через тик */

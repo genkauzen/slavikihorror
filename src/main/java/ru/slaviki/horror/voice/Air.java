@@ -811,7 +811,7 @@ public final class Air {
 			Map<ServerPlayer, Float> loud = new HashMap<>();
 			List<Air.Session> live = this.talking.values().stream().filter(session -> !session.mute()).toList();
 			live.forEach(s -> s.links.values().forEach(link -> loud.merge(link.holder, link.packed ? 4.0F : 12.0F, Math::max)));
-			loud.forEach((p, far) -> Noise.make(p.serverLevel(), p.getEyePosition(), p, far.floatValue()));
+			loud.forEach((p, far) -> Noise.make(p.serverLevel(), p.getEyePosition(), p, far.floatValue(), Noise.Kind.RADIO));
 			Map<Vec3, Air.Speaker> rooms = new HashMap<>();
 			live.forEach(s -> s.speakers.values().forEach(speaker -> rooms.put(speaker.at, speaker)));
 			rooms.values().forEach(speaker -> Noise.make(speaker.level, speaker.at, null, 18.0));

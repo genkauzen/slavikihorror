@@ -608,7 +608,8 @@ public final class Board {
 	}
 
 	private void replace(ServerLevel level, Story story, Slot s, boolean sayGone) {
-		if (sayGone) {
+		// о деле, которого никто не видел на экране, говорить незачем
+		if (sayGone && story.shown.containsValue(Goals.id(s))) {
 			level.players().forEach(p -> p.displayClientMessage(Component.translatable("message.slaviki_story.outing.replaced"), false));
 		}
 		if (s == far) {
@@ -819,7 +820,7 @@ public final class Board {
 		return tag;
 	}
 
-	private static CompoundTag slotView(ServerLevel level, Slot s, ServerPlayer reader) {
+	static CompoundTag slotView(ServerLevel level, Slot s, ServerPlayer reader) {
 		CompoundTag t = new CompoundTag();
 		t.putString("Id", s.outing.id());
 		t.putInt("Have", s.have);

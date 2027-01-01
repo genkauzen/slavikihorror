@@ -2,12 +2,13 @@
 # Общая часть tools/astra.sh и tools/luna.sh: tools/gpt.sh <astra|luna> "задача" [картинка или видео ...]
 #   EFFORT=low|medium|high|xhigh|max  - глубина. По умолчанию astra low, luna high.
 #   DIR=папка                         - разрешить менять файлы, но только в этой папке проекта. Без DIR только чтение.
+#   FAST=1                            - astra в быстром режиме x1.5 (luna в нём всегда).
 # Сети у GPT нет, Gradle он не запускает: собираем и проверяем сами. Ответ: build/gpt/<время>-<модель>.md
-[ -n "$2" ] || { sed -n '2,5p' "$0"; exit 1; }
+[ -n "$2" ] || { sed -n '2,6p' "$0"; exit 1; }
 cd "$(dirname "$0")/.." || exit 1
 N=$1; Q=$2; shift 2
 case "$N" in
-	astra) M=gpt-6.3-astra; E=${EFFORT:-low}; T=default ;;
+	astra) M=gpt-6.3-astra; E=${EFFORT:-low}; T=${FAST:+priority} ;;     # FAST=1 - быстрый режим x1.5
 	luna) M=gpt-6-luna; E=${EFFORT:-high}; T=priority ;;     # priority - быстрый режим x1.5
 	*) echo "Есть astra и luna"; exit 1 ;;
 esac

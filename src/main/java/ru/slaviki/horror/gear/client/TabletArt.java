@@ -19,10 +19,10 @@ public final class TabletArt {
 	 */
 	public record State(int tab, GearNet.TabletState data, int watching, boolean live, float noise, long time, long stamp, long day, float yaw, boolean night, Wheel wheel,
 			View view, int tapeFilter, int tapeScroll, TvArt.State tapeState, int mouseX, int mouseY, int frame,
-			SchemeArt.Scheme scheme, float camZoom, boolean camLight) {
+			SchemeArt.Scheme scheme, float camZoom) {
 		public State(int tab, GearNet.TabletState data, int watching, boolean live, float noise, long time, long stamp, long day, float yaw, boolean night, Wheel wheel,
 				View view, int tapeFilter, int tapeScroll, TvArt.State tapeState, int mouseX, int mouseY, int frame) {
-			this(tab, data, watching, live, noise, time, stamp, day, yaw, night, wheel, view, tapeFilter, tapeScroll, tapeState, mouseX, mouseY, frame, SchemeArt.Scheme.EMPTY, 1f, false);
+			this(tab, data, watching, live, noise, time, stamp, day, yaw, night, wheel, view, tapeFilter, tapeScroll, tapeState, mouseX, mouseY, frame, SchemeArt.Scheme.EMPTY, 1f);
 		}
 
 		public State(boolean map, GearNet.TabletState data, int watching, boolean live, float noise, long time, long day, float yaw,
@@ -60,8 +60,8 @@ public final class TabletArt {
 	/** Что под курсором */
 	public static final int NOTHING = -100, TAB_CAMERAS = -10, TAB_MAP = -11, NIGHT = -12, SOUND = -13, POWER = -14, TAB_TAPES = -15;
 	public static final int CAM_PREV = -16, CAM_NEXT = -17, SCHEME = -18;
-	public static final int CAM_ZOOM = -40, CAM_LIGHT = -41, CAM_PING = -42;
-	public static final int PTZ_LEFT = -43, PTZ_RIGHT = -44, PTZ_UP = -45, PTZ_DOWN = -46;
+	public static final int CAM_ZOOM = -40;
+	public static final int PTZ_LEFT = -41, PTZ_RIGHT = -42, PTZ_UP = -43, PTZ_DOWN = -44;
 	public static final int FILTER_ALL = -20, FILTER_DEATH = -21, FILTER_SAVED = -22;
 	public static final int TAPE_BACK = -30, TAPE_PLAY = -31, TAPE_RESTART = -32, TAPE_MUTE = -33, TAPE_SEEK = -34;
 	public static final int PLAY_ROW_BASE = 1000;
@@ -536,15 +536,13 @@ public final class TabletArt {
 			}
 			String label = switch (id) {
 				case CAM_ZOOM -> c.tr("screen.slaviki_gear.cam_zoom", String.format(java.util.Locale.ROOT, "%.1fx", s.camZoom));
-				case CAM_LIGHT -> c.tr("screen.slaviki_gear.cam_light");
-				case CAM_PING -> c.tr("screen.slaviki_gear.cam_ping");
 				case PTZ_LEFT -> "◀";
 				case PTZ_RIGHT -> "▶";
 				case PTZ_UP -> "▲";
 				default -> "▼";
 			};
 			int width = id <= PTZ_LEFT ? 16 : c.textWidth(label) + 10;
-			int x = right - width, y = EDGE + BAR + 40 + (CAM_ZOOM - id) * 15;
+			int x = right - width, y = EDGE + BAR + 40;
 			if (id <= PTZ_LEFT) {
 				x -= id == PTZ_LEFT ? 36 : id == PTZ_RIGHT ? 0 : 18;
 				y = bottom - (id == PTZ_UP ? 30 : id == PTZ_DOWN ? 0 : 15);
@@ -554,11 +552,10 @@ public final class TabletArt {
 				hit = id;
 			}
 			if (draw) {
-				boolean lit = id == CAM_LIGHT && s.camLight;
 				boolean zoom = id == CAM_ZOOM && s.camZoom > 1.05f;
-				int color = lit ? 0xFFFFE4A3 : zoom || hover ? BRIGHT : TEXT;
-				c.rect(x, y, width, 13, lit ? 0xD04F3614 : zoom || hover ? 0xD0263320 : PANEL);
-				c.outline(x, y, width, 13, hover ? BRIGHT : lit || zoom ? color : DIM);
+				int color = zoom || hover ? BRIGHT : TEXT;
+				c.rect(x, y, width, 13, zoom || hover ? 0xD0263320 : PANEL);
+				c.outline(x, y, width, 13, hover ? BRIGHT : zoom ? color : DIM);
 				c.centered(label, x + width / 2f, y + 3, color, 1);
 			}
 		}

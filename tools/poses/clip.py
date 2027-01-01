@@ -22,7 +22,7 @@ for clip, frames in P.items():
                 # из-за ствола в спрятанной позе не видно ничего: глаза игрока в 12 блоках
                 if clip == 'peek_player' and .8 < f / 30 < 1 : note(clip, part, 'торчит', abs(X) - .5 * (13.5 - Z) / 11.5, f)
                 if clip == 'door' and 1.2 < f / 30 < 2.1 and part[:4] in ('hand', 'fore', 'arm_'): note(clip, part, 'косяк', abs(X) - .5, f)
-                if clip == 'fold' and f > 60: note(clip, part, 'потолок', Y - 1.97, f)
+                if clip == 'slab' or clip == 'fold' and f > 60: note(clip, part, 'потолок', Y - 1.97, f)
 # запястье: угол между предплечьем и кистью относительно спокойной руки
 import math
 def ang(m, n):

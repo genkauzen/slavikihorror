@@ -36,7 +36,9 @@ public record Trick(String id, int phase, ToDoubleFunction<Stage> weight, Functi
 			new Trick(TallyAct.ID, 2, TallyAct::weight, TallyAct::plan),
 			new Trick(EchoAct.ID, 2, EchoAct::weight, EchoAct::plan),
 			new Trick(MirrorAct.ID, 2, MirrorAct::weight, MirrorAct::plan),
+			new Trick(ClosetAct.ID, 1, ClosetAct::weight, ClosetAct::plan),
 			// ---------- лес и дорога ----------
+			new Trick(ChoreAct.ID, 0, ChoreAct::weight, ChoreAct::plan),
 			new Trick(FollowAct.ID, 1, s -> s.outside() && (s.light() < .6 || s.phase() > 3) ? (.8 + s.person().paranoia) * (s.light() < .6 ? 1 : .35) : 0, FollowAct::plan),
 			new Trick(TrailAct.ID, 2, TrailAct::weight, TrailAct::plan),
 			new Trick(SnowAct.ID, 1, SnowAct::weight, SnowAct::plan),
@@ -64,8 +66,8 @@ public record Trick(String id, int phase, ToDoubleFunction<Stage> weight, Functi
 			// сюжет «Место за столом»: зовёт только story/Vigil
 			new Trick(SecondClickAct.ID, 0, s -> 0, SecondClickAct::plan),
 			new Trick(OutcastAct.ID, 0, s -> 0, OutcastAct::plan),
-			// ---------- шахта ----------
-			new Trick(MineAct.ID, 0, s -> s.underground() ? s.phase() > 0 ? .8 : .4 : 0, MineAct::plan),
+			// ---------- шахта: только по делу, на голос, и только ногами через вход, см. Director.mouths ----------
+			new Trick(MineAct.ID, 0, s -> !s.underground() ? 0 : s.level().getGameTime() - s.person().loudAt < 20 * 120 ? .8 : .18, MineAct::plan),
 			// ---------- охота ----------
 			new Trick(HuntAct.ID, 3, s -> s.night() && s.friends(12).size() <= Party.company(Party.size(s.level()), s.phase()) ? .8 * s.drawn() : 0, HuntAct::plan));
 

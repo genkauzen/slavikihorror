@@ -213,7 +213,20 @@ public final class Skeleton {
 		float at(float x, float z);
 	}
 
-	public void pose(Skeleton.State s) {
+	public interface Contacts {
+		void bind(Matrix4f root);
+		void fit(Vector3f pivot, Vector3f offset, float radius);
+	}
+
+	private Contacts contacts;
+	private final Vector3f probe = new Vector3f();
+
+	public void pose(State s) {
+		pose(s, null);
+	}
+
+	public void pose(State s, Contacts contacts) {
+		this.contacts = contacts;
 		float walk = Math.min(1.0F, s.speed);
 		float run = clamp(s.speed - 1.0F);
 		float bend = smooth(s.bend);
@@ -225,6 +238,18 @@ public final class Skeleton {
 		float still = 0.19F - headAhead(-0.1F);
 		Matrix4f root = new Matrix4f().translation(side * reach * hide, 0.0F, 0.0F).rotateY(side * hide * 1.4F);
 		Matrix4f inverse = new Matrix4f(root).invert();
+		if (s.hang > 0.0F) {
+			float sway = s.hang * 0.05F * (float)Math.sin(s.time * 1.7F);
+			root = new Matrix4f()
+				.translation(0.0F, HUNG, 0.0F)
+				.rotateX(sway)
+				.rotateZ(sway * 0.6F)
+				.translate(0.0F, -HUNG / 2, 0.0F)
+				.rotateZ(smooth(s.hang) * (float) Math.PI)
+				.translate(0.0F, -HUNG / 2, 0.0F)
+				.mul(root);
+		}
+		if (contacts != null) contacts.bind(root);
 		float turned = side * hide * 1.4F;
 		Vector3f go = inverse.transformDirection(new Vector3f(s.moveX, 0.0F, s.moveZ));
 		float low = smooth(s.bend * 2.0F - 1.0F);
@@ -293,8 +318,14 @@ public final class Skeleton {
 					.rotateAxis(0.35F * Math.max(-0.6F, Math.min(0.9F, nod)) * seat * (1.0F - owl) * (1.0F - hide), across.x, across.y, across.z)
 			)
 			.add(throat);
-		this.nape.set(nape);
-		nape.add(head.transform(new Vector3f(0.0F, 0.0F, s.stretch + 0.26F * owl)));
+		Vector3f stretch = head.transform(new Vector3f(0, 0, s.stretch + .26f * owl));
+		nape.add(stretch);
+		if (contacts != null) {
+			// Втягивает шею вместе с челюстью, не меняя направления взгляда.
+			contacts.fit(nape, head.transform(probe.set(0, .075f, .17f)), .395f);
+			contacts.fit(nape, head.transform(probe.set(0, .37f, .19f)), .19f);
+		}
+		this.nape.set(nape).sub(stretch);
 		this.mouth.set(onHead(nape, head, MOUTH));
 		this.gaze.set(head);
 		this.set("head", nape, head, HEAD);
@@ -309,18 +340,6 @@ public final class Skeleton {
 			float phase = s.phase + (i < 0 ? 0.0F : (float) Math.PI);
 			this.leg(i, n, s, low, crawl);
 			this.arm(i, n, phase, s, walk, run, bend, low, crawl, breath, hide, side, inverse);
-		}
-
-		if (s.hang > 0.0F) {
-			float sway = s.hang * 0.05F * (float)Math.sin(s.time * 1.7F);
-			root = new Matrix4f()
-				.translation(0.0F, 3.7F, 0.0F)
-				.rotateX(sway)
-				.rotateZ(sway * 0.6F)
-				.translate(0.0F, -1.85F, 0.0F)
-				.rotateZ(smooth(s.hang) * (float) Math.PI)
-				.translate(0.0F, -1.85F, 0.0F)
-				.mul(root);
 		}
 
 		for (Matrix4f part : this.parts) {
@@ -512,10 +531,11 @@ public final class Skeleton {
 		Vector3f swing = step(phase, stride(s.speed, s.bend) * clamp(s.speed * 5), lerp(DUTY_WALK, DUTY_RUN, run), lift);
 		// встаёт с четверенек: ступня ждёт сзади, пока не придёт её черёд шагнуть, а не подползает
 		float back = lerp(crawl, crawl > 0 ? 1 : 0, s.plant);
-		Vector3f foot = new Vector3f(go.x * swing.z * .45f, swing.y + .05f * back, go.z * swing.z - shift);
+		Vector3f foot = new Vector3f(go.x * swing.z * .45f, swing.y + .14f * back, go.z * swing.z - shift);
 		foot.add(i * lerp(Math.abs(Gait.side(i, s.bend, walk * Math.abs(go.z))), .40f, back), 0, lerp(Gait.ahead(i, s.bend, walk), -.62f, back));
 		// встаёт из позы на свои ступни по очереди, левой и правой, приподнимая каждую: обе разом поехали бы по земле
-		float pitch = 0, yaw = 0, turn = clamp(s.plant * (1 - crawl) * (1 - s.climb) * (1 - s.hang) * 1.6f - (i < 0 ? 0 : .6f)), plant = smooth((turn - .1f) / .75f);
+		// Когда он прячется боком, носки тоже разворачиваются за ствол.
+		float pitch = 0, yaw = -round * .45f, turn = clamp(s.plant * (1 - crawl) * (1 - s.climb) * (1 - s.hang) * 1.6f - (i < 0 ? 0 : .6f)), plant = smooth((turn - .1f) / .75f);
 		if (s.ground != null && s.climb <= 0) {
 			// нога заранее поднимается к месту, куда встанет, и стоит на своей ступеньке
 			float ahead = walk * (swing.y > .01f ? .45f : .08f) * Math.max(0, go.z), sum = 0;
@@ -552,6 +572,7 @@ public final class Skeleton {
 		int k = i < 0 ? 0 : 1;
 		Vector3f root0 = side(i, JOINT), knee0 = side(i, KNEE), ankle0 = side(i, ANKLE), root = at2(hip, pelvis, root0, HIP);
 		// колени вперёд: разведённые в стороны делали из него лягушку
+		if (contacts != null) contacts.fit(ankles[k], probe.zero(), .10f);
 		Vector3f way = new Vector3f(ankles[k]).sub(root);
 		float far = way.length(), air = s.feet[k].air * s.plant;
 		// в воздухе нога не тянется дальше себя и не складывается вдвое
@@ -721,7 +742,7 @@ public final class Skeleton {
 
 		if (crawl > 0.0F) {
 			Vector3f paw = step(phase + (float) Math.PI, stride(s.speed, s.bend) * clamp(s.speed * 5.0F), 0.55F, 0.2F * walk);
-			paw.add(i * 0.48F, 0.16F, root.z + 0.3F);
+			paw.add(i * .48f, .205f, root.z + .3f);
 			bring(root, wrist, paw, crawl);
 			point(to, new Vector3f(i * 0.1F, -0.12F, 1.0F), crawl);
 			point(pole, new Vector3f(i * 1.0F, 0.35F, -0.45F), crawl);
@@ -732,10 +753,10 @@ public final class Skeleton {
 		if (hide > 0.0F && i * side < 0.0F) {
 			float g = smooth(s.grip / 0.5F);
 			float curl = smooth((s.grip - 0.5F) / 0.5F);
-			Vector3f palmAt = new Vector3f(side * -0.06F, 2.3F, 0.81F)
+			Vector3f palmAt = new Vector3f(0, 2.3f, .76f)
 				.lerp(new Vector3f(side * 0.66F, 2.5F, 0.87F), g)
 				.add(0.0F, 0.0F, 0.15F * curl - 0.6F * s.grip * (1.0F - s.grip));
-			Vector3f palmTo = new Vector3f(side * 0.42F, 0.9F, -0.12F).lerp(new Vector3f(side * 0.1F, 0.72F, 0.68F), curl);
+			Vector3f palmTo = new Vector3f(side * .55f, .9f, -.12f).lerp(new Vector3f(side * 0.1F, 0.72F, 0.68F), curl);
 			Vector3f palmFace = new Vector3f(0.0F, 0.0F, 1.0F).lerp(new Vector3f(-side, 0.0F, 0.25F), curl);
 			palmTo.normalize();
 			bring(root, wrist, inverse.transformPosition(palmAt.sub(new Vector3f(palmTo).mul(0.22F))), hide);
@@ -752,7 +773,7 @@ public final class Skeleton {
 			Vector3f aim = new Vector3f(0.04F, 0.2F, 0.95F).normalize();
 			float wall = s.pane, close = clamp((1.45F - wall) / 0.55F);
 			aim.add(0.0F, 0.75F * close, -0.55F * close).normalize();      // до двери меньше руки: пальцы вверх, локоть остаётся впереди плеча
-			Vector3f tip = new Vector3f(-0.2F, s.knockY + 0.55F * close, wall + 0.02F - 0.25F * (1.0F - s.tap));
+			Vector3f tip = new Vector3f(-0.2F, s.knockY + 0.55F * close, wall - 0.035F - 0.25F * (1.0F - s.tap));
 			if (s.lens != null) {
 				aim.set(0.14F, -0.12F, 1.0F).normalize();
 				tip.set(s.lens).add(-0.045F, 0.045F, -0.24F + 0.15F * s.tap);
@@ -803,8 +824,16 @@ public final class Skeleton {
 		if (s.hang > 0.0F) {
 			float k = smooth(s.hang);
 			float loose = 0.07F * (float)Math.sin(s.time * 1.7F - 0.7F + i * 0.4F);
-			bring(root, wrist, new Vector3f(root).add(i * 0.06F, 1.12F - 0.1F * (1 - i), 0.22F + loose), k);
-			point(to, new Vector3f(-i * 0.06F, 1.0F, 0.12F + loose), k);
+			Vector3f dangling = new Vector3f(root).add(i * .06f, 1.12f - .1f * (1 - i), .22f + loose);
+			float tuckHand = 0;
+			if (contacts != null) {
+				float y = dangling.y;
+				contacts.fit(dangling, probe.set(0, HAND, 0), .08f);
+				tuckHand = smooth((y - dangling.y) / .85f);
+				dangling.lerp(new Vector3f(root).add(i * .24f, .12f, .68f + loose), tuckHand);
+			}
+			bring(root, wrist, dangling, k);
+			point(to, new Vector3f(-i * .06f, 1 - tuckHand, .12f + loose + tuckHand), k);
 			point(pole, new Vector3f(i, 0.0F, -0.6F), k);
 			point(face, new Vector3f(-i, 0.0F, 0.3F), k);
 		}
@@ -893,6 +922,24 @@ public final class Skeleton {
 				target.z = Math.min(target.z, s.wall + .01f - Math.max(.14f, points.z * HAND));
 			}
 			arm.reach(target);
+			if (contacts != null) {
+				// Решаем обе кости заново с учётом длины пальцев, даже во время переворота.
+				// Кончики ногтей в intruder.obj смещены к большому пальцу относительно оси ладони.
+				// Пока поднимает руку к подоконнику, тыльная сторона кисти может задеть раму.
+				if (i > 0 && s.lean > 0) {
+					float nail = tip.transform(probe.set(-.20f, -.83f, -.105f)).z;
+					float thumb = tip.transform(probe.set(-.14f, -.81f, -.185f)).z;
+					float edge = Math.max(Math.max(nail, thumb) + .05f, points.z * PALM + .145f);
+					target.z = Math.min(target.z, s.pane - edge);
+				}
+				contacts.fit(target, probe.set(points).mul(HAND), .048f);
+				contacts.fit(target, tip.transform(probe.set(-i * .20f, -.83f, -.105f)), .027f);
+				contacts.fit(target, tip.transform(probe.set(-i * .14f, -.81f, -.185f)), .025f);
+				contacts.fit(target, tip.transform(probe.set(-i * .055f, -.73f, .02f)), .025f);
+				contacts.fit(target, probe.set(points).mul(PALM), .125f);
+				contacts.fit(target, probe.zero(), .105f);
+				arm.at.set(target);
+			}
 		}
 		set("arm" + n, root, upper, root0);
 		set("forearm" + n, elbow, lower, elbow0);

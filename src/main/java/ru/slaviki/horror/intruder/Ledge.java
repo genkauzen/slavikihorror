@@ -35,6 +35,19 @@ public record Ledge(Vec3 foot, Vec3 grip, Vec3 top, Direction in) {
 		return null;
 	}
 
+	/** Край ямы прямо над стоящим в ней, и под землёй тоже. Ближний по высоте. null - стены до потолка */
+	public static Ledge above(ServerLevel level, BlockPos feet) {
+		for (int up = 2; up <= HIGHEST; up++) {
+			for (Direction in : Direction.Plane.HORIZONTAL) {
+				Ledge ledge = make(level, feet, feet.relative(in).above(up), in);
+				if (ledge != null) {
+					return ledge;
+				}
+			}
+		}
+		return null;
+	}
+
 	private static Ledge make(ServerLevel level, BlockPos ground, BlockPos top, Direction in) {
 		int high = top.getY() - ground.getY();
 		if (high > HIGHEST || !Sight.standable(level, top)) {

@@ -316,24 +316,40 @@ final class Places {
 		p.drop(5, -1, 0, Blocks.COBBLESTONE.defaultBlockState());
 		p.set(5, 6, 0, Parts.stair(Blocks.COBBLESTONE_STAIRS, NORTH));
 		p.set(5, 10, -1, Blocks.COBBLESTONE_WALL);
-		p.set(4, 1, -1, Parts.furnace(WEST));
+		// печь топится: ушёл он недавно
+		p.set(4, 1, -1, Parts.furnace(WEST).setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, true));
 		p.set(4, 2, -1, Blocks.COBBLESTONE);
 		// хозяин успел повесить огни над крыльцом. Их можно зажечь рукой
 		for (int x = -3; x <= 3; x++) {
 			Parts.garland(p, x, 2, 5, SOUTH);
 		}
-		// внутри: постель заправлена, стол накрыт на одного, книга в бочке у двери
+		// матица под коньком и нитка под ней, тоже до первой руки
+		p.fill(-3, 4, 0, 3, 4, 0, Parts.log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
+		for (int x = -3; x <= 3; x++) {
+			Parts.garland(p, x, 3, 0, SOUTH);
+		}
+		// внутри: постель заправлена, стол накрыт на одного, книга в бочке у двери. Свечи догорают у изголовья и на столе под окном
 		Parts.bed(p, -3, 1, -2, NORTH, Blocks.WHITE_BED);
 		p.set(-2, 1, -2, Blocks.BOOKSHELF);
-		p.set(-2, 2, -2, Castle.candle(1, false));
+		p.set(-2, 2, -2, Castle.candle(3, true));
+		Parts.rug(p, -2, -1, 0, 0, 1, Blocks.RED_CARPET);
 		Parts.wardrobe(p, 1, 1, -2, SOUTH, Wood.SPRUCE);
-		p.set(2, 1, 1, Blocks.SPRUCE_FENCE);
+		p.fill(2, 1, 1, 2, 1, 2, Parts.slab(Blocks.SPRUCE_SLAB, true));
 		p.set(2, 2, 1, Blocks.SPRUCE_PRESSURE_PLATE);
+		p.set(2, 2, 2, Castle.candle(4, true));
+		p.set(3, 1, 2, Blocks.BARREL);
+		p.set(3, 2, 2, ru.slaviki.horror.home.MugsBlock.of(2, 0));
+		// дрова у печи
+		p.set(3, 1, -2, logX);
+		p.set(3, 2, -2, Parts.log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
+		// карта на стене, часы стоят на том же времени, что и на вышках. Стул лицом к окну, а ставня закрыта
+		p.set(-3, 2, 1, StoryInit.CHART.defaultBlockState().setValue(ru.slaviki.horror.story.PropBlock.FACING, EAST));
+		p.set(3, 2, 1, StoryInit.CLOCK.defaultBlockState().setValue(ru.slaviki.horror.story.PropBlock.FACING, WEST));
+		p.set(-3, 1, 0, Parts.stair(Blocks.SPRUCE_STAIRS, EAST));
 		p.set(3, 1, 1, Parts.stair(Blocks.SPRUCE_STAIRS, EAST));
 		p.chest(-3, 1, 2, Parts.barrel(EAST), Parts.loot("hut"));
 		p.mark("chest", -3, 1, 2);
-		p.set(-3, 2, 2, Blocks.FLOWER_POT);
-		p.set(3, 3, -2, Blocks.COBWEB);
+		p.set(-3, 2, 2, Blocks.POTTED_SPRUCE_SAPLING);
 		// поленница и колода
 		int y = ground.at(-6, 1);
 		int y2 = ground.at(-6, 2);

@@ -2,6 +2,9 @@ package ru.slaviki.horror.intruder;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +18,20 @@ import ru.slaviki.tests.story.BuildChecks;
 
 /** 1.0: мостик вышки и «между вами» */
 public class GalleryTests implements FabricGameTest {
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_footing")
+	public void feetOnSteps(GameTestHelper test) {
+		ServerLevel level = test.getLevel();
+		BlockPos p = test.absolutePos(new BlockPos(1, 2, 1));
+		level.setBlock(p.below(), Blocks.STONE.defaultBlockState(), 2);
+		level.setBlock(p, Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST), 2);
+		double x = p.getX(), y = p.getY(), z = p.getZ() + .25;
+		test.assertTrue(Intruder.floor(level, x + .25, y, z) == .5f, "пятка над нижней ступенью");
+		test.assertTrue(Intruder.floor(level, x + .75, y, z) == 1, "носок провалился в верхнюю ступень");
+		level.setBlock(p, Blocks.GLASS_PANE.defaultBlockState(), 2);
+		test.assertTrue(Intruder.floor(level, x + .15, y, z) == 0, "ступня стоит на воздухе у стекла");
+		test.succeed();
+	}
+
 	/** Люк открыт: поднялся по настоящей лестнице, закрыл все ставни, ушёл вниз и опустил люк. Люк закрыт - не поднимается. */
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 2600, batch = "slaviki_gallery")
 	public void walksTheGallery(GameTestHelper test) {
