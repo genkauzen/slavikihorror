@@ -24,6 +24,8 @@ public class HorrorClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ru.slaviki.horror.update.client.UpdateMenu.init();
+		net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking.registerGlobalReceiver(ru.slaviki.horror.update.Handshake.ID, (client, handler, buf, listeners) ->
+				java.util.concurrent.CompletableFuture.completedFuture(net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create().writeUtf(ru.slaviki.horror.update.Handshake.version())));
 		ru.slaviki.horror.diary.client.ClientWatch.init();
 		CrawlKey.init();
 		HeldLight.init();

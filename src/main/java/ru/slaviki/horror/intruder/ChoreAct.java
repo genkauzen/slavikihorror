@@ -47,7 +47,7 @@ public final class ChoreAct extends Act {
 	}
 
 	static double weight(Stage s) {
-		return !s.underground() && s.light() < .8 ? .9 : 0;
+		return s.light() < .8 ? .9 : 0;
 	}
 
 	static ChoreAct plan(Stage s) {
@@ -61,7 +61,11 @@ public final class ChoreAct extends Act {
 				stops.add(new Stop(Kind.VISIT, stand, way.center()));
 			}
 		}
-		Vec3 around = s.target().position();
+		Vec3 level0 = s.target().position();
+		if (Stage.under(s.level(), s.target().blockPosition())) {
+			level0 = Vec3.atBottomCenterOf(s.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.target().blockPosition()));      // пока вы внизу, он хозяйничает наверху
+		}
+		Vec3 around = level0;
 		for (int i = 0; i < 2 || stops.isEmpty() && i < 4; i++) {
 			Vec3 from = stops.isEmpty() ? around : stops.getLast().stand();
 			boolean near = !stops.isEmpty();
@@ -97,6 +101,11 @@ public final class ChoreAct extends Act {
 	@Override
 	public Vec3 stage() {
 		return stops.getFirst().stand();
+	}
+
+	@Override
+	protected boolean upstairs() {
+		return true;
 	}
 
 	@Override

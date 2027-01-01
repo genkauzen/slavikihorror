@@ -70,6 +70,11 @@ public abstract class Act {
 		return one == null ? java.util.List.of() : java.util.List.of(one);
 	}
 
+	/** Дело наверху: идёт и тогда, когда человек сидит глубоко в шахте */
+	protected boolean upstairs() {
+		return false;
+	}
+
 	/** Это нападение: режиссёр считает удачные и неудачные */
 	public boolean attack() {
 		return false;

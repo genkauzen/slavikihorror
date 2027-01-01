@@ -270,6 +270,9 @@ public final class Director {
 		Flicker.tick(level, body(), running);
 		Omens.Later.tick(level);
 		Blinks.tick(level, body(), running);
+		if (now % 20 == 5) {
+			watchDowns(now);
+		}
 		if (now % 20 == 11) {
 			Recorder.of(level).tick(level, body());
 		}
@@ -472,6 +475,9 @@ public final class Director {
 			siege(Story.of(level).tomb());
 			return;
 		}
+		if (owes && !reaches(level.getServer().getPlayerList().getPlayer(promised), now)) {
+			owes = false;      // обещал, а тот в шахте: сейчас займётся остальными, обещание останется
+		}
 		ServerPlayer target = owes ? level.getServer().getPlayerList().getPlayer(promised) : target(memory, now, Set.of());
 		if (owes) {
 			because = "обещал прийти к нему";
@@ -483,10 +489,17 @@ public final class Director {
 		Stage stage = Stage.of(level, target, home(target), false);
 		// к этому сейчас не с чем идти: смотрит на остальных, а не ждёт полминуты, чтобы снова наткнуться на него же
 		Set<UUID> skip = new java.util.HashSet<>();
-		while (!owes && !memory.returning(level) && weights(memory, target, stage, now).isEmpty()) {
+		while (!owes && !memory.returning(level) && (!reaches(target, now) || weights(memory, target, stage, now).isEmpty())) {
 			skip.add(target.getUUID());
 			ServerPlayer other = target(memory, now, skip);
 			if (other == null) {
+				if (!reaches(target, now)) {
+					// все внизу, и дороги к ним нет: пока вас нет, он наверху, у вашего дома и у входа
+					if (!chores(target, now)) {
+						silent("все в шахте, хода туда нет", now);
+					}
+					return;
+				}
 				break;
 			}
 			target = other;
@@ -506,7 +519,7 @@ public final class Director {
 		// чем дольше пусто, тем реже он решает подождать ещё
 		if (weights.isEmpty() || !owes && random.nextFloat() * 1.6f * Math.clamp(1 - (now - dueAt) / 4800f, .2f, 1f) >= sum) {
 			// решил не трогать людей - занят своим, далеко от них
-			if (!memory.returning(level) && random.nextInt(5) < 3 && play(ChoreAct.ID, target, false) == null) {
+			if (!memory.returning(level) && random.nextInt(5) < 3 && chores(target, now)) {
 				return;
 			}
 			silent(weights.isEmpty() ? "нет подходящих трюков для " + target.getScoreboardName() : "решил подождать", now);
@@ -858,8 +871,14 @@ public final class Director {
 	private String stagePlan(Act act, boolean force) {
 		List<Vec3> own = act.entries();
 		String problem = "неоткуда выйти незаметно";
-		if (!force && buried(act.target())) {
+		if (!force && !act.upstairs() && buried(act.target())) {
 			own = mouths(act.target());
+			if (own.isEmpty() && called(act.target(), level.getGameTime())) {
+				own = burrows(act.target());
+				if (!own.isEmpty()) {
+					descended = level.getGameTime();
+				}
+			}
 			if (own.isEmpty()) {
 				return "в шахту нет хода с поверхности";
 			}
@@ -878,6 +897,100 @@ public final class Director {
 		BlockPos at = player.blockPosition();
 		return !Finale.active(level) && Stage.under(level, at) && !Stage.aloft(level, at)
 				&& !ru.slaviki.horror.story.Sites.inside(level, at, ru.slaviki.horror.story.Sites.CASTLE) && !ru.slaviki.horror.story.Sites.inside(level, at, ru.slaviki.horror.story.Sites.CRYPT);
+	}
+
+	/** Своими делами занимается не чаще: тело одно, и пока он копает в лесу, пугать некому */
+	private static final int CHORES = 20 * 60 * 6;
+	private long choredAt = Long.MIN_VALUE / 2;
+
+	private boolean chores(ServerPlayer target, long now) {
+		if (now - choredAt < CHORES) {
+			return false;
+		}
+		for (String trick : random.nextInt(3) == 0 ? List.of(ClosetAct.ID, ChoreAct.ID) : List.of(ChoreAct.ID)) {
+			Trick one = Trick.of(trick);
+			if (one.weight().applyAsDouble(Stage.of(level, target, home(target), false)) > 0 && play(trick, target, false) == null) {
+				choredAt = now;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** С какого тика человек под землёй. Нет записи - он наверху */
+	private final Map<UUID, Long> downs = new HashMap<>();
+	/** Последний ответ, есть ли к нему дорога, и когда спрашивали: поиск по пещере недёшев */
+	private final Map<UUID, Long> asked = new HashMap<>();
+	private final Map<UUID, Boolean> open = new HashMap<>();
+	private long descended = Long.MIN_VALUE / 2;
+	/** Столько сидеть внизу, чтобы он пошёл искать сам; столько отдыхает шахта после его прихода; столько помнит крик */
+	private static final int LONG = 20 * 60 * 12, RARE = 20 * 60 * 15, HEARD = 20 * 60 * 3;
+
+	/** Раз в секунду: кто спустился и кто вышел. Вышедшего после долгой шахты он уже ждёт */
+	private void watchDowns(long now) {
+		for (ServerPlayer player : level.players()) {
+			UUID id = player.getUUID();
+			if (player.isAlive() && !player.isSpectator() && buried(player)) {
+				downs.putIfAbsent(id, now);
+				continue;
+			}
+			Long since = downs.remove(id);
+			if (since != null && now - since > 20 * 60 * 3 && player.isAlive() && !player.isSpectator() && Night.daylight(level.getDayTime()) < .5f && nextAt - now < 20 * 60 * 8) {
+				wanted = id;
+				wantedUntil = now + 20 * 60 * 4;
+				nextAt = Math.min(nextAt, now + 20 * (12 + random.nextInt(25)));
+				LOG.info("Ждал у выхода: {} просидел внизу {} мин", player.getScoreboardName(), (now - since) / 1200);
+			}
+		}
+	}
+
+	/** Своя база под землёй: до дома недалеко. Всё остальное - просто шахта или пещера, и там он у себя */
+	static boolean homely(ServerLevel level, ServerPlayer player) {
+		BlockPos home = Memory.of(level).home(player);
+		return home != null && Math.hypot(home.getX() - player.getX(), home.getZ() - player.getZ()) < 56;
+	}
+
+	/** В чужую шахту приходит сам, с перерывом. К базе под землёй - только если там кричали или сидят очень долго, и реже */
+	boolean called(ServerPlayer player, long now) {
+		if (!homely(level, player)) {
+			return now - descended > RARE / 2;
+		}
+		return now - descended > RARE && (now - Memory.of(level).person(player).loudAt < HEARD || now - downs.getOrDefault(player.getUUID(), now) > LONG);
+	}
+
+	/** Может ли он сейчас добраться до этого человека */
+	boolean reaches(ServerPlayer player, long now) {
+		if (player == null || !buried(player) || called(player, now)) {
+			return player != null;
+		}
+		if (now - asked.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) > 20 * 20) {
+			asked.put(player.getUUID(), now);
+			open.put(player.getUUID(), !mouths(player).isEmpty());
+		}
+		return open.get(player.getUUID());
+	}
+
+	/** Дальний тёмный конец выработок: туда он добрался сам, пока никто не смотрел. Рядом с людьми и на свету не возникает */
+	List<Vec3> burrows(ServerPlayer target) {
+		List<Reach.Spot> spots = new ArrayList<>(Reach.around(level, target.blockPosition(), 64));
+		net.minecraft.Util.shuffle(spots, random);
+		List<Vec3> good = new ArrayList<>();
+		int looks = 0;
+		for (Reach.Spot spot : spots) {
+			BlockPos feet = BlockPos.containing(spot.at());
+			if (good.size() >= 4 || looks >= 120) {
+				break;
+			}
+			if (spot.steps() < 26 || level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, feet) > 3 || !level.isPositionEntityTicking(feet) || !Sight.standable(level, feet)
+					|| good.stream().anyMatch(d -> d.distanceTo(spot.at()) < 4)) {
+				continue;
+			}
+			looks++;
+			if (Sight.nearest(level, spot.at()) > 18 && !Sight.anyoneSees(level, spot.at())) {
+				good.add(spot.at());
+			}
+		}
+		return good;
 	}
 
 	/** Сколько шагов от человека до неба он готов пройти под землёй */

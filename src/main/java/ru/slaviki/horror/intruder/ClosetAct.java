@@ -72,6 +72,11 @@ public final class ClosetAct extends Act {
 	}
 
 	@Override
+	protected boolean upstairs() {
+		return true;
+	}
+
+	@Override
 	protected boolean posing() {
 		return true;
 	}

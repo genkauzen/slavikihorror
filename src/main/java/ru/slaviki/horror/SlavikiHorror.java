@@ -18,6 +18,7 @@ public class SlavikiHorror implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ru.slaviki.horror.diary.Watch.init();      // первым: слышит ошибки остальных
+		ru.slaviki.horror.update.Handshake.init();
 		ru.slaviki.horror.consent.Consent.init();
 		ru.slaviki.horror.world.Upgrade.init();
 		ru.slaviki.horror.world.Sealed.init();

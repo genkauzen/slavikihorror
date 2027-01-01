@@ -311,4 +311,13 @@ public class UpdateTests implements FabricGameTest {
 		}
 		test.succeed();
 	}
+
+	/** Чужую версию не пускает и говорит, что делать; свою пускает */
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void versionsMustMatch(GameTestHelper test) {
+		test.assertTrue(Handshake.refuse("1.5.3", "1.5.3") == null, "не пустил свою версию");
+		test.assertTrue(Handshake.refuse("1.5.3", "1.5.2").contains("1.5.2"), "не сказал, какая версия у гостя");
+		test.assertTrue(Handshake.refuse("1.5.3", null).contains("Обновитесь"), "старой сборке не сказал обновиться");
+		test.succeed();
+	}
 }

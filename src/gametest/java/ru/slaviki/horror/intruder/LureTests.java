@@ -199,7 +199,7 @@ public class LureTests implements FabricGameTest {
 	}
 
 	/** В закрытую шахту он не попадает, в открытую входит только из-под неба */
-	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_lure_mine", timeoutTicks = 200)
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_lure_mine", timeoutTicks = 1100)
 	public void entersMinesOnFoot(GameTestHelper test) {
 		DoubleTests.Yard yard = new DoubleTests.Yard(test, 546);
 		yard.later(40, () -> {
@@ -213,17 +213,40 @@ public class LureTests implements FabricGameTest {
 			yard.place(yard.target, 7, 39, 90);
 			yard.place(yard.friend, 2, 2, 0);
 			Director director = Director.of(yard.level.getServer());
-			// свет неба пересчитывается не сразу
-			yard.later(30, () -> {
-				yard.check(Stage.under(yard.level, yard.target.blockPosition()), "это не шахта");
-				yard.check(director.mouths(yard.target).isEmpty(), "нашёл вход в глухой штольне");
-				for (int y = 0; y < 2; y++) {
-					yard.level.setBlock(o.offset(34, y, 3), Blocks.AIR.defaultBlockState(), 2);
+			// свет неба пересчитывается не сразу, а при полном прогоне ещё и в очереди: ждём, пока внутри правда стемнеет
+			int[] age = {0}, opened = {0};
+			yard.each(() -> {
+				if (opened[0] < 0 || ++age[0] % 10 != 0) {
+					return;
 				}
-			});
-			yard.later(60, () -> {
+				if (opened[0] == 0) {
+					yard.check(age[0] < 600, "внутри так и не стемнело");
+					if (Stage.under(yard.level, yard.target.blockPosition())) {
+						yard.check(director.mouths(yard.target).isEmpty(), "нашёл вход в глухой штольне");
+						long now = yard.level.getGameTime();
+						yard.check(Director.homely(yard.level, yard.target) || director.reaches(yard.target, now), "в обычную шахту не приходит вовсе");
+						IntruderTestAccess.settle(yard.level, yard.target);
+						yard.check(Director.homely(yard.level, yard.target), "не узнал базу под землёй");
+						yard.check(!director.reaches(yard.target, now), "лезет на базу без причины");
+						yard.check(director.reaches(yard.friend, now), "из-за того, кто в шахте, не идёт и к тому, кто наверху");
+						Memory.of(yard.level).person(yard.target).loudAt = now;
+						yard.check(director.reaches(yard.target, now), "внизу кричали, а он не слышит");
+						var deep = director.burrows(yard.target);
+						yard.check(!deep.isEmpty() && deep.stream().allMatch(at -> at.distanceTo(yard.target.position()) > 18), "не нашёл тёмного конца шахты: " + deep);
+						Memory.of(yard.level).person(yard.target).loudAt = Long.MIN_VALUE / 2;
+						for (int y = 0; y < 2; y++) {
+							yard.level.setBlock(o.offset(34, y, 3), Blocks.AIR.defaultBlockState(), 2);
+						}
+						opened[0] = age[0];
+					}
+					return;
+				}
 				var in = director.mouths(yard.target);
+				if (in.isEmpty() && age[0] < opened[0] + 300) {
+					return;
+				}
 				yard.check(!in.isEmpty() && in.stream().allMatch(at -> yard.level.canSeeSky(BlockPos.containing(at))), "вход есть, а он его не нашёл: " + in);
+				opened[0] = -1;
 				for (BlockPos pos : BlockPos.betweenClosed(o, o.offset(34, 11, 6))) {
 					yard.level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
 				}

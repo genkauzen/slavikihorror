@@ -26,6 +26,11 @@ public final class IntruderTestAccess {
 		body.senses().heard(player.position(), player, loudness);
 	}
 
+	/** Поселить человека там, где он стоит */
+	public static void settle(ServerLevel level, ServerPlayer player) {
+		Memory.of(level).person(player).den = player.blockPosition();
+	}
+
 	/** Заговорил вслух: слышат все тела рядом, даже не стоящие на сцене у режиссёра */
 	public static void speaks(ServerPlayer player, double loudness) {
 		player.serverLevel().getEntitiesOfClass(Intruder.class, player.getBoundingBox().inflate(16))

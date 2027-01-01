@@ -67,7 +67,7 @@ public record Trick(String id, int phase, ToDoubleFunction<Stage> weight, Functi
 			new Trick(SecondClickAct.ID, 0, s -> 0, SecondClickAct::plan),
 			new Trick(OutcastAct.ID, 0, s -> 0, OutcastAct::plan),
 			// ---------- шахта: только по делу, на голос, и только ногами через вход, см. Director.mouths ----------
-			new Trick(MineAct.ID, 0, s -> !s.underground() ? 0 : s.level().getGameTime() - s.person().loudAt < 20 * 120 ? .8 : .18, MineAct::plan),
+			new Trick(MineAct.ID, 0, s -> !s.underground() ? 0 : s.level().getGameTime() - s.person().loudAt < 20 * 120 || !Director.homely(s.level(), s.target()) ? .8 : .18, MineAct::plan),
 			// ---------- охота ----------
 			new Trick(HuntAct.ID, 3, s -> s.night() && s.friends(12).size() <= Party.company(Party.size(s.level()), s.phase()) ? .8 * s.drawn() : 0, HuntAct::plan));
 
