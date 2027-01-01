@@ -35,6 +35,9 @@ final class Lead {
 				return make("after_echo", here, null, -1);
 			}
 			if (!story.done(Task.FOREIGN_POST)) {
+				if (!story.posted()) {
+					return make("after_wait", here, null, -1);      // ленты ещё нет: к терминалу идти незачем
+				}
 				return make("after_post", here, liveTower(towers, here), -1);
 			}
 			if (!story.done(Task.OWN_NAMES)) {

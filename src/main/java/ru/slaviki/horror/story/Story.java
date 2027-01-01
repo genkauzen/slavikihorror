@@ -497,6 +497,11 @@ public final class Story extends SavedData {
 		board.wrote(player.serverLevel(), this, tower, line);
 	}
 
+	/** Пришла ли уже лента с чужого поста */
+	boolean posted() {
+		return postLineDay >= 0;
+	}
+
 	void terminalOpened(ServerPlayer player, Towers.Tower tower) {
 		ServerLevel level = player.serverLevel();
 		if (won && postLineDay >= 0 && !done.contains(Task.FOREIGN_POST)) {

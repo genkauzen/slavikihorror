@@ -105,7 +105,7 @@ public class GoalsTests implements FabricGameTest {
 			keys.add("outing.slaviki_story." + outing.id());
 		}
 		// у Lead нет enum: все имена, что он отдаёт
-		for (String lead : new String[]{"last_hold", "after_line", "after_echo", "after_post", "after_book", "after_end", "last_wait", "start_tower", "start_power", "start_note", "start_map",
+		for (String lead : new String[]{"last_hold", "after_line", "after_echo", "after_wait", "after_post", "after_book", "after_end", "last_wait", "start_tower", "start_power", "start_note", "start_map",
 				"net_line", "net_known", "net_find", "net_camp", "net_answer", "stuck_sector", "thing_ledger", "thing_soil", "thing_bell", "stuck_castle", "thing_rules", "last_lost", "last_voice", "last_lay"}) {
 			keys.add("lead.slaviki_story." + lead);
 		}

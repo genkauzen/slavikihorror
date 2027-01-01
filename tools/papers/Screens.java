@@ -367,7 +367,7 @@ public final class Screens {
 				{"hear_sector", "find_castle", "three_things", "know_rules"},
 				{"lay_things", "see_dawn", "trusted"}};
 		int[][] goals = {{1, 1, 1, 1}, {3, 1, 1, 1, 3}, {1, 1, 3, 1}, {3, 1, 1}};
-		String[] leads = {"last_hold", "after_line", "after_echo", "after_post", "after_book", "after_end", "last_wait", "start_tower", "start_power", "start_note", "start_map", "net_line", "net_known", "net_find", "net_camp", "net_answer", "stuck_sector", "thing_ledger", "thing_soil", "thing_bell", "stuck_castle", "thing_rules", "last_lost", "last_voice", "last_lay"};
+		String[] leads = {"last_hold", "after_line", "after_echo", "after_wait", "after_post", "after_book", "after_end", "last_wait", "start_tower", "start_power", "start_note", "start_map", "net_line", "net_known", "net_find", "net_camp", "net_answer", "stuck_sector", "thing_ledger", "thing_soil", "thing_bell", "stuck_castle", "thing_rules", "last_lost", "last_voice", "last_lay"};
 		for (String lang : new String[]{"ru_ru", "en_us", "de_de"}) {
 			JsonObject words = JsonParser.parseString(Files.readString(RES.resolve("slaviki_story/lang/" + lang + ".json"))).getAsJsonObject();
 			List<String> errands = words.keySet().stream().filter(key -> key.startsWith("errand.slaviki_story.") && !key.endsWith(".way") && !key.endsWith(".step")).map(key -> key.substring(21)).toList();
