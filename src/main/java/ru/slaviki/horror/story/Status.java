@@ -249,7 +249,7 @@ public final class Status {
 		} else {
 			lines.add(line(tower.alive() ? GOOD : WARN, tower.alive() ? "on" : "on_reserve"));
 		}
-		lines.add(line(NOTE, "reserve", tower.minutes(), Towers.RESERVE / (20 * 60)));
+		lines.add(line(NOTE, "reserve", tower.minutes(), Towers.capacity(level) / (20 * 60)));
 	}
 
 	private static Component line(int color, String key, Object... args) {

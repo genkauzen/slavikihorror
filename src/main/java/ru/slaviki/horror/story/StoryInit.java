@@ -248,6 +248,7 @@ public class StoryInit implements ModInitializer {
 		Goals.init();
 		ru.slaviki.horror.story.build.Woods.init();
 		RadioStation.init();
+		ru.slaviki.horror.story.watch.NightWatch.init();
 		StoryLoot.init();
 		Park.init();
 		ru.slaviki.horror.story.yule.Yule.init();
@@ -268,6 +269,13 @@ public class StoryInit implements ModInitializer {
 		ServerTickEvents.END_WORLD_TICK.register(level -> Towers.of(level).tick(level));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			Story.of(server).tick(server);
+			if (server.getTickCount() % 5 == 0) {
+				var watch = ru.slaviki.horror.story.watch.NightWatch.of(server);
+				if (server.getTickCount() % 20 == 0) {
+					watch.tick(server.overworld());
+				}
+				watch.scan(server.overworld());
+			}
 			Goals.tick(server);
 			ru.slaviki.horror.story.yule.Yule.of(server).tick(server.overworld());
 			ru.slaviki.horror.story.yule.Feast.of(server).tick(server.overworld());

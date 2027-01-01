@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -39,6 +40,8 @@ import ru.slaviki.horror.intruder.Budget;
 import ru.slaviki.horror.intruder.Director;
 import ru.slaviki.horror.intruder.Intruder;
 import ru.slaviki.horror.night.Storm;
+import ru.slaviki.horror.story.cases.Cases;
+import ru.slaviki.horror.story.cases.Gift;
 
 /**
  * Следы на снегу. По длине шага видно, кто прошёл: человек, он сам или он в чужом облике.
@@ -80,6 +83,8 @@ public final class Tracks extends SavedData {
 		}
 	}
 
+	private static final int LASTING = 64;
+
 	public record Print(int id, float x, float y, float z, byte yaw, byte look, float wear) {
 		static final StreamCodec<ByteBuf, Print> CODEC = StreamCodec.of((buf, p) -> {
 			ByteBufCodecs.VAR_INT.encode(buf, p.id);
@@ -87,7 +92,11 @@ public final class Tracks extends SavedData {
 		}, buf -> new Print(ByteBufCodecs.VAR_INT.decode(buf), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readByte(), buf.readByte(), buf.readFloat()));
 
 		public Shape shape() {
-			return Shape.values()[Math.floorMod(look >> 1, Shape.values().length)];
+			return Shape.values()[Math.floorMod((look & ~LASTING) >> 1, Shape.values().length)];
+		}
+
+		public int lifetime() {
+			return (look & LASTING) == 0 ? 1 : 2;
 		}
 
 		public boolean left() {
@@ -100,6 +109,7 @@ public final class Tracks extends SavedData {
 	private final Map<LivingEntity, Walker> walkers = new WeakHashMap<>();
 	/** Сколько всего намело с начала: возраст следа - разница с этим числом */
 	private double wear;
+	private boolean lasting;
 	private int next;
 
 	public static void init() {
@@ -135,10 +145,18 @@ public final class Tracks extends SavedData {
 			step(level, body);
 		}
 		if (level.getGameTime() % 20 == 5) {
-			trim(people, PEOPLE);
-			trim(his, ONE);
+			if (!lasting && Cases.of(level.getServer()).has(Gift.TRACKS)) {
+				lasting = true;
+				// Уже видимым отпечаткам тоже меняем срок.
+				sent.values().forEach(ids -> his.forEach(t -> ids.remove(t.id)));
+			}
+			trim(people, PEOPLE, 1);
+			trim(his, ONE, lasting ? 2 : 1);
+			if (lasting && level.getGameTime() % 1200 == 5) {
+				highlight(level);
+			}
 			// утром видно, где он ходил: его следы под утро как свежие и доживают до полудня
-			if (Math.floorMod(level.getDayTime(), 24000L) / 20 == 22700 / 20) {
+			if (!lasting && Math.floorMod(level.getDayTime(), 24000L) / 20 == 22700 / 20) {
 				List<Track> last = new ArrayList<>(his);
 				his.clear();
 				last.subList(Math.max(0, last.size() - 200), last.size()).forEach(t -> his.add(new Track(next++, t.at, t.yaw, t.shape, t.left, t.owner, t.born, wear)));
@@ -161,8 +179,21 @@ public final class Tracks extends SavedData {
 		}
 	}
 
-	private void trim(ArrayDeque<Track> all, int most) {
-		while (!all.isEmpty() && (all.size() > most || wear - all.peekFirst().stamp >= 1)) {
+	private void highlight(ServerLevel level) {
+		for (ServerPlayer player : level.players()) {
+			if (!player.isShiftKeyDown() || !player.isAlive() || player.isSpectator()) {
+				continue;
+			}
+			for (Track t : his) {
+				if (t.at.distanceToSqr(player.position()) <= 24 * 24) {
+					level.sendParticles(ParticleTypes.SNOWFLAKE, t.at.x, t.at.y + .2, t.at.z, 2, .05, .1, .05, .01);
+				}
+			}
+		}
+	}
+
+	private void trim(ArrayDeque<Track> all, int most, int lifetime) {
+		while (!all.isEmpty() && (all.size() > most || wear - all.peekFirst().stamp >= lifetime)) {
 			all.removeFirst();
 		}
 	}
@@ -372,7 +403,7 @@ public final class Tracks extends SavedData {
 						alive.add(track.id);
 					}
 				} else if (far < SHOWN * SHOWN && fresh.size() < BATCH) {
-					fresh.add(print(track));
+					fresh.add(print(track, lasting && all == his));
 				}
 			}
 		}
@@ -385,8 +416,8 @@ public final class Tracks extends SavedData {
 		}
 	}
 
-	private Print print(Track t) {
-		return new Print(t.id, (float) t.at.x, (float) t.at.y, (float) t.at.z, (byte) Mth.floor(t.yaw * 256 / 360), (byte) (t.shape.ordinal() << 1 | (t.left ? 1 : 0)), (float) (wear - t.stamp));
+	private Print print(Track t, boolean longer) {
+		return new Print(t.id, (float) t.at.x, (float) t.at.y, (float) t.at.z, (byte) Mth.floor(t.yaw * 256 / 360), (byte) (t.shape.ordinal() << 1 | (t.left ? 1 : 0) | (longer ? LASTING : 0)), (float) (wear - t.stamp));
 	}
 
 	/** Проложить цепочку следов по прямой, для съёмки */

@@ -242,7 +242,7 @@ public final class Memory extends SavedData {
 	private long eveningOf = -1;
 
 	/** Настроение на эту ночь; решает один раз в день и помнит после перезахода */
-	Evening evening(ServerLevel level) {
+	public Evening evening(ServerLevel level) {
 		long day = Night.day(level.getDayTime());
 		if (day != eveningOf) {
 			evening = Evening.pick(calm(level) ? Math.min(2, phase(level)) : phase(level), evening, level.random);
@@ -325,7 +325,7 @@ public final class Memory extends SavedData {
 	}
 
 	/** Сегодня он не нападает: ночь тихая или его недавно накормили страхом. Это и обещает спокойный эфир */
-	boolean peaceful(ServerLevel level) {
+	public boolean peaceful(ServerLevel level) {
 		return calm(level) || evening(level).peaceful();
 	}
 

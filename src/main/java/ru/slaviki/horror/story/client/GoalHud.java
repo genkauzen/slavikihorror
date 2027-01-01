@@ -100,10 +100,11 @@ final class GoalHud {
 
 	/** Взять из присланного то, что показывает выбранный режим. news - пришло с сервера: тут бывает «сделано» */
 	private static void take(boolean news) {
-		String part = mode == Mode.SIDE ? "Side" : "Main";
+		boolean watch = "watch".equals(view.getCompound("Side").getString("Kind"));
+		String part = mode == Mode.SIDE || watch ? "Side" : "Main";
 		CompoundTag next = mode == Mode.HIDE || !view.contains(part) ? null : view.getCompound(part);
 		int count = view.getInt(mode == Mode.SIDE ? "SideDone" : "Done");
-		if (news && shown != null && count > counted && (next == null || !same(shown, next))) {
+		if (news && !watch && shown != null && !"watch".equals(shown.getString("Kind")) && count > counted && (next == null || !same(shown, next))) {
 			struck = shown;
 			strike = DONE;
 			how = HOW;
@@ -129,6 +130,9 @@ final class GoalHud {
 	private static Component title(CompoundTag goal) {
 		var text = goal.contains("Arg") ? Component.translatable(key(goal), goal.getInt("Arg")) : Component.translatable(key(goal));
 		int have = goal.getInt("Have"), want = goal.getInt("Goal");
+		if ("watch".equals(goal.getString("Kind"))) {
+			return Component.translatable("watch.slaviki_story.timer", want - have).append(" ").append(text);
+		}
 		if (goal.getBoolean("Timer")) {
 			if (have > 0) {
 				text.append(", ").append(Component.translatable("journal.slaviki_story.left", want - have));

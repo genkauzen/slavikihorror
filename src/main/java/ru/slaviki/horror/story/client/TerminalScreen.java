@@ -37,6 +37,10 @@ public class TerminalScreen extends PaperScreen {
 	}
 
 	void update(CompoundTag view) {
+		if (view.getBoolean("Close")) {
+			onClose();
+			return;
+		}
 		this.view = view;
 	}
 
@@ -71,7 +75,8 @@ public class TerminalScreen extends PaperScreen {
 	public boolean keyPressed(int key, int scan, int modifiers) {
 		if (line.isFocused() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
 			if (!line.getValue().isBlank()) {
-				send(StoryNet.WRITE, line.getValue());
+				boolean count = view.contains("Claim") && line.getValue().strip().matches("[0-9]{1,6}");
+				send(count ? StoryNet.COUNT : StoryNet.WRITE, count ? line.getValue().strip() : line.getValue());
 				line.setValue("");
 			}
 			return true;
@@ -83,6 +88,15 @@ public class TerminalScreen extends PaperScreen {
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (view.getBoolean("Shift") && over(mouseX, mouseY, 12, 85, WIDE, 10)) {
 			ShiftScreen.ask(0);
+			return true;
+		}
+		int y = view.getBoolean("Shift") ? 96 : 87;
+		if (button == 0 && view.getBoolean("WatchJoin") && over(mouseX, mouseY, 12, y, WIDE, 9)) {
+			send(StoryNet.WATCH, "");
+			return true;
+		}
+		if (button == 0 && view.contains("Caller") && over(mouseX, mouseY, 12, y + 18, WIDE, 9)) {
+			send(mouseX < left + 12 + WIDE / 2 ? StoryNet.ADMIT : StoryNet.REFUSE, "");
 			return true;
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
@@ -129,6 +143,26 @@ public class TerminalScreen extends PaperScreen {
 		if (view.getBoolean("Shift")) {
 			boolean fresh = view.getBoolean("ShiftNew");
 			small(graphics, text(fresh ? "shift_new" : "shift"), 12, 87, fresh ? RED : over(mouseX, mouseY, 12, 85, WIDE, 10) ? INK : FADED, WIDE);
+			row++;
+		}
+		int y = 87 + row * 9;
+		if (view.getBoolean("WatchJoin")) {
+			small(graphics, text("watch"), 12, y, over(mouseX, mouseY, 12, y, WIDE, 9) ? RED : INK, WIDE);
+			row++;
+		} else if (view.contains("Caller")) {
+			small(graphics, Component.translatable("shift.slaviki_story.who." + view.getInt("Who")), 12, y, FADED, WIDE);
+			small(graphics, Component.translatable(view.getString("Caller")), 12, y + 9, INK, WIDE);
+			for (int i = 0; i < 2; i++) {
+				int x = 12 + i * WIDE / 2;
+				small(graphics, text(i == 0 ? "admit" : "refuse"), x, y + 18, over(mouseX, mouseY, x, y + 18, WIDE / 2, 9) ? RED : INK, WIDE / 2);
+			}
+			row += 3;
+		} else if (view.contains("Claim")) {
+			small(graphics, Component.translatable("watch.slaviki_story.claim", view.getInt("Claim")), 12, y, RED, WIDE);
+			small(graphics, text("count"), 12, y + 9, INK, WIDE);
+			row += 2;
+		} else if (view.getBoolean("Watch")) {
+			small(graphics, text("aboard"), 12, y, FADED, WIDE);
 			row++;
 		}
 		ListTag marks = view.getList("Marks", Tag.TAG_COMPOUND);

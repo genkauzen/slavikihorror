@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringUtil;
+import ru.slaviki.horror.story.watch.NightWatch;
+import ru.slaviki.horror.story.cases.Cases;
 
 /** Что показывает терминал и что с него можно сделать */
 public final class Terminal {
@@ -83,14 +85,20 @@ public final class Terminal {
 
 	public static void act(ServerPlayer player, BlockPos pos, int action, String text) {
 		Towers.Tower tower = reach(player, pos);
-		if (tower == null || !tower.talks()) {
+		if (tower == null) {
+			return;
+		}
+		if (!tower.talks()) {
+			CompoundTag shut = new CompoundTag();
+			shut.putBoolean("Close", true);
+			StoryNet.send(player, new StoryNet.TerminalView(pos, false, shut));
 			return;
 		}
 		ServerLevel level = player.serverLevel();
 		Towers towers = Towers.of(level);
 		if (action == StoryNet.WRITE) {
 			String line = clean(text);
-			if (!line.isEmpty()) {
+			if (!line.isEmpty() && !Cases.of(level.getServer()).enter(player, line)) {
 				towers.write(level, tower, player.getScoreboardName(), line);
 				if (line.startsWith("!")) {
 					alarm(level, tower, player);
@@ -98,6 +106,8 @@ public final class Terminal {
 				level.playSound(null, pos, StoryInit.TAPE, SoundSource.BLOCKS, .7f, 1);
 				Story.of(level).wrote(player, line, tower);
 			}
+		} else if (action != StoryNet.REFRESH) {
+			NightWatch.of(level.getServer()).act(player, tower, action, text);
 		}
 		StoryNet.send(player, new StoryNet.TerminalView(pos, false, view(level, tower, player)));
 	}
@@ -114,6 +124,7 @@ public final class Terminal {
 	static CompoundTag view(ServerLevel level, Towers.Tower own, ServerPlayer reader) {
 		CompoundTag tag = view(level, own);
 		Shift shift = Story.of(level).shift();
+		NightWatch.of(level.getServer()).view(level, own, reader, tag);
 		tag.putBoolean("Shift", shift.any());
 		tag.putBoolean("ShiftNew", shift.waiting(level.getServer().overworld(), reader));
 		return tag;

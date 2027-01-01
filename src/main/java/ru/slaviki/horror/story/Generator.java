@@ -117,6 +117,7 @@ public final class Generator {
 			return;
 		}
 		towers.start(level, tower);
+		ru.slaviki.horror.story.watch.NightWatch.of(level.getServer()).cranked(level, tower);
 		level.playSound(null, pos, StoryInit.START, SoundSource.BLOCKS, 1.2f, .9f);
 		say(player, "started");
 		Story.of(level).started(player, tower);

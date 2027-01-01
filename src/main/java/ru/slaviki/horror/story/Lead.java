@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
  * Главная текущая цель в журнале («Сейчас»). Первое подходящее правило побеждает.
  * Не имеет побочных эффектов: безопасно звать из Story.view().
  */
-final class Lead {
+public final class Lead {
 	private Lead() {
 	}
 
@@ -135,7 +135,7 @@ final class Lead {
 		};
 	}
 
-	private static CompoundTag make(String id, BlockPos from, BlockPos to, int arg) {
+	public static CompoundTag make(String id, BlockPos from, BlockPos to, int arg) {
 		CompoundTag tag = new CompoundTag();
 		tag.putString("Id", id);
 		if (arg >= 0) {

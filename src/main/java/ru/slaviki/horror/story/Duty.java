@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.SavedData;
 import ru.slaviki.horror.voice.Radios;
 
 /**
@@ -76,7 +77,7 @@ public final class Duty {
 		places.twist(second);
 	}
 
-	Places places() {
+	public Places places() {
 		return places;
 	}
 
@@ -138,7 +139,7 @@ public final class Duty {
 	}
 
 	/** Проложить обе лыжни от человека. Биомы известны и там, где мир ещё не создан, поэтому море обходит заранее. */
-	void lay(ServerLevel level, BlockPos from) {
+	public void lay(ServerLevel level, BlockPos from) {
 		real.clear();
 		wrong.clear();
 		standing.clear();
@@ -188,10 +189,15 @@ public final class Duty {
 		return !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_RIVER);
 	}
 
-	private void skier(ServerLevel level, Story story, List<ServerPlayer> here) {
+	/** До развилки ведёт стрелка, дальше надо сравнить шаг. */
+	public BlockPos fork() {
+		return real.size() > FORK ? real.get(FORK) : null;
+	}
+
+	public void skier(ServerLevel level, SavedData owner, List<ServerPlayer> here) {
 		if (real.isEmpty()) {
 			lay(level, here.get(level.random.nextInt(here.size())).blockPosition());
-			story.setDirty();
+			owner.setDirty();
 		}
 		for (int i = 0; i < real.size() + wrong.size(); i++) {
 			boolean his = i < real.size();
@@ -204,14 +210,14 @@ public final class Duty {
 			}
 			if (standing.add(i)) {
 				line.set(k, k < line.size() - 1 ? pole(level, at) : his ? rest(level, at) : pole(level, at));
-				story.setDirty();
+				owner.setDirty();
 			}
 			if (again && his && flat(near, at) < 9) {
 				if (passed.add(k)) {
-					story.setDirty();
+					owner.setDirty();
 				}
 			}
-			if (k == line.size() - 1 && (!again || passed.size() > 6)) {
+			if (owner instanceof Story story && k == line.size() - 1 && (!again || passed.size() > 6)) {
 				ServerPlayer close = here.stream().filter(p -> flat(p, at) < 7).findFirst().orElse(null);
 				if (close == null) {
 					continue;
@@ -223,7 +229,7 @@ public final class Duty {
 					}
 				} else if (!sprung) {
 					sprung = true;
-					story.setDirty();
+					owner.setDirty();
 					Shift.SIGN.invoker().heard(level, Shift.Sign.AMBUSH, close.getUUID());
 				}
 			}
@@ -371,6 +377,10 @@ public final class Duty {
 
 	/** Порвать линию у вышки, где горит свет. false - негде */
 	boolean snap(ServerLevel level, Story story) {
+		return breakLine(level, story) != null;
+	}
+
+	public BlockPos breakLine(ServerLevel level, SavedData owner) {
 		Towers towers = Towers.of(level);
 		for (Towers.Tower tower : towers.all()) {
 			List<BlockPos> span = tower.alive() ? span(level, tower) : List.of();
@@ -381,15 +391,15 @@ public final class Duty {
 			int number = 3 + level.random.nextInt(span.size() - 3);
 			towers.sever(level, tower, span.get(number - 1), number);
 			broke = true;
-			story.setDirty();
+			owner.setDirty();
 			for (ServerPlayer player : level.players()) {
 				if (player.blockPosition().closerThan(tower.at(), 60) || onAir(player)) {
 					player.displayClientMessage(Component.translatable("message.slaviki_story.severed", number), false);
 				}
 			}
-			return true;
+			return tower.severedAt;
 		}
-		return false;
+		return null;
 	}
 
 	// ---------- перекличка ----------
@@ -445,7 +455,7 @@ public final class Duty {
 		return voice != null && voice.air.talking(player.getUUID());
 	}
 
-	static boolean onAir(Player player) {
+	public static boolean onAir(Player player) {
 		if (Radios.working(player) != null) {
 			return true;
 		}
@@ -488,7 +498,7 @@ public final class Duty {
 		return tag;
 	}
 
-	void load(CompoundTag tag) {
+	public void load(CompoundTag tag) {
 		clear();
 		for (long at : tag.getLongArray("Real")) {
 			real.add(BlockPos.of(at));

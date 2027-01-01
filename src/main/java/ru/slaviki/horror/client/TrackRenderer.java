@@ -53,7 +53,7 @@ public final class TrackRenderer {
 			}
 			drift += rate;
 			if (client.level == null || client.level.getGameTime() % 20 == 0) {
-				ALL.values().removeIf(seen -> seen.wear + drift >= 1);
+				ALL.values().removeIf(seen -> seen.wear + drift >= seen.print.lifetime());
 			}
 		});
 		WorldRenderEvents.AFTER_ENTITIES.register(TrackRenderer::render);
@@ -77,7 +77,7 @@ public final class TrackRenderer {
 			if (++drawn > MOST) {
 				break;
 			}
-			float left = 1 - Mth.clamp((float) (seen.wear + drift), 0, 1);
+			float left = 1 - Mth.clamp((float) (seen.wear + drift) / p.lifetime(), 0, 1);
 			int light = LevelRenderer.getLightColor(context.world(), pos.set(p.x(), p.y() + .3, p.z()));
 			// издалека плоское пятно дрожит, поэтому чем дальше, тем выше лежит
 			float lift = .006f + (float) Math.sqrt(x * x + y * y + z * z) * .0006f;

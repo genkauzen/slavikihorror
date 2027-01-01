@@ -36,10 +36,12 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.saveddata.SavedData;
 import ru.slaviki.horror.home.MugsBlock;
 import ru.slaviki.horror.intruder.Sight;
 import ru.slaviki.horror.story.yule.SnowmanBlock;
 import ru.slaviki.horror.story.yule.Yule;
+import ru.slaviki.horror.story.cases.Cases;
 
 /**
  * Пять мест, куда страшно идти: холм с вашим именем, накрытый стол, снеговики, книга жильцов на пне, музыка в лесу.
@@ -66,12 +68,18 @@ public final class Places {
 	}
 
 	static void init() {
-		// вычеркнуть себя: присесть и нажать на книгу
+		// Выбор у вешки, стола или книги.
 		UseBlockCallback.EVENT.register((player, any, hand, hit) -> {
-			if (!player.isShiftKeyDown() || !any.getBlockState(hit.getBlockPos()).is(Blocks.LECTERN) || player.isSpectator()) {
+			if (!player.isShiftKeyDown() || player.isSpectator()) {
 				return InteractionResult.PASS;
 			}
 			if (any instanceof ServerLevel level && player instanceof ServerPlayer one && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+				if (Cases.of(level.getServer()).use(one, hit.getBlockPos())) {
+					return InteractionResult.SUCCESS;
+				}
+				if (!any.getBlockState(hit.getBlockPos()).is(Blocks.LECTERN)) {
+					return InteractionResult.PASS;
+				}
 				Story story = Story.of(level);
 				if (story.errand() == Errand.BOOK && story.duty().places().cross(level, story, hit.getBlockPos(), one)) {
 					return InteractionResult.SUCCESS;
@@ -99,43 +107,23 @@ public final class Places {
 		at = built ? at : pos;
 	}
 
-	boolean ready() {
+	public boolean ready() {
 		return built;
 	}
 
 	/** Куда идти; null - ещё не выбрано или уже решено */
-	BlockPos where() {
+	public BlockPos where() {
 		return state == 0 ? at : null;
 	}
 
 	// ---------- раз в секунду ----------
 
 	void tick(ServerLevel level, Story story, Errand errand, List<ServerPlayer> here) {
-		if (at == null) {
-			choose(level, errand, here);
-			story.setDirty();
+		ServerPlayer near = prepare(level, story, errand, here);
+		if (near == null) {
+			return;
 		}
-		ServerPlayer near = here.stream().min(Comparator.comparingDouble(p -> flat(p, at))).orElseThrow();
 		double far = flat(near, at);
-		if (!built) {
-			if (far >= BUILDS || !level.isLoaded(at)) {
-				return;
-			}
-			Vec3 feet = Vec3.atBottomCenterOf(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at));
-			if (far < 5 || !Sight.anyoneSees(level, feet)) {
-				build(level, errand, near);
-				story.setDirty();
-			} else if (far < 14) {
-				// идут прямо сюда и не отводят глаз: на виду ничего не появляется, место отступает глубже в лес
-				double k = 30 / Math.max(1, far);
-				at = at.offset((int) ((at.getX() - near.getX()) * k), 0, (int) ((at.getZ() - near.getZ()) * k));
-				story.setDirty();
-			}
-			return;
-		}
-		if (!level.isLoaded(at)) {
-			return;
-		}
 		int time = (int) Math.floorMod(level.getDayTime(), 24000L);
 		if (!came && far < CLOSE && Math.abs(near.getY() - at.getY()) < 8 && (errand != Errand.MUSIC || time > PLAYS)) {
 			came = true;
@@ -150,10 +138,40 @@ public final class Places {
 		}
 	}
 
+	/** Для долгого дела строим то же место, без решения по часам. */
+	public ServerPlayer prepare(ServerLevel level, SavedData owner, Errand errand, List<ServerPlayer> here) {
+		if (at == null) {
+			choose(level, errand, here);
+			owner.setDirty();
+		}
+		ServerPlayer near = here.stream().min(Comparator.comparingDouble(p -> flat(p, at))).orElseThrow();
+		double far = flat(near, at);
+		if (!built) {
+			if (far >= BUILDS || !level.isLoaded(at)) {
+				return null;
+			}
+			Vec3 feet = Vec3.atBottomCenterOf(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at));
+			if (far < 5 || !Sight.anyoneSees(level, feet)) {
+				build(level, errand, near);
+				owner.setDirty();
+			} else if (far < 14) {
+				// идут прямо сюда и не отводят глаз: на виду ничего не появляется, место отступает глубже в лес
+				double k = 30 / Math.max(1, far);
+				at = at.offset((int) ((at.getX() - near.getX()) * k), 0, (int) ((at.getZ() - near.getZ()) * k));
+				owner.setDirty();
+			}
+			return null;
+		}
+		if (!level.isLoaded(at)) {
+			return null;
+		}
+		return near;
+	}
+
 	private void decide(ServerLevel level, Story story, Errand errand, List<ServerPlayer> here, ServerPlayer near, int time) {
 		switch (errand) {
 			case GRAVE -> {
-				if (!again && !level.getBlockState(at).is(Blocks.COARSE_DIRT)) {
+				if (!again && dug(level)) {
 					// раскопали: вещи ваши, а он узнал, что вы видели
 					settle(story);
 					tell(here, near, "grave_dug", name);
@@ -239,6 +257,10 @@ public final class Places {
 		}
 	}
 
+	public boolean dug(ServerLevel level) {
+		return !level.getBlockState(at).is(Blocks.COARSE_DIRT);
+	}
+
 	private void settle(Story story) {
 		state = 1;
 		story.setDirty();
@@ -251,9 +273,7 @@ public final class Places {
 		}
 		settle(story);
 		story.count(level, 1);
-		level.playSound(null, book, StoryInit.PENCIL, SoundSource.BLOCKS, 1, .8f);
-		List<ServerPlayer> all = level.getServer().getPlayerList().getPlayers();
-		all.forEach(p -> p.displayClientMessage(Component.translatable("message.slaviki_story.book_" + (again ? "swap" : "crossed"), player.getScoreboardName()), false));
+		crossOut(level, player, "message.slaviki_story.book_" + (again ? "swap" : "crossed"));
 		List<ServerPlayer> others = level.players().stream().filter(p -> p != player && p.isAlive() && !p.isSpectator()).toList();
 		if (again) {
 			sign(level, Shift.Sign.VISIT, player.getUUID());       // взял на себя
@@ -263,6 +283,12 @@ public final class Places {
 			sign(level, Shift.Sign.VISIT, others.get(level.random.nextInt(others.size())).getUUID());
 		}
 		return true;
+	}
+
+	public void crossOut(ServerLevel level, ServerPlayer player, String key) {
+		level.playSound(null, at, StoryInit.PENCIL, SoundSource.BLOCKS, 1, .8f);
+		List<ServerPlayer> all = level.getServer().getPlayerList().getPlayers();
+		all.forEach(p -> p.displayClientMessage(Component.translatable(key, player.getScoreboardName()), false));
 	}
 
 	private static void sign(ServerLevel level, Shift.Sign sign, UUID about) {

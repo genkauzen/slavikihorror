@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import ru.slaviki.horror.night.Night;
 import ru.slaviki.horror.night.Sleigh;
+import ru.slaviki.horror.story.cases.Cases;
 
 /**
  * Эфир прежней смены. Вечером приходит сообщение от одного из четверых пропавших. Часть пишут живые, часть - он их голосами.
@@ -113,6 +114,7 @@ public final class Shift {
 	private final int[] silent = new int[CREW];
 	private final int[] blamed = new int[CREW];
 	private final int[] right = new int[CREW];
+	Cases cases;
 	private final boolean[] helped = new boolean[CREW];
 	private int count;
 	private int streak;
@@ -281,6 +283,18 @@ public final class Shift {
 		return flight == null || said == Kind.CACHE ? said : flight.broken() ? Kind.WARN : Kind.CALM;
 	}
 
+	public record Caller(int who, boolean fake) {
+		public String key() {
+			return "watch.slaviki_story.call." + who + (fake && who < CREW ? ".b" : ".a");
+		}
+	}
+
+	/** Тот же выбор голоса и лжи, но ответ не занимает место вечернего эфира. */
+	public Caller caller(ServerLevel level, List<ServerPlayer> here) {
+		Message voice = compose(level, Story.act(level), Story.day(level), here, level.random);
+		return new Caller(voice.who, voice.fake);
+	}
+
 	private Message compose(ServerLevel level, int act, long day, List<ServerPlayer> here, RandomSource random) {
 		Message next = new Message();
 		List<Integer> living = new ArrayList<>();
@@ -365,7 +379,7 @@ public final class Shift {
 	}
 
 	/** Рация при себе или работающая вышка рядом */
-	static boolean hears(ServerPlayer player) {
+	public static boolean hears(ServerPlayer player) {
 		if (player.level().dimension() != Level.OVERWORLD) {
 			return false;
 		}
@@ -506,9 +520,11 @@ public final class Shift {
 		if (now < helpAt) {
 			return;
 		}
-		for (int who = 0; who < CREW; who++) {
-			if (alive(who) && right[who] > 0 && !helped[who]) {
-				helped[who] = true;
+		for (int who = 0; who <= KLIMOV; who++) {
+			if (helps(who) && (who == KLIMOV ? cases.klimovHelps(Story.day(level)) : !helped[who])) {
+				if (who < CREW) {
+					helped[who] = true;
+				}
 				helpAt = now + 20 * 110;
 				story.setDirty();
 				for (ServerPlayer player : here) {
@@ -523,11 +539,15 @@ public final class Shift {
 		}
 	}
 
+	private boolean helps(int who) {
+		return cases != null && cases.returned(who) || alive(who) && right[who] > 0;
+	}
+
 	/** Сколько человек поможет в последнюю ночь */
 	public int helpers() {
 		int sum = 0;
-		for (int who = 0; who < CREW; who++) {
-			sum += alive(who) && right[who] > 0 ? 1 : 0;
+		for (int who = 0; who <= KLIMOV; who++) {
+			sum += helps(who) ? 1 : 0;
 		}
 		return sum;
 	}

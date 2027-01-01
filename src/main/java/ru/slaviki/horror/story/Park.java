@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import ru.slaviki.horror.story.build.PlacePiece;
 import ru.slaviki.horror.story.yule.GarlandBlock;
 import ru.slaviki.horror.story.yule.TreeBlock;
+import ru.slaviki.horror.story.cases.Cases;
 
 /** Что в зимних местах делается руками: рубильники катка и ретранслятора, письмо под ёлку. */
 public final class Park {
@@ -38,6 +39,7 @@ public final class Park {
 					rink(level, rink, !state.getValue(LeverBlock.POWERED));
 				} else if (Sites.inside(level, pos, Sites.RELAY)) {
 					relay(level);
+					Cases.of(level.getServer()).relay(server);
 				}
 			} else if (state.getBlock() instanceof TreeBlock && letter(server.getMainHandItem())
 					// ёлки катка и лагеря ничьи

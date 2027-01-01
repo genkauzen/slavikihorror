@@ -28,6 +28,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import ru.slaviki.horror.story.PropBlock;
 import ru.slaviki.horror.story.StoryInit;
+import ru.slaviki.horror.story.cases.Cases;
 
 /**
  * Столбик тропы: отражатель спереди и сзади отвечает на огонь в руке. Проходя, он залепляет отражатели снегом с ладони:
@@ -101,6 +102,9 @@ public class WaymarkBlock extends PropBlock implements EntityBlock {
 			// искра могла остаться от давнего обрыва, который уже починил рассвет
 			if (mended) {
 				ru.slaviki.horror.story.Story.of(level).spliced(level);
+				if (level == level.getServer().overworld()) {
+					Cases.of(level.getServer()).spliced(broken);
+				}
 			}
 			var director = ru.slaviki.horror.intruder.Director.of(level.getServer());
 			if (director != null) {
