@@ -155,7 +155,8 @@ public final class HuntAct extends Act {
 			to(Mode.LISTEN);
 		}
 		learn(near, sees);
-		if (backsOff(sees)) {
+		wonders(sees);
+		if (backsOff(sees) || glared(sees)) {
 			to(Mode.AWAY);
 		}
 		boolean idle = mode == Mode.STALK || mode == Mode.SHORE || mode == Mode.SEARCH;
@@ -281,6 +282,12 @@ public final class HuntAct extends Act {
 					return;
 				}
 				suspect(trace, since);
+				if (mode == Mode.SEARCH && at > 30 && trace.heard > believed && trace.error < 7 && Hiding.of(target) == null) {
+					// пока осматривал угол, что-то скрипнуло: голова туда, и сразу следом он сам
+					me.look(trace.where.add(0, 1.2, 0), 26);
+					search(trace.where);
+					return;
+				}
 				if (trace.where != null && since < 20 * 15 && trace.error < 5 && breaches == 0 && stands(40) && !me.go(trace.where, Intruder.WALK)) {
 					noWay(trace.where);      // слышал его за этой стеной
 					return;
@@ -397,6 +404,10 @@ public final class HuntAct extends Act {
 					me.look(suspect.front().add(0, 1.2, 0), 12);
 					if (sees) {
 						to(Mode.CHASE);
+					} else if (since < 5 && trace.error < 5 && inside(suspect)) {
+						// притворялся ради этого: там шевельнулись
+						found = true;
+						to(Mode.LISTEN);
 					} else if (at > 60 + 160 + patience * 20) {
 						if (random.nextInt(3) == 0) {
 							to(Mode.LISTEN);
@@ -493,7 +504,10 @@ public final class HuntAct extends Act {
 			returns++;
 			menace = Math.min(menace, .8f);
 			Vec3 from = trace.where == null ? me.position() : trace.where;
-			off = deep ? Stage.cave(level, me.position(), 10, 24, p -> p.distanceTo(from)) : Stage.spot(level, me.position(), 12, 26, p -> Math.max(0, p.distanceTo(from) - 8));
+			Vec3 trap = waylay(from);
+			// не просто в темноту, а туда, где человек пойдёт домой: перехватить проще, чем найти
+			off = deep ? Stage.cave(level, me.position(), 10, 24, p -> p.distanceTo(from))
+					: Stage.spot(level, me.position(), 12, 26, p -> Math.max(0, p.distanceTo(from) - 8) * (1 + (trap == null ? 0 : 2 * Math.max(0, 1 - p.distanceTo(trap) / 14))));
 			if (off == null || returns > 2) {
 				ends("не нашёл");
 				leave(Intruder.CREEP);
@@ -515,6 +529,33 @@ public final class HuntAct extends Act {
 				search(trace.where == null ? me.position() : trace.where);
 			}
 		}
+	}
+
+	private int glare;
+
+	/** Попал в луч прожектора: закрывается рукой и уходит в темноту. Гонится или держит дверь - луч его уже не остановит */
+	private boolean glared(boolean sees) {
+		if (mode == Mode.CHASE || mode == Mode.BREACH || mode == Mode.CLIMB || mode == Mode.AWAY || mode == Mode.LISTEN || at % 5 != 0) {
+			return false;
+		}
+		glare = ru.slaviki.horror.gear.SearchlightBlock.lit(level, me.position().add(0, 2, 0)) ? glare + 1 : 0;
+		if (glare < 3) {
+			return false;
+		}
+		glare = 0;
+		scared(.25f);
+		return true;
+	}
+
+	/** Место на дороге домой, где человека можно подождать. null - дома нет или он совсем рядом */
+	private Vec3 waylay(Vec3 from) {
+		BlockPos home = Memory.of(level).home(target);
+		if (home == null) {
+			return null;
+		}
+		Vec3 way = Vec3.atBottomCenterOf(home).subtract(from).multiply(1, 0, 1);
+		double far = way.length();
+		return far < 16 || far > 120 ? null : from.add(way.scale(Math.min(22, far * .5) / far));
 	}
 
 	/** Вылез из укрытия у него на глазах: запомнит, что этот человек прячется */
@@ -546,7 +587,9 @@ public final class HuntAct extends Act {
 
 	/** Шкаф или кровать рядом, куда ещё не заглядывал. Чем чаще этот человек прятался, тем вероятнее. null - не сейчас */
 	private Hiding.Spot nook(Vec3 around) {
-		if (random.nextFloat() > .35f + .15f * Memory.of(level).person(target).nooks) {
+		// ушёл бы - уже нашёлся бы: чем меньше мест осталось, тем вернее человек где-то спрятался
+		float sure = belief == null ? 0 : .5f * (1 - Math.min(1, belief.left()));
+		if (random.nextFloat() > .35f + sure + .15f * Memory.of(level).person(target).nooks) {
 			return null;
 		}
 		BlockPos from = BlockPos.containing(around);
@@ -688,9 +731,74 @@ public final class HuntAct extends Act {
 		return near;
 	}
 
-	/** Следующий угол для осмотра: рядом с последней точкой, но не точно в ней */
+	/** Где человек может быть, по его мнению. Начинается заново с каждой новой улики */
+	private Belief belief;
+	/** Какой уликой догадка уже учтена и сколько секунд прожила */
+	private long believed = -1;
+	/** Дальше стольких шагов от последней улики не думает: столько за время поисков и проходят */
+	private static final int THINKS = 46;
+
+	/** Время идёт, человек уходит дальше, а осмотренные места отпадают */
+	private void wonders(boolean sees) {
+		if (belief == null || sees) {
+			return;
+		}
+		if (at % 20 == 0) {
+			belief.second();
+		}
+		if (at % 4 == 0) {
+			Vec3 eyes = me.eyes(), gaze = me.gaze();
+			belief.looked(i -> empty(eyes, gaze, i), 14);
+		}
+	}
+
+	/** Видит это место и видит, что там пусто. В темноте далеко не разглядит, за спиной не видит ничего */
+	private boolean empty(Vec3 eyes, Vec3 gaze, int cell) {
+		Vec3 spot = new Vec3(belief.x(cell), belief.y(cell) + .9, belief.z(cell)), to = spot.subtract(eyes);
+		double far = to.length();
+		int light = level.getMaxLocalRawBrightness(BlockPos.containing(spot));
+		return far < (light >= 8 ? 30 : 7 + light * 2) && (far < 2.5 || gaze.dot(to) / far > .35) && Sight.clear(level, eyes, spot);
+	}
+
+	/** Последняя улика: отсюда догадка и расходится, туда, куда человек бежал и куда обычно ходит */
+	private void think(Vec3 around) {
+		Senses.Trace trace = me.senses().of(target);
+		if (belief != null && trace.when <= believed) {
+			return;
+		}
+		Vec3 where = trace.where == null ? around : trace.where;
+		Vec3 way = ran.lengthSqr() < .002 ? Vec3.ZERO : Memory.of(level).person(target).heading(where, ran.normalize());
+		double error = trace.where == null ? 6 : Math.max(1.2, trace.error);
+		if (belief == null || !belief.seed(where.x, where.y, where.z, error, way.x, way.z)) {
+			Reach.Web web = Reach.web(level, BlockPos.containing(where), THINKS);
+			int n = web.spots().size();
+			double[] x = new double[n], y = new double[n], z = new double[n];
+			for (int i = 0; i < n; i++) {
+				Vec3 spot = web.spots().get(i).at();
+				x[i] = spot.x;
+				y[i] = spot.y;
+				z[i] = spot.z;
+			}
+			belief = new Belief(x, y, z, web.rests(), web.near());
+			if (!belief.seed(where.x, where.y, where.z, error, way.x, way.z)) {
+				belief = null;      // в воде, на столбе или в стене: думать не о чем, осматривается вокруг
+				return;
+			}
+		}
+		believed = level.getGameTime();
+		ran = Vec3.ZERO;
+		for (long gone = Math.min(12, (believed - trace.when) / 20); trace.where != null && gone > 0; gone--) {
+			belief.second();
+		}
+	}
+
+	/** Следующее место для осмотра: где человек вероятнее всего сейчас, а не где его видели минуту назад */
 	private void search(Vec3 around) {
 		looks++;
+		think(around);
+		if (belief != null && belief.left() < .1f) {
+			patience = Math.min(patience, 1);      // обошёл всё, куда можно уйти ногами
+		}
 		Hiding.Spot nook = nook(around);
 		if (nook != null) {
 			checked.add(nook.block());
@@ -698,6 +806,19 @@ public final class HuntAct extends Act {
 			to(Mode.LISTEN);
 			return;
 		}
+		int cell = belief == null ? -1 : belief.best(me.getX(), me.getY(), me.getZ());
+		goal = cell < 0 ? corner(around) : new Vec3(belief.x(cell), belief.y(cell), belief.z(cell));
+		if (cell >= 0 && me.position().distanceTo(goal) < 1.4) {
+			goal = corner(goal);      // самое вероятное место - это где он стоит: заглядывает рядом
+		}
+		corners.clear();
+		gazing = null;
+		check = 0;
+		to(Mode.SEARCH);
+	}
+
+	/** Угол поблизости, которого отсюда не видно */
+	private Vec3 corner(Vec3 around) {
 		Vec3 best = null;
 		double top = Double.NEGATIVE_INFINITY;
 		for (int i = 0; i < 24; i++) {
@@ -716,11 +837,7 @@ public final class HuntAct extends Act {
 				best = at;
 			}
 		}
-		goal = best == null ? around : best;
-		corners.clear();
-		gazing = null;
-		check = 0;
-		to(Mode.SEARCH);
+		return best == null ? around : best;
 	}
 
 	private void to(Mode next) {

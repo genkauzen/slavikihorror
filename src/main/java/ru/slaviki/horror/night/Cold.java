@@ -122,7 +122,7 @@ public final class Cold {
 
 	/** Холод через секунду. head - где голова: по ней видно небо, свет и погоду. */
 	public static float step(float cold, Level level, BlockPos head, boolean wet) {
-		if (level.getBrightness(LightLayer.BLOCK, head) >= FIRE) {
+		if (level.getBrightness(LightLayer.BLOCK, head) >= FIRE || ru.slaviki.horror.gear.HeaterBlock.warms(level, head)) {
 			return Math.max(0, cold - 1 / 8f);
 		}
 		if (!bitter(level, head)) {

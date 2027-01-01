@@ -12,6 +12,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.ChunkPos;
 import ru.slaviki.horror.story.build.OldLand;
 import ru.slaviki.tests.story.ParkChecks;
+import ru.slaviki.tests.story.WinterChecks;
 
 /** Новые места: стоят, до всего можно дойти, спуск натянут, старый мир не задет */
 public class ParkTests implements FabricGameTest {
@@ -23,6 +24,21 @@ public class ParkTests implements FabricGameTest {
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600, batch = "slaviki_park")
 	public void oldPlacesStayWhereTheyWere(GameTestHelper test) {
 		ParkChecks.nothingMoved(test);
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600, batch = "slaviki_park")
+	public void winterPlacesStand(GameTestHelper test) {
+		WinterChecks.places(test);
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600, batch = "slaviki_winter_places")
+	public void winterPlacesLeaveOlderNooks(GameTestHelper test) {
+		WinterChecks.olderStay(test);
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400, batch = "slaviki_winter_outings")
+	public void winterOutingsCountAndSurviveReload(GameTestHelper test) {
+		WinterChecks.outings(test);
 	}
 
 	/** Созданные раньше куски мира читаются из заголовка файла, рядом с ними новое не начинается */

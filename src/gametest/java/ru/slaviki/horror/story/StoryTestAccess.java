@@ -188,6 +188,16 @@ public final class StoryTestAccess {
 		Story.of(level).board().load(tag);
 	}
 
+	/** Как после перезагрузки мира: история и ретранслятор читаются из сохранённого */
+	public static void reloadWinter(net.minecraft.server.level.ServerLevel level) {
+		var registries = level.registryAccess();
+		level.getDataStorage().set("slaviki_story", Story.load(Story.of(level).save(new net.minecraft.nbt.CompoundTag(), registries), registries));
+		var relay = level.getDataStorage().get(new net.minecraft.world.level.saveddata.SavedData.Factory<>(Relay::new, Relay::load, null), "slaviki_relay");
+		if (relay != null) {
+			level.getDataStorage().set("slaviki_relay", Relay.load(relay.save(new net.minecraft.nbt.CompoundTag(), registries), registries));
+		}
+	}
+
 	public static void hear(net.minecraft.server.level.ServerLevel level, String kind, int x, int z) {
 		Story.of(level).dossier().hear(new Dossier.Place(kind, x, z));
 	}

@@ -50,8 +50,16 @@ public final class Terrain {
 	private LevelChunk chunk;
 	private long chunkAt = ChunkPos.INVALID_CHUNK_POS;
 
+	/** Открывает ли закрытые двери: кому по сцене нельзя, тот ищет дорогу в обход комнаты, а не упирается в створку */
+	private final boolean doors;
+
 	public Terrain(ServerLevel level) {
+		this(level, true);
+	}
+
+	Terrain(ServerLevel level, boolean doors) {
 		this.level = level;
+		this.doors = doors;
 		cells.defaultReturnValue(-1);
 		blocks.defaultReturnValue(-1);
 	}
@@ -140,7 +148,7 @@ public final class Terrain {
 			return B_FREE | LEAVES;
 		}
 		if (block instanceof DoorBlock) {
-			return DoorBlock.isWoodenDoor(state) || state.getValue(DoorBlock.OPEN) ? B_FREE | DOOR : B_SOLID | 16 << HEIGHT;
+			return doors && DoorBlock.isWoodenDoor(state) || state.getValue(DoorBlock.OPEN) ? B_FREE | DOOR : B_SOLID | 16 << HEIGHT;
 		}
 		if (block instanceof FenceGateBlock) {
 			return B_FREE | GATE;

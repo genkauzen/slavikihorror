@@ -30,7 +30,8 @@ public final class Facts {
 			new Fact("zip", STOPS, 39, 43), new Fact("watch", STOPS, 42), new Fact("seat", STOPS, 51), new Fact("ridge", STOPS, 52),
 			new Fact("breakfast", TELL, 56), new Fact("lastword", TELL, 61),
 			new Fact("learns", DOES, 60), new Fact("scratch", DOES, 62), new Fact("lamp", DOES, 64), new Fact("newcrew", DOES, 67, 68),
-			new Fact("halves", STOPS, 59), new Fact("apart", STOPS, 65));
+			new Fact("halves", STOPS, 59), new Fact("apart", STOPS, 65),
+			new Fact("skates", TELL, 69), new Fact("fifth", TELL, 70), new Fact("goodnight", DOES, 71), new Fact("boots", TELL, 72));
 
 	private Facts() {
 	}

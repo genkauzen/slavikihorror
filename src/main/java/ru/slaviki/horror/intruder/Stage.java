@@ -143,7 +143,7 @@ public record Stage(ServerLevel level, ServerPlayer target, House house, int pha
 			}
 			Vec3 at = Vec3.atBottomCenterOf(feet);
 			double value = score.applyAsDouble(at);
-			if (value > top) {
+			if (value > top && !ru.slaviki.horror.gear.SearchlightBlock.lit(level, at.add(0, 2, 0))) {      // в луч прожектора не встаёт
 				top = value;
 				best = at;
 			}

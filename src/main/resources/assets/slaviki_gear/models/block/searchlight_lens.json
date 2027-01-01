@@ -1,0 +1,33 @@
+{
+	"ambientocclusion": false,
+	"textures": {
+		"t": "slaviki_gear:block/searchlight_lens",
+		"particle": "slaviki_gear:block/searchlight_lens"
+	},
+	"elements": [
+		{
+			"from": [
+				5,
+				15,
+				4.35
+			],
+			"to": [
+				11,
+				21,
+				4.45
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0.0,
+						6.0,
+						6.0
+					],
+					"texture": "#t"
+				}
+			},
+			"shade": false
+		}
+	]
+}

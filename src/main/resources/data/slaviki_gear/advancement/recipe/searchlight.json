@@ -1,0 +1,32 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_part": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:lantern"
+					}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "slaviki_gear:searchlight"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_part",
+			"has_the_recipe"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"slaviki_gear:searchlight"
+		]
+	}
+}

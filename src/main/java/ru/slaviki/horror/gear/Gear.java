@@ -22,6 +22,7 @@ public class Gear implements ModInitializer {
 		GearNet.init();
 		TripodBlock.init();
 		SensorEntity.init();
+		SearchlightBlock.init();
 
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tapes.start());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -29,6 +30,8 @@ public class Gear implements ModInitializer {
 			TapeMic.clear();
 			Watch.clear();
 			SensorEntity.clear();
+			Things.WARM.forget(false);
+			Things.BEAMS.forget(false);
 			Navigator.clear();
 			Harness.clear();
 		});

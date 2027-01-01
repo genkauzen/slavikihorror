@@ -15,6 +15,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.visitors.CollectFields;
+import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -64,6 +67,31 @@ public final class OldLand extends SavedData {
 		Path folder = DimensionType.getStorageFolder(level.dimension(), server.getWorldPath(LevelResource.ROOT)).resolve("region");
 		LongOpenHashSet found = new LongOpenHashSet();
 		scan(folder, found);
+		add(level, land, found);
+	}
+
+	/** То же, но без заготовок, дальше starts не ушедших: в них новая постройка ещё встанет целиком. */
+	public static void rescanBuilt(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		OldLand land = of(level);
+		LongOpenHashSet found = new LongOpenHashSet();
+		scan(DimensionType.getStorageFolder(level.dimension(), server.getWorldPath(LevelResource.ROOT)).resolve("region"), found);
+		found.removeAll(land.chunks);
+		var scanner = level.getChunkSource().chunkScanner();
+		found.removeIf((long at) -> {
+			CollectFields fields = new CollectFields(new FieldSelector(StringTag.TYPE, "Status"));
+			scanner.scanChunk(new ChunkPos(at), fields).join();
+			return fields.getResult() instanceof CompoundTag tag && blank(tag.getString("Status"));
+		});
+		add(level, land, found);
+	}
+
+	/** Заготовка без ссылок на постройки. Не прочитали статус - считаем землю занятой */
+	public static boolean blank(String status) {
+		return status.equals("minecraft:empty") || status.equals("minecraft:structure_starts");
+	}
+
+	private static void add(ServerLevel level, OldLand land, LongSet found) {
 		LongOpenHashSet next = new LongOpenHashSet(land.chunks);
 		if (next.addAll(found)) {
 			land.chunks = next;

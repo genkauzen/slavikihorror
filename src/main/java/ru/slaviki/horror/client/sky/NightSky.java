@@ -30,16 +30,17 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL32;
 import ru.slaviki.horror.SlavikiHorror;
 import ru.slaviki.horror.client.atmos.Atmosphere;
+import ru.slaviki.horror.night.Aurora;
 
 /**
- * Ночное небо вдали от городов: звёзды разной силы и цвета, Млечный Путь с пылью, метеоры, спутник, тонкая дымка.
+ * Ночное небо вдали от городов: звёзды разной силы и цвета, Млечный Путь с пылью, метеоры, спутник, тонкая дымка, полярное сияние.
  * Вращается вместе с луной. Всё зависит только от времени мира, поэтому у друзей небо одинаковое.
  */
 public final class NightSky {
 	private static final int STARS = 4600;
 	/** Ось Млечного Пути: полоса идёт наискось через зенит, а не вдоль горизонта */
 	private static final Vector3f POLE = new Vector3f(.42f, .30f, .86f).normalize();
-	private static final Vector3f SHIFT = new Vector3f();
+	private static final Vector3f SHIFT = new Vector3f(), TURNED = new Vector3f();
 	private static final int METEOR = 20 * 28;
 
 	private static final FloatBuffer NUMBERS = BufferUtils.createFloatBuffer(16);
@@ -120,6 +121,12 @@ public final class NightSky {
 		Vector3f craft = new Vector3f(Mth.cos(orbit * Mth.PI), Mth.sin(orbit * Mth.PI), .35f).normalize();
 		BACK.transformDirection(craft);
 		GL20.glUniform4f(at(domeProgram, "uCraft"), craft.x, craft.y, craft.z, orbit < 1 ? 1 : 0);
+		// купол крутится вместе с луной, а сияние стоит над севером: ему нужны верх и север в осях купола
+		BACK.transformDirection(TURNED.set(0, 1, 0));
+		GL20.glUniform3f(at(domeProgram, "uUp"), TURNED.x, TURNED.y, TURNED.z);
+		BACK.transformDirection(TURNED.set(0, 0, -1));
+		GL20.glUniform3f(at(domeProgram, "uNorth"), TURNED.x, TURNED.y, TURNED.z);
+		GL20.glUniform1f(at(domeProgram, "uAurora"), Aurora.now(level.getDayTime(), partial));
 		GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 36);
 		GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
 		GlStateManager._activeTexture(unit);

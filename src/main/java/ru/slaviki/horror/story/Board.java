@@ -260,6 +260,9 @@ public final class Board {
 			case ZIP_RIG -> lastUsed.containsKey(Outing.ZIP_RIDE.name()) || here.stream().anyMatch(p -> p.getInventory().contains(st -> st.is(StoryInit.ZIP_ROPE)));
 			case MONITOR -> MonitorEntity.LOADED.stream().anyMatch(m -> !m.isRemoved() && m.getLevel() == level && m.tabletId() != null);
 			case ECHO_LINE -> Towers.of(level).all().stream().filter(Towers.Tower::talks).count() >= 2;
+			case RINK_LIGHTS, POST_LETTER -> findTarget(level, story, from, o.site, 3200) != null;
+			case BUS_SHEET -> !story.notes().contains(Notes.BUS_SHEET) && findTarget(level, story, from, o.site, 3200) != null;
+			case RELAY_ON -> !Relay.on(level) && findTarget(level, story, from, o.site, 3200) != null;
 			default -> true;
 		};
 	}
@@ -293,6 +296,7 @@ public final class Board {
 			}
 			case MONITOR -> MonitorEntity.LOADED.stream().filter(m -> !m.isRemoved() && m.getLevel() == level && m.tabletId() != null)
 					.findFirst().ifPresent(m -> s.at = m.getBlockPos().immutable());
+			case RINK_LIGHTS, BUS_SHEET, RELAY_ON, POST_LETTER -> s.at = findTarget(level, story, from, s.outing.site, 3200);
 			default -> s.at = null;
 		}
 	}
@@ -550,7 +554,45 @@ public final class Board {
 					finish(level, story, s);
 				}
 			}
+			case RINK_LIGHTS -> {
+				// гирлянды могли зажечь ещё до вылазки или по одной, рукой
+				if (s.at != null && level.isLoaded(s.at) && Park.lit(level, Sites.piece(level, s.at, Sites.RINK))) {
+					finish(level, story, s);
+				}
+			}
+			case BUS_SHEET -> {
+				if (story.notes().contains(Notes.BUS_SHEET)) {
+					finish(level, story, s);
+				} else {
+					recover(level, story, s, here, Notes.BUS_SHEET);
+				}
+			}
+			case RELAY_ON -> {
+				if (Relay.on(level)) {
+					finish(level, story, s);
+				}
+			}
+			case POST_LETTER -> {
+				if (level.getServer().getPlayerList().getPlayers().stream().noneMatch(Park::holdsLetter)) {
+					recover(level, story, s, here, Notes.LETTER);
+				}
+			}
 			default -> {
+			}
+		}
+	}
+
+	/** Бумага пропала вместе с сундуком или сумкой: вылазка не должна зависнуть. Полторы минуты на месте - и она находится */
+	private static void recover(ServerLevel level, Story story, Slot s, List<ServerPlayer> here, int note) {
+		if (s.at == null) {
+			return;
+		}
+		ServerPlayer near = here.stream().filter(p -> Math.hypot(p.getX() - s.at.getX(), p.getZ() - s.at.getZ()) < 10).findFirst().orElse(null);
+		if (near != null) {
+			story.setDirty();
+			if (++s.timer >= 90) {
+				s.timer = 0;
+				story.give(near, note);
 			}
 		}
 	}
@@ -666,6 +708,22 @@ public final class Board {
 				give(player, StoryInit.FUSE, 1);
 				give(player, StoryInit.COIL, 1);
 			}
+			case RINK_LIGHTS -> {
+				give(player, Items.COOKIE, 4);
+				give(player, Reward.battery(), 1);
+			}
+			case BUS_SHEET -> {
+				give(player, Reward.battery(), 2);
+				give(player, StoryInit.WAYMARK.asItem(), 2);
+			}
+			case RELAY_ON -> {
+				give(player, Reward.battery(), 2);
+				give(player, StoryInit.COIL, 1);
+			}
+			case POST_LETTER -> {
+				give(player, Items.GOLDEN_APPLE, 1);
+				give(player, Items.COOKIE, 4);
+			}
 			default -> give(player, Reward.battery(), 2);
 		}
 	}
@@ -715,6 +773,21 @@ public final class Board {
 		if (far != null && far.outing == Outing.SCRATCHED) {
 			finish(level, story, far);
 		}
+	}
+
+	public void rinkLit(ServerLevel level, Story story) {
+		if (far != null && far.outing == Outing.RINK_LIGHTS) {
+			finish(level, story, far);
+		}
+	}
+
+	/** Письмо положили под ёлку. true - вылазка этого ждала */
+	public boolean letterLaid(ServerLevel level, Story story) {
+		if (far == null || far.outing != Outing.POST_LETTER) {
+			return false;
+		}
+		finish(level, story, far);
+		return true;
 	}
 
 	public void wrote(ServerLevel level, Story story, Towers.Tower tower, String text) {

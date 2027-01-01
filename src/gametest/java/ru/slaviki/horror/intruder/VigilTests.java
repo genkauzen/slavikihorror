@@ -385,6 +385,7 @@ public class VigilTests implements FabricGameTest {
 		Vec3[] nearest = {null};
 		int[] ticks = {0};
 		boolean[] done = {false};
+		java.util.LinkedHashMap<String, String> trail = new java.util.LinkedHashMap<>();     // шаг и чем он кончился: по ним видно, где затея сорвалась
 		test.onEachTick(() -> {
 			if (done[0]) {
 				return;
@@ -405,6 +406,9 @@ public class VigilTests implements FabricGameTest {
 				s.check(was[1] || tick < 1200, "группа вернулась, а он не идёт: " + (s.plan() == null ? "нет места" : "место есть"));
 				return;
 			}
+			if (me != null && me.act() instanceof SecondClickAct act) {
+				trail.merge(act.state().split(" ")[0], " " + act.state().split(" ")[1] + ":" + me.blockPosition().subtract(s.door).toShortString() + act.why(), (old, now) -> tick % 20 == 0 || !act.why().isEmpty() ? old + now : old);
+			}
 			boolean open = s.level.getBlockState(s.door).getValue(DoorBlock.OPEN);
 			if (open != was[0]) {
 				was[0] = open;
@@ -417,7 +421,7 @@ public class VigilTests implements FabricGameTest {
 				done[0] = true;
 				s.check(tick < 2600, "не смог уйти");
 				Vigil vigil = Vigil.of(s.level.getServer());
-				s.check(swings[0] == 2 && vigil.step() == Vigil.Step.DRY, "дверь ходила " + swings[0] + ", ступень " + vigil.step());
+				s.check(swings[0] == 2 && vigil.step() == Vigil.Step.DRY, "дверь ходила " + swings[0] + ", ступень " + vigil.step() + ", было " + trail);
 				s.check(s.a.getHealth() == s.a.getMaxHealth() && s.b.getHealth() == s.b.getMaxHealth(), "кого-то задел");
 				StoryTestAccess.again(s.level);
 				s.level.setDayTime(DAY * 8L + 23300);

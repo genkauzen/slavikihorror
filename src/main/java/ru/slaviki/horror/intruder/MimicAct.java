@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.api.Voices;
 import ru.slaviki.horror.torch.Torches;
+import ru.slaviki.horror.voice.Speech;
 
 /**
  * Т70: на поляне ходит друг, который на самом деле далеко. Занят тем же, чем обычно занят тот: ходит с его шагом, копает, осматривается.
@@ -121,6 +122,9 @@ public final class MimicAct extends Act {
 			}
 			return;
 		}
+		if (there && ending < 0 && converses()) {
+			return;
+		}
 		boolean watched = Sight.looks(target, me.position().add(0, 1.4, 0), target.isScoping() ? 5 : 14);
 		if (watched) {
 			stared += target.isScoping() ? 3 : 1;
@@ -214,6 +218,58 @@ public final class MimicAct extends Act {
 		if (me.onGround() && me.getNavigation().isInProgress() && random.nextFloat() * 1200 < manner().hops) {
 			me.getJumpControl().jump();
 		}
+	}
+
+	private int heard, waves;
+	/** До стольких блоков слышно, если крикнуть */
+	private static final double EARSHOT = 34;
+
+	/**
+	 * Его окликнули. Зачем он на поляне: вытащить человека из дома к себе. Поэтому машет, зовёт и отходит, но сам не подходит.
+	 * true - занят ответом
+	 */
+	private boolean converses() {
+		Speech.Said last = me.distanceTo(target) > EARSHOT ? null : Speech.of(target);
+		if (last != null && last.number() > heard) {
+			heard = last.number();
+			switch (last.sense()) {
+				case ACCUSES -> {
+					// понял, что узнали. Дальше притворяться незачем
+					ending = 2;
+					restore();
+					next();
+					return true;
+				}
+				case REFUSES, DANGER, STOP -> waves = 0;
+				default -> {
+					restore();
+					waves = 60;
+				}
+			}
+		}
+		if (waves <= 0) {
+			return false;
+		}
+		waves--;
+		me.getNavigation().stop();
+		me.turnTo(target.position(), 12);
+		me.look(target.getEyePosition(), 14);
+		if (waves == 46 || waves == 38) {
+			me.swing(InteractionHand.MAIN_HAND);
+		} else if (waves == 24) {
+			Voices.Bank.get().playIntent(level, friend.getUUID(), target, me.eyes(), .9f, false, "come");
+		} else if (waves == 0) {
+			// отходит на несколько шагов дальше от дома, туда, где темнее: пусть идут за ним
+			Vec3 away = me.position().subtract(target.position()).multiply(1, 0, 1).normalize();
+			Vec3 to = ground(me.position().add(away.scale(7)));
+			if (to != null) {
+				center = to;
+				goal = to;
+				task = 0;
+			}
+			next();
+		}
+		return true;
 	}
 
 	/** Обычные дела живого игрока */

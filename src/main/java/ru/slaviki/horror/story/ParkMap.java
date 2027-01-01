@@ -25,7 +25,8 @@ import ru.slaviki.horror.story.build.Spots;
 /** Карта участка: до восьми ближайших мест вокруг настенной карты или щита (плюс минимум две вышки и ближайший канатный спуск). Его вышки нет нарочно. */
 public final class ParkMap {
 	private static final List<String> SHOWN = List.of(Sites.TOWERS, Sites.CAMP, Sites.HUT, Sites.WELL, Sites.VILLAGE,
-			Sites.PERCH, Sites.GATE, Sites.PIER, Sites.HALT, Sites.RIDGE);
+			Sites.PERCH, Sites.GATE, Sites.PIER, Sites.HALT, Sites.RIDGE,
+			Sites.RINK, Sites.BUS, Sites.RELAY, Sites.POST);
 	private static final List<String> SETS = SHOWN.stream().map(Sites::set).distinct().toList();
 	private static final int MOST = 8, TRIES = 20;
 	private static final double OWN = 40, FAR = 1200, BEYOND = 3200;

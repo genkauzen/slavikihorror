@@ -50,6 +50,12 @@ public final class Memory extends SavedData {
 		private long struckAt;
 		/** Сколько раз он находил этого человека в укрытии или видел, как тот оттуда вылезает: чем чаще, тем охотнее проверяет шкафы */
 		int nooks;
+		/** Сколько раз этот человек раскрывал его под чужим лицом, 0..4: с таким он осторожнее и ждёт дольше */
+		int sharp;
+
+		void sharper() {
+			sharp = Math.min(4, sharp + 1);
+		}
 		/** Дни (Night.day): вычеркнут друзьями, видит правду, сам обвинил невиновного */
 		long crossed = -1, truth = -10, erred = -1;
 		/** Кто его вычеркнул: только они могут это снять */
@@ -404,6 +410,7 @@ public final class Memory extends SavedData {
 			one.putLong("lastScene", person.lastScene);
 			one.putInt("strikes", person.strikes);
 			one.putInt("nooks", person.nooks);
+			one.putInt("sharp", person.sharp);
 			one.put("manner", person.manner.save());
 			one.putLong("crossed", person.crossed);
 			one.putLong("truth", person.truth);
@@ -479,6 +486,7 @@ public final class Memory extends SavedData {
 			person.lastScene = one.getLong("lastScene");
 			person.strikes = one.getInt("strikes");
 			person.nooks = one.getInt("nooks");
+			person.sharp = one.getInt("sharp");
 			person.manner.load(one.getCompound("manner"));
 			if (one.contains("crossed")) {
 				person.crossed = one.getLong("crossed");

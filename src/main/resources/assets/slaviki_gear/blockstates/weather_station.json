@@ -1,0 +1,68 @@
+{
+	"variants": {
+		"facing=north,sky=0": {
+			"model": "slaviki_gear:block/weather_station_0",
+			"y": 0
+		},
+		"facing=north,sky=1": {
+			"model": "slaviki_gear:block/weather_station_1",
+			"y": 0
+		},
+		"facing=north,sky=2": {
+			"model": "slaviki_gear:block/weather_station_2",
+			"y": 0
+		},
+		"facing=north,sky=3": {
+			"model": "slaviki_gear:block/weather_station_3",
+			"y": 0
+		},
+		"facing=east,sky=0": {
+			"model": "slaviki_gear:block/weather_station_0",
+			"y": 90
+		},
+		"facing=east,sky=1": {
+			"model": "slaviki_gear:block/weather_station_1",
+			"y": 90
+		},
+		"facing=east,sky=2": {
+			"model": "slaviki_gear:block/weather_station_2",
+			"y": 90
+		},
+		"facing=east,sky=3": {
+			"model": "slaviki_gear:block/weather_station_3",
+			"y": 90
+		},
+		"facing=south,sky=0": {
+			"model": "slaviki_gear:block/weather_station_0",
+			"y": 180
+		},
+		"facing=south,sky=1": {
+			"model": "slaviki_gear:block/weather_station_1",
+			"y": 180
+		},
+		"facing=south,sky=2": {
+			"model": "slaviki_gear:block/weather_station_2",
+			"y": 180
+		},
+		"facing=south,sky=3": {
+			"model": "slaviki_gear:block/weather_station_3",
+			"y": 180
+		},
+		"facing=west,sky=0": {
+			"model": "slaviki_gear:block/weather_station_0",
+			"y": 270
+		},
+		"facing=west,sky=1": {
+			"model": "slaviki_gear:block/weather_station_1",
+			"y": 270
+		},
+		"facing=west,sky=2": {
+			"model": "slaviki_gear:block/weather_station_2",
+			"y": 270
+		},
+		"facing=west,sky=3": {
+			"model": "slaviki_gear:block/weather_station_3",
+			"y": 270
+		}
+	}
+}

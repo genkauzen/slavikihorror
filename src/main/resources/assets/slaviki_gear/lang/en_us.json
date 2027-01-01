@@ -160,5 +160,20 @@
 	"screen.slaviki_gear.tape_vhs": "VHS",
 	"screen.slaviki_gear.tape_back": "← List",
 	"screen.slaviki_gear.tape_audio": "♪ AUDIO [M]",
-	"screen.slaviki_gear.tape_muted": "✕ MUTED [M]"
+	"screen.slaviki_gear.tape_muted": "✕ MUTED [M]",
+	"block.slaviki_gear.heater": "Heater",
+	"block.slaviki_gear.weather_station": "Weather Station",
+	"block.slaviki_gear.searchlight": "Searchlight",
+	"message.slaviki_gear.heater.on": "The heater is warming up",
+	"message.slaviki_gear.heater.off": "Heater off",
+	"message.slaviki_gear.heater.no_power": "No power. A battery will do",
+	"message.slaviki_gear.searchlight.on": "Searchlight on",
+	"message.slaviki_gear.searchlight.off": "Searchlight off",
+	"message.slaviki_gear.searchlight.no_power": "Switched on, but there is no power",
+	"message.slaviki_gear.searchlight.pitch": "Tilt down: %s°",
+	"message.slaviki_gear.weather_station.0": "Clear by evening",
+	"message.slaviki_gear.weather_station.1": "Snow by evening",
+	"message.slaviki_gear.weather_station.2": "Blizzard by evening",
+	"message.slaviki_gear.weather_station.3": "Storm: thundersnow by evening",
+	"message.slaviki_gear.weather_station.4": "Thaw, crusted snow by night"
 }

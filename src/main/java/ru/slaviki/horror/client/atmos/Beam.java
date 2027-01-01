@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +31,8 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import ru.slaviki.horror.gear.Battery;
 import ru.slaviki.horror.gear.Flashlight;
+import ru.slaviki.horror.gear.SearchlightBlock;
+import ru.slaviki.horror.gear.Things;
 import ru.slaviki.horror.gear.TripodEntity;
 import ru.slaviki.horror.intruder.Intruder;
 
@@ -37,6 +40,8 @@ import ru.slaviki.horror.intruder.Intruder;
 public final class Beam {
 	private static final int MOST = 4;
 	private static final double FAR = 90;
+	/** Дальность фонарика в beams.glsl */
+	private static final double FLASH = 32;
 	private static final ResourceLocation SPOT = ResourceLocation.fromNamespaceAndPath("slaviki_story", "textures/environment/far_light.png");
 	/** Куда уже довёлся луч: он чуть отстаёт от головы */
 	private static final Map<UUID, Vec3> AIM = new HashMap<>();
@@ -44,7 +49,8 @@ public final class Beam {
 	private static final float[] AT = new float[MOST * 4], TO = new float[MOST * 4];
 	private static long last;
 
-	private record One(Vec3 at, Vec3 to, double far, float brightness) {
+	/** reach - во сколько раз луч длиннее фонарика */
+	private record One(Vec3 at, Vec3 to, double far, float brightness, float reach) {
 	}
 
 	private Beam() {
@@ -98,7 +104,7 @@ public final class Beam {
 				double phase = level.getGameTime() + partial + (who.getUUID().hashCode() & 0xffff);
 				brightness = .7f + (float) (.17 * Math.sin(phase * .6) + .08 * Math.sin(phase * 1.7));
 			}
-			NOW.add(new One(at, aim, at.distanceToSqr(eye), brightness));
+			NOW.add(new One(at, aim, at.distanceToSqr(eye), brightness, 1));
 		}
 		TripodEntity.CLIENT_LIT.removeIf(cam -> cam.isRemoved() || cam.getLevel() != level || !cam.light());
 		var camEntity = Minecraft.getInstance().getCameraEntity();
@@ -109,7 +115,19 @@ public final class Beam {
 			Vec3 at = viewingThis ? eye : TripodEntity.lens(cam.getBlockPos(), camYaw, camPitch);
 			double dist = at.distanceToSqr(eye);
 			if (dist <= FAR * FAR) {
-				NOW.add(new One(at, Vec3.directionFromRotation(camPitch, camYaw), dist, 1f));
+				NOW.add(new One(at, Vec3.directionFromRotation(camPitch, camYaw), dist, 1f, 1));
+			}
+		}
+		for (BlockPos pos : Things.BEAMS.at(level)) {
+			var state = level.getBlockState(pos);
+			if (!(state.getBlock() instanceof SearchlightBlock)) {
+				continue;
+			}
+			Vec3 at = SearchlightBlock.lens(pos, state);
+			double dist = at.distanceToSqr(eye);
+			if (dist <= FAR * FAR) {
+				Vec3 to = Vec3.directionFromRotation(SearchlightBlock.pitch(state), SearchlightBlock.yaw(state));
+				NOW.add(new One(at, to, dist, 1f, (float) (SearchlightBlock.RANGE / FLASH)));
 			}
 		}
 		AIM.clear();
@@ -125,6 +143,7 @@ public final class Beam {
 			TO[i * 4] = (float) one.to.x;
 			TO[i * 4 + 1] = (float) one.to.y;
 			TO[i * 4 + 2] = (float) one.to.z;
+			TO[i * 4 + 3] = one.reach;
 		}
 	}
 

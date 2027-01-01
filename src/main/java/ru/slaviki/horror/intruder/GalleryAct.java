@@ -78,6 +78,12 @@ public final class GalleryAct extends Act {
 				.min(Comparator.comparingDouble(p -> p.distanceTo(Vec3.atCenterOf(hatch)))).orElse(null);
 	}
 
+	/** Обходит снаружи: напрямик к дальним окнам ближе сквозь комнату, но войти он может только налётом, это уже другая сцена */
+	@Override
+	protected boolean opensDoors() {
+		return false;
+	}
+
 	@Override
 	public Vec3 stage() {
 		return Vec3.atBottomCenterOf(steps.getFirst());
@@ -227,6 +233,6 @@ public final class GalleryAct extends Act {
 	}
 
 	String state() {
-		return step + " " + at + ", окно " + window + " из " + windows.size();
+		return step + " " + at + ", окно " + window + " из " + windows.size() + ", выходит к " + BlockPos.containing(landing).subtract(hatch).toShortString();
 	}
 }

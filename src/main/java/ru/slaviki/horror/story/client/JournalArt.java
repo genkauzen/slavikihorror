@@ -28,13 +28,15 @@ public final class JournalArt {
 	private static final String[] NAMES = {"case", "him", "crew", "places", "papers"};
 	private static final int[] TINTS = {0xFFD9C49A, 0xFFC99E86, 0xFFB9C0A0, 0xFFA9B8C0, 0xFFCDB487};
 	private static final Map<String, Icon> KINDS = Map.ofEntries(Map.entry(Sites.TOWERS, Icon.TOWERS), Map.entry(Sites.CASTLE, Icon.CASTLE), Map.entry(Sites.CAMP, Icon.TENT), Map.entry(Sites.CRYPT, Icon.CRYPT), Map.entry(Sites.HUT, Icon.HUT),
-			Map.entry(Sites.WELL, Icon.WELL), Map.entry(Sites.VILLAGE, Icon.VILLAGE), Map.entry(Sites.PERCH, Icon.PERCH), Map.entry(Sites.GATE, Icon.GATE), Map.entry(Sites.PIER, Icon.PIER), Map.entry(Sites.HALT, Icon.FIRE), Map.entry(Sites.RIDGE, Icon.ROPE));
+			Map.entry(Sites.WELL, Icon.WELL), Map.entry(Sites.VILLAGE, Icon.VILLAGE), Map.entry(Sites.PERCH, Icon.PERCH), Map.entry(Sites.GATE, Icon.GATE), Map.entry(Sites.PIER, Icon.PIER), Map.entry(Sites.HALT, Icon.FIRE), Map.entry(Sites.RIDGE, Icon.ROPE),
+			Map.entry(Sites.RINK, Icon.LAMP), Map.entry(Sites.BUS, Icon.BOX), Map.entry(Sites.RELAY, Icon.STATION), Map.entry(Sites.POST, Icon.PAPERS));
 	private static final Map<String, Icon> FACTS = Map.ofEntries(Map.entry("door", Icon.DOOR), Map.entry("tea", Icon.CUP), Map.entry("words", Icon.WORDS), Map.entry("sensor", Icon.SENSOR), Map.entry("dog", Icon.DOG),
 			Map.entry("count", Icon.COUNT), Map.entry("mirror", Icon.WINDOW), Map.entry("ladder", Icon.TOWERS), Map.entry("claws", Icon.WARN), Map.entry("flashes", Icon.LAMP), Map.entry("click", Icon.DOOR), Map.entry("dry", Icon.SNOWSHOE),
 			Map.entry("face", Icon.FACE), Map.entry("fire", Icon.FIRE), Map.entry("call", Icon.CALL), Map.entry("between", Icon.BETWEEN), Map.entry("window", Icon.WINDOW), Map.entry("closet", Icon.CLOSET),
 			Map.entry("power", Icon.POWER), Map.entry("hole", Icon.WELL), Map.entry("his_tower", Icon.WARN), Map.entry("yule", Icon.BETWEEN),
 			Map.entry("hatch", Icon.HATCH), Map.entry("coat", Icon.COAT), Map.entry("iron", Icon.IRON), Map.entry("rules", Icon.RULES), Map.entry("things", Icon.THINGS), Map.entry("tomb", Icon.CASTLE),
 			Map.entry("zip", Icon.ROPE), Map.entry("watch", Icon.FIRE), Map.entry("seat", Icon.COUNT), Map.entry("ridge", Icon.ROPE),
+			Map.entry("skates", Icon.COUNT), Map.entry("fifth", Icon.PEOPLE), Map.entry("goodnight", Icon.RADIO), Map.entry("boots", Icon.SNOWSHOE),
 			Map.entry("breakfast", Icon.CUP), Map.entry("lastword", Icon.WORDS), Map.entry("learns", Icon.RADIO), Map.entry("scratch", Icon.WARN),
 			Map.entry("lamp", Icon.LAMP), Map.entry("newcrew", Icon.PEOPLE), Map.entry("halves", Icon.COUNT), Map.entry("apart", Icon.BETWEEN));
 	private static final int[] GROUPS = {BLUE, RED, GREEN};

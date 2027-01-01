@@ -169,6 +169,7 @@ final class Recorder {
 		Phrase phrase = new Phrase(UUID.randomUUID(), speaker, result.mood(), result.text(), result.score(), System.currentTimeMillis(), frames, voice.where.getOrDefault(speaker, 0));
 		voice.store.add(phrase);
 		voice.replies.said(phrase, result.tone());
+		Speech.hear(speaker, phrase.text);
 		voice.store.saveBase(speaker);
 	}
 

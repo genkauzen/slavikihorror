@@ -1078,6 +1078,7 @@ public abstract class Act {
 			return;
 		}
 		foiled("обвинили верно");
+		Memory.of(level).person(target).sharper();
 		unmask();
 		scared(.8f);
 		settled();
@@ -1097,10 +1098,14 @@ public abstract class Act {
 	}
 
 	/** Ничего не вышло и никто ничего не видел */
+	private static String caller(String method) {
+		return StackWalker.getInstance().walk(steps -> steps.dropWhile(s -> s.getMethodName().equals("caller") || s.getMethodName().equals(method)).limit(3)
+				.map(s -> s.getClassName().substring(s.getClassName().lastIndexOf('.') + 1) + ":" + s.getLineNumber()).collect(java.util.stream.Collectors.joining(" < ")));
+	}
+
 	protected void fail() {
 		if (!failed) {
-			why = StackWalker.getInstance().walk(steps -> steps.dropWhile(s -> s.getMethodName().equals("fail")).limit(3)
-					.map(s -> s.getClassName().substring(s.getClassName().lastIndexOf('.') + 1) + ":" + s.getLineNumber()).collect(java.util.stream.Collectors.joining(" < ")));
+			why = caller("fail");
 		}
 		failed = true;
 		leave(Intruder.WALK);
@@ -1109,6 +1114,9 @@ public abstract class Act {
 	protected void leave(double pace) {
 		if (leaving < 0) {
 			leaving = 0;
+			if (why.isEmpty()) {
+				why = caller("leave");      // кто решил уйти: без этого по дневнику не понять, почему сцена кончилась раньше
+			}
 			// стоял вплотную к стволу или двери, и его заметили: потом там найдут борозды
 			if (fear > 0 && me.mimic() == null && !me.isInvisible() && random.nextInt(3) == 0) {
 				Vec3 from = me.position();

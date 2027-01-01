@@ -7,8 +7,11 @@ import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
+import ru.slaviki.horror.gear.HeaterBlock;
+import ru.slaviki.horror.gear.SearchlightBlock;
 import ru.slaviki.horror.gear.SensorBlock;
 import ru.slaviki.horror.gear.Things;
+import ru.slaviki.horror.gear.WeatherStationBlock;
 import ru.slaviki.horror.home.AwningBlock;
 import ru.slaviki.horror.home.HatchBlock;
 import ru.slaviki.horror.home.HomeInit;
@@ -374,6 +377,7 @@ final class Lookouts {
 		p.set(IN, deck + 3, -IN, Things.SENSOR_BLOCK.defaultBlockState().setValue(SensorBlock.FACING, SOUTH));
 
 		Parts.bed(p, IN, y, 0, NORTH, taste[1]);
+		p.set(IN, y, -1, Things.HEATER.defaultBlockState().setValue(HeaterBlock.FACING, WEST));     // у изголовья
 		for (int x = 1; x <= 2; x++) {
 			for (int z = 1; z <= 2; z++) {
 				p.set(x, y, z, taste[0]);
@@ -389,6 +393,10 @@ final class Lookouts {
 
 		p.set(-IN, y + 1, 0, StoryInit.CHART.defaultBlockState().setValue(PropBlock.FACING, EAST));
 		p.set(-IN, y + 1, IN, StoryInit.CLOCK.defaultBlockState().setValue(PropBlock.FACING, EAST));
+		p.set(-IN, deck + 3, IN, Things.WEATHER_STATION.defaultBlockState().setValue(WeatherStationBlock.FACING, EAST));     // над часами
+		// прожектор на юго-западном столбе за перилами: мостик свободен, столб спилен под крышу. Смотрит от вышки и вниз
+		p.air(-RAIL, deck + 3, RAIL, -RAIL, deck + 3, RAIL);
+		p.set(-RAIL, deck + 2, RAIL, Things.SEARCHLIGHT.defaultBlockState().setValue(SearchlightBlock.FACING, 1).setValue(SearchlightBlock.PITCH, 2));
 		p.set(-WALL - 1, deck + 3, 2, Parts.bell(BellAttachType.SINGLE_WALL, EAST));
 		// мостик освещён только с востока: за дверью темно, и кто там стоит, видно лишь в луче
 		p.set(EDGE, deck + 3, -EDGE, lamp());

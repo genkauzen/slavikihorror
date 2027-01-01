@@ -1,0 +1,17 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:bus",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:nooks",
+		"salt": 1922015,
+		"spacing": 46,
+		"separation": 18,
+		"min": 340,
+		"reach": 5,
+		"preferred": "#slaviki_story:near_towers"
+	}
+}

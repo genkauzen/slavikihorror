@@ -160,5 +160,20 @@
 	"screen.slaviki_gear.tape_vhs": "VHS",
 	"screen.slaviki_gear.tape_back": "← Liste",
 	"screen.slaviki_gear.tape_audio": "♪ TON [M]",
-	"screen.slaviki_gear.tape_muted": "✕ STUMM [M]"
+	"screen.slaviki_gear.tape_muted": "✕ STUMM [M]",
+	"block.slaviki_gear.heater": "Heizkörper",
+	"block.slaviki_gear.weather_station": "Wetterstation",
+	"block.slaviki_gear.searchlight": "Suchscheinwerfer",
+	"message.slaviki_gear.heater.on": "Der Heizkörper wird warm",
+	"message.slaviki_gear.heater.off": "Heizkörper aus",
+	"message.slaviki_gear.heater.no_power": "Kein Strom. Eine Batterie hilft",
+	"message.slaviki_gear.searchlight.on": "Scheinwerfer an",
+	"message.slaviki_gear.searchlight.off": "Scheinwerfer aus",
+	"message.slaviki_gear.searchlight.no_power": "Eingeschaltet, aber kein Strom",
+	"message.slaviki_gear.searchlight.pitch": "Neigung nach unten: %s°",
+	"message.slaviki_gear.weather_station.0": "Bis zum Abend klar",
+	"message.slaviki_gear.weather_station.1": "Bis zum Abend Schnee",
+	"message.slaviki_gear.weather_station.2": "Bis zum Abend Schneesturm",
+	"message.slaviki_gear.weather_station.3": "Unwetter: bis zum Abend Schneegewitter",
+	"message.slaviki_gear.weather_station.4": "Tauwetter, nachts Harsch"
 }

@@ -30,13 +30,16 @@ import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import ru.slaviki.horror.SlavikiHorror;
+import ru.slaviki.horror.gear.HeaterBlock;
 import ru.slaviki.horror.home.ShutterBlock;
 
-/** Т14: зимой стекло на улицу затягивает инеем. Сквозь него не видно ни вам, ни ему. Огонь рядом или закрытые ставни его не пускают. */
+/** Т14: зимой стекло на улицу затягивает инеем. Сквозь него не видно ни вам, ни ему. Огонь или обогреватель сгоняют его к раме: остаётся узор по углам. Закрытые ставни не пускают совсем. */
 public final class Frost {
 	private static final float FROM = .5f;
 	/** Свет огня у стекла, от которого иней тает */
 	private static final int WARM = 10;
+	/** Лампа вплотную к стеклу: растаял и узор */
+	private static final int HOT = 14;
 
 	/** Протёрто на минуту, потом затягивает снова */
 	private static final int CLEAN = 20 * 60;
@@ -130,21 +133,34 @@ public final class Frost {
 
 	/** Одинаково считается у сервера и у клиента, поэтому взгляд Intruder и картинка совпадают */
 	public static boolean on(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-		if (!season() || !glass(state) || !WIPED.isEmpty() && WIPED.contains(pos)) {
-			return false;
+		return !(!WIPED.isEmpty() && WIPED.contains(pos)) && frozen(level, pos, state) == 2;
+	}
+
+	/** В комнате тепло или стекло протёрли: иней отступил к раме, середина чистая. На взгляд не влияет, это уют */
+	public static boolean rim(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+		int frozen = frozen(level, pos, state);
+		return frozen == 1 || frozen == 2 && WIPED.contains(pos);
+	}
+
+	/** 0 - стекло чистое, 1 - узор по краям, 2 - затянуло целиком */
+	private static int frozen(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+		if (!season() || !glass(state)) {
+			return 0;
 		}
-		boolean street = false;
+		boolean street = false, warm = false;
 		var near = new BlockPos.MutableBlockPos();
 		for (Direction side : Direction.Plane.HORIZONTAL) {
 			near.setWithOffset(pos, side);
-			if (level.getBrightness(LightLayer.BLOCK, near) >= WARM) {
-				return false;
+			int fire = level.getBrightness(LightLayer.BLOCK, near);
+			if (fire >= HOT) {
+				return 0;
 			}
+			warm |= fire >= WARM;
 			BlockState beside = level.getBlockState(near);
 			if (level.getBrightness(LightLayer.SKY, near) >= 9 && !(beside.getBlock() instanceof ShutterBlock && !beside.getValue(ShutterBlock.OPEN))) {
 				street = true;
 			}
 		}
-		return street;
+		return !street ? 0 : warm || HeaterBlock.warms(level, pos) ? 1 : 2;
 	}
 }

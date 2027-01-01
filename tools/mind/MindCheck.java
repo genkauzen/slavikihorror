@@ -4,6 +4,7 @@ import java.util.regex.*;
 
 import ru.slaviki.horror.intruder.Intent;
 import ru.slaviki.horror.intruder.Reasons;
+import ru.slaviki.horror.intruder.Ruse;
 
 /** Тысячи вечеров без игры: складывается ли история, не повторяется ли, та ли цель. Запуск: tools/mind.sh */
 public class MindCheck {
@@ -115,8 +116,37 @@ public class MindCheck {
 		check(v(just) < v(near) * .5, "только что напуганного не трогает: %.2f", v(just));
 		check(v(told2) > v(mine), "выдавший себя важнее всех: %.2f", v(told2));
 		check(Intent.suits(.9, "stare") > 1.3 && Intent.suits(.1, "stare") < .8 && Math.abs(Intent.suits(.45, "stare") - 1) < .01, "к смелому подходит, вокруг пугливого ходит");
+		SearchCheck.run();
+		ruse();
 		System.out.println(bad == 0 ? "ум: всё в пределах" : "ум: плохо " + bad);
 		System.exit(bad == 0 ? 0 : 1);
+	}
+
+	/** Доверие и сомнение: сколько нужно, чтобы поверить, и чем это рушится */
+	static void ruse() {
+		var back = new Ruse.View(4, true, false, true, false, false);
+		var stare = new Ruse.View(4, true, true, false, false, true);
+		check(turned(new Ruse(Ruse.Aim.STRIKE, 0), back) >= 5 && turned(new Ruse(Ruse.Aim.STRIKE, 0), back) <= 25, "доверившемуся бьёт в спину не раньше %d с", turned(new Ruse(Ruse.Aim.STRIKE, 0), back));
+		check(turned(new Ruse(Ruse.Aim.STRIKE, 4), back) > turned(new Ruse(Ruse.Aim.STRIKE, 0), back), "с тем, кто его ловил, ждёт дольше: %d с", turned(new Ruse(Ruse.Aim.STRIKE, 4), back));
+		Ruse looked = new Ruse(Ruse.Aim.STRIKE, 0);
+		for (int i = 0; i < 4 * 240; i++) looked.see(stare);
+		check(looked.wary() && !looked.blown(), "от одного взгляда не сдаётся, но осторожничает: %s", looked);
+		Ruse told = new Ruse(Ruse.Aim.LURE, 0);
+		for (int i = 0; i < 40; i++) told.see(back);
+		for (int i = 0; i < 3; i++) told.word(-.34f);
+		check(told.blown() && !told.sure(), "трижды сказали «ты не он» - уходит: %s", told);
+		check(Ruse.choose(false, 0, 0, false) == Ruse.Aim.STUDY && Ruse.choose(true, 2, 0, false) == Ruse.Aim.SPLIT && Ruse.choose(true, 0, 12, false) == Ruse.Aim.LURE
+				&& Ruse.choose(true, 0, 2, false) == Ruse.Aim.STRIKE, "цель по обстановке");
+		check(!new Ruse(Ruse.Aim.STUDY, 0).strikes(true, 0) && !new Ruse(Ruse.Aim.LURE, 0).strikes(true, 14) && new Ruse(Ruse.Aim.SPLIT, 0).strikes(true, 14) && !new Ruse(Ruse.Aim.SPLIT, 0).strikes(false, 0), "при свидетеле не нападает");
+	}
+
+	/** Через сколько секунд решится */
+	static int turned(Ruse ruse, Ruse.View view) {
+		for (int i = 0; i < 4 * 120; i++) {
+			ruse.see(view);
+			if (ruse.sure()) return i / 4;
+		}
+		return 999;
 	}
 
 	static double v(Reasons.Look look) { return Reasons.weigh(look, 2).value(); }

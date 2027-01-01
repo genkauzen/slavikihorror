@@ -68,6 +68,12 @@ loom {
 			if (providers.gradleProperty('story').isPresent()) {
 				vmArg "-Dslaviki.story.out=${file('build/story')}"
 			}
+			// -Ponly=часть имени -Ptimes=20: только эти тесты и по стольку раз
+			['only', 'times'].each { key ->
+				if (providers.gradleProperty(key).isPresent()) {
+					vmArg "-Dslaviki.${key}=${providers.gradleProperty(key).get()}"
+				}
+			}
 		}
 		// ./gradlew --offline runSurvey -Pseed=1: обычный мир без окна, где стоят постройки и целы ли они
 		survey {

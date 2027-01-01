@@ -960,7 +960,9 @@ public final class Air {
 	private static Jam jamming(ServerLevel level, Vec3 eye) {
 		BlockPos at = BlockPos.containing(eye);
 		int top = level.getHeight(Types.MOTION_BLOCKING, at.getX(), at.getZ());
-		return new Jam(Jam.haze(level.isThundering(), level.isRaining(), top - at.getY(), level.dimensionType().hasSkyLight()), Threats.interference(level, eye));
+		// ретранслятор на мачте снимает погоду и камень; его самого он не прячет
+		float haze = ru.slaviki.horror.story.Relay.on(level) ? 0 : Jam.haze(level.isThundering(), level.isRaining(), top - at.getY(), level.dimensionType().hasSkyLight());
+		return new Jam(haze, Threats.interference(level, eye));
 	}
 
 	/** Одним числом, для стрелки станции */
