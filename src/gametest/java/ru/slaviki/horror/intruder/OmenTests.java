@@ -85,7 +85,11 @@ public class OmenTests implements FabricGameTest {
 				bad = "ставня не закрылась";
 			} else if (!Omens.one(Omens.Kind.CREAK, stage, .5)) {
 				bad = "вышка не скрипнула";
+			} else if (!Omens.one(Omens.Kind.CANDLE, stage, .5) || Omens.one(Omens.Kind.CANDLE, stage, .5)) {
+				bad = "свеча на полу должна быть одна";
 			} else {
+				BlockPos.betweenClosedStream(o.offset(-7, deck, -7), o.offset(7, deck + 3, 7)).filter(pos -> level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.CANDLE)).map(BlockPos::immutable).toList()
+						.forEach(pos -> level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
 				for (BlockPos pos : BlockPos.betweenClosed(o.offset(-7, deck - 1, -7), o.offset(7, deck + 3, 7))) {
 					if (level.getBlockState(pos).getBlock() instanceof HatchBlock) {
 						level.setBlock(pos, level.getBlockState(pos).setValue(HatchBlock.AJAR, false), 2);

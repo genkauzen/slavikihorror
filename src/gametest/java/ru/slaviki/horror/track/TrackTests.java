@@ -84,6 +84,31 @@ public class TrackTests implements FabricGameTest {
 		});
 	}
 
+	/** Своя цепочка посреди пути становится чужой: шаг длиннее и нога босая. На глазах и по свежему не меняется */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400, batch = "slaviki_track_turns")
+	public void chainTurnsHis(GameTestHelper test) {
+		ServerLevel level = test.getLevel();
+		BlockPos from = field(level, 7, Blocks.SNOW);
+		keep(level, from, true);
+		Tracks tracks = new Tracks();
+		@SuppressWarnings("removal") ServerPlayer player = test.makeMockServerPlayerInLevel();
+		test.runAfterDelay(30, () -> {
+			walk(level, tracks, player, from, .21);
+			int before = tracks.all(false).size();
+			int fresh = tracks.turns(level, player, at -> true);
+			test.runAfterDelay(260, () -> {
+				int watched = tracks.turns(level, player, at -> false), laid = tracks.turns(level, player, at -> true);
+				var mine = tracks.all(false);
+				var his = tracks.all(true);
+				level.getServer().getPlayerList().remove(player);
+				test.assertTrue(fresh == 0 && watched == 0, "подменил свежее " + fresh + " или на глазах " + watched);
+				test.assertTrue(laid >= 4 && his.size() == laid && mine.size() >= 6 && mine.size() < before, "было " + before + ", осталось " + mine.size() + ", его " + laid);
+				test.assertTrue(his.getFirst().shape() == Tracks.Shape.BARE && his.getFirst().at().z > mine.getLast().at().z && his.getLast().at().z > his.getFirst().at().z, "цепочка не продолжается");
+				test.succeed();
+			});
+		});
+	}
+
 	/** Тело без режиссёра: шагает тот же счётчик, что и у живой сцены */
 	private static List<Double> strides(ServerLevel level, Tracks tracks, Intruder body, BlockPos from) {
 		tracks.clear();

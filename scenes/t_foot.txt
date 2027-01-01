@@ -1,0 +1,13 @@
+# 1.5.0: стоит у нижней ступени вышки, лицо поднято. С мостика вниз, потом снизу
+include set_tower
+track -6.9 26.75 -1 44
+real foot
+bright 1
+until near 31 900
+record t_foot 30
+wait 200
+follow 5 1.5 60
+wait 160
+stop
+actor friendoff
+intruder off

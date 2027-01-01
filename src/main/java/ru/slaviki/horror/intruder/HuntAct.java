@@ -61,7 +61,7 @@ public final class HuntAct extends Act {
 		super(ID, s.level(), s.target());
 		this.deep = deep;
 		this.start = start;
-		patience = 4 + random.nextInt(4);
+		patience = 4 + random.nextInt(4) + (Memory.of(level).phase(level) > 3 ? 2 : 0);      // знает вас давно - ищет дольше
 	}
 
 	static HuntAct plan(Stage s) {
@@ -386,7 +386,7 @@ public final class HuntAct extends Act {
 					rip(suspect.block());
 				} else if (rustled && beat > 72 && !inside(suspect)) {
 					search(me.position());
-				} else if (beat > 30 + patience * 14) {
+				} else if (beat > 30 + patience * 14 + 45 * Math.min(4, Memory.of(level).person(target).hides(suspect.block()))) {
 					if (faked || random.nextInt(3) == 0) {
 						ends("отсиделся");
 						leave(Intruder.WALK);
@@ -411,7 +411,7 @@ public final class HuntAct extends Act {
 					me.look(trace.where.add(0, 1, 0), 6);
 					me.turnTo(trace.where, 5);
 				}
-				if (at > HEADSTART) {
+				if (at > HEADSTART - 50 * Math.max(0, Memory.of(level).phase(level) - 2)) {
 					chase = 0;
 					menace = .2f;
 					patience = 4 + random.nextInt(3);
@@ -510,7 +510,7 @@ public final class HuntAct extends Act {
 		return true;
 	}
 
-	/** Столько у раненого есть, чтобы спрятаться или добежать до своих */
+	/** Столько у раненого есть, чтобы спрятаться или добежать до своих. Поздними ночами на пару секунд меньше */
 	private static final int HEADSTART = 20 * 13;
 
 	@Override
@@ -604,14 +604,16 @@ public final class HuntAct extends Act {
 		return far < 16 || far > 120 ? null : from.add(way.scale(Math.min(22, far * .5) / far));
 	}
 
+	private BlockPos lastNook = BlockPos.ZERO;
+
 	/** Вылез из укрытия у него на глазах: запомнит, что этот человек прячется */
 	private void learn(Hiding.Spot now, boolean sees) {
 		if (now != null) {
 			hidden = level.getGameTime();
+			lastNook = now.block();
 		} else if (sees && level.getGameTime() - hidden < 60) {
 			hidden = -1000;
-			Memory.Person person = Memory.of(level).person(target);
-			person.nooks = Math.min(6, person.nooks + 1);
+			Memory.of(level).person(target).hid(lastNook);
 		}
 	}
 
@@ -633,17 +635,26 @@ public final class HuntAct extends Act {
 
 	/** Шкаф или кровать рядом, куда ещё не заглядывал. Чем чаще этот человек прятался у него на глазах, тем вероятнее. Там он только слушает. null - не сейчас */
 	private Hiding.Spot nook(Vec3 around) {
+		// любимое место помнит: к нему идёт первым. Открыть всё равно может только на звук
+		Hiding.Spot known = nearest(around, 14, checked, 2);
+		if (known != null && random.nextInt(4) > 0) {
+			return known;
+		}
 		// ушёл бы - уже нашёлся бы: чем меньше мест осталось, тем вернее человек где-то спрятался
 		float sure = belief == null ? 0 : .3f * (1 - Math.min(1, belief.left()));
-		return random.nextFloat() > .12f + sure + .12f * Memory.of(level).person(target).nooks ? null : nearest(around, 7, checked);
+		return random.nextFloat() > .12f + sure + .12f * Memory.of(level).person(target).nooks ? null : nearest(around, 7, checked, 0);
 	}
 
 	private Hiding.Spot nearest(Vec3 around, double radius) {
-		return nearest(around, radius, java.util.Set.of());
+		return nearest(around, radius, java.util.Set.of(), 0);
 	}
 
 	/** Ближайшее к точке укрытие: кто в нём, он не знает */
-	private Hiding.Spot nearest(Vec3 around, double radius, java.util.Set<BlockPos> checked) {
+	private Hiding.Spot nearest(Vec3 around, double radius, java.util.Set<BlockPos> checked, int times) {
+		Memory.Person person = Memory.of(level).person(target);
+		if (times > 0 && person.spots.isEmpty()) {
+			return null;
+		}
 		BlockPos from = BlockPos.containing(around);
 		int far = (int) Math.ceil(radius);
 		Hiding.Spot best = null;
@@ -655,7 +666,7 @@ public final class HuntAct extends Act {
 				continue;
 			}
 			BlockPos base = wardrobe ? ru.slaviki.horror.home.WardrobeBlock.controller(pos, state) : pos.immutable();
-			if (checked.stream().anyMatch(one -> one.distManhattan(base) <= 1)) {
+			if (checked.stream().anyMatch(one -> one.distManhattan(base) <= 1) || times > 0 && person.hides(base) < times) {
 				continue;
 			}
 			for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {

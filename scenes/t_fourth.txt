@@ -1,0 +1,21 @@
+# 1.5.0: друг рядом, и он же у деревьев
+include set_snow
+time set 13300
+actor friend -1.2 0 0 0
+actor second 1.2 0 .4 0
+actor secondwear head minecraft:leather_helmet
+cam 0 2.2 -3.4 look 0 1.4 20 fov 60
+settle
+wait 40
+bright 1
+real fourth
+wait 5
+track -1.2 2.5 0 34
+record t_fourth 30
+wait 200
+follow 6 0.3 50
+wait 80
+stop
+actor friendoff
+actor secondoff
+intruder off

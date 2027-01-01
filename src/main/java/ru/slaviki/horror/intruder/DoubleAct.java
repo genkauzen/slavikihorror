@@ -65,6 +65,8 @@ public final class DoubleAct extends Act {
 	/** Когда позовёт за собой */
 	int leadsAt;
 	private boolean crouched, moving, missed;
+	/** В этот раз отвечает на приседание через три секунды: живой так не тормозит */
+	private final boolean slow = random.nextInt(5) < 2;
 	/** За ним не остаётся следов: тогда улика - одна цепочка на двоих, и лишнего шага нет */
 	private boolean dry;
 	private Vec3 goal, facing;
@@ -659,7 +661,8 @@ public final class DoubleAct extends Act {
 			boolean aside = me.senses().sees(target) && random.nextFloat() * 120 < Math.max(6, manner.turns);
 			away = aside ? 14 + random.nextInt(34) : 0;
 			facing = aside ? me.eyes().add(random.nextGaussian() * 6, random.nextGaussian() * 1.4, random.nextGaussian() * 6) : known;
-			me.look(aside ? facing : known.add(0, 1.5, 0), 9 + random.nextInt(14));
+			// такой двойник и в глаза смотрит чуть мимо, градусов на семнадцать
+			me.look(aside ? facing : known.add(0, 1.5, 0).add(slow ? known.subtract(me.position()).multiply(1, 0, 1).yRot((float) Math.PI / 2).scale(.3) : Vec3.ZERO), 9 + random.nextInt(14));
 		}
 		if (facing != null) {
 			me.turnTo(facing, 9);
@@ -676,7 +679,7 @@ public final class DoubleAct extends Act {
 	private void copies(boolean sees) {
 		boolean crouches = sees && target.isShiftKeyDown();
 		if (crouches && !crouched && answer < total) {
-			answer = total + 7 + random.nextInt(12);
+			answer = total + (slow ? 48 + random.nextInt(22) : 7 + random.nextInt(12));
 		}
 		crouched = crouches;
 		int since = total - answer;

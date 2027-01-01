@@ -221,6 +221,46 @@ public final class Tracks extends SavedData {
 		return laid;
 	}
 
+	/**
+	 * Цепочка этого человека посреди пути становится чужой: дальше шаг длиннее, а нога босая. Меняет только то, чего сейчас никто не видит
+	 * и что успело остыть. Возвращает, сколько отпечатков подменил
+	 */
+	public int turns(ServerLevel level, ServerPlayer who, java.util.function.Predicate<Vec3> unseen) {
+		List<Track> chain = new ArrayList<>();
+		for (Iterator<Track> each = people.descendingIterator(); each.hasNext() && chain.size() < 40; ) {
+			Track track = each.next();
+			long age = level.getGameTime() - track.born;
+			if (!track.owner.equals(who.getUUID()) || track.shape != Shape.BOOT || age < 20 * 12 || wear - track.stamp > .8) {
+				continue;
+			}
+			if (!chain.isEmpty() && chain.getLast().at.distanceTo(track.at) > 2.2 || !unseen.test(track.at)) {
+				if (chain.size() >= 16) {
+					break;
+				}
+				chain.clear();
+				continue;
+			}
+			chain.add(track);
+		}
+		if (chain.size() < 16) {
+			return 0;
+		}
+		java.util.Collections.reverse(chain);      // от старых к новым: как шёл
+		List<Track> gone = chain.subList(chain.size() * 2 / 5, chain.size());
+		List<Vec3> path = new ArrayList<>();
+		for (Track track : gone) {
+			if (path.isEmpty() || path.getLast().distanceTo(track.at) >= HIS * .9) {
+				path.add(track.at);
+			}
+		}
+		if (path.size() < 4) {
+			return 0;
+		}
+		java.util.Set<Track> old = new java.util.HashSet<>(gone);
+		people.removeIf(old::contains);
+		return lay(level, path);
+	}
+
 	/** Раненый роняет каплю через столько блоков */
 	private static final double DROPS = 2.1;
 

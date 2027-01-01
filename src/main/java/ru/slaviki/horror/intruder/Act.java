@@ -667,8 +667,8 @@ public abstract class Act {
 
 	/** Дверцы настежь, человека наружу. Дальше он в этом доме первым делом смотрит в укрытия. */
 	protected void dragOut(ServerPlayer who) {
-		Memory.Person person = Memory.of(level).person(who);
-		person.nooks = Math.min(6, person.nooks + 1);
+		Hiding.Spot spot = Hiding.of(who);
+		Memory.of(level).person(who).hid(spot == null ? who.blockPosition() : spot.block());
 		Hiding.expel(who);
 		sound(IntruderSounds.KNOCK_WOOD, who.position().add(0, 1, 0), 2, .6f);
 		scared(.8f);

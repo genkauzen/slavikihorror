@@ -867,7 +867,7 @@ public class IntruderTests implements FabricGameTest {
 		test.assertTrue(ru.slaviki.horror.intruder.IntruderTestAccess.spares(), "нападает в тихую ночь");
 		int calm = ru.slaviki.horror.intruder.IntruderTestAccess.hunts(1, 1000), mid = ru.slaviki.horror.intruder.IntruderTestAccess.hunts(3, 1000),
 				late = ru.slaviki.horror.intruder.IntruderTestAccess.hunts(4, 1000);
-		test.assertTrue(calm == 0 && mid > 300 && mid < 550 && late > 580, "охот из 1000 ночей: " + calm + ", " + mid + ", " + late);
+		test.assertTrue(calm == 0 && mid > 170 && mid < 350 && late > mid + 120 && late < 600, "охот из 1000 ночей: " + calm + ", " + mid + ", " + late);
 		test.succeed();
 	}
 

@@ -21,6 +21,7 @@ public record Trick(String id, int phase, ToDoubleFunction<Stage> weight, Functi
 					s -> s.house() == null ? null : StareAct.plan(s)),
 			new Trick(RoofAct.ID, 1, s -> s.inside() && s.night() ? .5 * s.drawn() : 0, s -> s.house() == null ? null : RoofAct.plan(s)),
 			new Trick(StairsAct.ID, 1, s -> s.inside() && s.night() && StairsAct.tower(s) ? 1.2 * s.drawn() : 0, StairsAct::plan),
+			new Trick(FootAct.ID, 1, FootAct::weight, FootAct::plan),
 			new Trick(GalleryAct.ID, 1, s -> s.inside() && s.night() && StairsAct.tower(s) ? 1.3 * s.drawn() : 0, GalleryAct::plan),
 			// тёмная вышка: тихих навещает реже, прятаться без света всё же разумно
 			new Trick(LurkAct.ID, 1, s -> s.inside() && s.night() && StairsAct.tower(s) && s.house().glow(s.level()) == 0 ? s.drawn() > .2 ? 1.2 : .4 : 0, LurkAct::plan),
@@ -47,7 +48,9 @@ public record Trick(String id, int phase, ToDoubleFunction<Stage> weight, Functi
 			new Trick(LureAct.ID, 1, s -> s.outside() && s.light() < .6 && s.friends(16).isEmpty() ? (.7 + s.person().curiosity) * (voice(s) ? 1 : .35) : 0, LureAct::plan),
 			new Trick(FlashAct.ID, 1, s -> !s.underground() && FlashAct.weather(s) ? 2.4 : 0, FlashAct::plan),
 			new Trick(DropAct.ID, 3, s -> s.outside() && s.night() && s.friends(10).isEmpty() ? .7 : 0, DropAct::plan),
+			new Trick(SnuffAct.ID, 1, SnuffAct::weight, SnuffAct::plan),
 			// ---------- вдвоём ----------
+			new Trick(FourthAct.ID, 1, FourthAct::weight, FourthAct::plan),
 			new Trick(BehindAct.ID, 2, s -> s.outside() && s.light() < .5 && s.friends(9).size() == 1 ? 1.3 + s.person().paranoia : 0, BehindAct::plan),
 			new Trick(MimicAct.ID, 1, s -> s.light() < .7 && MimicAct.absent(s) != null && s.depth() < 14 ? 1.1 : 0, MimicAct::plan),
 			new Trick(BetweenAct.ID, 1, BetweenAct::weight, BetweenAct::plan),

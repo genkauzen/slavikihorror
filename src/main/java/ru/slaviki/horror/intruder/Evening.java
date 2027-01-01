@@ -12,11 +12,11 @@ public enum Evening {
 	/** Почти не показывается. После страшной ночи тишина пугает сама. */
 	QUIET(Set.of()),
 	/** Смотрит и идёт следом */
-	WATCH(Set.of(PeekAct.ID, StareAct.ID, FollowAct.ID, DashAct.ID, ScarecrowAct.ID, FlashAct.ID, TrailAct.ID, SnowAct.ID, SantaAct.ID, TallyAct.ID, EchoAct.ID, MirrorAct.ID, InspectAct.ID)),
+	WATCH(Set.of(PeekAct.ID, StareAct.ID, FollowAct.ID, DashAct.ID, ScarecrowAct.ID, FlashAct.ID, TrailAct.ID, SnowAct.ID, SantaAct.ID, TallyAct.ID, EchoAct.ID, MirrorAct.ID, InspectAct.ID, FourthAct.ID)),
 	/** Проверяет дом: окна, крыша, лестница, свет */
-	HOUSE(Set.of(ProwlAct.ID, KnockAct.ID, RoofAct.ID, StairsAct.ID, GalleryAct.ID, LurkAct.ID, PowerAct.ID, SmashAct.ID, DoorAct.ID, RimeAct.ID, GarlandAct.ID, GuestAct.ID, MirrorAct.ID)),
+	HOUSE(Set.of(ProwlAct.ID, KnockAct.ID, RoofAct.ID, StairsAct.ID, GalleryAct.ID, LurkAct.ID, PowerAct.ID, SmashAct.ID, FootAct.ID, SnuffAct.ID, DoorAct.ID, RimeAct.ID, GarlandAct.ID, GuestAct.ID, MirrorAct.ID)),
 	/** Разделяет людей: голоса, приманка, третий за спиной */
-	FRIENDS(Set.of(MimicAct.ID, DoubleAct.ID, Trial.ID, BehindAct.ID, LureAct.ID, CampAct.ID, BetweenAct.ID)),
+	FRIENDS(Set.of(MimicAct.ID, DoubleAct.ID, Trial.ID, BehindAct.ID, LureAct.ID, CampAct.ID, BetweenAct.ID, FourthAct.ID)),
 	/** Охотится */
 	HUNT(Set.of(HuntAct.ID, DropAct.ID, LureAct.ID, FlashAct.ID));
 
@@ -32,13 +32,13 @@ public enum Evening {
 		return this == QUIET || this == WATCH;
 	}
 
-	/** Доли по фазам: тихая, смотрит, дом, разделяет, охота */
+	/** Доли по фазам: тихая, смотрит, дом, разделяет, охота. Смерть теперь настоящая, поэтому и поздней ночью охота не каждый раз */
 	private static final int[][] SHARES = {
 			{ 60, 40, 0, 0, 0 },
 			{ 20, 32, 26, 22, 0 },
 			{ 12, 24, 32, 32, 0 },
-			{ 10, 10, 20, 20, 40 },
-			{ 3, 5, 9, 8, 75 } };
+			{ 8, 15, 26, 25, 26 },
+			{ 4, 8, 22, 20, 46 } };
 
 	private final Set<String> tricks;
 

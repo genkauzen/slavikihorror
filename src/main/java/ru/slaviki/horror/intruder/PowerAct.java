@@ -35,7 +35,7 @@ public final class PowerAct extends Act {
 		this.tower = tower;
 		this.stand = stand;
 		generator = tower.generator;
-		steals = s.phase() > 1 && s.random().nextInt(3) == 0;
+		steals = s.phase() > 1 && s.random().nextInt(5) < s.phase() - 1;
 	}
 
 	/** Работающий генератор дома, где сидит цель; null - глушить нечего или недавно уже глушил */
@@ -109,7 +109,7 @@ public final class PowerAct extends Act {
 				}
 				if (at > 76) {
 					me.bend(0);
-					lair = hidden(machine);
+					lair = hidden(level, target.getEyePosition(), machine);
 					if (lair == null) {
 						leave(Intruder.CREEP);
 					} else {
@@ -158,18 +158,31 @@ public final class PowerAct extends Act {
 
 	/** Кто-то спустился к генератору: дальше сцена для него. true - трюк закончен. */
 	private boolean visitor(Vec3 machine) {
+		ServerPlayer player = comer(level, me, machine, 7);
+		if (player == null) {
+			return false;
+		}
+		prey = player;
+		scared(.2f);
+		follow(ambush(level));
+		return true;
+	}
+
+	/** Кто подошёл к месту, у которого он ждёт. Судит глазами и ушами, а не по координатам */
+	static ServerPlayer comer(net.minecraft.server.level.ServerLevel level, Intruder me, Vec3 place, double near) {
 		for (ServerPlayer player : level.players()) {
-			// судит глазами и ушами, а не по координатам
-			Vec3 where = me.senses().of(player).where;
-			if (player.isAlive() && !player.isSpectator() && where != null && level.getGameTime() - me.senses().of(player).when < 40
-					&& where.distanceTo(machine) < 7) {
-				prey = player;
-				scared(.2f);
-				follow(Memory.of(level).phase(level) > 2 && random.nextInt(5) < 2 ? HuntAct.ID : random.nextBoolean() ? PeekAct.ID : FollowAct.ID);
-				return true;
+			Senses.Trace trace = me.senses().of(player);
+			if (player.isAlive() && !player.isSpectator() && trace.where != null && level.getGameTime() - trace.when < 40 && trace.where.distanceTo(place) < near) {
+				return player;
 			}
 		}
-		return false;
+		return null;
+	}
+
+	/** Чем встречает пришедшего. Чем дольше знает людей, тем чаще нападает; мирную ночь режиссёр всё равно не нарушит */
+	static String ambush(net.minecraft.server.level.ServerLevel level) {
+		int phase = Memory.of(level).phase(level);
+		return phase > 2 && level.random.nextInt(5) < phase - 1 ? HuntAct.ID : level.random.nextBoolean() ? PeekAct.ID : FollowAct.ID;
 	}
 
 	private void steal() {
@@ -192,11 +205,10 @@ public final class PowerAct extends Act {
 	}
 
 	/** Где ждать: генератор видно, а из дома его самого нет */
-	private Vec3 hidden(Vec3 machine) {
-		Vec3 eye = target.getEyePosition();
+	static Vec3 hidden(net.minecraft.server.level.ServerLevel level, Vec3 eye, Vec3 machine) {
 		return Stage.spot(level, machine, 11, 19, p -> {
 			Vec3 head = p.add(0, 2.8, 0);
-			if (!Sight.clear(level, head, machine.add(0, 1, 0), 1)) {
+			if (Sight.nearest(level, p) < 12 || !Sight.clear(level, head, machine.add(0, 1, 0), 1)) {
 				return 0;
 			}
 			// не посреди снега, а у ствола, стены или под елью

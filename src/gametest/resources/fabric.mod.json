@@ -38,6 +38,7 @@
 			"ru.slaviki.horror.intruder.PlotTests",
 			"ru.slaviki.horror.auka.AukaTests",
 			"ru.slaviki.horror.intruder.CampTests",
+			"ru.slaviki.horror.intruder.NightTests",
 			"ru.slaviki.horror.intruder.GuiseTests",
 			"ru.slaviki.horror.intruder.FeastTests",
 			"ru.slaviki.horror.intruder.WornTests",

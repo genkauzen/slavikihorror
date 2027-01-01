@@ -1,0 +1,19 @@
+# 1.5.0: гасит брошенный костёр
+include set_snow
+time set 15000
+setblock ~ ~ ~12 minecraft:campfire
+actor friend -2 0 -6 180
+actor second 2 0 -6 180
+cam 3.4 1.8 8.6 look 0 1.2 12 fov 62
+settle
+wait 40
+bright 1
+real snuff
+until near 21 900
+record t_snuff 30
+wait 320
+stop
+setblock ~ ~ ~12 minecraft:air
+actor friendoff
+actor secondoff
+intruder off

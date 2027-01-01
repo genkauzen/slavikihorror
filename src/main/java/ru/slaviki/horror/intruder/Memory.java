@@ -53,6 +53,43 @@ public final class Memory extends SavedData {
 		String end = "";
 		/** Сколько раз он находил этого человека в укрытии или видел, как тот оттуда вылезает: чем чаще, тем охотнее проверяет шкафы */
 		int nooks;
+		/** Где именно находил: место -> сколько раз. Знакомую дверцу проверяет первой и стоит у неё дольше */
+		final Long2IntOpenHashMap spots = new Long2IntOpenHashMap();
+		/** В какой час ночи выходит из дома и сколько раз. 12 часов по тысяче тиков */
+		final int[] outs = new int[12];
+		private boolean home;
+
+		/** Нашёл его здесь или видел, как он отсюда вылез */
+		void hid(BlockPos where) {
+			nooks = Math.min(6, nooks + 1);
+			spots.addTo(where.asLong(), 1);
+		}
+
+		/** Сколько раз прятался в этом месте; шкаф в два блока - одно место */
+		int hides(BlockPos where) {
+			return spots.long2IntEntrySet().stream().filter(one -> BlockPos.of(one.getLongKey()).distManhattan(where) <= 1).mapToInt(Long2IntOpenHashMap.Entry::getIntValue).sum();
+		}
+
+		/** Вышел за порог ночью: далеко от кровати или вниз с вышки */
+		void steps(BlockPos bed, BlockPos at, long dayTime) {
+			boolean in = bed.distManhattan(new BlockPos(at.getX(), bed.getY(), at.getZ())) < 14 && Math.abs(at.getY() - bed.getY()) < 6;
+			if (home && !in && hour(dayTime) >= 0) {
+				outs[hour(dayTime)]++;
+			}
+			home = in;
+		}
+
+		private static int hour(long dayTime) {
+			long at = dayTime % 24000 - 12000;
+			return at < 0 ? -1 : (int) (at / 1000);
+		}
+
+		/** Ждать ли его снаружи сейчас или через час, 0..1. Пока видел меньше трёх раз, не гадает */
+		float due(long dayTime) {
+			int hour = hour(dayTime), all = java.util.Arrays.stream(outs).sum();
+			return hour < 0 || all < 3 ? 0 : (outs[hour] + (hour < 11 ? outs[hour + 1] : 0)) / (float) all;
+		}
+
 		/** Сколько раз этот человек раскрывал его под чужим лицом, 0..4: с таким он осторожнее и ждёт дольше */
 		int sharp;
 
@@ -177,6 +214,9 @@ public final class Memory extends SavedData {
 				});
 				if (fadedOn % 2 == 0) {
 					person.nooks = Math.max(0, person.nooks - 1);
+					person.spots.replaceAll((spot, n) -> n - 1);
+					person.spots.values().removeIf((int n) -> n <= 0);
+					java.util.Arrays.setAll(person.outs, hour -> person.outs[hour] * 4 / 5);
 				}
 			}
 			if (fadedOn % 4 == 0) {
@@ -332,6 +372,10 @@ public final class Memory extends SavedData {
 			anyone = true;
 			Person person = person(player);
 			person.walk(SectionPos.asLong(player.blockPosition()));
+			BlockPos bed = home(player);
+			if (bed != null) {
+				person.steps(bed, player.blockPosition(), level.getDayTime());
+			}
 			boolean near = level.players().stream().anyMatch(p -> p != player && Party.plays(p) && p.distanceToSqr(player) < 16 * 16);
 			// час наблюдений сдвигает портрет почти целиком
 			person.company += ((near ? 1 : 0) - person.company) * .005f;
@@ -420,6 +464,8 @@ public final class Memory extends SavedData {
 			one.putLong("bleeds", person.bleedsUntil);
 			one.putString("end", person.end);
 			one.putInt("nooks", person.nooks);
+			one.put("spots", cells(person.spots));
+			one.putIntArray("outs", person.outs);
 			one.putInt("sharp", person.sharp);
 			one.put("manner", person.manner.save());
 			one.putLong("crossed", person.crossed);
@@ -497,6 +543,9 @@ public final class Memory extends SavedData {
 			person.bleedsUntil = one.getLong("bleeds");
 			person.end = one.getString("end");
 			person.nooks = one.getInt("nooks");
+			cells(one.getCompound("spots"), person.spots);
+			int[] outs = one.getIntArray("outs");
+			System.arraycopy(outs, 0, person.outs, 0, Math.min(outs.length, person.outs.length));
 			person.sharp = one.getInt("sharp");
 			person.manner.load(one.getCompound("manner"));
 			if (one.contains("crossed")) {

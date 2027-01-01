@@ -38,7 +38,7 @@ import ru.slaviki.horror.voice.Radios;
  * Всё происходит на сервере и там, куда никто не смотрит, поэтому видно и слышно всем одинаково. Ничего не ломает и не пропадает.
  */
 final class Omens {
-	enum Kind { DOOR, SHUTTER, HATCH, FRAME, CREAK, PORCH, TAP, PRINTS, TWIG, SNOW, CLAWS, GIFT, CALL }
+	enum Kind { DOOR, SHUTTER, HATCH, FRAME, CREAK, PORCH, TAP, PRINTS, TWIG, SNOW, CLAWS, GIFT, CALL, RING, STRIDE, CANDLE }
 
 	/** Столько последних знаков не повторяются */
 	private static final int REMEMBERS = 4;
@@ -71,6 +71,9 @@ final class Omens {
 			case PORCH -> inside && porch(s);
 			case TAP -> inside && near > .3 && tap(s);
 			case PRINTS -> s.house() != null && prints(s);
+			case RING -> s.house() != null && ring(s);
+			case STRIDE -> Tracks.of(s.level()).turns(s.level(), s.target(), at -> unseen(s.level(), BlockPos.containing(at))) > 0;
+			case CANDLE -> s.phase() > 0 && s.house() != null && candle(s);
 			case TWIG -> s.outside() && twig(s, near);
 			case SNOW -> s.outside() && snow(s);
 			// на своём доме - только уже знакомым с ним
@@ -179,6 +182,57 @@ final class Omens {
 				path.add(new Vec3(at.x, top.getY(), at.z));
 			}
 			if (path.size() > 6 && Tracks.of(s.level()).lay(s.level(), path) > 5) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Босая цепочка вокруг всей вышки. Обошёл, подошёл к нижней ступени, и дальше следов нет */
+	private static boolean ring(Stage s) {
+		if (!StairsAct.tower(s)) {
+			return false;
+		}
+		StairsAct stairs = StairsAct.plan(s);
+		if (stairs == null || !Tracks.readable(s.level(), stairs.steps().getFirst())) {
+			return false;
+		}
+		Vec3 middle = s.house().bounds.getCenter(), foot = stairs.stage();
+		double radius = Math.max(7, foot.subtract(middle).multiply(1, 0, 1).length()), start = Math.atan2(foot.z - middle.z, foot.x - middle.x);
+		int steps = (int) (Math.PI * 2 * radius / Tracks.HIS);
+		List<Vec3> path = new ArrayList<>();
+		for (int i = 1; i <= steps; i++) {
+			double angle = start + Math.PI * 2 * i / steps;
+			BlockPos top = s.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(middle.x + Math.cos(angle) * radius, 0, middle.z + Math.sin(angle) * radius));
+			if (Math.abs(top.getY() - foot.y) > 3) {
+				continue;       // ствол или опора: обошёл
+			}
+			if (!unseen(s.level(), top)) {
+				return false;
+			}
+			path.add(new Vec3(middle.x + Math.cos(angle) * radius, top.getY(), middle.z + Math.sin(angle) * radius));
+		}
+		path.add(foot);
+		return path.size() > 9 && Tracks.of(s.level()).lay(s.level(), path) > 7;
+	}
+
+	/** На полу горит свеча, которую никто не ставил. Одна на дом: вторую не зажжёт, пока стоит эта */
+	private static boolean candle(Stage s) {
+		List<BlockPos> floor = new ArrayList<>();
+		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(s.house().bounds.getMinPosition()), BlockPos.containing(s.house().bounds.getMaxPosition()))) {
+			BlockState state = s.level().getBlockState(pos);
+			if (state.getBlock() instanceof net.minecraft.world.level.block.CandleBlock) {
+				return false;
+			}
+			if (state.isAir() && s.house().contains(pos) && s.level().getBlockState(pos.above()).isAir()
+					&& s.level().getBlockState(pos.below()).isFaceSturdy(s.level(), pos.below(), net.minecraft.core.Direction.UP)) {
+				floor.add(pos.immutable());
+			}
+		}
+		Collections.shuffle(floor, new java.util.Random(s.random().nextLong()));
+		for (BlockPos pos : floor.subList(0, Math.min(12, floor.size()))) {
+			if (unseen(s.level(), pos)) {
+				s.level().setBlock(pos, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true), 3);
 				return true;
 			}
 		}
