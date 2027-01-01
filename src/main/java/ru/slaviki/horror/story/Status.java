@@ -104,6 +104,11 @@ public final class Status {
 			return lines;
 		}
 		if (state.getBlock() instanceof MonitorBlock && level.getBlockEntity(pos) instanceof MonitorEntity monitor) {
+			var tape = ru.slaviki.horror.gear.Tapes.showing(level, pos);
+			if (tape != null) {      // поверх картинки подсказка в три строки только мешает
+				lines.add(gearLine(NOTE, "monitor_tape", tape.who(), tape.day()));
+				return lines;
+			}
 			if (monitor.tabletId() == null) {
 				lines.add(gearLine(WARN, "monitor_unlinked"));
 				lines.add(gearLine(NOTE, "monitor_link_hint"));

@@ -1,0 +1,38 @@
+# Схема участка на планшете в игре, вентилятор в кабине и кассета на настенном мониторе
+include set_tower
+actor friendoff
+time set 2000
+cam off
+view first
+hud on
+gear new 0 25 0 -145
+gamemode survival @s
+tp @s ~-1.5 ~25 ~2.2 -145 12
+gear mount 2 25 2 40
+gear mount 3 0 9 200
+gear mount -14 0 -6 90
+wait 80
+window plan15_cabin
+gear tablet
+wait 40
+window plan15_all
+gear watch 0
+wait 60
+window plan15_live
+close
+wait 10
+item replace entity @s armor.head with slaviki_gear:headcam
+wait 120
+gear shoot
+item replace entity @s armor.head with air
+setblock ~-1 ~26 ~-3 stone
+setblock ~-1 ~26 ~-2 slaviki_gear:monitor[facing=south]
+wait 60
+tp @s ~-1 ~25 ~0 180 -4
+wait 5
+gear wall
+wait 50
+window plan15_tape
+close
+wait 20
+window plan15_wall

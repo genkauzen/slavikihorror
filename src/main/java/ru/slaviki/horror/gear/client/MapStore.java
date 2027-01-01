@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -43,13 +44,16 @@ final class MapStore implements MapPaint.Heights {
 	/** Перечитать местность вокруг и сохранить, тики */
 	private static final int REFRESH = 6000, SAVE = 1200;
 
-	/** Кусок 512 на 512 блоков. 0 - не были, иначе (высота + 512) * 2 + 1, +1 если вода */
+	/** Кусок 512 на 512 блоков. 0 - не были, иначе (высота + 512) * 2 + 1, +1 если вода, +BUILT если это построил человек */
 	private static final class Region {
 		/** null, пока здесь никто не был: пустые места памяти не занимают */
 		volatile short[] cells;
 		volatile boolean loaded;
 		boolean dirty;
 	}
+
+	/** В картах до 1.5 этой отметки нет: она появится, когда рядом пройдут снова */
+	private static final int BUILT = 1 << 13;
 
 	private static MapStore current;
 	private static UUID world;
@@ -89,6 +93,11 @@ final class MapStore implements MapPaint.Heights {
 	/** null - в этом измерении навигатор не работает */
 	static MapStore current() {
 		return current;
+	}
+
+	/** Вокруг могли построить дом: перечитать местность сейчас, а не через пять минут */
+	void refresh() {
+		done.clear();
 	}
 
 	int version() {
@@ -177,10 +186,17 @@ final class MapStore implements MapPaint.Heights {
 			boolean water = state.getFluidState().is(FluidTags.WATER);
 			if (water || !state.isAir() && !(state.getBlock() instanceof LeavesBlock) && !state.is(BlockTags.LOGS)
 					&& (state.blocksMotion() || !state.getFluidState().isEmpty())) {
-				return (short) ((y + 512) * 2 + (water ? 1 : 0) + 1);
+				return (short) ((y + 512) * 2 + (water ? 1 : 0) + 1 + (!water && manmade(state) ? BUILT : 0));
 			}
 		}
 		return (short) ((bottom + 512) * 2 + 1);
+	}
+
+	/** Доски, кирпич, стекло, двери: из этого складываются крыши и полы, а не склоны */
+	private static boolean manmade(BlockState state) {
+		return state.is(BlockTags.PLANKS) || state.is(BlockTags.STAIRS) || state.is(BlockTags.SLABS) || state.is(BlockTags.STONE_BRICKS)
+				|| state.is(BlockTags.WALLS) || state.is(BlockTags.WOOL) || state.is(BlockTags.IMPERMEABLE) || state.is(BlockTags.DOORS)
+				|| state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.FENCES) || state.is(Blocks.BRICKS) || state.is(Blocks.IRON_BLOCK) || state.is(Blocks.IRON_BARS);
 	}
 
 	private short cell(int x, int z) {
@@ -195,13 +211,18 @@ final class MapStore implements MapPaint.Heights {
 	@Override
 	public int height(int x, int z) {
 		short cell = cell(x, z);
-		return cell == 0 ? UNKNOWN : (cell - 1 >> 1) - 512;
+		return cell == 0 ? UNKNOWN : ((cell & BUILT - 1) - 1 >> 1) - 512;
 	}
 
 	@Override
 	public boolean water(int x, int z) {
 		short cell = cell(x, z);
 		return cell != 0 && (cell - 1 & 1) == 1;
+	}
+
+	@Override
+	public boolean built(int x, int z) {
+		return (cell(x, z) & BUILT) != 0;
 	}
 
 	private Path file(int rx, int rz) {

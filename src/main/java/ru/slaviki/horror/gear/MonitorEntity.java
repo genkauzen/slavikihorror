@@ -34,6 +34,8 @@ public class MonitorEntity extends BlockEntity {
 	private boolean soundOn = true;
 	private boolean nightMode = true;
 	private String camName = "";
+	/** Как камеру зовут на стене: имя от игроков или '#' и то, что рядом с ней */
+	private String camSpot = "";
 	private long lastNoiseTick = -100;
 
 	private static boolean registered;
@@ -86,6 +88,22 @@ public class MonitorEntity extends BlockEntity {
 
 	public String camName() {
 		return camName;
+	}
+
+	public String camSpot() {
+		return camSpot;
+	}
+
+	private static String spot(GearState.Cam cam) {
+		return !cam.name.isEmpty() ? cam.name : cam.spot.kind().isEmpty() ? "" : "#" + cam.spot.kind();
+	}
+
+	/** Камеру назвали или вокруг неё что-то построили: подпись на стене догоняет */
+	void rename(GearState.Cam cam) {
+		if (cam.pos.equals(camPos) && !spot(cam).equals(camSpot)) {
+			camSpot = spot(cam);
+			changed();
+		}
 	}
 
 	public boolean isOn() {
@@ -227,6 +245,7 @@ public class MonitorEntity extends BlockEntity {
 		GearState.Cam cam = tablet.cams.get(index);
 		this.camPos = cam.pos;
 		this.camName = "#" + (index + 1);
+		this.camSpot = spot(cam);
 	}
 
 	/** Текущая привязанная камера, даже если села или в другом измерении. Обновляет индекс, если список изменился. */
@@ -307,6 +326,7 @@ public class MonitorEntity extends BlockEntity {
 		tag.putBoolean("sound_on", soundOn);
 		tag.putBoolean("night_mode", nightMode);
 		tag.putString("cam_name", camName);
+		tag.putString("cam_spot", camSpot);
 	}
 
 	@Override
@@ -322,6 +342,7 @@ public class MonitorEntity extends BlockEntity {
 		soundOn = !tag.contains("sound_on") || tag.getBoolean("sound_on");
 		nightMode = !tag.contains("night_mode") || tag.getBoolean("night_mode");
 		camName = tag.getString("cam_name");
+		camSpot = tag.getString("cam_spot");
 	}
 
 	@Override

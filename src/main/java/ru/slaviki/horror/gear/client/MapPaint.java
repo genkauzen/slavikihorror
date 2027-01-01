@@ -3,6 +3,7 @@ package ru.slaviki.horror.gear.client;
 import java.util.List;
 
 import ru.slaviki.horror.gear.Alarms;
+import ru.slaviki.horror.gear.CamPlan;
 import ru.slaviki.horror.gear.GearNet;
 import ru.slaviki.horror.gear.Navigator;
 
@@ -15,6 +16,11 @@ public final class MapPaint {
 		int height(int x, int z);
 
 		boolean water(int x, int z);
+
+		/** Здесь крыша или пол, сделанные человеком */
+		default boolean built(int x, int z) {
+			return false;
+		}
 	}
 
 	/** От низин к вершинам: серо-зелёный, семь ступеней */
@@ -79,6 +85,58 @@ public final class MapPaint {
 
 	private static boolean lower(int other, int band, int step) {
 		return other != Heights.UNKNOWN && Math.floorDiv(other, step) < band;
+	}
+
+	private static final int PAPER = 0x0B100B, UNSEEN = 0x080B08, CONTOUR = 0x1B2519, RIVER = 0x10191B, WALL = 0xA9BE93, FLOOR = 0x2A3526;
+
+	/**
+	 * Чертёж участка: постройки контуром, рельеф еле заметен. tier - чей ярус смотрим (CamPlan), камеры остальных ярусов без сектора обзора.
+	 * Под землёй дома видны одним слабым контуром: по нему понятно, под чем подвал.
+	 */
+	public static void plan(int[] out, int w, int h, double cx, double cz, double scale, Heights land, List<GearNet.CamInfo> cams, int tier) {
+		int step = scale <= 1 ? 4 : scale <= 3 ? 8 : 16;
+		boolean below = tier == CamPlan.DOWN;
+		boolean[] walls = new boolean[w * h];
+		for (int y = 0; y < h; y++) {
+			int wz = z(cz, y, h, scale), south = z(cz, y + 1, h, scale), north = z(cz, y - 1, h, scale);
+			for (int x = 0; x < w; x++) {
+				int wx = (int) Math.floor(cx + (x + .5 - w / 2.0) * scale), east = (int) Math.floor(cx + (x + 1.5 - w / 2.0) * scale),
+						west = (int) Math.floor(cx + (x - .5 - w / 2.0) * scale);
+				int here = land.height(wx, wz), rgb;
+				if (here == Heights.UNKNOWN) {
+					rgb = (x + y) % 8 == 0 ? 0x10150F : UNSEEN;
+				} else if (land.built(wx, wz) && house(land, wx, wz)) {
+					boolean edge = !land.built(east, wz) || !land.built(west, wz) || !land.built(wx, south) || !land.built(wx, north);
+					rgb = edge ? below ? 0x46543E : WALL : below ? 0x10160F : FLOOR;
+				} else if (land.water(wx, wz)) {
+					rgb = y % 3 == 0 && (x + y) % 6 < 3 ? 0x182427 : RIVER;
+				} else {
+					int band = Math.floorDiv(here, step);
+					rgb = !below && (lower(land.height(east, wz), band, step) || lower(land.height(wx, south), band, step)) ? CONTOUR : PAPER;
+				}
+				walls[y * w + x] = rgb == WALL;
+				out[y * w + x] = 0xFF000000 | rgb;
+			}
+		}
+		for (GearNet.CamInfo cam : cams) {
+			if (cam.here() && cam.charge() > 0 && (tier == CamPlan.ALL || CamPlan.tier(cam.spot().height()) == tier)) {
+				cone(out, w, h, px(cam.pos().getX() + .5, cx, scale, w), px(cam.pos().getZ() + .5, cz, scale, h), Math.max(9, Alarms.RANGE / scale), cam.yaw());
+			}
+		}
+		for (int i = 0; i < walls.length; i++) {      // стены остаются чёткими и под лучами камер
+			if (walls[i]) {
+				out[i] = 0xFF000000 | WALL;
+			}
+		}
+	}
+
+	/** Одинокая ступенька, пень или забор - ещё не дом: рядом должно быть построено почти всё */
+	private static boolean house(Heights land, int x, int z) {
+		int near = 0;
+		for (int i = 0; i < 25; i++) {
+			near += land.built(x + i % 5 - 2, z + i / 5 - 2) ? 1 : 0;
+		}
+		return near >= 8;
 	}
 
 	/** Всё, что поверх рельефа. yaw - куда смотрит хозяин */

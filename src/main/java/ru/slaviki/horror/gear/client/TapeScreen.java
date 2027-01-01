@@ -18,6 +18,7 @@ final class TapeScreen extends Screen {
 	}
 
 	static void receive(GearNet.TapeFrames part) {
+		WallTapes.each(show -> show.receiveFrames(part));
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.screen instanceof TapeScreen screen && screen.playback != null) {
 			screen.playback.receiveFrames(part);
@@ -27,6 +28,7 @@ final class TapeScreen extends Screen {
 	}
 
 	static void receiveSounds(GearNet.TapeSounds part) {
+		WallTapes.each(show -> show.receiveSounds(part));
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.screen instanceof TapeScreen screen && screen.playback != null) {
 			screen.playback.receiveSounds(part);
@@ -36,6 +38,7 @@ final class TapeScreen extends Screen {
 	}
 
 	static void receiveVoice(GearNet.TapeVoice part) {
+		WallTapes.each(show -> show.receiveVoice(part));
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.screen instanceof TapeScreen screen && screen.playback != null) {
 			screen.playback.receiveVoice(part);

@@ -29,10 +29,10 @@ public final class GearNet {
 
 	// ---------- планшет ----------
 
-	/** alarmAgo - секунд с последнего сигнала, -1 - не было; here - в этом же измерении; yaw - куда смотрит */
-	public record CamInfo(BlockPos pos, boolean here, float charge, int alarmAgo, float yaw, boolean light) {
+	/** alarmAgo - секунд с последнего сигнала, -1 - не было; here - в этом же измерении; yaw - куда смотрит; name - как её назвали игроки, обычно пусто */
+	public record CamInfo(BlockPos pos, boolean here, float charge, int alarmAgo, float yaw, boolean light, String name, CamSpot spot) {
 		public CamInfo(BlockPos pos, boolean here, float charge, int alarmAgo, float yaw) {
-			this(pos, here, charge, alarmAgo, yaw, false);
+			this(pos, here, charge, alarmAgo, yaw, false, "", CamSpot.UNKNOWN);
 		}
 	}
 
@@ -75,6 +75,7 @@ public final class GearNet {
 			buf.writeCollection(cams, (to, cam) -> {
 				to.writeBlockPos(cam.pos).writeBoolean(cam.here).writeFloat(cam.charge);
 				to.writeInt(cam.alarmAgo).writeFloat(cam.yaw).writeBoolean(cam.light);
+				to.writeUtf(cam.name).writeUtf(cam.spot.kind()).writeUtf(cam.spot.site()).writeVarInt(cam.spot.height() + 1024);
 			});
 			buf.writeCollection(marks, (to, mark) -> {
 				to.writeInt(mark.x).writeInt(mark.z).writeInt(mark.color);
@@ -95,7 +96,8 @@ public final class GearNet {
 			int kind = buf.readByte();
 			float charge = buf.readFloat();
 			return new TabletState(kind, buf.readUtf(), charge,
-					buf.readList(from -> new CamInfo(from.readBlockPos(), from.readBoolean(), from.readFloat(), from.readInt(), from.readFloat(), from.readBoolean())),
+					buf.readList(from -> new CamInfo(from.readBlockPos(), from.readBoolean(), from.readFloat(), from.readInt(), from.readFloat(), from.readBoolean(),
+							from.readUtf(), new CamSpot(from.readUtf(), from.readUtf(), from.readVarInt() - 1024))),
 					buf.readList(from -> {
 						int x = from.readInt(), z = from.readInt(), color = from.readInt();
 						return new MarkInfo(x, z, from.readUtf(), color);
@@ -163,6 +165,19 @@ public final class GearNet {
 
 		@Override
 		public Type<TabletAction> type() {
+			return TYPE;
+		}
+	}
+
+	/** Назвать камеру из своего списка. Пустое имя возвращает то, что планшет придумал сам */
+	public record NameCam(int index, String name) implements CustomPacketPayload {
+		public static final int LENGTH = 24;
+		public static final Type<NameCam> TYPE = GearNet.type("name_cam");
+		static final StreamCodec<FriendlyByteBuf, NameCam> CODEC = CustomPacketPayload.codec((p, buf) -> buf.writeVarInt(p.index).writeUtf(p.name, LENGTH),
+				buf -> new NameCam(buf.readVarInt(), buf.readUtf(LENGTH)));
+
+		@Override
+		public Type<NameCam> type() {
 			return TYPE;
 		}
 	}
@@ -333,6 +348,34 @@ public final class GearNet {
 		}
 	}
 
+	/** Кассета на стене: её видят и слышат все рядом с монитором. tape null - показ окончен. Кадры, звуки и голос идут теми же пакетами */
+	public record WallTape(BlockPos pos, PlayTape tape) implements CustomPacketPayload {
+		public static final Type<WallTape> TYPE = GearNet.type("wall_tape");
+		static final StreamCodec<FriendlyByteBuf, WallTape> CODEC = CustomPacketPayload.codec((p, buf) -> {
+			buf.writeBlockPos(p.pos).writeBoolean(p.tape != null);
+			if (p.tape != null) {
+				PlayTape.CODEC.encode(buf, p.tape);
+			}
+		}, buf -> new WallTape(buf.readBlockPos(), buf.readBoolean() ? PlayTape.CODEC.decode(buf) : null));
+
+		@Override
+		public Type<WallTape> type() {
+			return TYPE;
+		}
+	}
+
+	/** Тот, кто держит пульт, поставил паузу или перемотал: остальные у стены видят то же самое. Ходит в обе стороны */
+	public record TapeAt(UUID id, int frame, boolean playing) implements CustomPacketPayload {
+		public static final Type<TapeAt> TYPE = GearNet.type("tape_at");
+		static final StreamCodec<FriendlyByteBuf, TapeAt> CODEC = CustomPacketPayload.codec((p, buf) -> buf.writeUUID(p.id).writeVarInt(p.frame).writeBoolean(p.playing),
+				buf -> new TapeAt(buf.readUUID(), buf.readVarInt(), buf.readBoolean()));
+
+		@Override
+		public Type<TapeAt> type() {
+			return TYPE;
+		}
+	}
+
 	public record TapeSounds(UUID id, List<Tape.SoundCue> cues) implements CustomPacketPayload {
 		public static final Type<TapeSounds> TYPE = GearNet.type("tape_sounds");
 		static final StreamCodec<FriendlyByteBuf, TapeSounds> CODEC = CustomPacketPayload.codec((p, buf) -> {
@@ -408,15 +451,19 @@ public final class GearNet {
 		toClient.register(GearNet.AskName.TYPE, GearNet.AskName.CODEC);
 		toClient.register(GearNet.AskFrames.TYPE, GearNet.AskFrames.CODEC);
 		toClient.register(GearNet.PlayTape.TYPE, GearNet.PlayTape.CODEC);
+		toClient.register(GearNet.WallTape.TYPE, GearNet.WallTape.CODEC);
+		toClient.register(GearNet.TapeAt.TYPE, GearNet.TapeAt.CODEC);
 		toClient.register(GearNet.TapeFrames.TYPE, GearNet.TapeFrames.CODEC);
 		toClient.register(GearNet.TapeSounds.TYPE, GearNet.TapeSounds.CODEC);
 		toClient.register(GearNet.TapeVoice.TYPE, GearNet.TapeVoice.CODEC);
 		PayloadTypeRegistry<RegistryFriendlyByteBuf> toServer = PayloadTypeRegistry.playC2S();
 		toServer.register(GearNet.TabletAction.TYPE, GearNet.TabletAction.CODEC);
+		toServer.register(GearNet.NameCam.TYPE, GearNet.NameCam.CODEC);
 		toServer.register(GearNet.Aim.TYPE, GearNet.Aim.CODEC);
 		toServer.register(GearNet.GiveName.TYPE, GearNet.GiveName.CODEC);
 		toServer.register(GearNet.SaveTape.TYPE, GearNet.SaveTape.CODEC);
 		toServer.register(GearNet.SendFrame.TYPE, GearNet.SendFrame.CODEC);
+		toServer.register(GearNet.TapeAt.TYPE, GearNet.TapeAt.CODEC);
 		toServer.register(GearNet.StopTape.TYPE, GearNet.StopTape.CODEC);
 		toServer.register(GearNet.WatchTape.TYPE, GearNet.WatchTape.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.TabletAction.TYPE, (p, context) -> {
@@ -437,6 +484,7 @@ public final class GearNet {
 					Watch.watch(context.player(), p.action);
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(GearNet.NameCam.TYPE, (p, context) -> Watch.name(context.player(), p.index, p.name));
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.Aim.TYPE, (p, context) -> Watch.aim(context.player(), p.yaw, p.step));
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.GiveName.TYPE, (p, context) -> {
 			ServerLevel level = context.player().serverLevel();
@@ -446,6 +494,7 @@ public final class GearNet {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.SaveTape.TYPE, (p, context) -> Tapes.save(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.SendFrame.TYPE, (p, context) -> Tapes.receive(context.player(), p.id, p.frame, p.left));
+		ServerPlayNetworking.registerGlobalReceiver(GearNet.TapeAt.TYPE, (p, context) -> Tapes.at(context.player(), p));
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.StopTape.TYPE, (p, context) -> Tapes.stop(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.WatchTape.TYPE, (p, context) -> Watch.playArchiveTape(context.player(), p.id));
 	}

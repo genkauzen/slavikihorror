@@ -47,6 +47,31 @@ final class Kit {
 				camera.turn(num(p, 4));
 				System.out.println("[Kit] " + at + " " + Tablets.link(player, tablet, camera).getString());
 			}
+			case "mount" -> {
+				// gear mount x y z поворот: камера ровно здесь, на любом этаже
+				BlockPos at = origin.offset(num(p, 2), num(p, 3), num(p, 4));
+				level.setBlockAndUpdate(at, Things.TRIPOD.defaultBlockState());
+				TripodEntity camera = (TripodEntity) level.getBlockEntity(at);
+				camera.setCharge(TripodEntity.CAPACITY);
+				camera.turn(num(p, 5));
+				System.out.println("[Kit] " + at + " " + Tablets.link(player, tablet, camera).getString());
+			}
+			case "shoot" -> System.out.println("[Kit] съёмка " + ru.slaviki.horror.gear.Tapes.save(player));
+			case "wall" -> {
+				// gear wall: последняя снятая кассета в ближайший монитор
+				for (var monitor : ru.slaviki.horror.gear.MonitorEntity.LOADED) {
+					if (monitor.getBlockPos().closerToCenterThan(player.position(), 8)) {
+						for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+							ItemStack found = player.getInventory().getItem(i);
+							if (found.is(Things.TAPE_ITEM)) {
+								Watch.openMonitorTape(player, monitor.getBlockPos(), found.get(Things.TAPE));
+								return;
+							}
+						}
+					}
+				}
+				throw new IllegalStateException("нет монитора или кассеты");
+			}
 			case "zip" -> ride(level, player, origin.offset((int) Math.round(Double.parseDouble(p[2])), (int) Math.round(Double.parseDouble(p[3])), (int) Math.round(Double.parseDouble(p[4]))));      // gear zip x y z: сам зритель на канатку
 			case "tablet" -> tablet.use(level, player, InteractionHand.MAIN_HAND);
 			case "watch" -> Watch.watch(player, num(p, 2));

@@ -62,7 +62,7 @@ public final class TvArt {
 			int rightX = x + sw - m - c.textWidth(who);
 			tag(c, who, rightX, y + m, WHITE);
 			if (s.hasAudio) {
-				String aud = s.muted ? "✕" : "♪";
+				String aud = s.muted ? "×" : "♪";
 				tag(c, aud, rightX - c.textWidth(aud) - 6, y + m, s.muted ? RED : GLOW);
 			}
 			if (!s.loading) {

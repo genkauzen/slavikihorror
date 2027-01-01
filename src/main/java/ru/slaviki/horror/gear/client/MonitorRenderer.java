@@ -64,7 +64,10 @@ final class MonitorRenderer implements BlockEntityRenderer<MonitorEntity> {
 		pose.translate(-0.5, -0.5, -0.5);
 		PoseStack.Pose entry = pose.last();
 
-		if (!on || inCapture) {
+		TvArt.State tape = inCapture ? null : WallTapes.on(pos);
+		if (tape != null) {
+			tape(mc, entry, pose, buffers, tape);
+		} else if (!on || inCapture) {
 			VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(MonitorCapture.overlayTextureId(mc)));
 			quad(vc, entry, X0, Y0, X1, Y1, Z_SCREEN, 0, 0, 1, 1, 14, 18, 22, 255, light);
 			if (!inCapture) {
@@ -107,7 +110,9 @@ final class MonitorRenderer implements BlockEntityRenderer<MonitorEntity> {
 				quad(ui, entry, X0 + pad, Y1 - pad - dot, X0 + pad + dot, Y1 - pad, Z_OVERLAY, 0, 0, 1, 1, 88, 52, 52, 255, LightTexture.FULL_BRIGHT);
 			}
 			// подпись камеры и режима внизу экрана
-			String label = "CAM " + (entity.camName().isEmpty() ? "#" + (entity.camIndex() + 1) : entity.camName());
+			String label = entity.camIndex() + 1 + " " + (entity.camSpot().isEmpty() ? "CAM"
+					: entity.camSpot().startsWith("#") ? net.minecraft.client.resources.language.I18n.get("screen.slaviki_gear.spot." + entity.camSpot().substring(1)) : entity.camSpot());
+			label = mc.font.plainSubstrByWidth(label, (int) ((X1 - X0 - .14f) / .0052f));
 			drawText(mc, pose, buffers, label, X1 - pad, Y0 + pad + 0.045f, 0.0052f, 0xFFEAF5DC, false);
 			boolean night = live ? MonitorCapture.isNightFeed(pos) : entity.isNightMode();
 			String badge = night ? "NV" : "DAY";
@@ -115,6 +120,28 @@ final class MonitorRenderer implements BlockEntityRenderer<MonitorEntity> {
 		}
 
 		pose.popPose();
+	}
+
+	/** Кассета на стене: картинка, под ней кто снимал и когда, и ход плёнки */
+	private static void tape(Minecraft mc, PoseStack.Pose entry, PoseStack pose, MultiBufferSource buffers, TvArt.State tape) {
+		boolean picture = tape.video() != null && tape.shown() < tape.total();
+		if (picture) {
+			int v = tape.noise() > .6f && tape.frame() % 3 == 0 ? 150 : 255;
+			// у загруженной картинки верх - это v = 0, у снимка камеры наоборот
+			quad(buffers.getBuffer(RenderType.entityCutoutNoCull(tape.video())), entry, X0, Y0, X1, Y1, Z_SCREEN, 0, 1, 1, 0, v, v, v, 255, LightTexture.FULL_BRIGHT);
+		} else {
+			quad(buffers.getBuffer(RenderType.entityCutoutNoCull(MonitorCapture.staticTextureId(mc))), entry, X0, Y0, X1, Y1, Z_SCREEN, 0, 0, 1, 1, 210, 210, 215, 255, LightTexture.FULL_BRIGHT);
+		}
+		float pad = .022f, part = tape.total() <= 0 ? 0 : Math.clamp(tape.shown() / (float) tape.total(), 0f, 1f);
+		VertexConsumer ui = buffers.getBuffer(RenderType.entityCutoutNoCull(MonitorCapture.overlayTextureId(mc)));
+		quad(ui, entry, X0, Y0, X1, Y0 + .008f, Z_OVERLAY, 0, 0, 1, 1, 30, 34, 30, 255, LightTexture.FULL_BRIGHT);
+		if (part > 0) {
+			quad(ui, entry, X1 - (X1 - X0) * part, Y0, X1, Y0 + .008f, Z_OVERLAY - .001f, 0, 0, 1, 1, tape.death() ? 224 : 127, tape.death() ? 82 : 217, tape.death() ? 58 : 130, 255, LightTexture.FULL_BRIGHT);
+		}
+		drawText(mc, pose, buffers, tape.playing() ? "PLAY" : "PAUSE", X1 - pad, Y1 - pad, 0.0052f, 0xFFEAF5DC, false);
+		drawText(mc, pose, buffers, mc.font.plainSubstrByWidth(tape.label().who(), 110), X1 - pad, Y0 + pad + .045f, 0.0052f, tape.death() ? 0xFFFF9A88 : 0xFFEAF5DC, false);
+		String when = ru.slaviki.horror.gear.Clock.text(tape.label().clock());
+		drawText(mc, pose, buffers, when, X0 + pad + mc.font.width(when) * .0052f, Y0 + pad + .045f, 0.0052f, 0xFFEAF5DC, false);
 	}
 
 	private static void drawText(Minecraft mc, PoseStack pose, MultiBufferSource buffers, String text, float x, float y, float scale, int color, boolean centered) {

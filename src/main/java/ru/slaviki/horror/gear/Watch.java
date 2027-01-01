@@ -154,6 +154,7 @@ public final class Watch {
 			return;
 		}
 		close(player);
+		Tapes.clearWall(level, pos);
 		releaseMonitor(player, false);
 		level.playSound(null, pos, Things.TABLET_ON, SoundSource.BLOCKS, .4f, 1);
 		Session session = new Session(player, monitor.tabletId(), pos);
@@ -178,6 +179,12 @@ public final class Watch {
 		OPEN.put(player.getUUID(), session);
 		sendState(session, true);
 		Tapes.play(player, label);
+	}
+
+	/** Монитор, за пультом которого сидит игрок, null - держит свой планшет или ничего */
+	static BlockPos wall(ServerPlayer player) {
+		Session session = session(player);
+		return session == null ? null : session.monitorPos;
 	}
 
 	/** Клик по записи во вкладке «Записи» настенного монитора */
@@ -222,6 +229,23 @@ public final class Watch {
 			}
 		}
 		sendState(session, false);
+	}
+
+	/** Имя камеры, набранное на открытом планшете или мониторе */
+	public static boolean name(ServerPlayer player, int index, String name) {
+		Session session = session(player);
+		if (session == null || session.tablet == null) {
+			return false;
+		}
+		GearState state = GearState.of(player.server);
+		GearState.Tablet tablet = state.tablet(session.tablet, now(player));
+		if (index < 0 || index >= tablet.cams.size()) {
+			return false;
+		}
+		GlobalPos camera = tablet.cams.get(index).pos;
+		state.name(camera, net.minecraft.util.StringUtil.filterText(name).strip());
+		state.holders(camera).forEach(Watch::refresh);
+		return true;
 	}
 
 	public static boolean isOpen(Player player) {
@@ -385,7 +409,9 @@ public final class Watch {
 		Session session = OPEN.get(player.getUUID());
 		if (session != null && session.player == player) {      // после переподключения сеанс уже чужой
 			stop(session);
-			Tapes.stop(player);
+			if (session.monitorPos == null) {
+				Tapes.stop(player);      // на стене кассета крутится и без того, кто её вставил
+			}
 			OPEN.remove(player.getUUID());
 		}
 	}
@@ -566,6 +592,7 @@ public final class Watch {
 	}
 
 	static void monitorRemoved(ServerLevel level, BlockPos pos) {
+		Tapes.clearWall(level, pos);
 		for (ServerPlayer player : level.players()) {
 			MonitorWatch mw = MONITORS.get(player.getUUID());
 			if (mw != null && mw.level == level && mw.monitorPos.equals(pos)) {
@@ -669,7 +696,7 @@ public final class Watch {
 		if (tablet != null) {
 			for (GearState.Cam cam : tablet.cams) {
 				boolean here = cam.pos.dimension() == player.level().dimension();
-				cams.add(new GearNet.CamInfo(cam.pos.pos(), here, cam.part(now), cam.alarmAt == 0 ? -1 : (int) ((now - cam.alarmAt) / 20), cam.yaw, cam.light));
+				cams.add(new GearNet.CamInfo(cam.pos.pos(), here, cam.part(now), cam.alarmAt == 0 ? -1 : (int) ((now - cam.alarmAt) / 20), cam.yaw, cam.light, cam.name, cam.spot));
 			}
 		}
 		List<GearNet.MarkInfo> marks = new ArrayList<>();

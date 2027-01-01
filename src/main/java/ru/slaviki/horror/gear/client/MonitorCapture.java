@@ -353,6 +353,9 @@ public final class MonitorCapture {
 	/** Зовётся из GearGameRendererMixin в HEAD renderLevel */
 	public static void beforeRenderLevel(DeltaTracker delta) {
 		frameSeq++;
+		if (!capturing) {
+			WallTapes.frame();
+		}
 		if (capturing || failedOnce || CameraView.active() || GrabView.leads()) {
 			return;
 		}

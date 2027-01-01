@@ -4,6 +4,7 @@ import java.util.List;
 
 import net.minecraft.resources.ResourceLocation;
 import ru.slaviki.horror.gear.Battery;
+import ru.slaviki.horror.gear.CamPlan;
 import ru.slaviki.horror.gear.Clock;
 import ru.slaviki.horror.gear.GearNet;
 import ru.slaviki.horror.gear.Navigator;
@@ -18,10 +19,10 @@ public final class TabletArt {
 	 */
 	public record State(int tab, GearNet.TabletState data, int watching, boolean live, float noise, long time, long stamp, long day, float yaw, boolean night, Wheel wheel,
 			View view, int tapeFilter, int tapeScroll, TvArt.State tapeState, int mouseX, int mouseY, int frame,
-			int camPage, float camZoom, boolean camLight) {
+			SchemeArt.Scheme scheme, float camZoom, boolean camLight) {
 		public State(int tab, GearNet.TabletState data, int watching, boolean live, float noise, long time, long stamp, long day, float yaw, boolean night, Wheel wheel,
 				View view, int tapeFilter, int tapeScroll, TvArt.State tapeState, int mouseX, int mouseY, int frame) {
-			this(tab, data, watching, live, noise, time, stamp, day, yaw, night, wheel, view, tapeFilter, tapeScroll, tapeState, mouseX, mouseY, frame, 0, 1f, false);
+			this(tab, data, watching, live, noise, time, stamp, day, yaw, night, wheel, view, tapeFilter, tapeScroll, tapeState, mouseX, mouseY, frame, SchemeArt.Scheme.EMPTY, 1f, false);
 		}
 
 		public State(boolean map, GearNet.TabletState data, int watching, boolean live, float noise, long time, long day, float yaw,
@@ -58,7 +59,7 @@ public final class TabletArt {
 
 	/** Что под курсором */
 	public static final int NOTHING = -100, TAB_CAMERAS = -10, TAB_MAP = -11, NIGHT = -12, SOUND = -13, POWER = -14, TAB_TAPES = -15;
-	public static final int CAM_PREV = -16, CAM_NEXT = -17;
+	public static final int CAM_PREV = -16, CAM_NEXT = -17, SCHEME = -18;
 	public static final int CAM_ZOOM = -40, CAM_LIGHT = -41, CAM_PING = -42;
 	public static final int PTZ_LEFT = -43, PTZ_RIGHT = -44, PTZ_UP = -45, PTZ_DOWN = -46;
 	public static final int FILTER_ALL = -20, FILTER_DEATH = -21, FILTER_SAVED = -22;
@@ -254,7 +255,7 @@ public final class TabletArt {
 
 	private static int[] tapeRestartBox(Canvas c, TvArt.State ts) {
 		int[] pb = tapePlayBox(c, ts);
-		String label = "↺ R";
+		String label = "« R";
 		return new int[]{pb[0] + pb[2] + 4, pb[1], c.textWidth(label) + 10, 14};
 	}
 
@@ -392,7 +393,7 @@ public final class TabletArt {
 		int[] pb = tapePlayBox(c, ts);
 		barBtn(c, pb, c.tr(ts.playing() ? "screen.slaviki_gear.pause" : "screen.slaviki_gear.play"), ts.playing(), hit == TAPE_PLAY);
 		int[] rb = tapeRestartBox(c, ts);
-		barBtn(c, rb, "↺ R", false, hit == TAPE_RESTART);
+		barBtn(c, rb, "« R", false, hit == TAPE_RESTART);
 		int[] sb = tapeSeekBox(c, ts);
 		c.rect(sb[0], sb[1], sb[2], sb[3], 0xFF222B1D);
 		if (ts.total() > 0) {
@@ -428,8 +429,10 @@ public final class TabletArt {
 			return;
 		}
 		if (!chosen) {
-			c.centered(c.tr("screen.slaviki_gear.choose"), middle, y + h / 2f - 12, TEXT, 1);
-		} else if (!s.live) {
+			SchemeArt.draw(c, s);
+			return;
+		}
+		if (!s.live) {
 			GearNet.CamInfo cam = cams.get(s.watching);
 			boolean waiting = cam.here() && cam.charge() > 0;
 			c.snow(x, y, w, h, waiting ? .10f : .32f, s.frame);
@@ -440,18 +443,33 @@ public final class TabletArt {
 		} else {
 			osd(c, s, x, y, w, h);
 		}
-		int start = firstCamera(s);
-		if (cams.size() > PER_PAGE) {
-			int pages = (cams.size() + PER_PAGE - 1) / PER_PAGE;
-			pageArrow(c, s, CAM_PREV, 0, start);
-			pageArrow(c, s, CAM_NEXT, start + PER_PAGE, cams.size());
-			int[] next = pageBox(c, CAM_NEXT);
-			c.rect(next[0] + 19, next[1], 21, ROW, PANEL);
-			c.centered((start / PER_PAGE + 1) + "/" + pages, next[0] + 29, next[1] + 6, TEXT, 1);
+		List<CamPlan.Place> places = CamPlan.places(cams);
+		if (places.size() > 1) {
+			placeArrow(c, s, CAM_PREV, places);
+			placeArrow(c, s, CAM_NEXT, places);
 		}
-		for (int i = start; i < Math.min(start + PER_PAGE, cams.size()); i++) {
-			row(c, s, i);
+		int[] scheme = schemeBox(c);
+		boolean hover = in(scheme, s.mouseX, s.mouseY);
+		boolean elsewhere = places.stream().filter(place -> !place.cams().contains(s.watching)).flatMap(place -> place.cams().stream()).anyMatch(i -> SchemeArt.alarm(cams.get(i)));
+		c.rect(scheme[0], scheme[1], scheme[2], scheme[3], elsewhere && s.frame / 8 % 2 == 0 ? 0xF0593012 : PANEL);
+		c.outline(scheme[0], scheme[1], scheme[2], scheme[3], elsewhere ? AMBER : hover ? BRIGHT : DIM);
+		c.text(c.tr("screen.slaviki_gear.scheme"), scheme[0] + 5, scheme[1] + 6, elsewhere ? AMBER : hover ? BRIGHT : TEXT);
+		List<Integer> strip = strip(s);
+		for (int slot = 0; slot < strip.size(); slot++) {
+			row(c, s, strip.get(slot), rowBox(c, strip.size(), slot));
 		}
+	}
+
+	/** Камеры того же места, что и выбранная: не больше PER_PAGE, выбранная всегда среди них */
+	private static List<Integer> strip(State s) {
+		List<CamPlan.Place> places = CamPlan.places(s.data.cams());
+		int place = CamPlan.of(places, s.watching);
+		if (place < 0) {
+			return List.of();
+		}
+		List<Integer> cams = places.get(place).cams();
+		int start = Math.clamp(cams.indexOf(s.watching) - PER_PAGE / 2, 0, Math.max(0, cams.size() - PER_PAGE));
+		return cams.subList(start, Math.min(cams.size(), start + PER_PAGE));
 	}
 
 	private static void paragraph(Canvas c, String text, int middle, int y, int width, int color) {
@@ -468,13 +486,17 @@ public final class TabletArt {
 			c.rect(corner[0], corner[3] > 0 ? corner[1] : corner[1] - 9, 1, 10, 0xB0EAF5DC);
 		}
 		GearNet.CamInfo cam = s.data.cams().get(s.watching);
-		shadowed(c, c.tr("screen.slaviki_gear.camera", s.watching + 1), x + 14, y + 13, BRIGHT);
-		shadowed(c, Clock.seconds(s.stamp), x + 14, y + 24, TEXT);
+		List<CamPlan.Place> places = CamPlan.places(s.data.cams());
+		int place = CamPlan.of(places, s.watching);
+		String floor = SchemeArt.floorName(c, cam.spot().height());
+		shadowed(c, (s.watching + 1) + "  " + SchemeArt.camName(c, cam), x + 14, y + 13, BRIGHT);
+		shadowed(c, (place < 0 ? "" : SchemeArt.siteName(c, places.get(place))) + (floor.isEmpty() ? "" : "  " + floor), x + 14, y + 24, TEXT);
+		shadowed(c, Clock.seconds(s.stamp), x + 14, y + 35, TEXT);
 		String charge = Battery.percent(cam.charge()) + "%";
 		shadowed(c, charge, x + w - 34 - c.textWidth(charge), y + 13, cam.charge() < .2f ? RED : TEXT);
 		battery(c, x + w - 30, y + 13, cam.charge(), s.frame);
 		if (s.frame / 12 % 2 == 0) {
-			c.rect(x + 14, y + 37, 5, 5, RED);
+			c.rect(x + 14, y + 48, 5, 5, RED);
 		}
 		compass(c, s, x + w / 2, y + 12);
 		int[] b = nightBox(c);
@@ -516,8 +538,8 @@ public final class TabletArt {
 				case CAM_ZOOM -> c.tr("screen.slaviki_gear.cam_zoom", String.format(java.util.Locale.ROOT, "%.1fx", s.camZoom));
 				case CAM_LIGHT -> c.tr("screen.slaviki_gear.cam_light");
 				case CAM_PING -> c.tr("screen.slaviki_gear.cam_ping");
-				case PTZ_LEFT -> "◄";
-				case PTZ_RIGHT -> "►";
+				case PTZ_LEFT -> "◀";
+				case PTZ_RIGHT -> "▶";
 				case PTZ_UP -> "▲";
 				default -> "▼";
 			};
@@ -573,57 +595,64 @@ public final class TabletArt {
 		c.text(text, x, y, color);
 	}
 
-	private static int firstCamera(State s) {
-		return Math.clamp(s.camPage, 0, (s.data.cams().size() - 1) / PER_PAGE) * PER_PAGE;
+	private static int[] schemeBox(Canvas c) {
+		return new int[]{EDGE + 6, c.height() - EDGE - ROW - 5, c.textWidth(c.tr("screen.slaviki_gear.scheme")) + 10, ROW};
 	}
 
-	private static int[] pageBox(Canvas c, int id) {
-		int[] row = rowBox(c, PER_PAGE + 1, id == CAM_PREV ? 0 : PER_PAGE - 1);
-		return new int[]{row[0] + (id == CAM_PREV ? -20 : row[2] + 4), row[1], 16, ROW};
+	private static int[] placeBox(Canvas c, int id) {
+		int[] scheme = schemeBox(c);
+		return new int[]{id == CAM_PREV ? scheme[0] + scheme[2] + 4 : c.width() - EDGE - 6 - 14, scheme[1], 14, ROW};
 	}
 
-	private static void pageArrow(Canvas c, State s, int id, int from, int to) {
-		int[] b = pageBox(c, id);
-		boolean alarm = false;
-		for (int i = from; i < to; i++) {
-			int ago = s.data.cams().get(i).alarmAgo();
-			alarm |= ago >= 0 && ago < 60;
+	/** Первая камера соседнего места: к ней ведут стрелки по краям полоски */
+	static int neighbor(State s, int id) {
+		List<CamPlan.Place> places = CamPlan.places(s.data.cams());
+		int place = CamPlan.of(places, s.watching);
+		return place < 0 ? -1 : places.get(Math.floorMod(place + (id == CAM_PREV ? -1 : 1), places.size())).cams().getFirst();
+	}
+
+	private static void placeArrow(Canvas c, State s, int id, List<CamPlan.Place> places) {
+		int[] b = placeBox(c, id);
+		int next = Math.floorMod(CamPlan.of(places, s.watching) + (id == CAM_PREV ? -1 : 1), places.size());
+		boolean alarm = places.get(next).cams().stream().anyMatch(i -> SchemeArt.alarm(s.data.cams().get(i))), hover = in(b, s.mouseX, s.mouseY);
+		int color = alarm ? AMBER : hover ? BRIGHT : TEXT;
+		c.rect(b[0], b[1], b[2], b[3], PANEL);
+		c.outline(b[0], b[1], b[2], b[3], hover ? BRIGHT : alarm ? AMBER : DIM);
+		c.centered(id == CAM_PREV ? "◀" : "▶", b[0] + 7.5f, b[1] + 6, color, 1);
+		if (hover) {
+			String name = SchemeArt.siteName(c, places.get(next));
+			int w = c.textWidth(name) + 8, x = Math.clamp(b[0] + 7 - w / 2, EDGE + 4, c.width() - EDGE - w - 4);
+			c.rect(x, b[1] - 15, w, 12, 0xE0080B07);
+			c.text(name, x + 4, b[1] - 13, BRIGHT);
 		}
-		int color = alarm ? AMBER : from >= to ? LINE : in(b, s.mouseX, s.mouseY) ? BRIGHT : TEXT;
-		c.rect(b[0], b[1], b[2], b[3], alarm && s.frame / 8 % 2 == 0 ? 0xF0593012 : PANEL);
-		c.outline(b[0], b[1], b[2], b[3], color);
-		c.centered(id == CAM_PREV ? "◀" : "▶", b[0] + 8, b[1] + 6, color, 1);
 	}
 
-	private static int[] rowBox(Canvas c, int count, int index) {
-		boolean paged = count > PER_PAGE;
-		int w = c.width() - 2 * EDGE - 12 - (paged ? 64 : 0);
-		int slots = paged ? PER_PAGE : Math.max(3, count), gaps = (slots - 1) * 4;
-		int each = Math.min(140, (w - gaps) / slots);
-		int left = c.width() / 2 - (each * slots + gaps) / 2;
-		if (paged) {
-			left -= 12;
-			index %= PER_PAGE;
-		}
-		return new int[]{left + index * (each + 4), c.height() - EDGE - ROW - 5, each, ROW};
+	private static int[] rowBox(Canvas c, int count, int slot) {
+		int left = placeBox(c, CAM_PREV)[0] + 18, right = placeBox(c, CAM_NEXT)[0] - 4;
+		int gaps = (count - 1) * 4, each = Math.min(120, (right - left - gaps) / count);
+		int start = left + (right - left - each * count - gaps) / 2;
+		return new int[]{start + slot * (each + 4), c.height() - EDGE - ROW - 5, each, ROW};
 	}
 
-	private static void row(Canvas c, State s, int i) {
+	private static void row(Canvas c, State s, int i, int[] b) {
 		GearNet.CamInfo cam = s.data.cams().get(i);
-		int[] b = rowBox(c, s.data.cams().size(), i);
-		boolean on = s.watching == i, alarm = cam.alarmAgo() >= 0 && cam.alarmAgo() < 60;
+		boolean on = s.watching == i, alarm = SchemeArt.alarm(cam);
 		boolean blink = alarm && cam.alarmAgo() < 12 && s.frame / 8 % 2 == 0;
 		c.rect(b[0], b[1], b[2], b[3], blink ? 0xF0593012 : on ? 0xF0263320 : PANEL);
 		c.outline(b[0], b[1], b[2], b[3], alarm ? AMBER : on ? TEXT : in(b, s.mouseX, s.mouseY) ? DIM : LINE);
-		c.text(String.valueOf(i + 1), b[0] + 5, b[1] + (i < 9 ? 3 : 6), on ? BRIGHT : TEXT, i < 9 ? 2 : 1);
+		String number = String.valueOf(i + 1);
+		c.text(number, b[0] + 5, b[1] + 6, on ? BRIGHT : TEXT, 1);
 		boolean dead = cam.charge() <= 0;
-		int room = b[2] - 24;
+		int from = 9 + c.textWidth(number), room = b[2] - from - 4;
+		if (room < 8) {
+			return;
+		}
 		String state = alarm ? c.tr("screen.slaviki_gear.alarm" + (room < 90 ? "_short" : ""), cam.alarmAgo())
-				: dead ? c.tr("screen.slaviki_gear.dead") : cam.here() ? cam.pos().getX() + ", " + cam.pos().getZ() : c.tr("screen.slaviki_gear.no_signal");
-		float size = Math.min(1, (float) room / c.textWidth(state));
-		c.text(state, b[0] + 21, b[1] + 3, alarm ? AMBER : dead || !cam.here() ? RED : DIM, size);
-		c.rect(b[0] + 21, b[1] + 14, room, 2, 0xFF222B1D);
-		c.rect(b[0] + 21, b[1] + 14, Math.round(room * cam.charge()), 2, cam.charge() < .2f ? RED : TEXT);
+				: dead ? c.tr("screen.slaviki_gear.dead") : SchemeArt.camName(c, cam);
+		float size = Math.clamp((float) room / c.textWidth(state), .5f, 1);
+		c.text(size > .5f ? state : c.wrap(state, room * 2).getFirst(), b[0] + from, b[1] + 3 + (1 - size) * 4, alarm ? AMBER : dead ? RED : on ? BRIGHT : DIM, size);
+		c.rect(b[0] + from, b[1] + 14, room, 2, 0xFF222B1D);
+		c.rect(b[0] + from, b[1] + 14, Math.round(room * cam.charge()), 2, cam.charge() < .2f ? RED : TEXT);
 	}
 
 	// ---------- карта ----------
@@ -763,6 +792,12 @@ public final class TabletArt {
 		if (s.tab != 0) {
 			return NOTHING;
 		}
+		if (s.data.cams().isEmpty()) {
+			return NOTHING;
+		}
+		if (s.watching < 0 || s.watching >= s.data.cams().size()) {
+			return SchemeArt.hit(c, s);
+		}
 		if (s.live) {
 			if (in(nightBox(c), x, y)) {
 				return NIGHT;
@@ -772,18 +807,20 @@ public final class TabletArt {
 				return control;
 			}
 		}
-		int start = firstCamera(s), count = s.data.cams().size();
-		if (count > PER_PAGE) {
-			if (start > 0 && in(pageBox(c, CAM_PREV), x, y)) {
-				return CAM_PREV;
-			}
-			if (start + PER_PAGE < count && in(pageBox(c, CAM_NEXT), x, y)) {
-				return CAM_NEXT;
+		if (in(schemeBox(c), x, y)) {
+			return SCHEME;
+		}
+		if (CamPlan.places(s.data.cams()).size() > 1) {
+			for (int id : new int[]{CAM_PREV, CAM_NEXT}) {
+				if (in(placeBox(c, id), x, y)) {
+					return id;
+				}
 			}
 		}
-		for (int i = start; i < Math.min(count, start + PER_PAGE); i++) {
-			if (in(rowBox(c, s.data.cams().size(), i), x, y)) {
-				return i;
+		List<Integer> strip = strip(s);
+		for (int slot = 0; slot < strip.size(); slot++) {
+			if (in(rowBox(c, strip.size(), slot), x, y)) {
+				return strip.get(slot);
 			}
 		}
 		return NOTHING;

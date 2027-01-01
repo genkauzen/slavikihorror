@@ -20,6 +20,9 @@ import java.util.concurrent.TimeUnit;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -28,6 +31,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
+import ru.slaviki.horror.api.Noise;
 import ru.slaviki.horror.night.Night;
 
 /** Кассеты на сервере: просит кадры у того, кто снимал, сохраняет видео+звук+голос (SLV2) и отдаёт любому зрителю */
@@ -42,6 +46,14 @@ public final class Tapes {
 	private static final int TIMEOUT = 600;
 	private static final int SEND_BYTES = 48_000;
 	private static final int VOICE_CHUNK = 32_000;
+	/** Докуда видно кассету на стене, и на сколько блоков её звук доносится до чужих ушей */
+	public static final double WALL = 16;
+	private static final double LOUD = 15;
+	private static final int NOISE_EVERY = 50;
+	/** Показ с паузами дольше этого никто не смотрит */
+	private static final int FORGET = 20 * 60 * 5;
+	/** Показы на стенах, которые уже отправлены целиком, но ещё звучат */
+	private static final List<Playing> WALLS = new ArrayList<>();
 
 	private static final class Incoming {
 		final UUID id;
@@ -66,13 +78,31 @@ public final class Tapes {
 	private static final class Playing {
 		final UUID id;
 		final ServerPlayer player;
+		final Tape.Label label;
 		List<Tape.Frame> frames;
 		byte[] voice;
 		int voiceOffset;
 		int next;
+		/** Настенный монитор, на котором идёт показ, null - свой телевизор. audience - кто смотрит на него со стороны */
+		BlockPos wall;
+		ServerLevel level;
+		final List<ServerPlayer> audience = new ArrayList<>();
+		/** Сколько ещё тиков из стены звучит запись, её слышно и не только людям */
+		int sounds;
+		int age;
 
-		Playing(UUID id, ServerPlayer player) {
-			this.id = id;
+		void send(CustomPacketPayload payload) {
+			GearNet.send(player, payload);
+			share(payload);
+		}
+
+		void share(CustomPacketPayload payload) {
+			audience.forEach(viewer -> GearNet.send(viewer, payload));
+		}
+
+		Playing(Tape.Label label, ServerPlayer player) {
+			this.label = label;
+			this.id = label.id();
 			this.player = player;
 		}
 	}
@@ -99,6 +129,7 @@ public final class Tapes {
 		}
 		INCOMING.clear();
 		PLAYING.clear();
+		WALLS.clear();
 		SAVED_AT.clear();
 		DYING.clear();
 		if (disk != null) {
@@ -258,8 +289,18 @@ public final class Tapes {
 	}
 
 	private static void startPlay(ServerPlayer player, Tape.Label label, boolean death) {
-		Playing playing = new Playing(label.id(), player);
+		Playing playing = new Playing(label, player);
 		PLAYING.put(player.getUUID(), playing);
+		playing.level = player.serverLevel();
+		playing.wall = Watch.wall(player);
+		if (playing.wall != null) {
+			clearWall(playing.level, playing.wall);
+			for (ServerPlayer near : playing.level.players()) {
+				if (near != player && playing.wall.getCenter().distanceToSqr(near.position()) <= WALL * WALL && !Watch.isOpen(near)) {
+					playing.audience.add(near);
+				}
+			}
+		}
 		player.serverLevel().playSound(null, player.blockPosition(), Things.TAPE_INSERT, SoundSource.PLAYERS, .6f, 1);
 		MinecraftServer server = player.server;
 		Path path = file(server, label.id());
@@ -277,10 +318,16 @@ public final class Tapes {
 				if (PLAYING.get(player.getUUID()) == playing) {
 					playing.frames = result.frames();
 					playing.voice = result.voiceCompressed();
-					GearNet.send(player, new GearNet.PlayTape(label.id(), label, result.frames().size(), death,
-							result.voiceRate(), result.voiceCompressed().length, result.hasAudio()));
+					GearNet.PlayTape tape = new GearNet.PlayTape(label.id(), label, result.frames().size(), death,
+							result.voiceRate(), result.voiceCompressed().length, result.hasAudio());
+					GearNet.send(player, tape);
+					if (playing.wall != null) {
+						playing.share(new GearNet.WallTape(playing.wall, tape));
+						playing.sounds = result.hasAudio() ? result.frames().size() * 20 / Tape.FPS : 0;
+						WALLS.add(playing);
+					}
 					if (!result.sounds().isEmpty()) {
-						GearNet.send(player, new GearNet.TapeSounds(label.id(), result.sounds()));
+						playing.send(new GearNet.TapeSounds(label.id(), result.sounds()));
 					}
 				}
 			});
@@ -295,11 +342,59 @@ public final class Tapes {
 
 	public static void stop(ServerPlayer player) {
 		PLAYING.remove(player.getUUID());
+		for (Playing playing : List.copyOf(WALLS)) {
+			if (playing.player == player) {
+				end(playing);
+			}
+		}
+	}
+
+	private static void end(Playing playing) {
+		WALLS.remove(playing);
+		PLAYING.values().remove(playing);
+		playing.share(new GearNet.WallTape(playing.wall, null));
+		GearNet.send(playing.player, new GearNet.WallTape(playing.wall, null));
+	}
+
+	/** Монитор понадобился для другого: включили камеру, новую кассету или сломали его */
+	static void clearWall(ServerLevel level, BlockPos pos) {
+		for (Playing playing : List.copyOf(WALLS)) {
+			if (playing.level == level && pos.equals(playing.wall)) {
+				end(playing);
+			}
+		}
+	}
+
+	/** Пауза и перемотка у того, кто держит пульт */
+	static void at(ServerPlayer player, GearNet.TapeAt at) {
+		for (Playing playing : WALLS) {
+			if (playing.player == player && playing.id.equals(at.id())) {
+				playing.share(at);
+				int left = playing.frames == null ? 0 : Math.max(0, playing.frames.size() - Math.max(0, at.frame())) * 20 / Tape.FPS;
+				playing.sounds = at.playing() && playing.voice != null && playing.voice.length > 0 ? left : 0;
+			}
+		}
+	}
+
+	/** Чья запись идёт сейчас на этом мониторе, null - никакая */
+	public static Tape.Label showing(ServerLevel level, BlockPos pos) {
+		for (Playing playing : WALLS) {
+			if (playing.level == level && pos.equals(playing.wall) && playing.age * Tape.FPS / 20 <= playing.frames.size() + 3 * Tape.FPS) {
+				return playing.label;
+			}
+		}
+		return null;
+	}
+
+	/** Сколько людей, кроме хозяина пульта, видят сейчас его кассету на стене */
+	public static int audience(ServerPlayer player) {
+		return WALLS.stream().filter(playing -> playing.player == player).mapToInt(playing -> playing.audience.size()).sum();
 	}
 
 	/** Ушёл посреди отправки: сохраняем то, что дошло */
 	static void left(ServerPlayer player) {
-		PLAYING.remove(player.getUUID());
+		stop(player);
+		WALLS.forEach(playing -> playing.audience.remove(player));
 		SAVED_AT.remove(player.getUUID());
 		DYING.remove(player.getUUID());
 		Incoming incoming = INCOMING.remove(player.getUUID());
@@ -320,13 +415,20 @@ public final class Tapes {
 			}
 		}
 		PLAYING.values().removeIf(playing -> playing.frames != null && !sendNext(playing));
+		WALLS.removeIf(playing -> ++playing.age > FORGET);
+		for (Playing playing : WALLS) {
+			// голос из стены зовёт не хуже живого: это приманка для того, кто догадается
+			if (playing.sounds > 0 && playing.sounds-- > 0 && playing.age % NOISE_EVERY == 1 && playing.level.isLoaded(playing.wall)) {
+				Noise.make(playing.level, playing.wall.getCenter(), null, LOUD);
+			}
+		}
 	}
 
 	private static boolean sendNext(Playing playing) {
 		if (playing.voice != null && playing.voiceOffset < playing.voice.length) {
 			int end = Math.min(playing.voice.length, playing.voiceOffset + VOICE_CHUNK);
 			byte[] chunk = Arrays.copyOfRange(playing.voice, playing.voiceOffset, end);
-			GearNet.send(playing.player, new GearNet.TapeVoice(playing.id, playing.voiceOffset, chunk));
+			playing.send(new GearNet.TapeVoice(playing.id, playing.voiceOffset, chunk));
 			playing.voiceOffset = end;
 			return true;
 		}
@@ -337,7 +439,7 @@ public final class Tapes {
 			bytes += frame.jpeg().length;
 		}
 		if (!batch.isEmpty()) {
-			GearNet.send(playing.player, new GearNet.TapeFrames(playing.id, batch));
+			playing.send(new GearNet.TapeFrames(playing.id, batch));
 		}
 		return playing.next < playing.frames.size();
 	}

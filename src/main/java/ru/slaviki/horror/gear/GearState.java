@@ -34,6 +34,9 @@ public final class GearState extends SavedData {
 		public long alarmAt;
 		/** Добавлена вторым планшетом: номер на самой камере остаётся от первого */
 		public boolean guest;
+		/** Имя от игроков, пусто - не называли */
+		public String name = "";
+		public CamSpot spot = CamSpot.UNKNOWN;
 
 		Cam(GlobalPos pos) {
 			this.pos = pos;
@@ -153,6 +156,28 @@ public final class GearState extends SavedData {
 		}
 	}
 
+	/** Что вокруг камеры, знает только загруженный чанк; на планшетах это живёт и дальше */
+	void spot(GlobalPos pos, CamSpot spot) {
+		for (Tablet tablet : holders(pos)) {
+			Cam cam = tablet.cams.get(tablet.index(pos));
+			if (!spot.equals(cam.spot)) {
+				cam.spot = spot;
+				setDirty();
+				MonitorEntity.LOADED.forEach(monitor -> monitor.rename(cam));
+			}
+		}
+	}
+
+	/** Имя у камеры одно на всех, кто ей пользуется */
+	void name(GlobalPos pos, String name) {
+		for (Tablet tablet : holders(pos)) {
+			Cam cam = tablet.cams.get(tablet.index(pos));
+			cam.name = name;
+			setDirty();
+			MonitorEntity.LOADED.forEach(monitor -> monitor.rename(cam));
+		}
+	}
+
 	public int watching(GlobalPos sensor, long now) {
 		return (int)this.tablets
 			.values()
@@ -222,6 +247,8 @@ public final class GearState extends SavedData {
 		cam.pitch = from.getFloat("pitch");
 		cam.emptyAt = from.getLong("empty");
 		cam.alarmAt = from.getLong("alarm");
+		cam.name = from.getString("name");
+		cam.spot = new CamSpot(from.getString("kind"), from.getString("site"), from.getInt("height"));
 		return cam;
 	}
 
@@ -251,6 +278,14 @@ public final class GearState extends SavedData {
 				one.putFloat("pitch", cam.pitch);
 				one.putLong("empty", cam.emptyAt);
 				one.putLong("alarm", cam.alarmAt);
+				if (!cam.name.isEmpty()) {
+					one.putString("name", cam.name);
+				}
+				if (!cam.spot.equals(CamSpot.UNKNOWN)) {
+					one.putString("kind", cam.spot.kind());
+					one.putString("site", cam.spot.site());
+					one.putInt("height", cam.spot.height());
+				}
 				if (cam.guest) {
 					one.putInt("slot", i);
 					guests.add(one);

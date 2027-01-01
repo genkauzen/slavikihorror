@@ -1396,4 +1396,73 @@ public class GearTests implements FabricGameTest {
 			test.succeed();
 		});
 	}
+
+	/** Кассету на стене видят соседи, она крутится и после того, как хозяин пульта отошёл, и слышна чужим ушам */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 160, batch = "tapes")
+	public void tapeOnWallIsShared(GameTestHelper test) {
+		ServerLevel level = test.getLevel();
+		ServerPlayer actor = player(test, AT), friend = player(test, AT.offset(2, 0, 2));
+		actor.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Things.HEADCAM));
+		short[] pcm = new short[960];
+		for (int i = 0; i < pcm.length; i++) {
+			pcm[i] = (short) (Math.sin(i * .15) * 12000);
+		}
+		ru.slaviki.horror.gear.TapeMic.injectForTest(actor, pcm, "minecraft:entity.warden.heartbeat", .9f, .8f);
+		test.assertTrue(Tapes.save(actor), "кассета не сохранилась");
+		var label = label(actor);
+		for (int i = 0; i < 24; i++) {
+			Tapes.receive(actor, label.id(), frame(300), 23 - i);
+		}
+		test.setBlock(new BlockPos(2, 3, 0), Blocks.STONE);
+		BlockPos wall = test.absolutePos(new BlockPos(2, 3, 1));
+		test.setBlock(new BlockPos(2, 3, 1), Things.MONITOR_BLOCK.defaultBlockState().setValue(MonitorBlock.FACING, Direction.SOUTH));
+		boolean[] heard = {false};
+		ru.slaviki.horror.api.Noise.listen((where, at, source, loud) -> heard[0] |= at.distanceToSqr(wall.getCenter()) < 1);
+		test.runAfterDelay(25, () -> Watch.openMonitorTape(actor, wall, label));
+		test.runAfterDelay(45, () -> {
+			test.assertTrue(Tapes.audience(actor) >= 1, "друг у стены не видит кассету: " + Tapes.audience(actor));
+			Watch.close(actor);
+			test.assertTrue(Tapes.audience(actor) >= 1, "хозяин отошёл, и показ погас");
+			test.assertTrue(heard[0], "запись из стены никого не зовёт");
+			Watch.openMonitor(friend, wall);
+			test.assertTrue(Tapes.audience(actor) == 0, "монитор открыли заново, а старая кассета не сошла");
+			Watch.close(friend);
+			leave(test, actor, friend);
+			test.succeed();
+		});
+	}
+
+	/** Камеры сами расходятся по местам, ярусам и сторонам света, имя игроков важнее угаданного */
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void camerasSortThemselves(GameTestHelper test) {
+		var cams = List.of(plan(0, 0, "bed", "#home", 0), plan(5, 4, "generator", "#home", -14), plan(0, -80, "radio", "#tower", 21), plan(2, -78, "stairs", "#tower", 9),
+				plan(90, 0, "roof", "#tower", 24), plan(-60, 60, "forest", "Пасека", 0));
+		var places = ru.slaviki.horror.gear.CamPlan.places(cams);
+		test.assertTrue(places.size() == 4, "мест " + places.size());
+		test.assertTrue(places.getFirst().site().equals("#home") && places.getFirst().side() == -1 && places.getFirst().cams().equals(List.of(0, 1)), "дом не первый: " + places);
+		test.assertTrue(places.stream().anyMatch(p -> p.site().equals("#tower") && p.side() == 0 && p.cams().equals(List.of(2, 3))), "нет северной вышки: " + places);
+		test.assertTrue(places.stream().anyMatch(p -> p.site().equals("#tower") && p.side() == 2), "нет восточной вышки: " + places);
+		test.assertTrue(places.stream().anyMatch(p -> p.site().equals("Пасека") && p.side() == -1), "метка игроков потеряла имя: " + places);
+		test.assertTrue(ru.slaviki.horror.gear.CamPlan.tier(-14) == -1 && ru.slaviki.horror.gear.CamPlan.floor(-14) == 2 && ru.slaviki.horror.gear.CamPlan.tier(3) == 0, "ярусы");
+		ServerPlayer owner = player(test, AT);
+		TripodEntity camera = camera(test, owner, new BlockPos(4, 2, 1), 0);
+		test.setBlock(new BlockPos(5, 2, 1), Blocks.FURNACE);
+		ItemStack tablet = give(owner, Things.TABLET);
+		Tablets.link(owner, tablet, camera);
+		var cam = Tablets.of(owner, tablet).cams.getFirst();
+		test.assertTrue(cam.spot.kind().equals("stove"), "у печи камера названа " + cam.spot);
+		owner.setItemInHand(InteractionHand.MAIN_HAND, tablet);
+		tablet.use(test.getLevel(), owner, InteractionHand.MAIN_HAND);
+		test.assertTrue(Watch.name(owner, 0, " Кухня ") && cam.name.equals("Кухня"), "имя камеры: '" + cam.name + "'");
+		GearState reloaded = GearState.load(GearState.of(test.getLevel().getServer()).save(new CompoundTag(), test.getLevel().registryAccess()), test.getLevel().registryAccess());
+		var kept = reloaded.holders(camera.where()).getFirst();
+		test.assertTrue(kept.cams.get(kept.index(camera.where())).name.equals("Кухня") && kept.cams.get(kept.index(camera.where())).spot.equals(cam.spot), "имя не пережило сохранение");
+		Watch.close(owner);
+		leave(test, owner);
+		test.succeed();
+	}
+
+	private static ru.slaviki.horror.gear.GearNet.CamInfo plan(int x, int z, String kind, String site, int height) {
+		return new ru.slaviki.horror.gear.GearNet.CamInfo(new BlockPos(x, 64 + height, z), true, 1, -1, 0, false, "", new ru.slaviki.horror.gear.CamSpot(kind, site, height));
+	}
 }

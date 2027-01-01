@@ -92,6 +92,8 @@ public class GearClient implements ClientModInitializer {
 				mc.setScreen(new TapeScreen(p));
 			}
 		});
+		receive(GearNet.WallTape.TYPE, WallTapes::receive);
+		receive(GearNet.TapeAt.TYPE, WallTapes::at);
 		receive(GearNet.TapeFrames.TYPE, TapeScreen::receive);
 		receive(GearNet.TapeSounds.TYPE, TapeScreen::receiveSounds);
 		receive(GearNet.TapeVoice.TYPE, TapeScreen::receiveVoice);
@@ -100,6 +102,7 @@ public class GearClient implements ClientModInitializer {
 			Meal.tick(mc);
 			CameraView.tick(mc);
 			MonitorCapture.tick(mc);
+			WallTapes.tick(mc);
 			HeadCam.tick(mc);
 			MapStore.tick(mc);
 		});
@@ -109,6 +112,7 @@ public class GearClient implements ClientModInitializer {
 			Things.WARM.forget(true);
 			Things.BEAMS.forget(true);
 			CameraView.stop();
+			WallTapes.clear();
 			MonitorCapture.dispose();
 			HeadCam.forget();
 			MapStore.leave();

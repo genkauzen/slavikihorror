@@ -92,8 +92,12 @@ public final class Tablets {
 		giving.forEach(other -> drop(player, other, camera));
 		GearState.Cam cam = new GearState.Cam(camera.where());
 		cam.guest = friend != null;
+		for (GearState.Tablet other : state.holders(camera.where())) {
+			cam.name = other.cams.get(other.index(camera.where())).name;      // у друга она уже как-то зовётся
+		}
 		tablet.cams.add(cam);
 		settle(state, camera);
+		CamSpot.name(camera);
 		sound(player, camera);
 		return friend == null ? Component.translatable("message.slaviki_gear.linked", tablet.cams.size())
 				: Component.translatable("message.slaviki_gear.shared", friend, tablet.cams.size());

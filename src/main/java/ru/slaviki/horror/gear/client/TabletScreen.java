@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.glfw.GLFW;
+import ru.slaviki.horror.gear.CamPlan;
 import ru.slaviki.horror.gear.GearNet;
 import ru.slaviki.horror.gear.Things;
 import ru.slaviki.horror.night.Night;
@@ -29,7 +30,12 @@ final class TabletScreen extends Screen {
 
 	private GearNet.TabletState data;
 	private int wanted = -1;
-	private int camPage;
+	/** Схема участка: какой ярус, сколько прокручен список, где середина чертежа. Ярус помнится между открытиями */
+	private static int tier = CamPlan.ALL;
+	private int listScroll;
+	private double planX, planZ, planScale;
+	private int naming = -1;
+	private EditBox name;
 	private int frame;
 	private int spin;
 	private boolean dismissed;
@@ -77,11 +83,16 @@ final class TabletScreen extends Screen {
 					NightEye.sync(data.nightMode());
 				}
 				mc.setScreen(next);
+				if (MapStore.current() != null) {
+					MapStore.current().refresh();
+				}
 			}
 			case GearNet.TabletState.UPDATE -> {
 				if (open != null) {
 					open.data = data;
-					open.page(0);
+					if (open.naming >= data.cams().size()) {
+						open.unname();
+					}
 					open.stale = true;
 					if (data.monitor()) {
 						NightEye.sync(data.nightMode());
@@ -156,14 +167,7 @@ final class TabletScreen extends Screen {
 		}
 	}
 
-	private void page(int delta) {
-		camPage = Mth.clamp(camPage + delta, 0, (data.cams().size() - 1) / 5);
-	}
-
 	void show(int index) {
-		if (wanted != index) {
-			camPage = index / 5;
-		}
 		wanted = index;
 	}
 
@@ -173,6 +177,8 @@ final class TabletScreen extends Screen {
 		if (this.line != null) {
 			this.write(this.line.getValue());
 		}
+		this.planScale = 0;
+		this.unname();
 	}
 
 	private void write(String text) {
@@ -256,7 +262,8 @@ final class TabletScreen extends Screen {
 		lostAt = -SNOWS;
 		boolean off = wanted == index;
 		wanted = off ? -1 : index;
-		camPage = index / 5;
+		unname();
+		stale = true;
 		spin = 0;
 		CameraView.stop();
 		GearClient.send(new GearNet.TabletAction(off ? GearNet.TabletAction.UNWATCH : index));
@@ -291,6 +298,7 @@ final class TabletScreen extends Screen {
 		if (activeTab != next) {
 			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Things.TABLET_SWITCH, 1, .5f));
 			activeTab = next;
+			unname();
 			stale = true;
 			if (next != 2) {
 				stopPlayback();
@@ -310,11 +318,12 @@ final class TabletScreen extends Screen {
 		if (activeTab == 1 && MapStore.current() != null && this.picture != null) {
 			view = new TabletArt.View(MAP, this.centerX, this.centerZ, ZOOMS[zoom]);
 		}
+		TabletArt.View scheme = onScheme() && MapStore.current() != null && this.picture != null && planScale > 0 ? new TabletArt.View(MAP, planX, planZ, planScale) : null;
 		TvArt.State tapeState = playback == null ? null : playback.state();
 		return new TabletArt.State(
 				activeTab, this.data, this.wanted, live, CameraView.noise() * 0.75F, time, time + CameraView.glitch().lie(), Night.day(time), CameraView.yaw(),
 				NightEye.on(), CameraView.wheel(), view, tapeFilter, tapeScroll, tapeState, mouseX, mouseY, this.frame,
-				camPage, CameraView.zoom(), wanted >= 0 && wanted < data.cams().size() && data.cams().get(wanted).light()
+				new SchemeArt.Scheme(tier, listScroll, scheme, naming), CameraView.zoom(), wanted >= 0 && wanted < data.cams().size() && data.cams().get(wanted).light()
 		);
 	}
 
@@ -322,6 +331,8 @@ final class TabletScreen extends Screen {
 	public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
 		if (activeTab == 1) {
 			this.paintMap();
+		} else if (onScheme()) {
+			this.paintScheme();
 		}
 		if (playback != null) {
 			playback.advance();
@@ -329,6 +340,18 @@ final class TabletScreen extends Screen {
 		GuiCanvas canvas = new GuiCanvas(gui, this.font);
 		TabletArt.draw(canvas, this.state(mouseX, mouseY));
 		this.noSignal(canvas);
+		if (this.name != null) {
+			int[] box = SchemeArt.nameBox(canvas, this.state(mouseX, mouseY), naming);
+			if (box == null) {
+				this.unname();
+			} else {
+				gui.fill(box[0] - 2, box[1] - 2, box[0] + box[2], box[1] + 9, 0xFF050705);
+				this.name.setX(box[0]);
+				this.name.setY(box[1]);
+				this.name.setWidth(box[2] - 2);
+				this.name.render(gui, mouseX, mouseY, partialTick);
+			}
+		}
 		if (this.data.kind() != 2 && !(activeTab == 2 && playback != null)) {
 			this.chat(gui, mouseX, mouseY, partialTick);
 		}
@@ -345,15 +368,7 @@ final class TabletScreen extends Screen {
 			centerX = player.getX();
 			centerZ = player.getZ();
 		}
-		if (picture == null || pictureW != w || pictureH != h) {
-			release();
-			pictureW = w;
-			pictureH = h;
-			pixels = new int[w * h];
-			picture = new DynamicTexture(w, h, false);
-			minecraft.getTextureManager().register(MAP, picture);
-			stale = true;
-		}
+		canvasOf(w, h);
 		if (!stale && drawnVersion == land.version() && Math.abs(drawnX - player.getX()) + Math.abs(drawnZ - player.getZ()) < .5 && Math.abs(drawnYaw - player.getYRot()) < 3) {
 			return;
 		}
@@ -364,6 +379,22 @@ final class TabletScreen extends Screen {
 		drawnYaw = player.getYRot();
 		MapPaint.paint(pixels, w, h, centerX, centerZ, ZOOMS[zoom], land);
 		MapPaint.marks(pixels, w, h, centerX, centerZ, ZOOMS[zoom], data, player.getX(), player.getZ(), player.getYRot());
+		upload(w, h);
+	}
+
+	private void canvasOf(int w, int h) {
+		if (picture == null || pictureW != w || pictureH != h) {
+			release();
+			pictureW = w;
+			pictureH = h;
+			pixels = new int[w * h];
+			picture = new DynamicTexture(w, h, false);
+			minecraft.getTextureManager().register(MAP, picture);
+			stale = true;
+		}
+	}
+
+	private void upload(int w, int h) {
 		NativeImage image = picture.getPixels();
 		if (image == null) {
 			return;
@@ -374,6 +405,74 @@ final class TabletScreen extends Screen {
 			}
 		}
 		picture.upload();
+	}
+
+	private boolean onScheme() {
+		return activeTab == 0 && (wanted < 0 || wanted >= data.cams().size()) && !data.cams().isEmpty() && data.kind() != GearNet.TabletState.LOCKED;
+	}
+
+	private void paintScheme() {
+		MapStore land = MapStore.current();
+		int[] plan = SchemeArt.plan(width, height);
+		int w = plan[2], h = plan[3];
+		if (land == null || w <= 0 || h <= 0) {
+			return;
+		}
+		if (planScale <= 0) {
+			fit(data.cams(), w, h);
+		}
+		canvasOf(w, h);
+		if (!stale && drawnVersion == land.version()) {
+			return;
+		}
+		stale = false;
+		drawnVersion = land.version();
+		MapPaint.plan(pixels, w, h, planX, planZ, planScale, land, data.cams(), tier);
+		upload(w, h);
+	}
+
+	/** Все эти камеры на чертеже, с полями. Слишком далёкие не сжимают его в точку: они встанут у края */
+	private void fit(List<GearNet.CamInfo> cams, int w, int h) {
+		double x0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, z0 = Double.MAX_VALUE, z1 = -Double.MAX_VALUE;
+		for (GearNet.CamInfo cam : cams) {
+			if (cam.here()) {
+				x0 = Math.min(x0, cam.pos().getX());
+				x1 = Math.max(x1, cam.pos().getX());
+				z0 = Math.min(z0, cam.pos().getZ());
+				z1 = Math.max(z1, cam.pos().getZ());
+			}
+		}
+		if (x0 > x1) {
+			x0 = x1 = minecraft.player.getX();
+			z0 = z1 = minecraft.player.getZ();
+		}
+		planX = (x0 + x1) / 2;
+		planZ = (z0 + z1) / 2;
+		planScale = Mth.clamp(Math.max((x1 - x0) / Math.max(1, w - 50), (z1 - z0) / Math.max(1, h - 70)), .25, 4);
+		stale = true;
+	}
+
+	private void rename(int index) {
+		unname();
+		if (index < 0 || index >= data.cams().size() || this.line != null) {
+			return;
+		}
+		naming = index;
+		name = new EditBox(font, 0, 0, 80, 12, Component.translatable("screen.slaviki_gear.rename"));
+		name.setMaxLength(GearNet.NameCam.LENGTH);
+		name.setBordered(false);
+		name.setValue(data.cams().get(index).name());
+		name.setFocused(true);
+		setFocused(name);
+		swallow = true;
+	}
+
+	private void unname() {
+		if (name != null) {
+			name = null;
+			setFocused(null);
+		}
+		naming = -1;
 	}
 
 	static int abgr(int argb) {
@@ -392,13 +491,16 @@ final class TabletScreen extends Screen {
 		GuiCanvas probe = new GuiCanvas(new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource()), font);
 		TabletArt.State st = state((int) x, (int) y);
 		int hit = TabletArt.hit(probe, st);
+		if (name != null && hit != SchemeArt.RENAME + naming) {
+			unname();
+		}
 		switch (hit) {
 			case TabletArt.TAB_CAMERAS -> tab(0);
 			case TabletArt.TAB_MAP -> tab(1);
 			case TabletArt.TAB_TAPES -> tab(2);
 			case TabletArt.NIGHT -> night();
-			case TabletArt.CAM_PREV -> page(-1);
-			case TabletArt.CAM_NEXT -> page(1);
+			case TabletArt.CAM_PREV, TabletArt.CAM_NEXT -> watch(TabletArt.neighbor(st, hit));
+			case TabletArt.SCHEME -> watch(wanted);
 			case TabletArt.CAM_ZOOM -> CameraView.cycleZoom();
 			case TabletArt.CAM_LIGHT -> GearClient.send(new GearNet.TabletAction(GearNet.TabletAction.TOGGLE_LIGHT));
 			case TabletArt.CAM_PING -> GearClient.send(new GearNet.TabletAction(GearNet.TabletAction.CAM_PING));
@@ -453,8 +555,18 @@ final class TabletScreen extends Screen {
 						minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Things.TAPE_INSERT, 1, .45f));
 						GearClient.send(new GearNet.WatchTape(list.get(idx).id()));
 					}
+				} else if (hit >= SchemeArt.PLACE) {
+					var place = CamPlan.places(data.cams()).get(hit - SchemeArt.PLACE);
+					int[] plan = SchemeArt.plan(width, height);
+					fit(place.cams().stream().map(data.cams()::get).toList(), plan[2], plan[3]);
+				} else if (hit >= SchemeArt.RENAME) {
+					rename(hit - SchemeArt.RENAME);
 				} else if (hit >= 0) {
 					watch(hit);
+				} else if (hit >= SchemeArt.TIERS && hit < SchemeArt.TIERS + 4) {
+					tier = SchemeArt.tier(hit);
+					listScroll = 0;
+					stale = true;
 				}
 			}
 		}
@@ -474,6 +586,12 @@ final class TabletScreen extends Screen {
 			centerX -= dx * ZOOMS[zoom];
 			centerZ -= dy * ZOOMS[zoom];
 			stale = true;
+		} else if (onScheme()) {
+			if (x < width - TabletArt.EDGE - SchemeArt.listWidth(new GuiCanvas(new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource()), font))) {
+				planX -= dx * planScale;
+				planZ -= dy * planScale;
+				stale = true;
+			}
 		} else if (activeTab == 0) {
 			CameraView.drag(dx, dy);
 		}
@@ -484,10 +602,20 @@ final class TabletScreen extends Screen {
 	public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
 		if (activeTab == 0) {
 			int dir = (int) Math.signum(vertical);
-			if (CameraView.active()) {
+			if (onScheme()) {
+				int[] plan = SchemeArt.plan(width, height);
+				if (x >= plan[0] + plan[2]) {
+					GuiCanvas probe = new GuiCanvas(new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource()), font);
+					listScroll = Mth.clamp(listScroll - dir * 13, 0, SchemeArt.overflow(probe, state((int) x, (int) y)));
+				} else {      // под курсором остаётся то же место
+					double next = Mth.clamp(planScale * (dir > 0 ? .75 : 1 / .75), .2, 8);
+					planX += (x - plan[0] - plan[2] / 2.0) * (planScale - next);
+					planZ += (y - plan[1] - plan[3] / 2.0) * (planScale - next);
+					planScale = next;
+					stale = true;
+				}
+			} else if (CameraView.active()) {
 				CameraView.zoomBy(dir);
-			} else if (data.cams().size() > 5) {
-				page(-dir);
 			}
 			return true;
 		}
@@ -518,6 +646,17 @@ final class TabletScreen extends Screen {
 				this.line.keyPressed(key, scan, modifiers);
 			} else {
 				this.send();
+			}
+			return true;
+		}
+		if (this.name != null) {
+			if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+				GearClient.send(new GearNet.NameCam(naming, name.getValue()));
+				unname();
+			} else if (key == GLFW.GLFW_KEY_ESCAPE) {
+				unname();
+			} else {
+				name.keyPressed(key, scan, modifiers);
 			}
 			return true;
 		}
@@ -568,8 +707,9 @@ final class TabletScreen extends Screen {
 			boolean prev = key == GLFW.GLFW_KEY_Q || key == GLFW.GLFW_KEY_LEFT_BRACKET;
 			if ((prev || key == GLFW.GLFW_KEY_E || key == GLFW.GLFW_KEY_RIGHT_BRACKET) && !data.cams().isEmpty()) {
 				tab(0);
-				int count = data.cams().size();
-				int next = Math.floorMod((wanted < 0 && prev ? 0 : wanted) + (prev ? -1 : 1), count);
+				// по порядку списка: сначала всё в этом месте, потом следующее
+				List<Integer> order = CamPlan.places(data.cams()).stream().flatMap(place -> place.cams().stream()).toList();
+				int at = order.indexOf(wanted), next = order.get(Math.floorMod((at < 0 && prev ? 0 : at) + (prev ? -1 : 1), order.size()));
 				if (next != wanted) {
 					watch(next);
 				}
@@ -584,6 +724,24 @@ final class TabletScreen extends Screen {
 				int max = data.monitor() ? 3 : 2;
 				tab((activeTab + 1) % max);
 				return true;
+			}
+			if (activeTab == 0 && key == GLFW.GLFW_KEY_SPACE) {
+				if (onScheme()) {
+					planScale = 0;
+				} else {
+					watch(wanted);
+				}
+				return true;
+			}
+			if (key == GLFW.GLFW_KEY_R && onScheme()) {
+				GuiCanvas probe = new GuiCanvas(new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource()), font);
+				int hit = TabletArt.hit(probe, state((int) (minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth()),
+						(int) (minecraft.mouseHandler.ypos() * height / minecraft.getWindow().getScreenHeight())));
+				int cam = hit >= SchemeArt.RENAME && hit < SchemeArt.PLACE ? hit - SchemeArt.RENAME : hit;
+				if (cam >= 0 && cam < data.cams().size()) {
+					rename(cam);
+					return true;
+				}
 			}
 			if (key == GLFW.GLFW_KEY_SPACE && activeTab == 1) {
 				follow = true;
@@ -643,6 +801,12 @@ final class TabletScreen extends Screen {
 		return false;
 	}
 
+	/** Монитор, перед которым человек стоит: сервер открывает пульт только с него */
+	private net.minecraft.core.BlockPos wall() {
+		return minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && minecraft.level != null
+				&& minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof ru.slaviki.horror.gear.MonitorEntity ? hit.getBlockPos() : null;
+	}
+
 	private void release() {
 		if (picture != null) {
 			minecraft.getTextureManager().release(MAP);
@@ -652,6 +816,10 @@ final class TabletScreen extends Screen {
 
 	@Override
 	public void removed() {
+		if (playback != null && data.monitor() && playback.playing() && !playback.over() && wall() != null) {
+			WallTapes.hang(wall(), playback);      // отошёл от пульта, а кассета на стене крутится дальше
+			playback = null;
+		}
 		stopPlayback();
 		CameraView.stop();
 		release();

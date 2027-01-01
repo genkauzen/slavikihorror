@@ -224,7 +224,15 @@ public class TripodEntity extends BatteryEntity {
 		super.setRemoved();
 	}
 
+	private static final int RENAME = 1200;
+	/** Место ещё не названо с тех пор, как чанк загрузился */
+	private boolean unnamed = true;
+
 	void tick() {
+		if (tablet != null && (unnamed || level.getGameTime() % RENAME == Math.floorMod(worldPosition.hashCode(), RENAME))) {
+			unnamed = false;      // вокруг могли построить дом или поставить метку
+			CamSpot.name(this);
+		}
 		if (light() && level.getGameTime() % 20 == 0) {
 			setCharge(Math.max(0, charge() - 20));
 		}

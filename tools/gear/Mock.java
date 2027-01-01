@@ -359,7 +359,18 @@ public final class Mock {
 		public boolean water(int x, int z) {
 			return raw(x, z) < 63;
 		}
+
+		/** Дом буквой Г, сарай и две вышки */
+		@Override
+		public boolean built(int x, int z) {
+			return x >= -8 && x < 9 && z >= -52 && z < -41 || x >= -8 && x < -1 && z >= -41 && z < -34 || x >= 16 && x < 23 && z >= -40 && z < -34
+					|| x >= 1 && x < 8 && z >= -113 && z < -106 || x >= 86 && x < 93 && z >= -33 && z < -26;
+		}
 	};
+
+	private static GearNet.CamInfo cam(int x, int z, float charge, int alarm, float yaw, String kind, String site, int height) {
+		return new GearNet.CamInfo(new BlockPos(x, 70 + height, z), true, charge, alarm, yaw, false, kind.equals("store") ? "Сарай" : "", new ru.slaviki.horror.gear.CamSpot(kind, site, height));
+	}
 
 	public static void main(String[] args) throws Exception {
 		game = new ZipFile(args[0]);
@@ -373,9 +384,10 @@ public final class Mock {
 		for (int[] size : new int[][]{{480, 270}, {320, 240}}) {
 			int w = size[0], h = size[1];
 			String lang = w == 480 ? "ru_ru" : "en_us", tail = w == 480 ? "" : "_small";
-			var cams = List.of(new GearNet.CamInfo(new BlockPos(-64, 70, 20), true, .87f, -1, 200), new GearNet.CamInfo(new BlockPos(12, 74, -51), true, .41f, 7, 75),
-					new GearNet.CamInfo(new BlockPos(90, 64, 88), true, .12f, -1, -30), new GearNet.CamInfo(new BlockPos(-120, 64, -70), true, .7f, -1, 120),
-					new GearNet.CamInfo(new BlockPos(30, 64, 60), true, 0, -1, 0));
+			var cams = List.of(cam(-5, -48, .87f, -1, 200, "bed", "#home", 0), cam(4, -112, .41f, 7, 75, "radio", "#tower", 21), cam(4, -107, .9f, -1, 0, "stairs", "#tower", 9),
+					cam(6, -43, .81f, -1, 180, "generator", "#home", -14), cam(9, -40, .64f, 31, -30, "door", "#home", 0), cam(19, -37, .12f, -1, 120, "store", "#home", 1),
+					cam(89, -29, 1, -1, 90, "roof", "#tower", 24), cam(91, -27, 0, -1, -90, "radio", "#tower", 20), cam(-4, -50, .7f, -1, 20, "cellar", "#home", -6),
+					cam(-70, 6, .55f, -1, 220, "forest", "", 0), cam(-64, 12, .5f, -1, 160, "water", "", -1));
 			var marks = List.of(new GearNet.MarkInfo(-90, -40, w == 480 ? "Старая вышка" : "Old tower", 0xD8503A), new GearNet.MarkInfo(60, 60, w == 480 ? "Дом" : "Home", 0xE6B840), new GearNet.MarkInfo(128, -70, "", 0x5FB4D8));
 			var friends = List.of(new GearNet.FriendInfo("Slavik", -40, 70));
 			var data = new GearNet.TabletState(GearNet.TabletState.UPDATE, "Slavik", .64f, cams, marks, friends);
@@ -387,9 +399,20 @@ public final class Mock {
 				TabletArt.draw(c, new TabletArt.State(false, data, 0, true, noise, 17000, 5, 200, null, 300, 5, 15));
 				c.save("tablet_camera" + (noise > 0 ? "_noise" : "") + tail);
 			}
-			Picture c = new Picture(w, h, lang);
-			TabletArt.draw(c, new TabletArt.State(false, data, -1, false, 0, 17000, 5, 0, null, 0, 0, 3));
-			c.save("tablet_choose" + tail);
+			Picture c = null;
+			int[] plan = SchemeArt.plan(w, h);
+			for (int tier : new int[]{ru.slaviki.horror.gear.CamPlan.ALL, ru.slaviki.horror.gear.CamPlan.DOWN}) {
+				double scale = Math.max(161.0 / (plan[2] - 50), 124.0 / (plan[3] - 70));
+				int[] drawing = new int[plan[2] * plan[3]];
+				MapPaint.plan(drawing, plan[2], plan[3], 10, -50, scale, LAND, cams, tier);
+				BufferedImage painted = new BufferedImage(plan[2], plan[3], BufferedImage.TYPE_INT_ARGB);
+				painted.setRGB(0, 0, plan[2], plan[3], drawing, 0, plan[2]);
+				PICTURES.put(map, painted);
+				c = new Picture(w, h, lang);
+				TabletArt.draw(c, new TabletArt.State(0, data, -1, false, 0, 17000, 17000, 5, 0, false, null, null, 0, 0, null, w - 60, 84, 3,
+						new SchemeArt.Scheme(tier, 0, new TabletArt.View(map, 10, -50, scale), -1), 1, false));
+				c.save("tablet_scheme" + (tier == ru.slaviki.horror.gear.CamPlan.ALL ? "" : "_down") + tail);
+			}
 			c = new Picture(w, h, lang);
 			TabletArt.draw(c, new TabletArt.State(false, new GearNet.TabletState(GearNet.TabletState.LOCKED, "Slavik", 0, List.of(), List.of(), List.of()), -1, false, 0, 17000, 5, 0, null, 0, 0, 3));
 			c.save("tablet_locked" + tail);

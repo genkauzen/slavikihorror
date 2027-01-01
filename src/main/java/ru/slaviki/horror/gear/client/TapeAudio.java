@@ -11,6 +11,8 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.AL11;
@@ -40,6 +42,30 @@ final class TapeAudio {
 	private float voiceDurationSec;
 	private boolean alFailed;
 	private boolean wasPlaying;
+	/** Откуда звучит: null - в ушах зрителя, иначе из монитора на стене */
+	private Vec3 place;
+
+	/** Дальше стольких блоков монитор не слышно */
+	private static final float FAR = 18;
+
+	void from(Vec3 place) {
+		this.place = place;
+		locate();
+	}
+
+	private void locate() {
+		if (alSource < 0 || alFailed) {
+			return;
+		}
+		AL10.alSourcei(alSource, AL10.AL_SOURCE_RELATIVE, place == null ? AL10.AL_TRUE : AL10.AL_FALSE);
+		AL10.alSource3f(alSource, AL10.AL_POSITION, place == null ? 0 : (float) place.x, place == null ? 0 : (float) place.y, place == null ? 0 : (float) place.z);
+		if (place != null) {      // так же затихают с расстоянием звуки самой игры
+			AL10.alSourcei(alSource, AL10.AL_DISTANCE_MODEL, AL11.AL_LINEAR_DISTANCE);
+			AL10.alSourcef(alSource, AL10.AL_MAX_DISTANCE, FAR);
+			AL10.alSourcef(alSource, AL10.AL_ROLLOFF_FACTOR, 1);
+			AL10.alSourcef(alSource, AL10.AL_REFERENCE_DISTANCE, 0);
+		}
+	}
 
 	TapeAudio(int expectedVoiceBytes, int voiceRate) {
 		this.expectedVoiceBytes = Math.max(0, expectedVoiceBytes);
@@ -97,8 +123,7 @@ final class TapeAudio {
 			AL10.alBufferData(alBuffer, AL10.AL_FORMAT_MONO16, pcm, voiceRate);
 			alSource = AL10.alGenSources();
 			AL10.alSourcei(alSource, AL10.AL_BUFFER, alBuffer);
-			AL10.alSourcei(alSource, AL10.AL_SOURCE_RELATIVE, AL10.AL_TRUE);
-			AL10.alSource3f(alSource, AL10.AL_POSITION, 0f, 0f, 0f);
+			locate();
 			AL10.alSourcef(alSource, AL10.AL_GAIN, gain(Minecraft.getInstance(), muted));
 			if (currentMs > 0) {
 				AL10.alSourcef(alSource, AL11.AL_SEC_OFFSET, Math.min(Math.max(0f, voiceDurationSec - 0.05f), currentMs / 1000f));
@@ -139,7 +164,8 @@ final class TapeAudio {
 						BuiltInRegistries.SOUND_EVENT.getOptional(id).ifPresent(event -> {
 							float vol = Math.clamp(cue.volume() * 0.72f, 0.02f, 0.85f);
 							float pitch = Math.clamp(cue.pitch() * 0.96f, 0.5f, 2.0f);
-							mc.getSoundManager().play(SimpleSoundInstance.forUI(event, pitch, vol));
+							mc.getSoundManager().play(place == null ? SimpleSoundInstance.forUI(event, pitch, vol)
+									: new SimpleSoundInstance(event, SoundSource.BLOCKS, vol, pitch, RandomSource.create(), place.x, place.y, place.z));
 						});
 					}
 				}

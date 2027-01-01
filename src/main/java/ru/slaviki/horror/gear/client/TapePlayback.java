@@ -12,13 +12,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.gear.GearNet;
 import ru.slaviki.horror.gear.Tape;
 import ru.slaviki.horror.gear.Things;
 
 /** Общий плеер VHS-кассеты: используется и в телевизоре (TapeScreen), и прямо в настенном мониторе (TabletScreen). */
 final class TapePlayback {
-	private static final ResourceLocation VIDEO = Things.id("tape_screen");
+	/** У каждого показа своя картинка: один может идти в руках, другой на стене */
+	private static int count;
+	private final ResourceLocation id = Things.id("tape_screen_" + count++);
 	private static final int GAP = 1000 / Tape.FPS;
 
 	private record Ready(int index, int[] pixels) {
@@ -44,7 +49,7 @@ final class TapePlayback {
 		this.tape = tape;
 		this.audio = new TapeAudio(tape.voiceBytes(), tape.voiceRate());
 		this.video = new DynamicTexture(Tape.WIDTH, Tape.HEIGHT, true);
-		mc.getTextureManager().register(VIDEO, video);
+		mc.getTextureManager().register(id, video);
 	}
 
 	UUID id() {
@@ -80,7 +85,7 @@ final class TapePlayback {
 	}
 
 	ResourceLocation texture() {
-		return painted ? VIDEO : null;
+		return painted ? id : null;
 	}
 
 	float noise() {
@@ -113,8 +118,34 @@ final class TapePlayback {
 		frame++;
 		if (playing && !muted && frame % 30 == 1 && shown < tape.frames()) {
 			float volume = .04f + noise() * .32f;
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(Things.STATIC, 1, volume));
+			mc.getSoundManager().play(place == null ? SimpleSoundInstance.forUI(Things.STATIC, 1, volume)
+					: new SimpleSoundInstance(Things.STATIC, SoundSource.BLOCKS, volume, 1, RandomSource.create(), place.x, place.y, place.z));
 		}
+	}
+
+	private Vec3 place;
+
+	/** Дальше показ идёт на стене: звук оттуда же */
+	void hang(Vec3 place) {
+		this.place = place;
+		audio.from(place);
+	}
+
+	boolean over() {
+		return shown >= tape.frames();
+	}
+
+	/** Пульт у другого: встать на тот же кадр */
+	void follow(int frame, boolean playing) {
+		this.playing = playing;
+		shown = Math.clamp(frame, 0, Math.max(0, Math.min(tape.frames(), frames.size())));
+		asked = -1;
+		nextAt = 0;
+		audio.seek(currentMs(), playing, muted);
+	}
+
+	private void tell() {
+		GearClient.send(new GearNet.TapeAt(tape.id(), shown, playing));
 	}
 
 	void togglePlay() {
@@ -125,6 +156,7 @@ final class TapePlayback {
 		playing = !playing;
 		nextAt = 0;
 		audio.update(mc, playing, currentMs(), muted);
+		tell();
 	}
 
 	void restart() {
@@ -133,6 +165,7 @@ final class TapePlayback {
 		nextAt = 0;
 		playing = true;
 		audio.restart(muted);
+		tell();
 	}
 
 	void toggleMute() {
@@ -149,6 +182,7 @@ final class TapePlayback {
 		asked = -1;
 		nextAt = 0;
 		audio.seek(currentMs(), playing, muted);
+		tell();
 	}
 
 	void advance() {
@@ -191,10 +225,15 @@ final class TapePlayback {
 	}
 
 	void close() {
-		audio.close();
 		GearClient.send(GearNet.StopTape.INSTANCE);
+		dispose();
+	}
+
+	/** Убрать показ, не трогая сервер: он сам сказал, что всё, или хозяин пульта - другой */
+	void dispose() {
+		audio.close();
 		if (video != null) {
-			mc.getTextureManager().release(VIDEO);
+			mc.getTextureManager().release(id);
 			video = null;
 		}
 	}
