@@ -9,8 +9,6 @@ layout-meta {
   randomgroup = 1
   randomonlyfirsttime = false
   layout_index = 0
-  [loading_requirement_container_meta:a0e7dbea-a570-5401-aa7e-70fdd5c7f6d4] = [groups:][instances:81e2cc6a-7e66-5843-840f-00cef5f19609;]
-  [loading_requirement:fancymenu_loading_requirement_is_mod_loaded][requirement_mode:if_not][req_id:81e2cc6a-7e66-5843-840f-00cef5f19609] = essential-container
 }
 
 menu_background {

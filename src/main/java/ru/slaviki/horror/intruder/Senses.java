@@ -113,7 +113,12 @@ public final class Senses implements GameEventListener {
 						&& (trace.where == null || trace.error <= 0 || level.getGameTime() - trace.when >= 20)) {
 					double error = 3.5 + level.random.nextDouble() * 2.5;
 					double angle = level.random.nextDouble() * Math.PI * 2;
-					note(trace, player.position().add(Math.cos(angle) * error, 0, Math.sin(angle) * error), error);
+					Vec3 blur = player.position().add(Math.cos(angle) * error, 0, Math.sin(angle) * error);
+					if (trace.where != null && trace.error < error && level.getGameTime() - trace.when < 20 * 30 && blur.distanceTo(trace.where) <= error + trace.error + .5) {
+						trace.when = level.getGameTime();      // мелькнуло там же, где он его и ждал: точное знание смутным не затирает
+					} else {
+						note(trace, blur, error);
+					}
 				}
 			} else {
 				trace.notice = Math.max(0, trace.notice - .02f);

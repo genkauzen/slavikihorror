@@ -118,15 +118,26 @@
 Iris в тестовый клиент не берётся (падает в dev-окружении), шейдеры проверяй через CurseForge.
 
 ## Свой мод в сборку
-`./deploy.sh` собирает jar и кладёт его в сборку CurseForge (вместе с `Essential` и `config/slaviki_asr/` для Mac+Windows). `./deploy.sh --no-essential` убирает Essential — меню FancyMenu переключается само через `loading_requirements`, в клиенте есть `EssentialCompat`.
+`./deploy.sh` собирает jar и кладёт его в сборку CurseForge вместе с меню и `config/slaviki_asr/`. Essential, если он там остался, откладывает в `build/replaced`.
+
+## Релиз и обновление у друзей
+Друзья обновляются из главного меню: игра читает `pack.json` последнего релиза GitHub, качает изменившееся и меняет файлы после выхода. Код: `update/` (без классов игры) и `update/client/`. Памятка для друзей: `ДРУЗЬЯМ.md`.
+1. `version` в `gradle.properties`, раздел в `ОБНОВЛЕНИЯ.md`. Строки `> ...` увидят в игре, там же, где кнопка «Скачать».
+2. `python3 tools/pack.py --check` - чистая копия сборки в `build/pack/` и список `slaviki_pack.json`. Моды берутся из сборки CurseForge, она не меняется. Чужие файлы не перезаливаются: в списке их адреса на Modrinth и CurseForge.
+3. `./qa.sh`, затем `python3 tools/pack.py --jars` - файлы релиза в `build/release/`.
+4. `python3 tools/update.py` - настоящая игра обновляется с тестового сервера на этом же Mac, перезапускается и возвращается на прошлую версию.
+5. `python3 tools/share.py --check` и `python3 tools/prism.py` - архивы для первой установки в `build/share/`.
+6. `gh release create v<версия> build/release/* build/share/*<версия>*`. Релиз должен быть последним (latest): игра смотрит только на него.
+
+Остальное:
 
 - `tools/oldworld.sh путь_к_копии 2 10` открывает копию дважды. Нужны свежие `./qa.sh` и `remapDevJar`. Для входа хозяином задай `WHO="--uuid UUID --name ИМЯ"`. Скрипт перезаписывает `build/old-1`, `build/old-2` и тестовый мир `run/prod/saves/old`.
 - `python3 -I tools/worlddiff.py исходный_мир build/old-1/мир` сверяет чанки, содержимое блоков, инвентари и данные мода. Сравни так же первый запуск со вторым. Сущности и голоса проверь отдельно.
 - В студии на отдельной копии мира `site perch` ищет смотровую площадку, `site his` ищет чужую вышку. `actor friendzip @0,10,-3` отправляет друга по тросу, `gear zip @0,10,-3` сажает на трос игрока. Команда `site` меняет режим игры и останавливает время.
 - `JAVA_HOME="$PWD/.jdk25/Contents/Home" ./gradlew --offline runMixincheck -x downloadAssets` проверяет клиентские миксины без входа в мир.
 - `python3 tools/share.py` собирает архив локально. Внутри нет сохранений и записей голосов.
-- `tools/share.py --check` - после `./deploy.sh` делает файл для друзей `build/share/*.zip` (в CurseForge «Create Custom Profile» → Import) и сверяет каждый мод с CurseForge.
-- `tools/prism.py` - после `./deploy.sh` делает `build/share/slavik-horror-prism-*.zip` для Prism Launcher со всеми модами внутри. Только для себя, друзьям - `tools/share.py`.
+- `tools/share.py --check` делает из `build/pack/` файл для друзей `build/share/*.zip` (в CurseForge «Create Custom Profile» → Import) и сверяет каждый мод с CurseForge.
+- `tools/prism.py` делает из `build/pack/` `build/share/slavik-horror-prism-*.zip` для Prism Launcher со всеми модами внутри. Только для себя, друзьям - `tools/share.py`.
 - `tools/lan.sh` - как играют друзья: одна настоящая игра открывает свой мир для сети, вторая заходит гостем, Intruder показывает трюки, гость переподключается.
 - `tools/look.sh` - кадры зимы из настоящей игры (день, снегопад, метель, ночь): `build/look/winter.png`.
 - `tools/quit.sh 40` - 40 раз создать мир и выйти: ловит зависание на «Сохранении мира» (ошибка 1.21.1, исправлена в `mixin/ChunkMapMixin`).

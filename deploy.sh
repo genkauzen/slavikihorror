@@ -1,7 +1,5 @@
 #!/bin/sh
 # Собирает мод и кладёт его в сборку CurseForge
-# ./deploy.sh               -> ставит сборку с Essential (адаптивный режим включится сам)
-# ./deploy.sh --no-essential -> убирает Essential (включается стандартное меню)
 cd "$(dirname "$0")" || exit 1
 export JAVA_HOME="$PWD/.jdk25/Contents/Home"
 ./gradlew --offline build || exit 1
@@ -21,16 +19,11 @@ for f in pack/mods/*.jar; do
 	done
 	cp "$f" "$MODS/" && echo "Добавлен $n"
 done
-# Essential Mod: ставится по умолчанию, отключается флагом --no-essential
-if [ "$1" = "--no-essential" ]; then
-	rm -f "$MODS"/Essential_*.jar "$MODS"/essential*.jar && echo "Essential отключён"
-elif [ -d pack/mods-essential ]; then
-	for f in pack/mods-essential/*.jar; do
-		[ -f "$f" ] || continue
-		n=${f##*/}
-		[ -f "$MODS/$n" ] || { rm -f "$MODS"/Essential_*.jar; cp "$f" "$MODS/" && echo "Добавлен $n"; }
-	done
-fi
+# Essential больше не нужен: друзья заходят через Steam. Не удаляем, а откладываем
+for old in "$MODS"/Essential_*.jar "$MODS"/essential*.jar; do
+	[ -f "$old" ] && mkdir -p build/replaced && mv "$old" build/replaced/ && echo "Отложен ${old##*/}"
+done
+rm -f "$MODS/../config/fancymenu/customization/slavikhorror_title_essential.txt"
 cp -R pack/config/. "$MODS/../config/" && echo "Меню в сборке"
 # распознавание слов нужно только хосту и в мод не входит
 mkdir -p "$MODS/../config/slaviki_asr"

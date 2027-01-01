@@ -37,9 +37,12 @@ public final class Upgrade extends SavedData {
 	}), new Step(3, "1.2.0", Upgrade::third), new Step(4, "1.3.0", server -> {
 		// 1.3.0: Heard/Board/новые задачи пишутся в slaviki_story с безопасными значениями по умолчанию.
 		// Не пересканируем OldLand, чтобы задетые картами пустые чанки не блокировали новые места.
-	}), new Step(5, "1.4.0", Upgrade::fifth));
+	}), new Step(5, "1.4.0", Upgrade::fifth), new Step(6, "1.5.0", server -> {
+		// перекладывать нечего: привычки, прощение и имена камер пишутся рядом с прежним, без них берутся обычные значения.
+		// Новых мест нет, вентилятор появляется только в ещё не созданных вышках. Шаг нужен ради копии: 1.4 нового не поймёт
+	}));
 	/** Папка с копией данных перед обновлением до этой версии */
-	static final String BACKUP = "до-обновления-1.4";
+	static final String BACKUP = "до-обновления-1.5";
 	public static final int NOW = STEPS.getLast().version;
 
 	private int version;
@@ -125,7 +128,7 @@ public final class Upgrade extends SavedData {
 		if (Files.isDirectory(to)) {
 			return;
 		}
-		Path staging = Files.createTempDirectory(world, ".backup-1.4-");
+		Path staging = Files.createTempDirectory(world, ".backup-1.5-");
 		if (!Files.notExists(world.resolve("level.dat"))) {
 			Files.copy(world.resolve("level.dat"), staging.resolve("level.dat"));
 		}

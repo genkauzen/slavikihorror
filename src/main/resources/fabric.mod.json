@@ -9,6 +9,7 @@
 	"entrypoints": {
 		"main": ["ru.slaviki.horror.SlavikiHorror", "ru.slaviki.horror.home.HomeInit", "ru.slaviki.horror.voice.VoiceInit", "ru.slaviki.horror.gear.Gear", "ru.slaviki.horror.story.StoryInit"],
 		"client": ["ru.slaviki.horror.client.HorrorClient", "ru.slaviki.horror.home.client.HomeClient", "ru.slaviki.horror.voice.client.RadioClient", "ru.slaviki.horror.gear.client.GearClient", "ru.slaviki.horror.story.client.StoryClient"],
+		"preLaunch": ["ru.slaviki.horror.update.client.UpdateGuard"],
 		"voicechat": ["ru.slaviki.horror.voice.chat.ChatPlugin"]
 	},
 	"mixins": ["slavikihorror.mixins.json", "slaviki_home.mixins.json", "slaviki_radio.mixins.json", "slaviki_radio.voicechat.mixins.json", "slaviki_gear.mixins.json", "slaviki_story.mixins.json"],

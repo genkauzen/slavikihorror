@@ -18,6 +18,7 @@
 		],
 		"fabric-gametest": [
 			"ru.slaviki.horror.world.WorldTests",
+			"ru.slaviki.horror.update.UpdateTests",
 			"ru.slaviki.horror.intruder.ClueTests",
 			"ru.slaviki.horror.intruder.MaskTests",
 			"ru.slaviki.horror.intruder.GalleryTests",

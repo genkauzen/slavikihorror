@@ -181,7 +181,10 @@ public final class HuntAct extends Act {
 					// уже подошёл - досматривает место до конца, а не разворачивается в пяти шагах
 					Vec3 to = sees || since < 100 || distance < 20 ? where : start;
 					if (me.position().distanceTo(to) < 1.8) {
-						search(where);
+						// место в шаге, а между ними стена: человек внутри, снаружи искать незачем
+						if (to != where || breaches > 0 || me.go(where, Intruder.CREEP) || !breaks(where)) {
+							search(where);
+						}
 					} else if (at % 10 == 0) {
 						stalked = to;      // цель ходит, укрытия под каждый её шаг не меняет
 					}

@@ -526,6 +526,12 @@ public class VigilTests implements FabricGameTest {
 		});
 	}
 
+	/** Повторы для приёмки, см. DoubleTests.repeats */
+	@net.minecraft.gametest.framework.GameTestGenerator
+	public java.util.Collection<net.minecraft.gametest.framework.TestFunction> repeats() {
+		return DoubleTests.times("vigiltests.repeat.outcast", 1500, this::outcastKeepsAway);
+	}
+
 	/** Не приняли: встал в стороне, ближе не подходит; пошли к нему - уходит */
 	@GameTest(template = EMPTY_STRUCTURE, batch = "vigil_outcast", timeoutTicks = 1500)
 	public void outcastKeepsAway(GameTestHelper test) {
@@ -560,7 +566,7 @@ public class VigilTests implements FabricGameTest {
 				return;
 			}
 			if (me.act() instanceof OutcastAct act && act.stands() && !came[1]) {
-				yard.check(me.distanceTo(yard.target) > 12, "подошёл");
+				yard.check(me.distanceTo(yard.target) > 12, "подошёл: до места " + me.position().distanceTo(act.stage()) + ", уходит " + act.leaves() + ", стоял " + stood[0] + ", ближайший в " + Sight.nearest(yard.level, me.position()) + ", свет " + ru.slaviki.horror.night.Night.daylight(yard.level.getDayTime()));
 				if (++stood[0] == 300) {
 					came[1] = true;
 					Vec3 near = me.position().add(yard.target.position().subtract(me.position()).multiply(1, 0, 1).normalize().scale(8));

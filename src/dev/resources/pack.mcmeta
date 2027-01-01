@@ -1,0 +1,4 @@
+{
+	"pack": {"pack_format": 34, "description": "Отладка slavikihorror. Русский язык есть и тогда, когда ресурсов самой игры в кэше нет"},
+	"language": {"ru_ru": {"name": "Русский", "region": "Россия", "bidirectional": false}}
+}

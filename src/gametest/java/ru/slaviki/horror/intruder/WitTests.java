@@ -136,7 +136,7 @@ public class WitTests implements FabricGameTest {
 	public void comesToALockedHouse(GameTestHelper test) {
 		clear(test);
 		force(test, true);
-		BlockPos.betweenClosed(-19, 1, 0, 0, 1, 7).forEach(pos -> {
+		BlockPos.betweenClosed(-19, 1, -5, 13, 1, 12).forEach(pos -> {
 			test.setBlock(pos, Blocks.STONE);
 			for (int y = 1; y <= 4; y++) {
 				test.setBlock(pos.above(y), Blocks.AIR);
@@ -147,13 +147,22 @@ public class WitTests implements FabricGameTest {
 		Hunt[] hunt = new Hunt[1];
 		boolean[] fell = new boolean[1];
 		test.runAfterDelay(20, () -> hunt[0] = hunt(test, new BlockPos(-17, 2, 3)));      // дальний край успевает ожить
-		test.onEachTick(() -> fell[0] |= !test.getBlockState(DOOR).is(Blocks.IRON_DOOR));
+		StringBuilder story = new StringBuilder();      // чем он был занят: по одной строке тест не разобрать
+		test.onEachTick(() -> {
+			fell[0] |= !test.getBlockState(DOOR).is(Blocks.IRON_DOOR);
+			if (hunt[0] != null && test.getTick() % 40 == 0) {
+				var at = hunt[0].body.position().subtract(Vec3.atLowerCornerOf(test.absolutePos(BlockPos.ZERO)));
+				var trace = hunt[0].body.senses().of(hunt[0].target);
+				var heard = trace.where.subtract(Vec3.atLowerCornerOf(test.absolutePos(BlockPos.ZERO)));
+				story.append(" | %d %s в %.0f %.0f %.0f, думает %.0f %.0f %.0f ±%.0f".formatted(test.getTick(), hunt[0].act.state().split(",")[0], at.x, at.y, at.z, heard.x, heard.y, heard.z, trace.error));
+			}
+		});
 		test.runAfterDelay(740, () -> {
 			String state = hunt[0].act.state();
 			hunt[0].end(test);
 			force(test, false);
-			BlockPos.betweenClosed(-19, 1, 0, -1, 1, 7).forEach(pos -> test.setBlock(pos, Blocks.AIR));
-			test.assertTrue(fell[0], "к железной двери так и не подошёл: " + state);
+			BlockPos.betweenClosed(-19, 1, -5, 13, 1, 12).forEach(pos -> test.setBlock(pos, Blocks.AIR));
+			test.assertTrue(fell[0], "к железной двери так и не подошёл: " + state + story);
 			test.succeed();
 		});
 	}

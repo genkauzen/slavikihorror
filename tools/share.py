@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Файлы сборки для друзей: build/share/.
-Собирает два профиля CurseForge (с Essential и без него) + архив распознавания речи для хоста (Mac + Windows).
-  python3 tools/share.py                -> оба профиля + asr-host
-  python3 tools/share.py --essential    -> только с Essential
-  python3 tools/share.py --no-essential -> только без Essential
-  --check                               -> спросить у CurseForge, на месте ли все файлы
-Сначала ./deploy.sh: берётся ровно то, что стоит в сборке."""
+"""Файлы сборки для друзей: build/share/. Профиль CurseForge и архив распознавания речи для хоста (Mac + Windows).
+  --check -> спросить у CurseForge, на месте ли все файлы
+Сначала python3 tools/pack.py, сборка мода и python3 tools/pack.py --jars: берётся build/pack/."""
 import concurrent.futures, datetime, hashlib, html, json, pathlib, re, sys, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 props = dict(l.strip().split('=', 1) for l in (ROOT / 'gradle.properties').read_text().splitlines() if '=' in l and not l.startswith('#'))
-PACK = pathlib.Path.home() / props['pack_dir']
+PACK = ROOT / 'build/pack'
+SOURCE = pathlib.Path.home() / props['pack_dir']      # только записи CurseForge: номера файлов
 VER = props['version']
 # файлы без записи в CurseForge, у которых там есть страница: проект, файл
 KNOWN = {
@@ -20,7 +17,6 @@ KNOWN = {
 }
 FREE = re.compile(r'\b(MIT|L?GPL|Apache|MPL|CC0|BSD)', re.I)
 OURS = ('slavikihorror-', 'drist-cam-')
-ESSENTIAL_PREFIX = ('Essential_', 'essential')
 
 
 def licence(jar):
@@ -56,14 +52,12 @@ def build_asr_host_zip():
     print(f'{out.relative_to(ROOT)}: {out.stat().st_size >> 20} МБ (для хоста Mac + Windows)')
 
 
-def build_profile(addons, with_essential, check_cf):
+def build_profile(addons, check_cf):
     files, inside, bad = [], [], []
     for folder in ('mods', 'resourcepacks', 'shaderpacks'):
         for f in sorted((PACK / folder).glob('*')):
             if f.name.startswith('.') or f.suffix not in ('.jar', '.zip'):
                 continue
-            if f.name.startswith(ESSENTIAL_PREFIX):
-                continue  # управляемый отдельно
             if f.name in addons:
                 files.append((f, *addons[f.name]))
             elif f.name.startswith(OURS) or (f.suffix == '.jar' and FREE.search(licence(f))):
@@ -72,14 +66,6 @@ def build_profile(addons, with_essential, check_cf):
                 bad.append(f'{f.name}: лицензия {licence(f) if f.suffix == ".jar" else "?"}')
     if bad:
         sys.exit('Нет номера в CurseForge и нельзя вкладывать:\n' + '\n'.join(bad))
-
-    ess_jars = sorted((ROOT / 'pack/mods-essential').glob('*.jar')) if (ROOT / 'pack/mods-essential').is_dir() else []
-    if with_essential:
-        for ej in ess_jars:
-            if ej.name in addons:
-                files.append((ej, *addons[ej.name]))
-            else:
-                inside.append(ej)
 
     if check_cf:
         def ask(row):
@@ -95,13 +81,12 @@ def build_profile(addons, with_essential, check_cf):
             wrong = [w for w in pool.map(ask, files) if w]
         print(f'проверено на CurseForge: {len(files)}, не сошлось {len(wrong)}', *wrong, sep='\n  ')
 
-    tag = 'essential' if with_essential else 'no-essential'
-    out = ROOT / 'build/share' / f'slavik-horror-{VER}-{tag}.zip'
+    out = ROOT / 'build/share' / f'slavik-horror-{VER}.zip'
     out.parent.mkdir(parents=True, exist_ok=True)
     manifest = {
         'minecraft': {'version': props['minecraft_version'], 'modLoaders': [{'id': f'fabric-{props["loader_version"]}', 'primary': True}], 'recommendedRam': 4096},
         'manifestType': 'minecraftModpack', 'manifestVersion': 1,
-        'name': f'slavik horror ({tag})', 'version': VER, 'author': '',
+        'name': 'slavik horror', 'version': VER, 'author': '',
         'files': [{'projectID': p, 'fileID': i, 'required': True} for _, p, i in files],
         'overrides': 'overrides',
     }
@@ -109,15 +94,14 @@ def build_profile(addons, with_essential, check_cf):
         z.writestr('manifest.json', json.dumps(manifest, ensure_ascii=False, indent=2))
         z.writestr('modlist.html', '<ul>\n' + '\n'.join(f'<li>{html.escape(f.name)}</li>' for f, *_ in files) + '\n</ul>')
         for f in inside:
-            dest_folder = 'mods' if f.parent.name == 'mods-essential' else f.parent.name
-            z.write(f, f'overrides/{dest_folder}/{f.name}')
+            z.write(f, f'overrides/{f.parent.name}/{f.name}')
         for f in sorted((ROOT / 'pack/config').rglob('*')):
             if f.is_file() and not f.name.startswith('.'):
                 z.write(f, 'overrides/config/' + f.relative_to(ROOT / 'pack/config').as_posix())
         z.write(ROOT / 'pack/options.txt', 'overrides/options.txt')
     print(f'{out.relative_to(ROOT)}: {out.stat().st_size >> 20} МБ, скачает CurseForge {len(files)}, внутри {len(inside)}:')
     for f in inside:
-        note = 'наш' if f.name.startswith(OURS) else ('Essential' if f.name.startswith(ESSENTIAL_PREFIX) else licence(f))
+        note = 'наш' if f.name.startswith(OURS) else licence(f)
         print(f'  {f.name} ({note})')
 
 
@@ -125,20 +109,12 @@ def main():
     jar_path = ROOT / 'build/libs' / f'slavikihorror-{VER}.jar'
     pack_jar = PACK / 'mods' / jar_path.name
     if not jar_path.is_file() or not pack_jar.is_file() or hashlib.sha256(jar_path.read_bytes()).digest() != hashlib.sha256(pack_jar.read_bytes()).digest():
-        sys.exit('В сборке CurseForge не последний мод: сначала ./deploy.sh')
-    data = json.loads((PACK / 'minecraftinstance.json').read_text())
+        sys.exit('В build/pack не последний мод: python3 tools/pack.py --jars')
+    data = json.loads((SOURCE / 'minecraftinstance.json').read_text())
     addons = {a['fileNameOnDisk']: (a['addonID'], a['installedFile']['id']) for a in data['installedAddons']}
     addons.update(KNOWN)
     check_cf = '--check' in sys.argv
-    only_ess = '--essential' in sys.argv
-    only_no = '--no-essential' in sys.argv
-    if only_ess:
-        build_profile(addons, True, check_cf)
-    elif only_no:
-        build_profile(addons, False, check_cf)
-    else:
-        build_profile(addons, True, check_cf)
-        build_profile(addons, False, False)
+    build_profile(addons, check_cf)
     build_asr_host_zip()
 
 

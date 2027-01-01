@@ -23,7 +23,7 @@ import ru.slaviki.horror.torch.Torches;
 public class HorrorClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		EssentialCompat.init();
+		ru.slaviki.horror.update.client.UpdateMenu.init();
 		ru.slaviki.horror.diary.client.ClientWatch.init();
 		CrawlKey.init();
 		HeldLight.init();
