@@ -378,6 +378,7 @@ public class HomeTests implements FabricGameTest {
 		test.onEachTick(() -> test.assertTrue(body[0] == null || Hiding.of(player) != null && player.isAlive(), "вытащил молчащего на тике " + test.getTick()));
 		test.runAfterDelay(620, () -> {
 			body[0].discard();
+			body[0] = null;      // в этот же тик проверка выше ещё сработает, а игрока уже нет
 			leave(test, player);
 			test.succeed();
 		});
@@ -1023,7 +1024,8 @@ public class HomeTests implements FabricGameTest {
 			test.assertTrue(back.getInventory().getItem(39).is(ru.slaviki.horror.gear.Things.HEADCAM), "HeadCam не наделся обратно на голову");
 			test.assertTrue(back.getInventory().getItem(38).is(Items.IRON_CHESTPLATE), "нагрудник не наделся");
 			test.assertTrue(back.getInventory().getItem(40).is(Items.TORCH), "левая рука не вернулась");
-			test.assertTrue(back.getInventory().getItem(0).is(Items.BREAD) && back.experienceLevel == 3, "еда/опыт не вернулись");
+			// бейдж выдают в любой миг, он мог занять первый слот раньше хлеба
+			test.assertTrue(back.getInventory().countItem(Items.BREAD) == 4 && back.experienceLevel == 3, "еда/опыт не вернулись: " + back.getInventory().items.stream().filter(one -> !one.isEmpty()).toList() + ", уровень " + back.experienceLevel + " и " + back.experienceProgress + ", в теле " + body.experience());
 			test.assertTrue(body.isRemoved(), "пустое тело не удалилось после takeAll");
 			rules.set(kept, level.getServer());
 			leave(test, back);
