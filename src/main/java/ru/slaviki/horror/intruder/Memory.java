@@ -45,9 +45,12 @@ public final class Memory extends SavedData {
 		long lastScene = Long.MIN_VALUE / 2;
 		/** Когда ему в последний раз кричали в лицо. Не сохраняется: после перезахода можно снова */
 		long screamedAt = Long.MIN_VALUE / 2;
-		/** Сколько раз он уже ловил и отпускал этого человека и когда в последний раз */
-		private int strikes;
-		private long struckAt;
+		/** Уже ранил и отпустил: второго раза за игру не будет */
+		boolean pardoned;
+		/** До какого тика мира с него капает кровь */
+		long bleedsUntil;
+		/** Как убил его в прошлый раз: одинаково подряд не убивает */
+		String end = "";
 		/** Сколько раз он находил этого человека в укрытии или видел, как тот оттуда вылезает: чем чаще, тем охотнее проверяет шкафы */
 		int nooks;
 		/** Сколько раз этот человек раскрывал его под чужим лицом, 0..4: с таким он осторожнее и ждёт дольше */
@@ -63,14 +66,6 @@ public final class Memory extends SavedData {
 		/** Как человек двигается: по этому его изображает двойник */
 		final Habits.Manner manner = new Habits.Manner();
 
-		int strikes(long now) {
-			return now - struckAt > 24000 * 3 ? 0 : strikes;
-		}
-
-		void struck(long now, boolean killed) {
-			strikes = killed ? 0 : strikes(now) + 1;
-			struckAt = now;
-		}
 		/** Откуда куда обычно идёт: участок -> следующие участки и сколько раз */
 		final Map<Long, Long2IntOpenHashMap> paths = new HashMap<>();
 		private long lastCell = Long.MIN_VALUE;
@@ -259,6 +254,9 @@ public final class Memory extends SavedData {
 	/** Два раза из трёх убил - сбавляет темп на 1-4 дня, срок случайный */
 	void attacked(ServerLevel level, boolean killed) {
 		attacks.addLast(killed);
+		if (killed) {
+			calmUntil = Math.max(calmUntil, level.getGameTime() + 20 * 60 * 8);      // насытился: остаток ночи только смотрит
+		}
 		if (attacks.size() > 3) {
 			attacks.removeFirst();
 		}
@@ -271,9 +269,19 @@ public final class Memory extends SavedData {
 
 	/** Поймал: убил или отпустил */
 	void struck(ServerLevel level, ServerPlayer player, boolean killed) {
-		person(player).struck(level.getGameTime(), killed);
+		Person person = person(player);
+		person.pardoned |= !killed;
+		if (killed) {
+			person.bleedsUntil = 0;
+		}
 		ru.slaviki.horror.badge.Badges.of(level.getServer()).strip(player);
 		setDirty();
+	}
+
+	/** Рана ещё не закрылась: капает на снег */
+	public boolean bleeds(ServerPlayer player) {
+		Person person = people.get(player.getUUID());
+		return person != null && person.bleedsUntil > player.level().getGameTime();
 	}
 
 	/** Сегодня он не нападает: ночь тихая или его недавно накормили страхом. Это и обещает спокойный эфир */
@@ -408,7 +416,9 @@ public final class Memory extends SavedData {
 			}
 			one.putFloat("tension", person.tension);
 			one.putLong("lastScene", person.lastScene);
-			one.putInt("strikes", person.strikes);
+			one.putBoolean("pardoned", person.pardoned);
+			one.putLong("bleeds", person.bleedsUntil);
+			one.putString("end", person.end);
 			one.putInt("nooks", person.nooks);
 			one.putInt("sharp", person.sharp);
 			one.put("manner", person.manner.save());
@@ -418,7 +428,6 @@ public final class Memory extends SavedData {
 			net.minecraft.nbt.ListTag accusers = new net.minecraft.nbt.ListTag();
 			person.accusers.forEach(who -> accusers.add(net.minecraft.nbt.NbtUtils.createUUID(who)));
 			one.put("accusers", accusers);
-			one.putLong("struckAt", person.struckAt);
 			CompoundTag shown = new CompoundTag();
 			person.shown.forEach(shown::putLong);
 			one.put("shown", shown);
@@ -484,7 +493,9 @@ public final class Memory extends SavedData {
 			person.den = one.contains("den") ? BlockPos.of(one.getLong("den")) : null;
 			person.tension = one.getFloat("tension");
 			person.lastScene = one.getLong("lastScene");
-			person.strikes = one.getInt("strikes");
+			person.pardoned = one.getBoolean("pardoned");
+			person.bleedsUntil = one.getLong("bleeds");
+			person.end = one.getString("end");
 			person.nooks = one.getInt("nooks");
 			person.sharp = one.getInt("sharp");
 			person.manner.load(one.getCompound("manner"));
@@ -494,7 +505,6 @@ public final class Memory extends SavedData {
 				person.erred = one.getLong("erred");
 				one.getList("accusers", net.minecraft.nbt.Tag.TAG_INT_ARRAY).forEach(who -> person.accusers.add(net.minecraft.nbt.NbtUtils.loadUUID(who)));
 			}
-			person.struckAt = one.getLong("struckAt");
 			CompoundTag shown = one.getCompound("shown");
 			shown.getAllKeys().forEach(key -> person.shown.put(key, shown.getLong(key)));
 			CompoundTag foiled = one.getCompound("foiled");

@@ -16,7 +16,7 @@ public final class StudioCatch extends Act {
 		this.fate = fate;
 	}
 
-	/** catch scare|knock|kill [блоков спереди, 0 - из-за ближайшей двери] */
+	/** catch wound|kill|eat|tear|drag [блоков спереди, 0 - из-за ближайшей двери] */
 	public static void start(ServerPlayer target, String fate, double far, float side) {
 		Vec3 at = target.position().add(Vec3.directionFromRotation(0, side).scale(far));
 		if (far == 0) {
@@ -28,7 +28,14 @@ public final class StudioCatch extends Act {
 		body.moveTo(at.x, target.getY(), at.z, side + 180, 0);
 		body.setYBodyRot(side + 180);
 		body.setYHeadRot(side + 180);
-		new StudioCatch(target, Fate.valueOf(fate.toUpperCase(java.util.Locale.ROOT))).begin(body);
+		String how = fate.toUpperCase(java.util.Locale.ROOT);
+		forcedEnd = null;
+		for (End end : End.values()) {
+			if (end.name().equals(how)) {
+				forcedEnd = end;
+			}
+		}
+		new StudioCatch(target, forcedEnd != null || how.equals("KILL") ? Fate.KILL : Fate.WOUND).begin(body);
 		target.serverLevel().addFreshEntity(body);
 	}
 

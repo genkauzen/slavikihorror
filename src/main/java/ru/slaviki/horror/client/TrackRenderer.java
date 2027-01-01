@@ -24,6 +24,7 @@ import ru.slaviki.horror.track.Tracks;
 /** Следы на снегу: плоские вмятины одной пачкой. Их медленно заметает прямо на глазах. */
 public final class TrackRenderer {
 	private static final RenderType TYPE = RenderType.entityTranslucentCull(ResourceLocation.fromNamespaceAndPath(SlavikiHorror.MOD_ID, "textures/entity/tracks.png"));
+	private static final float SHAPES = Tracks.Shape.values().length;
 	private static final int MOST = 600;
 	private static final double FAR = 48;
 
@@ -84,7 +85,7 @@ public final class TrackRenderer {
 			poses.translate(x, y + lift, z);
 			poses.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-p.yaw() * 360f / 256));
 			int shape = p.shape().ordinal();
-			float u0 = shape / 3f, u1 = (shape + 1) / 3f;
+			float u0 = shape / SHAPES, u1 = (shape + 1) / SHAPES;
 			if (p.left()) {
 				float swap = u0;
 				u0 = u1;

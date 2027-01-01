@@ -1,0 +1,26 @@
+# Смерть tear глазами игрока с камерой на голове
+place terralith:siberian_taiga 1
+season set mid_winter
+winter 1
+intruder off
+actor friendoff
+kill @e[type=!player,distance=..120]
+weather clear
+time set 13000
+gamemode survival @s
+effect clear @s
+effect give @s minecraft:instant_health 1 5
+clear @s
+item replace entity @s armor.head with slaviki_gear:headcam
+give @s minecraft:torch
+execute as @s at @s run tp @s ~ ~ ~ 0 0
+execute as @s at @s run spawnpoint @s ~3 ~ ~
+cam off
+view first
+hud on
+wait 50
+record d_tape 30
+catch tear 7
+wait 190
+stop
+intruder off

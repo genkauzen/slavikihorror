@@ -1213,6 +1213,9 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	/** Дыхание, видимое на морозе и на стекле */
 	public void breathe(ServerLevel level) {
 		Vec3 mouth = eyes().add(gaze().scale(.35)).add(0, -.3, 0);
+		if (holdsVictim()) {
+			return;
+		}
 		level.sendParticles(ParticleTypes.WHITE_SMOKE, mouth.x, mouth.y, mouth.z, 3, .05, .03, .05, .004);
 	}
 

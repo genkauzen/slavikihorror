@@ -34,6 +34,9 @@ public final class Senses implements GameEventListener {
 		public long when = Long.MIN_VALUE;
 		/** Когда в последний раз правда услышал: подсказки режиссёра не в счёт */
 		public long heard = -1000;
+		/** Последний звук шёл изнутри мебели: глухо, но понятно, что из шкафа или из-под кровати. volume - каким громким он был для него */
+		public boolean muffled;
+		public double volume;
 		/** Насколько ошибается точка, в блоках */
 		public double error;
 		/** Когда в последний раз видел своими глазами */
@@ -129,7 +132,7 @@ public final class Senses implements GameEventListener {
 		if (now % 20 != 0 || now - trace.when < 40 || Hiding.of(player) != null) {
 			return;
 		}
-		Vec3 print = ru.slaviki.horror.track.Tracks.of(level).trail(me.position(), 6, player.getUUID(), Math.max(Math.max(trace.heard, trace.seen), now - 20 * 120));
+		Vec3 print = ru.slaviki.horror.track.Tracks.of(level).trail(me.position(), player instanceof ServerPlayer hurt && Memory.of(level).bleeds(hurt) ? 11 : 6, player.getUUID(), Math.max(Math.max(trace.heard, trace.seen), now - 20 * 120));
 		if (print != null) {
 			note(trace, print, 3);
 		}
@@ -301,6 +304,8 @@ public final class Senses implements GameEventListener {
 		double error = distance * .18;
 		note(trace, from.add(me.getRandom().nextGaussian() * error * .5, 0, me.getRandom().nextGaussian() * error * .5), error);
 		trace.heard = me.level().getGameTime();
+		trace.muffled = hidden != null;
+		trace.volume = loudness;
 	}
 
 	/** Музыка или нота, на которую ещё не ходил, и когда она звучала в последний раз */
@@ -347,6 +352,7 @@ public final class Senses implements GameEventListener {
 			note(trace, at, 1.5);
 		}
 		trace.heard = me.level().getGameTime();
+		trace.muffled = false;
 		return true;
 	}
 

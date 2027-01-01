@@ -53,6 +53,7 @@ import ru.slaviki.horror.home.WardrobeSpace;
 import ru.slaviki.horror.home.Wardrobes;
 import ru.slaviki.horror.home.Wood;
 import ru.slaviki.horror.api.Noise;
+import ru.slaviki.horror.intruder.IntruderTestAccess;
 import ru.slaviki.horror.intruder.Act;
 import ru.slaviki.horror.intruder.HuntAct;
 import ru.slaviki.horror.intruder.Intruder;
@@ -366,6 +367,61 @@ public class HomeTests implements FabricGameTest {
 			body.discard();
 			leave(test, player);
 		});
+	}
+
+	/** Сидит тихо, и никто не видел, как он залез: не вытащат, сколько бы он ни стоял рядом */
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_wardrobe_silent", timeoutTicks = 700, skyAccess = true)
+	public void silenceIsSafe(GameTestHelper test) {
+		ServerPlayer player = hidden(test);
+		Intruder[] body = new Intruder[1];
+		test.runAfterDelay(5, () -> body[0] = hunter(test, new BlockPos(4, 2, 0), player));
+		test.onEachTick(() -> test.assertTrue(body[0] == null || Hiding.of(player) != null && player.isAlive(), "вытащил молчащего на тике " + test.getTick()));
+		test.runAfterDelay(620, () -> {
+			body[0].discard();
+			leave(test, player);
+			test.succeed();
+		});
+	}
+
+	/** Один шорох только приводит его к дверце. Второй, когда он уже слушает, - конец */
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_wardrobe_rustle", timeoutTicks = 700, skyAccess = true)
+	public void secondRustleGivesAway(GameTestHelper test) {
+		ServerPlayer player = hidden(test);
+		int[] near = new int[1];
+		boolean[] again = new boolean[1];
+		Intruder[] body = new Intruder[1];
+		test.runAfterDelay(5, () -> body[0] = hunter(test, new BlockPos(4, 2, 1), player));
+		test.runAfterDelay(10, () -> IntruderTestAccess.hears(body[0], player, 7));
+		test.onEachTick(() -> {
+			if (body[0] == null || again[0]) {
+				return;
+			}
+			test.assertTrue(Hiding.of(player) != null, "вытащил по первому шороху на тике " + test.getTick());
+			near[0] = body[0].act() instanceof HuntAct act && act.state().startsWith("LISTEN") && body[0].position().distanceTo(player.position()) < 2.6 ? near[0] + 1 : 0;
+			if (near[0] == 30) {
+				again[0] = true;
+				IntruderTestAccess.hears(body[0], player, 7);
+			}
+		});
+		test.succeedWhen(() -> {
+			test.assertTrue(again[0], "не пришёл на шорох: " + (body[0] == null ? "" : body[0].position().distanceTo(player.position())));
+			test.assertTrue(Hiding.of(player) == null, "не понял по второму шороху");
+			body[0].discard();
+			leave(test, player);
+		});
+	}
+
+	/** Игрок в закрытом шкафу, которого никто не видел */
+	private static ServerPlayer hidden(GameTestHelper test) {
+		floor(test);
+		BlockPos at = new BlockPos(3, 2, 4);
+		wardrobe(test, at);
+		ServerPlayer player = player(test, at.north());
+		stand(test, player, at, 1, .55);
+		for (int i = 0; i < 70; i++) {
+			player.tick();
+		}
+		return player;
 	}
 
 	/** Трюк у дома, не охота: в ранние дни постоит и уйдёт, в поздние перейдёт в охоту. Подсказка режиссёра голосом не считается. */

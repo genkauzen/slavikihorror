@@ -369,6 +369,7 @@ public final class Studio {
 		com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
 		var graphics = new net.minecraft.client.gui.GuiGraphics(mc, mc.renderBuffers().bufferSource());
 		ru.slaviki.horror.client.Rimed.render(graphics, delta.getGameTimeDeltaPartialTick(false));
+		ru.slaviki.horror.client.intruder.GrabView.hud(graphics, delta.getGameTimeDeltaPartialTick(false));
 		ru.slaviki.horror.client.badge.BadgeView.render(graphics, delta.getGameTimeDeltaPartialTick(false));
 		ru.slaviki.horror.gear.client.StudioTablet.hud(graphics, delta);
 		graphics.flush();

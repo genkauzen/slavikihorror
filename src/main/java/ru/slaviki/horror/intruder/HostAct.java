@@ -68,6 +68,12 @@ public final class HostAct extends Act {
 		return landing == null ? null : new HostAct(s, place, stairs, landing, door.add(way.scale(1.2)));
 	}
 
+	/** Остался за столом с ним наедине: это выбор человека, и тихая ночь его не отменяет */
+	@Override
+	protected boolean dares() {
+		return true;
+	}
+
 	@Override
 	public Vec3 stage() {
 		return Vec3.atBottomCenterOf(steps.getFirst());

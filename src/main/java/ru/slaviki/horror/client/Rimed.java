@@ -81,6 +81,9 @@ public final class Rimed {
 			Vec3 look = Vec3.directionFromRotation(entity.getXRot(), ((LivingEntity) entity).yHeadRot);
 			Vec3 mouth = entity.getEyePosition().add(look.scale(own ? .75 : .32)).add(0, own ? -.38 : -.16, 0);
 			Vec3 go = look.scale(.022).add(entity.getDeltaMovement().multiply(.5, 0, .5));
+			if (ru.slaviki.horror.client.intruder.GrabView.leads()) {
+				return;      // пар закрыл бы его лицо
+			}
 			mc.level.addParticle(ParticleTypes.WHITE_SMOKE, mouth.x, mouth.y, mouth.z, go.x, .004, go.z);
 		}
 	}

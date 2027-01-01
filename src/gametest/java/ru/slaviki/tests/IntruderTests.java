@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.api.Hiding;
 import ru.slaviki.horror.api.Noise;
 import ru.slaviki.horror.fall.Down;
+import ru.slaviki.horror.intruder.End;
 import ru.slaviki.horror.intruder.Act;
 import ru.slaviki.horror.intruder.House;
 import ru.slaviki.horror.intruder.HuntAct;
@@ -296,7 +297,7 @@ public class IntruderTests implements FabricGameTest {
 	}
 
 	/** Увидел рядом - схватил, через секунду смерть именно от него; второй игрок цел */
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200, skyAccess = true)
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400, skyAccess = true)
 	public void huntCatchesOnlyTarget(GameTestHelper test) {
 		floor(test);
 		ServerPlayer target = player(test, new BlockPos(4, 2, 6));
@@ -305,7 +306,7 @@ public class IntruderTests implements FabricGameTest {
 			target.tick();      // проходит неуязвимость после входа
 		}
 		Intruder body = intruder(test, new BlockPos(4, 2, 2), target);
-		strikes(test, target, 2);
+		strikes(test, target, 1);
 		HuntAct act = hunt(test, target, body);
 		test.succeedWhen(() -> {
 			test.assertTrue(act.killed() && !target.isAlive(), "не поймал: " + body.position().distanceTo(target.position()) + " уходит " + act.leaves() + " видит "
@@ -324,7 +325,7 @@ public class IntruderTests implements FabricGameTest {
 		}
 	}
 
-	/** Первая поимка не убивает: пугает или сбивает с ног и отпускает живым */
+	/** Первая поимка не убивает: ранит и отпускает, рана капает */
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300, skyAccess = true)
 	public void firstCatchLetsGo(GameTestHelper test) {
 		floor(test);
@@ -335,31 +336,64 @@ public class IntruderTests implements FabricGameTest {
 		Intruder body = intruder(test, new BlockPos(4, 2, 2), target);
 		HuntAct act = hunt(test, target, body);
 		test.succeedWhen(() -> {
-			test.assertTrue(act.leaves() && act.fear() > .5f, "ещё не отпустил, страх " + act.fear());
 			test.assertTrue(target.isAlive() && !act.killed(), "убил при первой встрече");
+			test.assertTrue(IntruderTestAccess.bleeds(test.getLevel(), target), "не ранил");
+			test.assertTrue(!IntruderTestAccess.holds(act) && act.fear() > .5f, "ещё не отпустил, страх " + act.fear());
+			test.assertTrue(target.getHealth() <= 7 && target.getHealth() > 0, "здоровье " + target.getHealth());
 			leave(test, target);
 			body.discard();
 		});
 	}
 
-	/** Чем чаще ловил, тем ближе смерть; еле живого только пугает */
+	/** Прощает один раз за всю игру: это помнит и мир после перезапуска */
 	@GameTest(template = EMPTY_STRUCTURE)
-	public void fateGrows(GameTestHelper test) {
-		var random = net.minecraft.util.RandomSource.create(120);
-		int[] first = new int[3], second = new int[3], late = new int[3], third = new int[3], weak = new int[3];
-		for (int i = 0; i < 10000; i++) {
-			first[IntruderTestAccess.fate(0, 20, 4, random)]++;
-			second[IntruderTestAccess.fate(1, 20, 3, random)]++;
-			late[IntruderTestAccess.fate(1, 20, 4, random)]++;
-			third[IntruderTestAccess.fate(2, 20, 3, random)]++;
-			weak[IntruderTestAccess.fate(0, 5, 3, random)]++;
-		}
-		test.assertTrue(first[2] == 0 && first[0] > 3000 && first[1] > 6000, "первая встреча: " + java.util.Arrays.toString(first));
-		test.assertTrue(second[2] > 7300 && second[2] < 7700, "вторая: " + second[2]);
-		test.assertTrue(late[2] > 8800 && late[2] < 9200, "вторая в последней фазе: " + late[2]);
-		test.assertTrue(third[2] == 10000, "третья: " + java.util.Arrays.toString(third));
-		test.assertTrue(weak[0] == 10000, "раненого бьёт: " + java.util.Arrays.toString(weak));
+	public void mercyIsSpentOnce(GameTestHelper test) {
+		floor(test);
+		ServerPlayer player = player(test, new BlockPos(4, 2, 4));
+		test.assertTrue(!IntruderTestAccess.kills(test.getLevel(), player), "убивает с первого раза");
+		strikes(test, player, 1);
+		test.assertTrue(IntruderTestAccess.kills(test.getLevel(), player), "простил дважды");
+		test.assertTrue(IntruderTestAccess.killsAfterReload(test.getLevel(), player), "после перезапуска снова прощает");
+		leave(test, player);
 		test.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_end_eat", timeoutTicks = 400, skyAccess = true)
+	public void swallowsWhole(GameTestHelper test) {
+		ends(test, End.EAT);
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_end_tear", timeoutTicks = 400, skyAccess = true)
+	public void tearsApart(GameTestHelper test) {
+		ends(test, End.TEAR);
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_end_drag", timeoutTicks = 400, skyAccess = true)
+	public void dragsAway(GameTestHelper test) {
+		ends(test, End.DRAG);
+	}
+
+	/** Каждая смерть доходит до конца, не раньше срока и именно та, что задумана */
+	private static void ends(GameTestHelper test, End end) {
+		floor(test);
+		ServerPlayer target = player(test, new BlockPos(0, 2, 0));
+		for (int i = 0; i < 70; i++) {
+			target.tick();
+		}
+		strikes(test, target, 1);
+		Intruder body = intruder(test, new BlockPos(3, 2, 3), target);
+		HuntAct act = hunt(test, target, body);
+		Act.forcedEnd = end;
+		int[] held = new int[1];
+		test.onEachTick(() -> held[0] += body.holdsVictim() && target.isAlive() ? 1 : 0);
+		test.succeedWhen(() -> {
+			test.assertTrue(act.killed() && !target.isAlive(), end + " не убил, держал " + held[0]);
+			test.assertTrue(IntruderTestAccess.ending(act).equals("убил: " + end.name().toLowerCase(java.util.Locale.ROOT)), "другая смерть: " + IntruderTestAccess.ending(act));
+			test.assertTrue(held[0] >= end.hit - 8, "слишком быстро: " + held[0]);
+			Act.forcedEnd = null;
+			leave(test, target);
+			body.discard();
+		});
 	}
 
 	/** Высоко упал - лежит и сам встаёт; с пяти блоков или на сено - нет */
@@ -406,8 +440,7 @@ public class IntruderTests implements FabricGameTest {
 				trail.append(String.format(java.util.Locale.ROOT, " %s@%.0f,%.0f,%.0f", act.state().split(" ")[0], off.x, off.y, off.z));
 			}
 			if (test.getTick() > 130 && test.getTick() % 10 == 0 && Hiding.of(target) != null) {
-				Noise.make(test.getLevel(), target.position(), target, 30);
-				body.senses().hint(target, 1);
+				IntruderTestAccess.hears(body, target, 30);
 			}
 		});
 		test.succeedWhen(() -> {

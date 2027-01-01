@@ -12,24 +12,29 @@ import ru.slaviki.horror.SlavikiHorror;
 
 /**
  * Сервер говорит клиенту: тебя схватили, взгляд прикован к нему. Минус quiet - через сколько тиков ударит криком.
- * eats - после крика не отпустит, а съест: на тике SWALLOW от крика пасть накрывает целиком.
+ * end - как он убьёт, NONE - отпустит: тогда это только лицо и крик.
  */
-public record Grab(int entity, int ticks, int quiet, boolean eats) implements CustomPacketPayload {
+public record Grab(int entity, int ticks, int quiet, byte end) implements CustomPacketPayload {
 	public static final Type<Grab> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SlavikiHorror.MOD_ID, "grab"));
-	public static final StreamCodec<ByteBuf, Grab> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Grab::entity, ByteBufCodecs.VAR_INT, Grab::ticks, ByteBufCodecs.VAR_INT, Grab::quiet, ByteBufCodecs.BOOL, Grab::eats, Grab::new);
-	public static final int SWALLOW = 24, EATEN = 36;
+	public static final StreamCodec<ByteBuf, Grab> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Grab::entity, ByteBufCodecs.VAR_INT, Grab::ticks, ByteBufCodecs.VAR_INT, Grab::quiet, ByteBufCodecs.BYTE, Grab::end, Grab::new);
+	public static final byte NONE = -1;
+
+	/** null - отпустит */
+	public End how() {
+		return end < 0 || end >= End.values().length ? null : End.values()[end];
+	}
 
 	static void init() {
 		PayloadTypeRegistry.playS2C().register(TYPE, CODEC);
 	}
 
 	static void send(ServerPlayer player, Intruder by, int ticks, int quiet) {
-		send(player, by, ticks, quiet, false);
+		send(player, by, ticks, quiet, null);
 	}
 
-	static void send(ServerPlayer player, Intruder by, int ticks, int quiet, boolean eats) {
+	static void send(ServerPlayer player, Intruder by, int ticks, int quiet, End end) {
 		if (ServerPlayNetworking.canSend(player, TYPE)) {
-			ServerPlayNetworking.send(player, new Grab(by.getId(), ticks, quiet, eats));
+			ServerPlayNetworking.send(player, new Grab(by.getId(), ticks, quiet, end == null ? NONE : (byte) end.ordinal()));
 		}
 	}
 

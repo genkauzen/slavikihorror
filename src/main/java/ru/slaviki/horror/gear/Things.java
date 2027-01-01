@@ -44,6 +44,7 @@ public final class Things {
 	public static final SoundEvent CAMERA_TILT = sound("camera.tilt");
 	public static final SoundEvent CAMERA_LINK = sound("camera.link");
 	public static final SoundEvent TABLET_ON = sound("tablet.on");
+	public static final SoundEvent FAN_LOOP = sound("fan.loop");
 	public static final SoundEvent TABLET_SWITCH = sound("tablet.switch");
 	public static final SoundEvent TABLET_OFF = sound("tablet.off");
 	public static final SoundEvent TABLET_ALARM = sound("tablet.alarm");

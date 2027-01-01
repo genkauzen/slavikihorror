@@ -75,6 +75,11 @@ public abstract class Act {
 		return false;
 	}
 
+	/** Тронет ли человека и в тихую ночь */
+	protected boolean dares() {
+		return attack();
+	}
+
 	/** Прямо сейчас бросается или держит: от этого мерцают фонарики */
 	boolean strikes() {
 		return charge != null || held != null;
@@ -185,6 +190,9 @@ public abstract class Act {
 	}
 
 	private Fate fate;
+	private End end;
+	/** Куда уволочёт и откуда начал */
+	private Vec3 away;
 	/** С какой стороны от схваченного он стоит */
 	private Vec3 front = new Vec3(0, 0, 1);
 	/** От рук на голове до крика почти нет времени: схватил - уже орёт. Крик кончается пастью и темнотой */
@@ -194,12 +202,19 @@ public abstract class Act {
 	/** Сбитый падает, и он тут же сверху */
 	private static final int LOOMS = 4, CLOSE = 9;
 
-	/** Поймал. Что дальше, решает {@link Fate}. */
+	/** Поймал. Что дальше, решает {@link Fate}. В тихую ночь до человека не дотрагивается: мелькнул у лица и пропал */
 	protected void grab(ServerPlayer player) {
 		Memory memory = Memory.of(level);
-		Fate next = Fate.pick(memory.person(player).strikes(level.getGameTime()), player.getHealth(), memory.phase(level), random);
-		// сбить с края вышки - та же смерть, а обещано, что он только пробует
-		grab(player, next == Fate.KNOCK && edge(player) ? Fate.SCARE : next);
+		if (memory.peaceful(level) && !dares()) {
+			sting(player);
+			sound(IntruderSounds.LUNGE, me.eyes(), .9f, 1);
+			scared(.5f);
+			me.reach(false);
+			leave(Intruder.RUN);
+			leapAway(true);
+			return;
+		}
+		grab(player, Fate.pick(memory.person(player).pardoned));
 	}
 
 	/** За спиной у человека обрыв глубже трёх блоков */
@@ -229,22 +244,125 @@ public abstract class Act {
 		me.raiseHand(0);
 		me.reach(false);
 		scared(.8f);
-		if (fate != Fate.KNOCK) {
-			// смерть начинается так же, как испуг: до последнего не знаешь, отпустит ли
-			scream(player, HUSH);
-			if (fate == Fate.KILL) {
-				devours(player);
-			}
+		if (fate == Fate.KILL) {
+			kills(player);
 			return;
 		}
-		// удар: человека отбрасывает, он падает на спину
-		Vec3 away = front.reverse();
+		// удар: человека отбрасывает, он падает на спину. С края вышки не сбрасывает: это была бы та же смерть
+		Vec3 push = front.reverse().scale(edge(player) ? 0 : .34);
 		player.hurt(level.damageSources().source(IntruderInit.DAMAGE, me), Math.min(5, player.getHealth() - 1));
-		player.setDeltaMovement(away.x * .34, .18, away.z * .34);
+		player.setDeltaMovement(push.x, push.lengthSqr() > 0 ? .18 : 0, push.z);
 		player.hurtMarked = true;
 		ru.slaviki.horror.fall.Down.knock(player, me.getId(), CLOSE + STANDS + 6 + ru.slaviki.horror.fall.Down.RISE);
 		sound(IntruderSounds.STEP_FLOOR, player.position(), 1, .75f);
+		sound(IntruderSounds.RIP, player.position().add(0, .8, 0), .7f, 1.15f);
+		gore(player.position().add(0, .9, 0), 14);
+		bleeds(player);
 		me.bend(.3f);
+	}
+
+	/** Сколько тиков рана хромает и капает на снег */
+	private static final int LIMPS = 20 * 45;
+
+	protected void bleeds(ServerPlayer player) {
+		Memory memory = Memory.of(level);
+		memory.person(player).bleedsUntil = level.getGameTime() + LIMPS;
+		memory.setDirty();
+		if (player.getHealth() > 7) {
+			player.setHealth(7);      // броня от него не спасает
+		}
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, LIMPS, 0, false, false, false));
+		ru.slaviki.horror.track.Tracks.of(level).pool(level, player.position(), .7, 4);
+	}
+
+	/** Убивает. Как - зависит от места: поднять можно не под всяким потолком, а тащить - только если есть куда */
+	private void kills(ServerPlayer player) {
+		Memory.Person person = Memory.of(level).person(player);
+		away = haul();
+		java.util.List<End> ways = new java.util.ArrayList<>();
+		ways.add(End.EAT);
+		if (level.noCollision(player, player.getBoundingBox().expandTowards(0, 1.5, 0)) && level.noCollision(me, me.getBoundingBox().setMaxY(me.getY() + 3.3))) {
+			ways.add(End.TEAR);
+			ways.add(End.TEAR);
+		}
+		if (away != null) {
+			ways.add(End.DRAG);
+			ways.add(End.DRAG);
+		}
+		if (ways.stream().anyMatch(one -> !one.name().equals(person.end))) {
+			ways.removeIf(one -> one.name().equals(person.end));
+		}
+		end = forcedEnd != null ? forcedEnd : ways.get(random.nextInt(ways.size()));
+		if (end == End.DRAG && away == null) {
+			end = End.EAT;
+		}
+		person.end = end.name();
+		Memory.of(level).setDirty();
+		switch (end) {
+			case EAT -> {
+				// начинается так же, как испуг: до последнего не знаешь, отпустит ли
+				scream(player, HUSH);
+				devours(player, HUSH + end.hit - 1);
+			}
+			case TEAR -> {
+				catches(player);
+				Memory.of(level).person(player).screamedAt = level.getGameTime();
+				Grab.send(player, me, end.all, 0, end);
+				me.hold(true);
+				me.steps(Intruder.Steps.SILENT);
+				later(end.hit, () -> {
+					sound(IntruderSounds.RIP, player.getEyePosition(), 1.4f, 1);
+					sound(IntruderSounds.BITE, player.getEyePosition(), 1, .85f);
+					jams(player);
+					gore(player.position().add(0, 1, 0), 70);
+					ru.slaviki.horror.track.Tracks.of(level).pool(level, player.position(), 1.5, 12);
+					me.hold(false);
+					ru.slaviki.horror.fall.Down.knock(player, -1, end.all - end.hit + ru.slaviki.horror.fall.Down.RISE + 20);
+				});
+				later(end.hit + 16, () -> sound(IntruderSounds.CHEW, player.position(), .8f, .9f));
+			}
+			case DRAG -> {
+				catches(player);
+				Memory.of(level).person(player).screamedAt = level.getGameTime();
+				ru.slaviki.horror.fall.Down.knock(player, me.getId(), end.all + ru.slaviki.horror.fall.Down.RISE + 20);
+				Grab.send(player, me, end.all, 0, end);
+				me.steps(Intruder.Steps.SILENT);
+				sound(IntruderSounds.STEP_FLOOR, player.position(), 1.4f, .6f);
+				later(4, () -> me.hold(true));
+				devours(player, end.hit);
+				later(end.hit, () -> {
+					ru.slaviki.horror.track.Tracks.of(level).pool(level, player.position(), 1.3, 10);
+					jams(player);
+				});
+			}
+		}
+	}
+
+	/** Для съёмки и тестов: убивать только так, null - как обычно */
+	public static End forcedEnd;
+
+	/** Куда уволочь: ровная прямая за его спиной, чем темнее в конце, тем лучше. null - некуда */
+	private Vec3 haul() {
+		Vec3 best = null;
+		double top = 0;
+		for (int i = 0; i < 16; i++) {
+			double angle = Math.PI * i / 8;
+			Vec3 way = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+			if (way.dot(front) < .35) {
+				continue;
+			}
+			int far = 0;
+			while (far < 9 && Sight.standable(level, BlockPos.containing(me.position().add(way.scale(far + 1)).add(0, .1, 0)))) {
+				far++;
+			}
+			Vec3 to = me.position().add(way.scale(far));
+			double value = far + (15 - level.getMaxLocalRawBrightness(BlockPos.containing(to))) * .25 + random.nextDouble();
+			if (far >= 5 && value > top) {
+				top = value;
+				best = to;
+			}
+		}
+		return best;
 	}
 
 	/** Так согнут, что глаза на полголовы выше глаз стоящего человека */
@@ -266,7 +384,7 @@ public abstract class Act {
 		catches(player);
 		jumpscare(player, hush);
 		me.hold(true);
-		if (fate != Fate.KNOCK) {
+		if (fate == Fate.KILL) {
 			me.bend(FACE);
 		}
 	}
@@ -277,8 +395,8 @@ public abstract class Act {
 	}
 
 	/** Пасть сомкнулась: слышат и видят все рядом, а сам человек - изнутри */
-	private void devours(ServerPlayer player) {
-		later(HUSH + Grab.SWALLOW - 1, () -> {
+	private void devours(ServerPlayer player, int when) {
+		later(when, () -> {
 			sound(IntruderSounds.BITE, player.getEyePosition(), 1, .9f);
 			sound(IntruderSounds.DEVOUR, player.position(), 1, 1);
 			gore(player.getEyePosition(), 50);
@@ -299,14 +417,25 @@ public abstract class Act {
 			later(hush, () -> cry(player, IntruderSounds.SCREAMER));
 		}
 		boolean kill = held == player && fate == Fate.KILL;
-		Grab.send(player, me, hush + (kill ? Grab.EATEN : SCREAM), -hush, kill);
+		Grab.send(player, me, kill ? end.all : hush + SCREAM, -hush, kill ? end : null);
+	}
+
+	/** Плёнка в камере на голове заела: это слышит только тот, на ком она */
+	private static void jams(ServerPlayer player) {
+		if (filmed(player)) {
+			player.playNotifySound(IntruderSounds.TAPE_SCREAM, SoundSource.HOSTILE, .8f, 1);
+		}
+	}
+
+	private static boolean filmed(ServerPlayer player) {
+		var head = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+		return head.is(ru.slaviki.horror.gear.Things.HEADCAM) && ru.slaviki.horror.gear.Battery.works(head);
 	}
 
 	/** Крик: жертве прямо в уши, друзьям рядом - из того места, где он кричит. Рация ловит его через ServerPlayerMixin */
 	protected static void cry(ServerPlayer player, SoundEvent sound) {
 		// Заедание слышит только тот, на ком работает камера. Рядом слышен голос из комнаты.
-		var head = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
-		boolean tape = sound == IntruderSounds.SCREAMER && head.is(ru.slaviki.horror.gear.Things.HEADCAM) && ru.slaviki.horror.gear.Battery.works(head);
+		boolean tape = sound == IntruderSounds.SCREAMER && filmed(player);
 		player.playNotifySound(tape ? IntruderSounds.TAPE_SCREAM : sound, SoundSource.HOSTILE, 1, 1);
 		var packet = new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.HOSTILE,
 				player.getX(), player.getEyeY(), player.getZ(), 1.6f, 1, player.getRandom().nextLong());
@@ -319,7 +448,7 @@ public abstract class Act {
 
 	/** Пугал недавно - не повторяется: привычный скример не страшен */
 	protected boolean fresh(ServerPlayer player) {
-		return level.getGameTime() - Memory.of(level).person(player).screamedAt > 20 * 60 * 4;
+		return level.getGameTime() - Memory.of(level).person(player).screamedAt > 20 * 60 * 9;
 	}
 
 	private boolean peaked;
@@ -348,32 +477,26 @@ public abstract class Act {
 			return true;
 		}
 		me.turnTo(held.position(), 40);
-		me.look(fate != Fate.KNOCK ? held.getEyePosition() : held.position().add(0, holding < 5 ? 1.2 : .25, 0), 60);
-		if (fate != Fate.KNOCK || holding > 7) {
-			held.setDeltaMovement(0, Math.min(0, held.getDeltaMovement().y), 0);
-			held.hurtMarked = true;
-		}
-		if (fate != Fate.KNOCK) {
-			approach(2.1, .6);      // остаток пути до глаз делает вытянутая шея
-			if (holding < HUSH + (fate == Fate.KILL ? Grab.EATEN : SCREAM)) {
+		if (fate == Fate.KILL) {
+			if (holding < end.all) {
+				murders();
 				return true;
 			}
 			ServerPlayer victim = held;
-			Vec3 past = victim.position().subtract(front.scale(9));
-			if (fate == Fate.KILL) {
-				victim.hurt(level.damageSources().source(IntruderInit.DAMAGE, me), Float.MAX_VALUE);
-				killed = !victim.isAlive();
-				ends("убил");
-			}
+			victim.hurt(level.damageSources().source(IntruderInit.DAMAGE, me), Float.MAX_VALUE);
+			killed = !victim.isAlive();
+			ends("убил: " + end.name().toLowerCase(java.util.Locale.ROOT));
 			release();
 			if (killed) {
 				eaten = victim.getUUID();
 				eatenAt = age;
-			} else if (random.nextInt(3) == 0) {
-				me.steps(Intruder.Steps.HEAVY);      // уходит мимо человека, за спину: обернуться хочется и страшно
-				me.go(past, Intruder.WALK);
 			}
 			return true;
+		}
+		me.look(held.position().add(0, holding < 5 ? 1.2 : .25, 0), 60);
+		if (holding > 7) {
+			held.setDeltaMovement(0, Math.min(0, held.getDeltaMovement().y), 0);
+			held.hurtMarked = true;
 		}
 		approach(holding < LOOMS ? 2.3 : 1.7, .35);
 		if (holding >= LOOMS) {
@@ -388,10 +511,59 @@ public abstract class Act {
 		return true;
 	}
 
+	/** Тело во время убийства. Человека ведёт его собственная игра (GrabView): сервер дёргал бы его с опозданием */
+	private void murders() {
+		switch (end) {
+			case EAT -> {
+				me.look(held.getEyePosition(), 60);
+				held.setDeltaMovement(0, Math.min(0, held.getDeltaMovement().y), 0);
+				held.hurtMarked = true;
+				approach(2.1, .6);      // остаток пути до глаз делает вытянутая шея
+			}
+			case TEAR -> {
+				boolean whole = holding < end.hit;
+				me.look(whole ? held.getEyePosition() : held.position().add(0, .2, 0), whole ? 60 : 12);
+				approach(whole ? 1.9 : 2.4, .4);
+				me.bend(holding < 4 ? .5f : whole ? 0 : holding > end.hit + 8 ? .8f : .2f);
+				me.face(whole ? 0 : .5f, whole ? Math.min(.4f, holding * .012f) : 0);
+			}
+			case DRAG -> {
+				me.look(held.getEyePosition(), 60);
+				me.bend(holding < 4 ? .5f : .85f);
+				me.face(0, holding < End.FALLS ? 0 : .2f);
+				if (End.pulls(holding)) {
+					me.shuffle(away, .24);
+					if ((holding - End.FALLS) % (End.PULL * 2) == 0) {
+						sound(ru.slaviki.horror.home.HomeInit.DRAG, held.position(), 1, .9f + random.nextFloat() * .15f);
+					}
+					if (holding % 4 == 0) {
+						ru.slaviki.horror.track.Tracks.of(level).smear(level, held.position(), away);
+					}
+				} else if (holding < end.hit - 8) {
+					me.setDeltaMovement(0, Math.min(0, me.getDeltaMovement().y), 0);
+				} else {
+					approach(1.9, .3);
+				}
+			}
+		}
+	}
+
 	private void release() {
+		ServerPlayer who = held;
 		held = null;
 		me.hold(false);
+		me.face(0, 0);
+		if (fate == Fate.WOUND && !who.isRemoved() && who.isAlive()) {
+			ends("ранил и отпустил");
+			spared(who);
+			return;
+		}
 		ends("поймал и отпустил");
+		leave(Intruder.RUN);
+	}
+
+	/** Ранил и отпустил. Охота после этого не кончается, остальные сцены - да */
+	protected void spared(ServerPlayer who) {
 		leave(Intruder.RUN);
 	}
 
@@ -517,9 +689,13 @@ public abstract class Act {
 		return spot.front();
 	}
 
-	/** Спрятанный в шкафу только что подал голос в шести блоках */
+	/** Тише этого - шорох: место он поймёт, а что там человек, ещё нет */
+	private static final double VOICE = 5;
+
+	/** Спрятанный в шкафу только что подал голос в шести блоках. Шорох и стук зубов голосом не считаются */
 	protected boolean talking(Hiding.Spot spot) {
-		return level.getBlockState(spot.block()).getBlock() instanceof WardrobeBlock && level.getGameTime() - me.senses().of(target).heard < 10
+		Senses.Trace trace = me.senses().of(target);
+		return level.getBlockState(spot.block()).getBlock() instanceof WardrobeBlock && level.getGameTime() - trace.heard < 10 && trace.muffled && trace.volume >= VOICE
 				&& me.position().distanceTo(spot.front()) <= 6;
 	}
 
@@ -809,7 +985,7 @@ public abstract class Act {
 	private void rush(ServerPlayer who, boolean grab) {
 		charge = who;
 		charging = 0;
-		grabs = grab;
+		grabs = grab && (attack() || Memory.of(level).phase(level) > 2 && !Memory.of(level).peaceful(level));      // в первые дни и в тихую ночь только пугает
 		detour = null;
 		pull = null;
 		me.letGo();
@@ -924,11 +1100,7 @@ public abstract class Act {
 		if (grabs && !charge.isRemoved() && charge.isAlive() && me.distanceTo(charge) < 2.3 && Math.abs(charge.getY() - me.getY()) < 2.2 && !charge.getAbilities().invulnerable) {
 			ServerPlayer caught = charge;
 			charge = null;
-			if (Memory.of(level).peaceful(level)) {
-				grab(caught, Fate.SCARE);
-			} else {
-				grab(caught);
-			}
+			grab(caught);
 			return;
 		}
 		if (charging == windup) {

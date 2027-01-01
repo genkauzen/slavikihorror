@@ -45,7 +45,8 @@ import ru.slaviki.horror.night.Storm;
  * Заметает их погода: в ясную ночь живут двенадцать минут, в метель сорок секунд.
  */
 public final class Tracks extends SavedData {
-	public enum Shape { BOOT, BARE, DRAG }
+	/** BLOOD - капли, SMEAR - кровь волоком */
+	public enum Shape { BOOT, BARE, DRAG, BLOOD, SMEAR }
 
 	/** Длина шага: человека, его самого, его же под чужим лицом */
 	public static final double HUMAN = 1.3, HIS = 2.4, MASKED = 1.75;
@@ -63,7 +64,7 @@ public final class Tracks extends SavedData {
 	/** Идущий: сколько прошёл с последнего следа */
 	private static final class Walker {
 		Vec3 last;
-		double gone;
+		double gone, drops;
 		boolean left;
 	}
 
@@ -178,6 +179,11 @@ public final class Tracks extends SavedData {
 			walker.gone = 0;      // перенёсся, а не прошёл
 			return;
 		}
+		if (who instanceof ServerPlayer player && ru.slaviki.horror.intruder.Memory.of(level).bleeds(player) && (walker.drops += step) > DROPS) {
+			walker.drops = level.random.nextDouble() * .8;
+			double angle = level.random.nextDouble() * Math.PI * 2;
+			stain(level, at.add(Math.cos(angle) * .2, 0, Math.sin(angle) * .2), at.subtract(from), Shape.BLOOD, people, who.getUUID());
+		}
 		walker.gone += step;
 		if (walker.gone < stride) {
 			return;
@@ -213,6 +219,29 @@ public final class Tracks extends SavedData {
 			}
 		}
 		return laid;
+	}
+
+	/** Раненый роняет каплю через столько блоков */
+	private static final double DROPS = 2.1;
+
+	private void stain(ServerLevel level, Vec3 at, Vec3 way, Shape shape, ArrayDeque<Track> where, UUID owner) {
+		double top = top(level, at);
+		if (!Double.isNaN(top)) {
+			where.add(new Track(next++, new Vec3(at.x, top, at.z), (float) Math.toDegrees(Math.atan2(-way.x, way.z)) + 0f, shape, level.random.nextBoolean(), owner, level.getGameTime(), wear));
+		}
+	}
+
+	/** Кровь вокруг места. Ничья: по ней никуда не придёшь */
+	public void pool(ServerLevel level, Vec3 at, double radius, int drops) {
+		for (int i = 0; i < drops; i++) {
+			double angle = level.random.nextDouble() * Math.PI * 2, far = Math.sqrt(level.random.nextDouble()) * radius;
+			stain(level, at.add(Math.cos(angle) * far, 0, Math.sin(angle) * far), new Vec3(Math.cos(angle * 3), 0, Math.sin(angle * 3)), Shape.BLOOD, his, net.minecraft.Util.NIL_UUID);
+		}
+	}
+
+	/** Полоса от того, кого волокут в сторону to */
+	public void smear(ServerLevel level, Vec3 at, Vec3 to) {
+		stain(level, at, to.subtract(at), Shape.SMEAR, his, net.minecraft.Util.NIL_UUID);
 	}
 
 	/** Высота снега под ногой. NaN - следа здесь не остаётся: голая земля, лёд, тропа или крыша над головой. */
@@ -386,7 +415,7 @@ public final class Tracks extends SavedData {
 				CompoundTag one = (CompoundTag) each;
 				int look = one.getByte("look");
 				(name.equals("his") ? tracks.his : tracks.people).add(new Track(one.getInt("id"), new Vec3(one.getDouble("x"), one.getDouble("y"), one.getDouble("z")), one.getFloat("yaw"),
-						Shape.values()[Math.floorMod(look >> 1, 3)], (look & 1) != 0, one.getUUID("owner"), one.getLong("born"), one.getDouble("stamp")));
+						Shape.values()[Math.floorMod(look >> 1, Shape.values().length)], (look & 1) != 0, one.getUUID("owner"), one.getLong("born"), one.getDouble("stamp")));
 			}
 		}
 		return tracks;

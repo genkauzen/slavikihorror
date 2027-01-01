@@ -315,6 +315,12 @@ public final class BurstAct extends Act {
 	/** Схватил: лицо вплотную, крик, и через полсекунды он летит в стену */
 	private void seize() {
 		struck = true;
+		Memory memory = Memory.of(level);
+		if (memory.person(target).pardoned) {
+			grab(target);      // один раз уже швырнул и ушёл
+			return;
+		}
+		memory.struck(level, target, false);
 		settled();
 		me.getNavigation().stop();
 		me.reach(false);
@@ -344,6 +350,7 @@ public final class BurstAct extends Act {
 		who.setDeltaMovement(away.x * .95, .42, away.z * .95);
 		who.hurtMarked = true;
 		Down.knock(who, me.getId(), 55);
+		bleeds(who);
 		sound(IntruderSounds.GRAB, who.position().add(0, 1, 0), 1, .9f);
 		later(6, () -> sound(IntruderSounds.STEP_FLOOR, who.position(), 1.6f, .55f));
 		scared(.8f);

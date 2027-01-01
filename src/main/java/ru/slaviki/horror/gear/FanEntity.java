@@ -60,11 +60,16 @@ public class FanEntity extends PluggedEntity {
 		}
 	}
 
+	/** Клиент: гул. Ставит клиентская часть модуля */
+	public static java.util.function.Consumer<FanEntity> hum = fan -> {
+	};
+
 	/** Клиент: лопасти набирают ход и останавливаются по инерции, голова медленно водит по комнате */
 	void spin() {
 		BlockState state = getBlockState();
 		float full = state.getValue(LIT) ? 26 + 5 * state.getValue(FanBlock.POWER) : 0;
 		speed += (full - speed) * (full > speed ? .06f : .025f);
+		hum.accept(this);
 		turned = turn;
 		turn += speed;
 		swung = swing;

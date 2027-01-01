@@ -12,8 +12,8 @@ import ru.slaviki.horror.intruder.path.Reach;
 
 /**
  * Охота в духе Alien: Isolation. Знает район, а не человека: идёт туда, где в последний раз видел или слышал, прикидывает, куда тот побежал,
- * осматривает углы и укрытия. Спрятался незаметно и молчишь - постоит у шкафа, притворится, что ушёл, и уйдёт на самом деле.
- * Шумишь или залез туда у него на глазах - вытащит. Режиссёр знает, где человек, но говорит ему только район, и только в самом начале.
+ * осматривает углы и укрытия. Спрятался незаметно и молчишь - не вытащит никогда: постоит у шкафа, притворится, что ушёл, и уйдёт на самом деле.
+ * Один шорох приводит его к дверце, второй, пока он там стоит, её открывает. Заговорил рядом или залез у него на глазах - вытащит сразу. Режиссёр знает, где человек, но говорит ему только район, и только в самом начале.
  * По счётчику угрозы (menace) отходит подальше, даёт выдохнуть и возвращается туда, где сам видел или слышал в последний раз.
  */
 public final class HuntAct extends Act {
@@ -21,7 +21,7 @@ public final class HuntAct extends Act {
 	/** Дальше этого не гонится: погоня должна быть короткой */
 	private static final int CHASE = 20 * 14;
 
-	private enum Mode { STALK, CHASE, SHORE, BREACH, CLIMB, SEARCH, LISTEN, FAKE, AWAY }
+	private enum Mode { STALK, CHASE, SHORE, BREACH, CLIMB, SEARCH, LISTEN, FAKE, AWAY, SPARE }
 
 	private final Vec3 start;
 	/** Под землёй и в замке с улицы дороги может не быть: он уже там, в темноте */
@@ -33,6 +33,10 @@ public final class HuntAct extends Act {
 	private int patience;
 	private boolean faked;
 	private Hiding.Spot suspect;
+	/** К дверце его привёл шорох, а не привычка туда заглядывать */
+	private boolean rustled;
+	/** До какого тика шорохи из укрытий уже учтены */
+	private long heeded;
 	/** Услышал из шкафа вплотную или видел, как туда залез: знает, что там, и вытащит без второго звука */
 	private boolean found;
 	/** Видел своими глазами: не крадётся к дверце, а несётся */
@@ -136,19 +140,19 @@ public final class HuntAct extends Act {
 		if (sees) {
 			ran = target.getKnownMovement().multiply(1, 0, 1);
 		}
-		if (mode != Mode.CHASE && crowd() > (Memory.of(level).phase(level) > 3 ? 2 : 1)) {
+		if (mode != Mode.CHASE && mode != Mode.SPARE && crowd() > (Memory.of(level).phase(level) > 3 ? 2 : 1)) {
 			// трое против одного: пробегает мимо так, чтобы увидели все
 			scared(.3f);
 			ends("толпа");
 			leave(Intruder.RUN);
 			return;
 		}
-		if (sees && catchIfClose(target)) {
+		if (sees && (mode != Mode.SPARE || at > 60) && catchIfClose(target)) {
 			return;
 		}
 		// заговорил в шкафу при нём или залез туда у него на глазах
 		Hiding.Spot near = Hiding.of(target);
-		if (near != null && !found && (trace.hid != null || talking(near))) {
+		if (near != null && !found && mode != Mode.SPARE && (trace.hid != null || talking(near))) {
 			found = true;
 			saw = trace.hid != null;
 			suspect = near;
@@ -281,8 +285,10 @@ public final class HuntAct extends Act {
 					to(Mode.CHASE);
 					return;
 				}
-				suspect(trace, since);
-				if (mode == Mode.SEARCH && at > 30 && trace.heard > believed && trace.error < 7 && Hiding.of(target) == null) {
+				if (rustles(trace)) {
+					return;
+				}
+				if (at > 30 && trace.heard > believed && trace.error < 7 && !trace.muffled) {
 					// пока осматривал угол, что-то скрипнуло: голова туда, и сразу следом он сам
 					me.look(trace.where.add(0, 1.2, 0), 26);
 					search(trace.where);
@@ -357,29 +363,30 @@ public final class HuntAct extends Act {
 					}
 					return;
 				}
-				if (!inside(suspect)) {
-					// никого, но узнает он об этом, только когда заглянет
-					hold(suspect.front());
-					me.look(doors, 14);
-					me.bend(.6f);
-					me.face(0, beat % 40 < 20 ? .3f : -.3f);
-					if (beat == 34) {
-						rip(suspect.block());
-					} else if (beat > 56) {
-						search(me.position());
-					}
-					return;
-				}
 				hold(suspect.front());
-				me.look(Vec3.atCenterOf(suspect.block()).add(0, .6, 0), 10);
+				me.look(doors, 10);
 				me.bend(.55f);
 				me.face(0, at % 90 < 45 ? .35f : -.35f);
-				// в этом доме он уже вытаскивал отсюда людей: может и проверить
-				boolean checks = beat == 44 && random.nextInt(10) < 2 * (Memory.of(level).person(target).nooks - 1);
-				if (at > 25 && since < 5 || checks) {
-					dragOut(target);
-					grab(target);
-				} else if (at > patience * 22) {
+				// стоит и слушает. Второй звук - и он знает, какая дверца
+				if (beat <= 8) {
+					heeded = Math.max(heeded, trace.heard);      // пока подходил, всё ещё первый
+				}
+				Hiding.Spot real = beat > 8 && trace.muffled && trace.heard > heeded ? source(trace, 1.5) : null;
+				if (real != null) {
+					heeded = trace.heard;
+					suspect = real;
+					if (inside(real)) {
+						found = true;
+						beat = 0;
+						return;
+					}
+				}
+				if (rustled && beat == 50 && !inside(suspect)) {
+					// шорох был за соседней дверцей, а он грешит на эту
+					rip(suspect.block());
+				} else if (rustled && beat > 72 && !inside(suspect)) {
+					search(me.position());
+				} else if (beat > 30 + patience * 14) {
 					if (faked || random.nextInt(3) == 0) {
 						ends("отсиделся");
 						leave(Intruder.WALK);
@@ -391,6 +398,27 @@ public final class HuntAct extends Act {
 				}
 			}
 			case AWAY -> away(trace, sees);
+			case SPARE -> {
+				// ранил и даёт фору: отошёл в темноту, стоит и смотрит, куда человек поползёт. Потом идёт по крови
+				if (off == null) {
+					off = deep ? Stage.cave(level, me.position(), 9, 22, p -> p.distanceTo(target.position()))
+							: Stage.spot(level, me.position(), 12, 24, p -> 1 + random.nextDouble() - (Sight.anyoneSees(level, p) ? .5 : 0));
+					off = off == null ? me.position().add(me.position().subtract(target.position()).multiply(1, 0, 1).normalize().scale(8)) : off;
+				}
+				me.steps(Intruder.Steps.HEAVY);
+				if (arriveSoft(off, Intruder.WALK, 2) && trace.where != null) {
+					me.steps(Intruder.Steps.SILENT);
+					me.look(trace.where.add(0, 1, 0), 6);
+					me.turnTo(trace.where, 5);
+				}
+				if (at > HEADSTART) {
+					chase = 0;
+					menace = .2f;
+					patience = 4 + random.nextInt(3);
+					belief = null;
+					search(trace.where == null ? me.position() : trace.where);
+				}
+			}
 			case FAKE -> {
 				// громко ушёл и замолчал: проверяет, не вылезут ли
 				me.bend(0);
@@ -404,9 +432,13 @@ public final class HuntAct extends Act {
 					me.look(suspect.front().add(0, 1.2, 0), 12);
 					if (sees) {
 						to(Mode.CHASE);
-					} else if (since < 5 && trace.error < 5 && inside(suspect)) {
+					} else if (trace.muffled && trace.heard > heeded && trace.error < 5) {
 						// притворялся ради этого: там шевельнулись
-						found = true;
+						Hiding.Spot real = source(trace, 1.5);
+						suspect = real == null ? suspect : real;
+						heeded = trace.heard;
+						found = inside(suspect);
+						rustled = true;
 						to(Mode.LISTEN);
 					} else if (at > 60 + 160 + patience * 20) {
 						if (random.nextInt(3) == 0) {
@@ -478,6 +510,20 @@ public final class HuntAct extends Act {
 		return true;
 	}
 
+	/** Столько у раненого есть, чтобы спрятаться или добежать до своих */
+	private static final int HEADSTART = 20 * 13;
+
+	@Override
+	protected void spared(ServerPlayer who) {
+		if (who != target || Memory.of(level).phase(level) < 2) {      // в первые ночи ранил - и на сегодня хватит
+			super.spared(who);
+			return;
+		}
+		found = saw = false;
+		suspect = null;
+		to(Mode.SPARE);
+	}
+
 	/** Далеко ли отходит, когда режиссёр его отзывает */
 	private Vec3 off;
 
@@ -535,7 +581,7 @@ public final class HuntAct extends Act {
 
 	/** Попал в луч прожектора: закрывается рукой и уходит в темноту. Гонится или держит дверь - луч его уже не остановит */
 	private boolean glared(boolean sees) {
-		if (mode == Mode.CHASE || mode == Mode.BREACH || mode == Mode.CLIMB || mode == Mode.AWAY || mode == Mode.LISTEN || at % 5 != 0) {
+		if (mode == Mode.CHASE || mode == Mode.BREACH || mode == Mode.CLIMB || mode == Mode.AWAY || mode == Mode.LISTEN || mode == Mode.SPARE || at % 5 != 0) {
 			return false;
 		}
 		glare = ru.slaviki.horror.gear.SearchlightBlock.lit(level, me.position().add(0, 2, 0)) ? glare + 1 : 0;
@@ -572,7 +618,7 @@ public final class HuntAct extends Act {
 	/** Сидит ли человек именно здесь. Сам он этого не знает, это для сцены */
 	private boolean inside(Hiding.Spot spot) {
 		Hiding.Spot real = Hiding.of(target);
-		return real != null && real.block().distManhattan(spot.block()) <= 2;
+		return real != null && real.block().distManhattan(spot.block()) <= 1;
 	}
 
 	/** Распахнуть пустой шкаф; у кровати только заглядывает */
@@ -585,17 +631,24 @@ public final class HuntAct extends Act {
 		}
 	}
 
-	/** Шкаф или кровать рядом, куда ещё не заглядывал. Чем чаще этот человек прятался, тем вероятнее. null - не сейчас */
+	/** Шкаф или кровать рядом, куда ещё не заглядывал. Чем чаще этот человек прятался у него на глазах, тем вероятнее. Там он только слушает. null - не сейчас */
 	private Hiding.Spot nook(Vec3 around) {
 		// ушёл бы - уже нашёлся бы: чем меньше мест осталось, тем вернее человек где-то спрятался
-		float sure = belief == null ? 0 : .5f * (1 - Math.min(1, belief.left()));
-		if (random.nextFloat() > .35f + sure + .15f * Memory.of(level).person(target).nooks) {
-			return null;
-		}
+		float sure = belief == null ? 0 : .3f * (1 - Math.min(1, belief.left()));
+		return random.nextFloat() > .12f + sure + .12f * Memory.of(level).person(target).nooks ? null : nearest(around, 7, checked);
+	}
+
+	private Hiding.Spot nearest(Vec3 around, double radius) {
+		return nearest(around, radius, java.util.Set.of());
+	}
+
+	/** Ближайшее к точке укрытие: кто в нём, он не знает */
+	private Hiding.Spot nearest(Vec3 around, double radius, java.util.Set<BlockPos> checked) {
 		BlockPos from = BlockPos.containing(around);
+		int far = (int) Math.ceil(radius);
 		Hiding.Spot best = null;
-		double near = Double.MAX_VALUE;
-		for (BlockPos pos : BlockPos.betweenClosed(from.offset(-7, -1, -7), from.offset(7, 2, 7))) {
+		double near = radius * radius + .01;
+		for (BlockPos pos : BlockPos.betweenClosed(from.offset(-far, -1, -far), from.offset(far, 2, far))) {
 			var state = level.getBlockState(pos);
 			boolean wardrobe = state.getBlock() instanceof ru.slaviki.horror.home.WardrobeBlock;
 			if (!wardrobe && !(state.getBlock() instanceof net.minecraft.world.level.block.BedBlock) || pos.distToCenterSqr(around) > near) {
@@ -709,16 +762,27 @@ public final class HuntAct extends Act {
 		chosen.forEach(way -> corners.add(way.to));
 	}
 
-	/** Шум из укрытия рядом: идёт к нему */
-	private void suspect(Senses.Trace trace, long since) {
-		Hiding.Spot spot = Hiding.of(target);
-		if (spot != null && since < 30 && trace.where != null && spot.front().distanceTo(me.position()) < 14) {
-			suspect = spot;
-			goal = spot.front();
-			if (me.position().distanceTo(goal) < 1.8) {
-				to(Mode.LISTEN);
-			}
+	/** Из какого укрытия мог идти этот звук */
+	private Hiding.Spot source(Senses.Trace trace, double more) {
+		Hiding.Spot spot = nearest(trace.where, trace.error + more), real = Hiding.of(target);
+		// укрытие может быть и не шкафом, и не кроватью
+		return spot == null && real != null && Vec3.atCenterOf(real.block()).distanceTo(trace.where) < trace.error + more + 1 ? real : spot;
+	}
+
+	/** В шкафу или под кроватью шевельнулись: идёт к той дверце, что ближе к звуку. Стоят рядом две - может и ошибиться */
+	private boolean rustles(Senses.Trace trace) {
+		if (!trace.muffled || trace.heard <= heeded || trace.where == null || trace.where.distanceTo(me.position()) > 16) {
+			return false;
 		}
+		heeded = trace.heard;
+		Hiding.Spot spot = source(trace, 2.5);
+		if (spot == null) {
+			return false;
+		}
+		suspect = spot;
+		rustled = true;
+		to(Mode.LISTEN);
+		return true;
 	}
 
 	private int crowd() {
@@ -803,6 +867,7 @@ public final class HuntAct extends Act {
 		if (nook != null) {
 			checked.add(nook.block());
 			suspect = nook;
+			rustled = false;
 			to(Mode.LISTEN);
 			return;
 		}

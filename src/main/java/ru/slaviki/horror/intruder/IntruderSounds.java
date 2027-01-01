@@ -44,6 +44,8 @@ public final class IntruderSounds {
 	private static final float MEAL_RANGE = 28;
 	public static final SoundEvent BITE = sound("intruder.bite", MEAL_RANGE);
 	public static final SoundEvent CHEW = sound("intruder.chew", MEAL_RANGE);
+	/** Рвётся ткань и трещит под ней */
+	public static final SoundEvent RIP = sound("intruder.rip", MEAL_RANGE);
 	public static final SoundEvent DEVOUR = sound("intruder.devour", MEAL_RANGE);
 
 	private IntruderSounds() {

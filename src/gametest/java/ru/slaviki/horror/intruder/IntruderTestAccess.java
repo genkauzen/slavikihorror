@@ -2,7 +2,6 @@ package ru.slaviki.horror.intruder;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 
 /** Дверь для тестов из другого пакета */
 public final class IntruderTestAccess {
@@ -17,9 +16,32 @@ public final class IntruderTestAccess {
 		return Director.of(level.getServer()).look(player);
 	}
 
-	/** 0 - напугать, 1 - сбить, 2 - убить */
-	public static int fate(int strikes, float health, int phase, RandomSource random) {
-		return Fate.pick(strikes, health, phase, random).ordinal();
+	/** Убьёт ли при следующей поимке */
+	public static boolean kills(ServerLevel level, ServerPlayer player) {
+		return Fate.pick(Memory.of(level).person(player).pardoned) == Fate.KILL;
+	}
+
+	/** Шум доходит до этого тела, даже если на сцене у режиссёра не оно */
+	public static void hears(Intruder body, ServerPlayer player, double loudness) {
+		body.senses().heard(player.position(), player, loudness);
+	}
+
+	public static boolean holds(Act act) {
+		return act.holding();
+	}
+
+	public static String ending(Act act) {
+		return act.ending();
+	}
+
+	public static boolean bleeds(ServerLevel level, ServerPlayer player) {
+		return Memory.of(level).bleeds(player);
+	}
+
+	/** Память, прошедшая через файл мира */
+	public static boolean killsAfterReload(ServerLevel level, ServerPlayer player) {
+		var saved = Memory.of(level).save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
+		return Memory.load(saved, level.registryAccess()).person(player).pardoned;
 	}
 
 	/** Нападает ли в тихую ночь и в ночь, когда только смотрит */

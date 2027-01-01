@@ -37,6 +37,7 @@ public class GearClient implements ClientModInitializer {
 		BlockEntityRenderers.register(Things.FAN_ENTITY, FanRenderer::new);
 		BlockEntityRenderers.register(Things.SEARCHLIGHT_ENTITY, SearchlightRenderer::new);
 		// иней вокруг обогревателя тает и нарастает в пересборке чанков, одного соседства блоку мало
+		ru.slaviki.horror.gear.FanEntity.hum = FanHum::at;
 		ru.slaviki.horror.gear.Running.changed = (level, pos) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.level == level) {
