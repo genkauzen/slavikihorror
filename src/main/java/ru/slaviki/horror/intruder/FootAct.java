@@ -6,12 +6,13 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.home.HatchBlock;
 import ru.slaviki.horror.story.StoryInit;
 
 /**
- * Стоит у нижней ступени вышки, не шевелится, лицо поднято к окнам: спуститься мимо него нельзя. Заметили и отвели взгляд - внизу никого,
+ * Стоит на снегу у подножия вышки, не шевелится, лицо поднято к окнам: спуститься незамеченным нельзя. Заметили и отвели взгляд - внизу никого,
  * только два следа. Смотрят слишком долго - ставит ногу на ступень и идёт наверх ({@link StairsAct}).
  * Охотнее приходит к тому часу, когда человек обычно спускается.
  */
@@ -22,16 +23,19 @@ public final class FootAct extends Act {
 	private static final int STANDS = 20 * 75;
 	/** Спустились так близко по лестнице */
 	private static final double NEAR = 9;
+	/** Не дальше от ступеней */
+	private static final double FAR = 22;
 
 	private final BlockPos hatch;
-	private final Vec3 foot;
+	private final Vec3 foot, steps;
 	private boolean stands;
 	private int looked, turned, blink;
 
-	private FootAct(Stage s, BlockPos hatch, Vec3 foot) {
+	private FootAct(Stage s, BlockPos hatch, Vec3 foot, Vec3 steps) {
 		super(ID, s.level(), s.target());
 		this.hatch = hatch;
 		this.foot = foot;
+		this.steps = steps;
 		blink = 8 + random.nextInt(9);
 	}
 
@@ -47,12 +51,28 @@ public final class FootAct extends Act {
 		if (stairs == null) {
 			return null;
 		}
-		// под настилом его сверху не увидеть: выходит на пару шагов туда, куда смотрят окна и мостик
-		Vec3 foot = stairs.stage();
+		// у самых ступеней его закрывает настил: с мостика землю видно только поодаль, туда он и выходит
+		Vec3 steps = stairs.stage(), open = null;
 		List<Vec3> rail = rail(s);
-		Vec3 open = Stage.spot(s.level(), foot, 1, 10, p -> Math.abs(p.y - foot.y) > 2.5 ? 0
-				: rail.stream().filter(eye -> Sight.clear(s.level(), eye, p.add(0, 2.7, 0), 1)).count() * (1.3 - p.distanceTo(foot) / 10));
-		return new FootAct(s, stairs.hatch(), open == null ? foot : open);
+		for (int i = 0; i < 3 && open == null; i++) {
+			open = Stage.spot(s.level(), steps, 2, FAR, p -> Math.abs(p.y - steps.y) > 5 ? 0 : seen(s.level(), rail, p) * (1.4 - p.distanceTo(steps) / FAR) * shows(s, p));
+		}
+		return new FootAct(s, stairs.hatch(), open == null ? steps : open, steps);
+	}
+
+	/** Со скольких краёв мостика его видно в рост */
+	private static long seen(Level level, List<Vec3> rail, Vec3 spot) {
+		return rail.stream().filter(eye -> Sight.clear(level, eye, spot.add(0, 2.7, 0), 1) && Sight.clear(level, eye, spot.add(0, 1, 0), 1)).count();
+	}
+
+	/** Тёмное на белом видно с любой высоты, в тени под лестницей его не заметят */
+	private static double shows(Stage s, Vec3 spot) {
+		BlockPos at = BlockPos.containing(spot);
+		int white = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 0, 1))) {
+			white += s.level().getBlockState(pos).is(net.minecraft.tags.BlockTags.SNOW) ? 1 : 0;
+		}
+		return (s.level().canSeeSky(at.above(3)) ? 1 : .25) * (.4 + Math.min(6, white) * .2);
 	}
 
 	/** Откуда человек смотрит вниз: край мостика напротив каждого окна и двери, глаза над перилами */
@@ -81,6 +101,11 @@ public final class FootAct extends Act {
 	@Override
 	public Vec3 stage() {
 		return foot;
+	}
+
+	/** Для тестов: видно ли место с мостика */
+	boolean shows(Stage s) {
+		return seen(level, rail(s), foot) > 0;
 	}
 
 	/** Для тестов и съёмки */
@@ -146,6 +171,6 @@ public final class FootAct extends Act {
 
 	/** Спускается к нему */
 	private boolean down(ServerPlayer who) {
-		return who.distanceTo(me) < NEAR;
+		return who.distanceTo(me) < NEAR || who.position().distanceTo(steps) < 4;
 	}
 }

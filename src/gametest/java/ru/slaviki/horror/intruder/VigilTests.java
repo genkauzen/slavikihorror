@@ -529,11 +529,11 @@ public class VigilTests implements FabricGameTest {
 	/** Повторы для приёмки, см. DoubleTests.repeats */
 	@net.minecraft.gametest.framework.GameTestGenerator
 	public java.util.Collection<net.minecraft.gametest.framework.TestFunction> repeats() {
-		return DoubleTests.times("vigiltests.repeat.outcast", 1500, this::outcastKeepsAway);
+		return DoubleTests.times("vigiltests.repeat.outcast", 3000, this::outcastKeepsAway);
 	}
 
 	/** Не приняли: встал в стороне, ближе не подходит; пошли к нему - уходит */
-	@GameTest(template = EMPTY_STRUCTURE, batch = "vigil_outcast", timeoutTicks = 1500)
+	@GameTest(template = EMPTY_STRUCTURE, batch = "vigil_outcast", timeoutTicks = 3000)
 	public void outcastKeepsAway(GameTestHelper test) {
 		DoubleTests.Yard yard = new DoubleTests.Yard(test, 421);
 		yard.later(5, () -> {

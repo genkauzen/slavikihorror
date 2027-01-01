@@ -45,7 +45,7 @@ public class NightTests implements FabricGameTest {
 			}
 			Stage stage = new Stage(level, up, scan.result(), 1, 0, true, Memory.of(level).person(up));
 			act[0] = FootAct.plan(stage);
-			String problem = act[0] == null ? "не нашёл ступеней" : FootAct.weight(stage) <= 0 ? "вес ноль ночью на вышке"
+			String problem = act[0] == null ? "не нашёл ступеней" : !act[0].shows(stage) ? "встал там, где его с мостика не видно" : FootAct.weight(stage) <= 0 ? "вес ноль ночью на вышке"
 					: Director.of(level.getServer()).enter(act[0], act[0].stage().add(act[0].stage().subtract(Vec3.atBottomCenterOf(o)).multiply(1, 0, 1).normalize().scale(6)), true);
 			if (problem != null) {
 				end.run();

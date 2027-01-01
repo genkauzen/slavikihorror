@@ -8,7 +8,7 @@ N=0
 while [ $N -lt "${2:-2}" ]; do
 	N=$((N + 1)); find run/prod/screenshots -name 'old_*' -delete
 	SLAVIKI_MUTE=1 python3 tools/prod.py --lan old:old --stay "${3:-20}" $WHO --memory 3000M >"build/old-$N.out" 2>&1 </dev/null & P=$!
-	( sleep 300; kill $P 2>/dev/null ) & L=$!
+	( sleep 300; kill $P ) >/dev/null 2>&1 & L=$!
 	wait $P; kill $L 2>/dev/null
 	mkdir -p "build/old-$N"; cp run/prod/screenshots/old_* "build/old-$N/" 2>/dev/null
 	rm -rf "build/old-$N/мир"; cp -R run/prod/saves/old "build/old-$N/мир"

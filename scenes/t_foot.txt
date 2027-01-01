@@ -1,13 +1,14 @@
-# 1.5.0: стоит у нижней ступени вышки, лицо поднято. С мостика вниз, потом снизу
+# 1.5.0: стоит у подножия вышки, лицо поднято. С высоты мостика вниз
 include set_tower
-track -6.9 26.75 -1 44
 real foot
 bright 1
 until near 31 900
+wait 240
 record t_foot 30
-wait 200
-follow 5 1.5 60
-wait 160
+follow 6 24 30
+wait 100
+follow 4 24 24
+wait 100
 stop
 actor friendoff
 intruder off
