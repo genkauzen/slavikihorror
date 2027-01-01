@@ -1,0 +1,20 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_gear:block/fan",
+			"y": 0
+		},
+		"facing=east": {
+			"model": "slaviki_gear:block/fan",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_gear:block/fan",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_gear:block/fan",
+			"y": 270
+		}
+	}
+}

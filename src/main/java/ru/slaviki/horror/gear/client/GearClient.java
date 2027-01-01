@@ -33,26 +33,28 @@ public class GearClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		KeyBindingHelper.registerKeyBinding(SAVE);
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), Things.TRIPOD, Things.MARKER, Things.SENSOR_BLOCK, Things.MONITOR_BLOCK,
-				Things.HEATER, Things.WEATHER_STATION, Things.SEARCHLIGHT);
+				Things.HEATER, Things.FAN, Things.WEATHER_STATION, Things.SEARCHLIGHT);
+		BlockEntityRenderers.register(Things.FAN_ENTITY, FanRenderer::new);
 		BlockEntityRenderers.register(Things.SEARCHLIGHT_ENTITY, SearchlightRenderer::new);
 		// иней вокруг обогревателя тает и нарастает в пересборке чанков, одного соседства блоку мало
 		ru.slaviki.horror.gear.Running.changed = (level, pos) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.level == level) {
-				mc.levelRenderer.setBlocksDirty(pos.getX() - 5, pos.getY() - 3, pos.getZ() - 5, pos.getX() + 5, pos.getY() + 3, pos.getZ() + 5);
+				mc.levelRenderer.setBlocksDirty(pos.getX() - 8, pos.getY() - 3, pos.getZ() - 8, pos.getX() + 8, pos.getY() + 3, pos.getZ() + 8);
 			}
 		};
 		ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((mc, level) -> {
 			// новый мир ещё пуст: всё записанное раньше осталось в прежнем
 			Things.WARM.forget(true);
 			Things.BEAMS.forget(true);
+			Things.WIND.forget(true);
 		});
 		BlockEntityRenderers.register(Things.TRIPOD_ENTITY, TripodRenderer::new);
 		BlockEntityRenderers.register(Things.MARKER_ENTITY, MarkerRenderer::new);
 		BlockEntityRenderers.register(Things.MONITOR_ENTITY, MonitorRenderer::new);
 		WornRenderer.init();
 		ModelLoadingPlugin.register(plugin -> {
-			plugin.addModels(SearchlightRenderer.YOKE, SearchlightRenderer.HEAD, SearchlightRenderer.LENS, TripodRenderer.HEAD, TripodRenderer.LAMP, MarkerRenderer.LAMP, WornRenderer.SHOE);
+			plugin.addModels(FanRenderer.HEAD, FanRenderer.BLADES, SearchlightRenderer.YOKE, SearchlightRenderer.HEAD, SearchlightRenderer.LENS, TripodRenderer.HEAD, TripodRenderer.LAMP, MarkerRenderer.LAMP, WornRenderer.SHOE);
 			GlowModel.init(plugin);
 		});
 		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {

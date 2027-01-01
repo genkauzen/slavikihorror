@@ -175,5 +175,10 @@
 	"message.slaviki_gear.weather_station.1": "Snow by evening",
 	"message.slaviki_gear.weather_station.2": "Blizzard by evening",
 	"message.slaviki_gear.weather_station.3": "Storm: thundersnow by evening",
-	"message.slaviki_gear.weather_station.4": "Thaw, crusted snow by night"
+	"message.slaviki_gear.weather_station.4": "Thaw, crusted snow by night",
+	"block.slaviki_gear.fan": "Fan",
+	"message.slaviki_gear.fan.warm": "The fan spreads the warmth",
+	"message.slaviki_gear.fan.cold": "Just cold air. Put it near a furnace or heater",
+	"message.slaviki_gear.fan.off": "Fan off",
+	"message.slaviki_gear.fan.no_power": "Switched on, but there is no power"
 }

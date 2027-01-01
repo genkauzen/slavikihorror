@@ -56,9 +56,14 @@ public abstract class PluggedEntity extends BlockEntity {
 		}
 	}
 
+	/** Записан ли прибор как работающий */
+	boolean runs(BlockState state) {
+		return state.getValue(LIT);
+	}
+
 	private void track() {
 		if (level != null) {
-			running.set(level, worldPosition, this, !isRemoved() && getBlockState().getValue(LIT));
+			running.set(level, worldPosition, this, !isRemoved() && runs(getBlockState()));
 		}
 	}
 

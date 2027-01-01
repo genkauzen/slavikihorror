@@ -527,6 +527,34 @@ public class HomeTests implements FabricGameTest {
 		test.succeed();
 	}
 
+	/** Окно со ставнями остаётся ровным: стекло держится за раму и не тянется к створке, открытой или закрытой */
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void glassIgnoresShutters(GameTestHelper test) {
+		floor(test);
+		test.setBlock(AT.east(), Blocks.OAK_PLANKS);
+		test.setBlock(AT.west(), Blocks.OAK_PLANKS);
+		BlockState shutter = HomeInit.SHUTTERS.get(Wood.SPRUCE).defaultBlockState().setValue(ShutterBlock.FACING, Direction.NORTH);
+		test.setBlock(AT.north(), shutter);
+		test.setBlock(AT, Blocks.GLASS_PANE);
+		// ставим как человек: форма считается по соседям
+		var level = test.getLevel();
+		BlockPos at = test.absolutePos(AT);
+		level.setBlock(at, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(level.getBlockState(at), level, at), 3);
+		ServerPlayer player = player(test, AT.south(2));
+		for (int i = 0; i < 3; i++) {
+			BlockState pane = test.getBlockState(AT);
+			test.assertTrue(pane.getValue(net.minecraft.world.level.block.IronBarsBlock.EAST) && pane.getValue(net.minecraft.world.level.block.IronBarsBlock.WEST), "стекло отошло от рамы: " + pane);
+			test.assertTrue(!pane.getValue(net.minecraft.world.level.block.IronBarsBlock.NORTH) && !pane.getValue(net.minecraft.world.level.block.IronBarsBlock.SOUTH), "стекло потянулось к ставне: " + pane);
+			test.getBlockState(AT.north()).useWithoutItem(level, player, hit(test, AT.north()));
+		}
+		// окно из мира до 1.5: отросток уже записан в блок
+		level.setBlock(at, level.getBlockState(at).setValue(net.minecraft.world.level.block.IronBarsBlock.NORTH, true), 2 | 16);
+		test.assertTrue(ru.slaviki.horror.home.StraightPanes.straighten(level, test.absolutePos(AT.north())), "сосед не загружен");
+		test.assertTrue(!test.getBlockState(AT).getValue(net.minecraft.world.level.block.IronBarsBlock.NORTH), "старое окно не выпрямилось");
+		leave(test, player);
+		test.succeed();
+	}
+
 	// ---------- 4. люк ----------
 
 	@GameTest(template = EMPTY_STRUCTURE)

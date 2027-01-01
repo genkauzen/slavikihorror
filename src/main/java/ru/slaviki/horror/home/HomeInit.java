@@ -98,6 +98,7 @@ public class HomeInit implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		StraightPanes.init();
 		wooden(SHUTTERS, "shutter", wood -> new ShutterBlock(like(wood)));
 		wooden(AWNINGS, "awning", wood -> new AwningBlock(like(wood)));
 		wooden(HATCHES, "hatch", wood -> new HatchBlock(wood.set, like(wood)));

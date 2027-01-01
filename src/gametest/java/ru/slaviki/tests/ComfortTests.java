@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import ru.slaviki.horror.gear.FanBlock;
 import ru.slaviki.horror.gear.HeaterBlock;
 import ru.slaviki.horror.gear.HeaterEntity;
 import ru.slaviki.horror.gear.PluggedEntity;
@@ -239,5 +240,42 @@ public class ComfortTests implements FabricGameTest {
 			test.assertTrue(craft, "нет рецепта: " + item);
 		}
 		test.succeed();
+	}
+
+	/** Вентилятор: без тока стоит, без тепла достаёт только рядом, у обогревателя - через комнату, сквозь стену не дует */
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_comfort_fan", timeoutTicks = 900)
+	public void fanSpreadsHeat(GameTestHelper test) {
+		ServerLevel level = test.getLevel();
+		network(level);
+		BlockPos fan = test.absolutePos(new BlockPos(2, 90, 2)), generator = fan.offset(0, 0, 6), heater = fan.offset(-2, 0, 0);
+		BlockPos near = fan.east(2), far = fan.east(7), side = fan.north(4);
+		ServerPlayer player = player(test, fan);
+		stand(level, fan, Things.FAN.defaultBlockState().setValue(FanBlock.FACING, Direction.EAST));
+		stand(level, heater, Things.HEATER.defaultBlockState());
+		use(player, fan);
+		test.assertTrue(!lit(level, fan) && !FanBlock.blows(level, near), "без тока дует");
+		power(level, player, generator);
+		test.runAfterDelay(200, () -> {
+			test.assertTrue(lit(level, fan) && level.getBlockState(fan).getValue(FanBlock.POWER) == 1, "холодный вентилятор не на первой ступени: " + level.getBlockState(fan));
+			test.assertTrue(FanBlock.blows(level, near) && !FanBlock.blows(level, far), "без тепла достаёт не туда");
+			use(player, heater);
+			test.assertTrue(!FanBlock.blows(level, far), "разогнался мгновенно");
+		});
+		test.runAfterDelay(650, () -> {
+			test.assertTrue(level.getBlockState(fan).getValue(FanBlock.POWER) >= 3 && FanBlock.blows(level, fan.east(5)), "тепло не разносит: " + level.getBlockState(fan));
+			test.assertTrue(!FanBlock.blows(level, side) && !FanBlock.blows(level, fan.west(1)), "дует вбок или назад");
+			level.setBlock(fan.east(3), Blocks.STONE.defaultBlockState(), 3);
+			test.assertTrue(!FanBlock.blows(level, fan.east(5)) && FanBlock.blows(level, near), "дует сквозь стену");
+			level.setBlock(generator, Blocks.AIR.defaultBlockState(), 3);
+		});
+		test.runAfterDelay(880, () -> {
+			test.assertTrue(!lit(level, fan) && !FanBlock.blows(level, near), "тока нет, а дует");
+			level.destroyBlock(fan, true);
+			test.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(fan).inflate(4)).stream().anyMatch(e -> e.getItem().is(Things.FAN_ITEM)), "не выпал");
+			level.setBlock(fan.east(3), Blocks.AIR.defaultBlockState(), 3);
+			clear(level, fan, heater, generator);
+			leave(test, player);
+			test.succeed();
+		});
 	}
 }

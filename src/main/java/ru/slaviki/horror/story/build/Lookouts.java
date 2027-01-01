@@ -384,6 +384,8 @@ final class Lookouts {
 			}
 		}
 		p.set(IN, y, IN - 1, Blocks.CRAFTING_TABLE);
+		// между печью и обогревателем: разносит их тепло до западного окна
+		p.set(IN, y + 1, IN - 1, Things.FAN.defaultBlockState().setValue(ru.slaviki.horror.gear.FanBlock.FACING, WEST));
 		p.set(IN, y, IN, Parts.furnace(NORTH));
 		p.fill(IN, y + 1, IN, IN, deck + 8, IN, Blocks.COBBLESTONE_WALL.defaultBlockState());
 		p.set(IN, deck + 9, IN, Blocks.IRON_TRAPDOOR);

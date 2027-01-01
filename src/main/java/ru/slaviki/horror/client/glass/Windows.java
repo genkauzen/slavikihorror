@@ -58,7 +58,7 @@ public final class Windows {
 	private static final double SEEN = 48;
 
 	/** Одно стекло: out - на улицу, open - край ли окна снизу, сверху и по сторонам */
-	private record Pane(BlockPos pos, Direction out, boolean[] open, float inside, float outside, float[] ground, float face, boolean frost) {
+	private record Pane(BlockPos pos, Direction out, boolean[] open, float inside, float outside, float[] ground, float face, boolean frost, float from, float to) {
 		double plane() {
 			return out.getAxis() == Direction.Axis.Z ? pos.getZ() + .5 : pos.getX() + .5;
 		}
@@ -179,7 +179,8 @@ public final class Windows {
 	private static Pane pane(ClientLevel level, BlockPos pos, BlockState state) {
 		boolean bars = state.getBlock() instanceof IronBarsBlock;
 		for (Direction side : new Direction[]{Direction.NORTH, Direction.WEST}) {
-			if (bars && !(side == Direction.NORTH ? state.getValue(IronBarsBlock.EAST) || state.getValue(IronBarsBlock.WEST) : state.getValue(IronBarsBlock.NORTH) || state.getValue(IronBarsBlock.SOUTH))) {
+			float[] span = FrostGlass.span(state, side == Direction.NORTH);
+			if (span == null) {
 				continue;
 			}
 			BlockPos a = pos.relative(side), b = pos.relative(side.getOpposite());
@@ -203,7 +204,7 @@ public final class Windows {
 			for (int i = 0; i < 4; i++) {
 				open[i] = FrostGlass.open(level, pos, out, i);
 			}
-			return new Pane(pos, out, open, inside, away >= close && away > 2 ? away : 0, open[0] ? ground(level, pos, out) : null, bars ? .072f : .506f, Frost.on(level, pos, state));
+			return new Pane(pos, out, open, inside, away >= close && away > 2 ? away : 0, open[0] ? ground(level, pos, out) : null, bars ? .072f : .506f, Frost.on(level, pos, state), span[0], span[1]);
 		}
 		return null;
 	}
@@ -277,7 +278,7 @@ public final class Windows {
 		}
 		List<Pane> same = new ArrayList<>(panes.size());
 		for (Pane pane : panes) {
-			same.add(new Pane(pane.pos, pane.out, pane.open, inside, outside, pane.ground, pane.face, pane.frost));
+			same.add(new Pane(pane.pos, pane.out, pane.open, inside, outside, pane.ground, pane.face, pane.frost, pane.from, pane.to));
 		}
 		return List.copyOf(same);
 	}
@@ -415,7 +416,7 @@ public final class Windows {
 		boolean z = pane.out.getAxis() == Direction.Axis.Z;
 		double far = (inner + Glass.HOOD) / inner;
 		for (int i = 0; i < 4; i++) {
-			double along = i == 0 || i == 3 ? 0 : 1, up = i < 2 ? 0 : 1;
+			double along = i == 0 || i == 3 ? pane.from : pane.to, up = i < 2 ? 0 : 1;
 			double x = z ? pane.pos.getX() + along : pane.plane(), w = z ? pane.plane() : pane.pos.getZ() + along;
 			out.addVertex(at, (float) ((x - eye.x) * far), (float) ((pane.pos.getY() + up - eye.y) * far), (float) ((w - eye.z) * far)).setColor(4, 5, 8, alpha);
 		}
@@ -423,7 +424,7 @@ public final class Windows {
 
 	private static void sheet(BufferBuilder out, Matrix4f at, Pane pane, Vec3 eye, float deep, float r, float g, float b, float a) {
 		for (int i = 0; i < 4; i++) {
-			corner(out, at, pane, eye, i == 0 || i == 3 ? 0 : 1, i < 2 ? 0 : 1, deep).setColor(r, g, b, a);
+			corner(out, at, pane, eye, i == 0 || i == 3 ? pane.from : pane.to, i < 2 ? 0 : 1, deep).setColor(r, g, b, a);
 		}
 	}
 
@@ -517,8 +518,16 @@ public final class Windows {
 					continue;
 				}
 				boolean x = first.melt.alongX();
+				float[] span = FrostGlass.span(state, x);
+				if (span == null) {
+					continue;
+				}
 				for (int i = 0; i < left.length; i++) {
-					double along = (i % n + .5) / n + (x ? pos.getX() : pos.getZ()), up = (i / n + .5) / n + pos.getY();
+					double in = (i % n + .5) / n, along = in + (x ? pos.getX() : pos.getZ()), up = (i / n + .5) / n + pos.getY();
+					if (in < span[0] || in > span[1]) {
+						left[i] = 0;
+						continue;
+					}
 					left[i] = 1;
 					for (Spot spot : SPOTS) {
 						if (spot.panes.contains(pos)) {
@@ -535,7 +544,7 @@ public final class Windows {
 				int packed = net.minecraft.client.renderer.LevelRenderer.getLightColor(level, pane ? pos : pos.relative(side));
 				double deep = .5 + (far ? 1 : -1) * (pane ? .0665 : .505);
 				for (int edge = -1; edge < 4; edge++) {
-					if (edge >= 0 && !FrostGlass.open(level, pos, side, edge)) {
+					if (edge >= 0 && !(FrostGlass.reaches(span, edge) && FrostGlass.open(level, pos, side, edge))) {
 						continue;
 					}
 					TextureAtlasSprite sprite = FrostGlass.sprite(edge >= 0);

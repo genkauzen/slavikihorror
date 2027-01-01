@@ -100,6 +100,12 @@ public class ShutterBlock extends HorizontalDirectionalBlock {
 		return state.getValue(OPEN) ? Shapes.empty() : getShape(state, level, pos, context);
 	}
 
+	/** Опоры у ставни нет: иначе стекло и заборы тянутся к закрытой створке, как к стене, и окно становится буквой Т */
+	@Override
+	protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+		return Shapes.empty();
+	}
+
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		boolean powered = context.getLevel().hasNeighborSignal(context.getClickedPos());

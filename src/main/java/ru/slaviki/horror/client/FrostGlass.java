@@ -76,30 +76,29 @@ public final class FrostGlass extends ForwardingBakedModel {
 		RenderMaterial material = renderer.materialFinder().blendMode(BlendMode.TRANSLUCENT).find();
 		QuadEmitter out = context.getEmitter();
 		boolean pane = state.getBlock() instanceof IronBarsBlock;
-		boolean eastWest = pane && (state.getValue(IronBarsBlock.EAST) || state.getValue(IronBarsBlock.WEST));
-		boolean northSouth = pane && (state.getValue(IronBarsBlock.NORTH) || state.getValue(IronBarsBlock.SOUTH));
 		for (Direction side : Direction.Plane.HORIZONTAL) {
-			if (pane && !(side.getAxis() == Direction.Axis.Z ? eastWest : northSouth)) {
+			float[] span = span(state, side.getAxis() == Direction.Axis.Z);
+			if (span == null) {
 				continue;
 			}
 			if (!pane && Frost.glass(world.getBlockState(pos.relative(side)))) {
 				continue;
 			}
 			// у панели стёкла в глубине блока, поэтому пыль чуть ближе к раме, а иней поверх неё
-			layer(out, material, side, pane ? .4365f : -.001f, sprite(DUST), -1);
+			layer(out, material, side, pane ? .4365f : -.001f, sprite(DUST), -1, span);
 			if (rim) {
 				boolean[] open = new boolean[4];
 				for (int edge = 0; edge < 4; edge++) {
-					open[edge] = open(world, pos, side, edge);
+					open[edge] = reaches(span, edge) && open(world, pos, side, edge);
 					if (open[edge]) {
-						layer(out, material, side, pane ? .4355f - edge * .0004f : -.002f - edge * .0004f, sprite(RIM), edge);
+						layer(out, material, side, pane ? .4355f - edge * .0004f : -.002f - edge * .0004f, sprite(RIM), edge, span);
 					}
 				}
 				for (int k = 0; k < 4; k++) {
 					// нижние углы холоднее: туда перья доросли всегда, а вверху через одно окно
 					boolean right = k % 2 == 1, top = k > 1;
 					if (open[top ? 1 : 0] && open[right ? 3 : 2] && (!top || (pos.asLong() * 31 + k) % 3 != 0)) {
-						layer(out, material, side, pane ? .4335f - k * .0004f : -.004f - k * .0004f, sprite(CORNER), 4 + k);
+						layer(out, material, side, pane ? .4335f - k * .0004f : -.004f - k * .0004f, sprite(CORNER), 4 + k, span);
 					}
 				}
 				continue;
@@ -107,13 +106,36 @@ public final class FrostGlass extends ForwardingBakedModel {
 			if (!frost) {
 				continue;
 			}
-			whole(out, material, side, pane ? .4355f : -.002f, pos);
+			whole(out, material, side, pane ? .4355f : -.002f, pos, span);
 			for (int edge = 0; edge < 4; edge++) {
-				if (open(world, pos, side, edge)) {
-					layer(out, material, side, pane ? .4345f - edge * .0004f : -.003f - edge * .0004f, sprite(EDGE), edge);
+				if (reaches(span, edge) && open(world, pos, side, edge)) {
+					layer(out, material, side, pane ? .4345f - edge * .0004f : -.003f - edge * .0004f, sprite(EDGE), edge, span);
 				}
 			}
 		}
+	}
+
+	/**
+	 * Где у стекла есть сама плоскость: доли клетки к большей координате. alongX - стекло идёт с запада на восток. null - в эту сторону стекла нет.
+	 * У панели без соседа остаётся половина, и всё, что рисуется поверх, не должно висеть в воздухе рядом с ней.
+	 */
+	public static float[] span(BlockState state, boolean alongX) {
+		if (!(state.getBlock() instanceof IronBarsBlock)) {
+			return new float[]{0, 1};
+		}
+		boolean low = state.getValue(alongX ? IronBarsBlock.WEST : IronBarsBlock.NORTH), high = state.getValue(alongX ? IronBarsBlock.EAST : IronBarsBlock.SOUTH);
+		return low || high ? new float[]{low ? 0 : .4375f, high ? 1 : .5625f} : null;
+	}
+
+	/** Доходит ли стекло до этого края клетки: нет - узору от рамы расти неоткуда */
+	public static boolean reaches(float[] span, int edge) {
+		return edge < 2 || (edge == 2 ? span[0] == 0 : span[1] == 1);
+	}
+
+	/** Прямоугольник по форме стекла. Лево и право у противоположных сторон поменяны местами */
+	private static void square(QuadEmitter out, Direction side, float[] span, float depth) {
+		boolean back = side == Direction.NORTH || side == Direction.EAST;
+		out.square(side, back ? 1 - span[1] : span[0], 0, back ? 1 - span[0] : span[1], 1, depth);
 	}
 
 	/** Край ли это всего окна: дальше в эту сторону стекла нет. 0 - низ, 1 - верх, 2 и 3 - по сторонам к меньшей и большей координате */
@@ -124,10 +146,10 @@ public final class FrostGlass extends ForwardingBakedModel {
 	}
 
 	/** Перья по всему стеклу: узор занимает два блока, поэтому соседние стёкла продолжают друг друга */
-	private static void whole(QuadEmitter out, RenderMaterial material, Direction side, float depth, BlockPos pos) {
+	private static void whole(QuadEmitter out, RenderMaterial material, Direction side, float depth, BlockPos pos, float[] span) {
 		TextureAtlasSprite sprite = sprite(FROST);
 		boolean x = side.getAxis() == Direction.Axis.Z;
-		out.square(side, 0, 0, 1, 1, depth);
+		square(out, side, span, depth);
 		for (int i = 0; i < 4; i++) {
 			out.uv(i, sprite.getU(Glass.half(x ? pos.getX() : pos.getZ(), x ? out.x(i) : out.z(i))), sprite.getV(1 - Glass.half(pos.getY(), out.y(i))));
 		}
@@ -137,8 +159,8 @@ public final class FrostGlass extends ForwardingBakedModel {
 	}
 
 	/** edge: -1 - на всё стекло, 0..3 - от края, 4..7 - из угла */
-	private static void layer(QuadEmitter out, RenderMaterial material, Direction side, float depth, TextureAtlasSprite sprite, int edge) {
-		out.square(side, 0, 0, 1, 1, depth);
+	private static void layer(QuadEmitter out, RenderMaterial material, Direction side, float depth, TextureAtlasSprite sprite, int edge, float[] span) {
+		square(out, side, span, depth);
 		for (int i = 0; i < 4; i++) {
 			float along = side.getAxis() == Direction.Axis.Z ? out.x(i) : out.z(i);
 			float[] uv = edge > 3 ? Glass.corner(edge % 2 == 1, edge > 5, along, out.y(i)) : Glass.edge(Math.max(0, edge), along, out.y(i));

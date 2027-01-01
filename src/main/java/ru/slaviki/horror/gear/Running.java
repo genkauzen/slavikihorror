@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
@@ -43,14 +44,19 @@ public final class Running {
 
 	/** getter - не всегда мир: при сборке чанка это кусок клиентского мира, тогда смотрим клиентские наборы */
 	boolean any(BlockGetter getter, Predicate<BlockPos> test) {
+		return any(getter, (pos, owner) -> test.test(pos));
+	}
+
+	/** То же, но вместе с самим прибором */
+	boolean any(BlockGetter getter, BiPredicate<BlockPos, Object> test) {
 		if (levels.isEmpty()) {
 			return false;
 		}
 		Level level = getter instanceof Level own ? own : getter instanceof ServerLevelAccessor server ? server.getLevel() : null;
 		for (var entry : levels.entrySet()) {
 			if (level == null ? entry.getKey().isClientSide : entry.getKey() == level) {
-				for (BlockPos pos : entry.getValue().keySet()) {
-					if (test.test(pos)) {
+				for (var one : entry.getValue().entrySet()) {
+					if (test.test(one.getKey(), one.getValue())) {
 						return true;
 					}
 				}

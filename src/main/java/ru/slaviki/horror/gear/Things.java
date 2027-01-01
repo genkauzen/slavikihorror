@@ -72,8 +72,12 @@ public final class Things {
 	public static final Block SEARCHLIGHT = block("searchlight", new SearchlightBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
 			.strength(.6f).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.DESTROY)
 			.lightLevel(state -> state.getValue(PluggedEntity.LIT) ? 10 : 0)));
-	/** Работающие обогреватели и прожекторы */
-	public static final Running WARM = new Running(), BEAMS = new Running();
+	public static final Block FAN = block("fan", new FanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+			.strength(.4f).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.DESTROY)));
+	/** Работающие обогреватели, прожекторы и вентиляторы */
+	public static final Running WARM = new Running(), BEAMS = new Running(), WIND = new Running();
+	public static final BlockEntityType<FanEntity> FAN_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("fan"),
+			FabricBlockEntityTypeBuilder.create(FanEntity::new, FAN).build());
 	public static final BlockEntityType<HeaterEntity> HEATER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("heater"),
 			FabricBlockEntityTypeBuilder.create(HeaterEntity::new, HEATER).build());
 	public static final BlockEntityType<WeatherStationEntity> WEATHER_STATION_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("weather_station"),
@@ -97,6 +101,7 @@ public final class Things {
 	public static final Item SENSOR_ITEM = item("sensor", new BlockItem(SENSOR_BLOCK, new Item.Properties().stacksTo(16)));
 	public static final Item MONITOR_ITEM = item("monitor", new BlockItem(MONITOR_BLOCK, new Item.Properties().stacksTo(4)));
 	public static final Item HEATER_ITEM = item("heater", new BlockItem(HEATER, new Item.Properties().stacksTo(4)));
+	public static final Item FAN_ITEM = item("fan", new BlockItem(FAN, new Item.Properties().stacksTo(4)));
 	public static final Item WEATHER_STATION_ITEM = item("weather_station", new BlockItem(WEATHER_STATION, new Item.Properties().stacksTo(4)));
 	public static final Item SEARCHLIGHT_ITEM = item("searchlight", new BlockItem(SEARCHLIGHT, new Item.Properties().stacksTo(4)));
 	public static final Item HEADCAM = item("headcam", new HeadCamItem(new Item.Properties()));
@@ -130,7 +135,7 @@ public final class Things {
 		MonitorEntity.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> {
 			for (Item item : new Item[]{BATTERY, TABLET, CAMERA_ITEM, SENSOR_ITEM, MONITOR_ITEM, MARKER_ITEM, HEADCAM, MANUAL,
-					HEATER_ITEM, WEATHER_STATION_ITEM, SEARCHLIGHT_ITEM}) {
+					HEATER_ITEM, FAN_ITEM, WEATHER_STATION_ITEM, SEARCHLIGHT_ITEM}) {
 				tab.accept(item);
 			}
 		});

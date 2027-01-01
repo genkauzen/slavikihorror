@@ -175,5 +175,10 @@
 	"message.slaviki_gear.weather_station.1": "К вечеру снег",
 	"message.slaviki_gear.weather_station.2": "К вечеру метель",
 	"message.slaviki_gear.weather_station.3": "Буря: снежная гроза к вечеру",
-	"message.slaviki_gear.weather_station.4": "Оттепель, к ночи наст"
+	"message.slaviki_gear.weather_station.4": "Оттепель, к ночи наст",
+	"block.slaviki_gear.fan": "Вентилятор",
+	"message.slaviki_gear.fan.warm": "Вентилятор разносит тепло",
+	"message.slaviki_gear.fan.cold": "Гоняет холодный воздух. Поставьте ближе к печке или обогревателю",
+	"message.slaviki_gear.fan.off": "Вентилятор выключен",
+	"message.slaviki_gear.fan.no_power": "Включён, но тока нет"
 }

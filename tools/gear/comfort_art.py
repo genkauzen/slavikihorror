@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Обогреватель, метеостанция и прожектор: текстуры, модели из кубиков, блокстейты, лут, рецепты, переводы.
+"""Обогреватель, вентилятор, метеостанция и прожектор: текстуры, модели из кубиков, блокстейты, лут, рецепты, переводы.
 python3 tools/gear/comfort_art.py   (только стандартная библиотека)"""
 import json, pathlib, random, struct, zlib
 
@@ -244,11 +244,55 @@ def searchlight():
     item('searchlight', 'searchlight_item', [20, 215, 0], (0, -2, 0), .62)
 
 
+# ---------- вентилятор ----------
+def fan():
+    t = Tex()
+    t.panel(0, 0, 16, 16, mix(ENAMEL, INK, .05))         # основание и мотор: та же эмаль, что у обогревателя
+    for x, y in ((3, 12), (4, 13), (12, 3), (13, 11)):
+        t.dot(x, y, (128, 86, 52))
+    t.panel(16, 0, 6, 20, STEEL)                       # стойка и проволока решётки
+    t.panel(22, 0, 10, 10, (64, 92, 88))                 # лопасть: выцветшая бирюза
+    t.fill(24, 2, 1, 6, mix((64, 92, 88), BONE, .4), .05)
+    t.panel(22, 10, 8, 8, COAL)                        # ступица
+    t.dot(25, 13, BRASS); t.dot(26, 13, BRASS); t.dot(25, 14, BRASS); t.dot(26, 14, mix(BRASS, INK, .4))
+    t.panel(0, 16, 16, 6, COAL)                        # кнопки на основании
+    for i, c in enumerate(((150, 44, 30), BONE, BONE)):
+        t.fill(3 + i * 4, 18, 2, 2, c, 0)
+    t.save('fan')
+    body, wire, hub = (0, 0), (16, 0), (22, 10)
+    base = [box([4, 0, 4], [12, 1.4, 12], body), box([5, 1.4, 5], [11, 2.2, 11], (0, 16)),
+            box([5, .3, 3.6], [11, 1.3, 4], (0, 16)), box([7.2, 2.2, 7.7], [8.8, 8, 9.3], wire)]
+    model('fan', 'fan', base)
+    head = [box([6.4, 7.9, 8], [9.6, 11.1, 12], body), box([7, 8.5, 12], [9, 10.5, 12.6], (0, 16))]
+    # обод: восьмигранник из четырёх прямых и четырёх повёрнутых планок, спереди и сзади
+    for z in (3.6, 7.2):
+        for turn in (0, 45):
+            r = {'origin': [8, 9.5, 8], 'axis': 'z', 'angle': turn} if turn else None
+            for a, b in (([5.8, 14.5, z], [10.2, 15, z + .5]), ([5.8, 4, z], [10.2, 4.5, z + .5]), ([2.5, 7.3, z], [3, 11.7, z + .5]), ([13, 7.3, z], [13.5, 11.7, z + .5])):
+                head.append(box(a, b, wire, rot=r))
+    for turn in (0, 45, 22.5, -22.5):                   # прутья решётки
+        r = {'origin': [8, 9.5, 8], 'axis': 'z', 'angle': turn} if turn else None
+        head.append(box([2.8, 9.38, 3.5], [13.2, 9.62, 3.7], wire, rot=r))
+        head.append(box([7.88, 4.3, 3.5], [8.12, 14.7, 3.7], wire, rot=r))
+    head += [box([x, y, 4.1], [x + .4, y + .4, 7.3], wire) for x, y in ((7.8, 14.55), (7.8, 4.05), (2.55, 9.3), (13.05, 9.3))]
+    head.append(box([7.2, 8.7, 3.2], [8.8, 10.3, 3.7], hub))
+    model('fan_head', 'fan', head)
+    blades = [box([7.1, 8.6, 5], [8.9, 10.4, 8.2], hub)]
+    for a, b, axis, angle in (([8.6, 8.1, 5.9], [12.4, 10.9, 6.15], 'x', 22.5), ([3.6, 8.1, 5.9], [7.4, 10.9, 6.15], 'x', -22.5),
+                              ([6.6, 10.1, 5.9], [9.4, 13.9, 6.15], 'y', -22.5), ([6.6, 5.1, 5.9], [9.4, 8.9, 6.15], 'y', 22.5)):
+        blades.append(box(a, b, (22, 0), rot={'origin': [8, 9.5, 6], 'axis': axis, 'angle': angle}))
+    model('fan_blades', 'fan', blades)
+    model('fan_item', 'fan', base + head + blades)
+    out(ASSETS / 'blockstates/fan.json', {'variants': {f'facing={f}': {'model': 'slaviki_gear:block/fan', 'y': y} for f, y in AROUND.items()}})
+    item('fan', 'fan_item', [15, 215, 0], (0, -1, 0), .85)
+
+
 # ---------- лут, рецепты, переводы ----------
 def data():
     ing = lambda name: {'item': 'minecraft:' + name}
     recipes = {
         'heater': (['I I', 'ICI', 'IRI'], {'I': ing('iron_ingot'), 'C': ing('copper_ingot'), 'R': ing('redstone')}, 'iron_ingot'),
+        'fan': (['BIB', 'IRI', ' C '], {'B': ing('iron_bars'), 'I': ing('iron_ingot'), 'R': ing('redstone'), 'C': ing('copper_ingot')}, 'iron_bars'),
         'weather_station': (['PGP', 'CRC', 'PPP'], {'P': {'tag': 'minecraft:planks'}, 'G': ing('glass_pane'), 'C': ing('copper_ingot'), 'R': ing('redstone')}, 'copper_ingot'),
         'searchlight': (['III', 'ILG', ' C '], {'I': ing('iron_ingot'), 'L': ing('lantern'), 'G': ing('glass_pane'), 'C': ing('copper_ingot')}, 'lantern')}
     for name, (pattern, key, need) in recipes.items():
@@ -271,6 +315,11 @@ def lang():
         'message.slaviki_gear.heater.on': ('Обогреватель греет', 'The heater is warming up', 'Der Heizkörper wird warm'),
         'message.slaviki_gear.heater.off': ('Обогреватель выключен', 'Heater off', 'Heizkörper aus'),
         'message.slaviki_gear.heater.no_power': ('Нет тока. Можно вставить батарейку', 'No power. A battery will do', 'Kein Strom. Eine Batterie hilft'),
+        'block.slaviki_gear.fan': ('Вентилятор', 'Fan', 'Ventilator'),
+        'message.slaviki_gear.fan.warm': ('Вентилятор разносит тепло', 'The fan spreads the warmth', 'Der Ventilator verteilt die Wärme'),
+        'message.slaviki_gear.fan.cold': ('Гоняет холодный воздух. Поставьте ближе к печке или обогревателю', 'Just cold air. Put it near a furnace or heater', 'Nur kalte Luft. Stell ihn an Ofen oder Heizkörper'),
+        'message.slaviki_gear.fan.off': ('Вентилятор выключен', 'Fan off', 'Ventilator aus'),
+        'message.slaviki_gear.fan.no_power': ('Включён, но тока нет', 'Switched on, but there is no power', 'Eingeschaltet, aber kein Strom'),
         'message.slaviki_gear.searchlight.on': ('Прожектор горит', 'Searchlight on', 'Scheinwerfer an'),
         'message.slaviki_gear.searchlight.off': ('Прожектор погашен', 'Searchlight off', 'Scheinwerfer aus'),
         'message.slaviki_gear.searchlight.no_power': ('Тумблер включён, но тока нет', 'Switched on, but there is no power', 'Eingeschaltet, aber kein Strom'),
@@ -292,6 +341,7 @@ def lang():
 heater()
 station()
 searchlight()
+fan()
 data()
 lang()
 print('готово')

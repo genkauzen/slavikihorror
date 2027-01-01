@@ -1,0 +1,31 @@
+# 1.5: окно со ставнями остаётся ровным, иней по форме стекла, вентилятор гонит тепло (время стоит: в сцене нет тока)
+include cabin
+intruder off
+actor friendoff
+weather clear
+time set 6000
+season set mid_winter
+winter 1
+fill ~-14 ~ ~-14 ~14 ~8 ~16 minecraft:air replace minecraft:lantern
+fill ~-3 ~1 ~6 ~3 ~2 ~6 minecraft:glass_pane[east=true,west=true]
+fill ~-3 ~1 ~5 ~3 ~2 ~5 slaviki_home:spruce_shutter[facing=north,open=true]
+fill ~6 ~-1 ~0 ~12 ~-1 ~6 minecraft:spruce_planks
+setblock ~8 ~ ~3 minecraft:glass_pane[east=true]
+setblock ~8 ~1 ~3 minecraft:glass_pane[east=true,north=true]
+setblock ~10 ~ ~3 minecraft:glass_pane[east=true,west=true,north=true]
+settle
+wait 120
+winter 1
+cam 9.5 1.8 -.5 look 9.2 .9 3.5 fov 55
+settle
+shot fan15_half
+tick freeze
+setblock ~2 ~ ~8 slaviki_gear:fan[facing=north,on=true,lit=true,power=4]
+wait 80
+cam .6 1.1 6.9 look 2.5 .5 8.6 fov 40
+settle
+shot fan15_fan
+cam 1.6 1.7 9.4 look -.4 1.5 6 fov 60
+settle
+shot fan15_warm
+tick unfreeze

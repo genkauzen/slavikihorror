@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import ru.slaviki.horror.SlavikiHorror;
+import ru.slaviki.horror.gear.FanBlock;
 import ru.slaviki.horror.gear.HeaterBlock;
 import ru.slaviki.horror.home.ShutterBlock;
 
@@ -45,7 +46,7 @@ public final class Frost {
 
 	/** Насколько далеко по стёклам расходится тепло и сколько стёкол смотрим самое большее */
 	private static final int WINDOW = 5, PANES = 64;
-	/** Ответы этого тика или этого куска чанка: одно окно спрашивают много раз подряд. Своя память у каждого потока */
+	/** Ответы этого тика: одно окно спрашивают много раз подряд. Своя память у каждого потока */
 	private static final ThreadLocal<Heat> HEAT = ThreadLocal.withInitial(() -> new Heat(new WeakReference<>(null), 0, Map.of()));
 
 	private record Heat(WeakReference<BlockAndTintGetter> level, long now, Map<BlockPos, Boolean> warm) {
@@ -176,7 +177,7 @@ public final class Frost {
 				return true;
 			}
 		}
-		return HeaterBlock.warms(level, pos);
+		return HeaterBlock.warms(level, pos) || FanBlock.blows(level, pos);
 	}
 
 	/** Окно греется целиком: тепло у одного стекла доходит до соседних, иначе чистые клетки чередуются с белыми */
@@ -184,8 +185,12 @@ public final class Frost {
 		if (fire(level, pos)) {
 			return true;
 		}
+		if (!(level instanceof Level world)) {
+			// кусок для сборки чанка Sodium использует снова и снова: по нему не понять, что тепло с прошлого раза сменилось
+			return spread(level, pos);
+		}
 		Heat heat = HEAT.get();
-		long now = level instanceof Level world ? world.getGameTime() : 0;
+		long now = world.getGameTime();
 		if (heat.level.get() != level || heat.now != now) {
 			HEAT.set(heat = new Heat(new WeakReference<>(level), now, new HashMap<>()));
 		}
