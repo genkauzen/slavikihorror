@@ -53,6 +53,7 @@ final class Replies {
 	}
 
 	void forget(UUID speaker) {
+		Speech.forget(speaker);
 		asked.remove(speaker);
 		waiting.remove(speaker);
 		skipLogs.keySet().removeIf(k -> k.startsWith(speaker + ":"));

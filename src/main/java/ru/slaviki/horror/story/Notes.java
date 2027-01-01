@@ -28,14 +28,19 @@ public final class Notes {
 			Sites.WELL, Sites.CAMP, Sites.RIDGE, Sites.CAMP, Sites.HUT, Sites.VILLAGE,
 			Sites.TOWERS, Sites.TOWERS, Sites.TOWERS, Sites.TOWERS, Sites.CRYPT, Sites.VILLAGE,
 			Sites.TOWERS, Sites.CASTLE, Sites.TOWERS, Sites.CASTLE,
+			// 69-72: зимние места, по одной в сундуке
+			Sites.RINK, Sites.BUS, Sites.RELAY, Sites.POST,
 	};
 	public static final int COUNT = PLACES.length;
 	/** С этого номера записки выдаёт доска вылазок и сюжет, а не сундуки */
 	public static final int DEALT = 53;
+	/** С этого номера снова сундучные, но каждая лежит только в своём месте */
+	static final int WINTER = 69;
+	public static final int BUS_SHEET = 70, LETTER = 72;
 	/** В каком порядке находят: подсказки вперемешку с историей, иначе полезное лежало бы в самом конце */
 	private static final int[] STORY = {0, 1, 2, 27, 3, 4, 31, 5, 6, 7, 33, 48, 8, 29, 9, 45, 10, 32, 11, 46, 13, 44, 12, 28, 38, 14, 37, 15, 30, 16, 36, 17, 18, 19, 20, 21, 22, 23, 24, 35, 47, 25, 34, 26};
 	/** Номера, которых нет в STORY, идут следом сами */
-	private static final int[] ORDER = IntStream.concat(Arrays.stream(STORY), IntStream.range(0, DEALT).filter(id -> Arrays.stream(STORY).noneMatch(each -> each == id))).toArray();
+	private static final int[] ORDER = IntStream.concat(Arrays.stream(STORY), IntStream.range(0, PLACES.length).filter(id -> (id < DEALT || id >= WINTER) && Arrays.stream(STORY).noneMatch(each -> each == id))).toArray();
 
 	private Notes() {
 	}
@@ -48,7 +53,7 @@ public final class Notes {
 	static final String CLICK = "click", FORK = "fork", SEAT = "seat";
 	private static final Set<String> VIGIL = Set.of(CLICK, FORK, SEAT);
 
-	/** Выпадет ли такая записка из любого сундука: у замка, его вышки, листов Vigil и раздаваемых 53+ место своё */
+	/** Выпадет ли такая записка из любого сундука: у замка, его вышки, листов Vigil, зимних мест и раздаваемых 53+ место своё */
 	private static boolean common(int id) {
 		return id < DEALT && !PLACES[id].equals("castle") && !PLACES[id].equals("his") && !VIGIL.contains(PLACES[id]);
 	}
@@ -66,13 +71,13 @@ public final class Notes {
 	/** -1 - все найдены. told - история Vigil кончилась, и её пропущенные листы лежат вместе с остальными */
 	static int next(Collection<Integer> found, String place, boolean told) {
 		for (int id : ORDER) {
-			if (id < DEALT && !found.contains(id) && PLACES[id].equals(place)) {
+			if (!found.contains(id) && PLACES[id].equals(place)) {
 				return id;
 			}
 		}
 		// здешние кончились: любая следующая, но записки замка остаются в замке, а его вышки - на его вышке
 		for (int id : ORDER) {
-			if (id < DEALT && !found.contains(id) && (common(id) || told && VIGIL.contains(PLACES[id]))) {
+			if (!found.contains(id) && (common(id) || told && VIGIL.contains(PLACES[id]))) {
 				return id;
 			}
 		}

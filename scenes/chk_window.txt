@@ -1,6 +1,7 @@
 # Проверка: окна ночью изнутри и снаружи, лишний в отражении
 include cabin
 intruder off
+season set mid_winter
 winter 1
 weather clear
 time set 18000

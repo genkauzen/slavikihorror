@@ -40,15 +40,23 @@ public final class Sites {
 	public static final String HIS = "his";
 	/** Лесной отрог с канатным спуском и началом тропы */
 	public static final String RIDGE = "ridge";
+	/** Зимние места 1.4.0, см. WinterPlaces */
+	public static final String RINK = "rink";
+	public static final String BUS = "bus";
+	public static final String RELAY = "relay";
+	public static final String POST = "post";
+	public static final List<String> WINTER = List.of(RINK, BUS, RELAY, POST);
+	/** Эти четыре входят в одну постройку кольцевого маршрута */
+	private static final List<String> RING = List.of(PERCH, GATE, PIER, HALT);
 	/** Места, добавленные позже: их ставит Nooks, обязательного места в мире у них нет */
-	public static final List<String> NOOKS = List.of(PERCH, GATE, PIER, HALT, HIS, RIDGE);
+	public static final List<String> NOOKS = List.of(PERCH, GATE, PIER, HALT, HIS, RIDGE, RINK, BUS, RELAY, POST);
 
 	private Sites() {
 	}
 
 	/** Как зовётся набор, в котором живёт это место */
 	public static String set(String kind) {
-		return NOOKS.contains(kind) && !kind.equals(HIS) && !kind.equals(RIDGE) ? ROUTE : kind;
+		return RING.contains(kind) ? ROUTE : kind;
 	}
 
 	private static ResourceLocation id(String kind) {

@@ -37,9 +37,9 @@ public final class Upgrade extends SavedData {
 	}), new Step(3, "1.2.0", Upgrade::third), new Step(4, "1.3.0", server -> {
 		// 1.3.0: Heard/Board/новые задачи пишутся в slaviki_story с безопасными значениями по умолчанию.
 		// Не пересканируем OldLand, чтобы задетые картами пустые чанки не блокировали новые места.
-	}));
+	}), new Step(5, "1.4.0", Upgrade::fifth));
 	/** Папка с копией данных перед обновлением до этой версии */
-	static final String BACKUP = "до-обновления-1.3";
+	static final String BACKUP = "до-обновления-1.4";
 	public static final int NOW = STEPS.getLast().version;
 
 	private int version;
@@ -111,13 +111,21 @@ public final class Upgrade extends SavedData {
 		OldLand.rescan(server);
 	}
 
+	/**
+	 * 1.4.0. Каток и прочее не должны обрезаться о землю, созданную с 1.2.0. Целиком заголовки, как в шаге 3, брать нельзя:
+	 * карты с тех пор заводят пустые заготовки далеко вокруг, и они закрыли бы новые места (см. шаг 4). Поэтому только настроенная земля.
+	 */
+	private static void fifth(MinecraftServer server) {
+		OldLand.rescanBuilt(server);
+	}
+
 	/** Только полностью записанная копия получает итоговое имя. После сбоя следующий запуск повторит копирование. */
 	static void backup(Path world) throws IOException {
 		Path to = world.resolve(BACKUP);
 		if (Files.isDirectory(to)) {
 			return;
 		}
-		Path staging = Files.createTempDirectory(world, ".backup-1.3-");
+		Path staging = Files.createTempDirectory(world, ".backup-1.4-");
 		if (!Files.notExists(world.resolve("level.dat"))) {
 			Files.copy(world.resolve("level.dat"), staging.resolve("level.dat"));
 		}

@@ -25,6 +25,10 @@ public final class Builds {
 			case Sites.HALT -> ParkPlaces.halt(plan, ground);
 			case Sites.HIS -> HisLookout.build(plan, size, ground);
 			case Sites.RIDGE -> ParkPlaces.ridge(plan, ground);
+			case Sites.RINK -> WinterPlaces.rink(plan, ground);
+			case Sites.BUS -> WinterPlaces.bus(plan, ground);
+			case Sites.RELAY -> WinterPlaces.relay(plan, ground);
+			case Sites.POST -> WinterPlaces.post(plan, ground);
 			default -> throw new IllegalArgumentException(kind);
 		}
 		return plan.join();

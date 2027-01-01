@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -31,13 +32,27 @@ public class GearClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		KeyBindingHelper.registerKeyBinding(SAVE);
-		BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), Things.TRIPOD, Things.MARKER, Things.SENSOR_BLOCK, Things.MONITOR_BLOCK);
+		BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), Things.TRIPOD, Things.MARKER, Things.SENSOR_BLOCK, Things.MONITOR_BLOCK,
+				Things.HEATER, Things.WEATHER_STATION, Things.SEARCHLIGHT);
+		BlockEntityRenderers.register(Things.SEARCHLIGHT_ENTITY, SearchlightRenderer::new);
+		// иней вокруг обогревателя тает и нарастает в пересборке чанков, одного соседства блоку мало
+		ru.slaviki.horror.gear.Running.changed = (level, pos) -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.level == level) {
+				mc.levelRenderer.setBlocksDirty(pos.getX() - 5, pos.getY() - 3, pos.getZ() - 5, pos.getX() + 5, pos.getY() + 3, pos.getZ() + 5);
+			}
+		};
+		ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((mc, level) -> {
+			// новый мир ещё пуст: всё записанное раньше осталось в прежнем
+			Things.WARM.forget(true);
+			Things.BEAMS.forget(true);
+		});
 		BlockEntityRenderers.register(Things.TRIPOD_ENTITY, TripodRenderer::new);
 		BlockEntityRenderers.register(Things.MARKER_ENTITY, MarkerRenderer::new);
 		BlockEntityRenderers.register(Things.MONITOR_ENTITY, MonitorRenderer::new);
 		WornRenderer.init();
 		ModelLoadingPlugin.register(plugin -> {
-			plugin.addModels(TripodRenderer.HEAD, TripodRenderer.LAMP, MarkerRenderer.LAMP, WornRenderer.SHOE);
+			plugin.addModels(SearchlightRenderer.YOKE, SearchlightRenderer.HEAD, SearchlightRenderer.LENS, TripodRenderer.HEAD, TripodRenderer.LAMP, MarkerRenderer.LAMP, WornRenderer.SHOE);
 			GlowModel.init(plugin);
 		});
 		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
@@ -89,6 +104,8 @@ public class GearClient implements ClientModInitializer {
 		HudRenderCallback.EVENT.register(HeadCam::hud);
 		// приходит и при обрыве связи, поэтому всё клиентское - в главном потоке
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> mc.execute(() -> {
+			Things.WARM.forget(true);
+			Things.BEAMS.forget(true);
 			CameraView.stop();
 			MonitorCapture.dispose();
 			HeadCam.forget();

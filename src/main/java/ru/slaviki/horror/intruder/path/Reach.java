@@ -1,10 +1,13 @@
 package ru.slaviki.horror.intruder.path;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
 import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +22,10 @@ public final class Reach {
 	public record Spot(Vec3 at, int steps) {
 	}
 
+	/** То же, но связанное: near - по четыре соседа на клетку, -1 - туда хода нет. rests - здесь можно стоять, а не только пройти */
+	public record Web(List<Spot> spots, boolean[] rests, int[] near) {
+	}
+
 	private static final int LIMIT = 7000, DROP = 3;
 
 	private Reach() {
@@ -26,8 +33,72 @@ public final class Reach {
 
 	/** far - не дальше стольких шагов */
 	public static List<Spot> around(ServerLevel level, BlockPos from, int far) {
-		Terrain land = new Terrain(level);
+		List<Spot> spots = new ArrayList<>();
+		wave(level, from, far, (at, steps, rests) -> {
+			if (rests) {
+				spots.add(new Spot(at, steps));
+			}
+		}, null);
+		return spots;
+	}
+
+	/** Кто куда может перейти: по этой сети расходятся догадки, где человек сейчас */
+	public static Web web(ServerLevel level, BlockPos from, int far) {
+		List<Spot> spots = new ArrayList<>();
+		BooleanArrayList rests = new BooleanArrayList();
 		Long2IntLinkedOpenHashMap steps = new Long2IntLinkedOpenHashMap();
+		LongArrayList links = new LongArrayList();
+		wave(level, from, far, (at, walked, rest) -> {
+			spots.add(new Spot(at, walked));
+			rests.add(rest);
+		}, (a, b) -> {
+			links.add(a);
+			links.add(b);
+		}, steps);
+		// клетка попадает в список в том же порядке, в каком волна её нашла
+		Long2IntLinkedOpenHashMap number = new Long2IntLinkedOpenHashMap();
+		number.defaultReturnValue(-1);
+		for (long key : steps.keySet()) {
+			number.put(key, number.size());
+		}
+		int[] near = new int[spots.size() * 4];
+		Arrays.fill(near, -1);
+		for (int i = 0; i < links.size(); i += 2) {
+			int a = number.get(links.getLong(i)), b = number.get(links.getLong(i + 1));
+			if (a >= 0 && b >= 0 && a < spots.size() && b < spots.size()) {
+				link(near, a, b);
+				link(near, b, a);
+			}
+		}
+		return new Web(spots, rests.toBooleanArray(), near);
+	}
+
+	private static void link(int[] near, int a, int b) {
+		for (int i = a * 4; i < a * 4 + 4; i++) {
+			if (near[i] == b) {
+				return;
+			}
+			if (near[i] < 0) {
+				near[i] = b;
+				return;
+			}
+		}
+	}
+
+	private interface Found {
+		void at(Vec3 at, int steps, boolean rests);
+	}
+
+	private interface Linked {
+		void both(long a, long b);
+	}
+
+	private static void wave(ServerLevel level, BlockPos from, int far, Found found, Linked linked) {
+		wave(level, from, far, found, linked, new Long2IntLinkedOpenHashMap());
+	}
+
+	private static void wave(ServerLevel level, BlockPos from, int far, Found found, Linked linked, Long2IntLinkedOpenHashMap steps) {
+		Terrain land = new Terrain(level);
 		steps.defaultReturnValue(-1);
 		LongArrayFIFOQueue wave = new LongArrayFIFOQueue();
 		for (BlockPos pos : BlockPos.betweenClosed(from.offset(-1, -1, -1), from.offset(1, 1, 1))) {
@@ -37,14 +108,11 @@ public final class Reach {
 				wave.enqueue(pos.asLong());
 			}
 		}
-		List<Spot> spots = new ArrayList<>();
 		while (!wave.isEmpty() && steps.size() < LIMIT) {
 			long key = wave.dequeueLong();
 			int x = BlockPos.getX(key), y = BlockPos.getY(key), z = BlockPos.getZ(key), walked = steps.get(key);
 			int cell = land.cell(x, y, z);
-			if (Terrain.kind(cell) == Terrain.FLOOR && (cell & (Terrain.DOOR | Terrain.GATE)) == 0) {
-				spots.add(new Spot(new Vec3(x + .5, y + Terrain.height(cell), z + .5), walked));
-			}
+			found.at(new Vec3(x + .5, y + Terrain.height(cell), z + .5), walked, Terrain.kind(cell) == Terrain.FLOOR && (cell & (Terrain.DOOR | Terrain.GATE)) == 0);
 			if (walked >= far) {
 				continue;
 			}
@@ -57,10 +125,12 @@ public final class Reach {
 						steps.put(there, walked + 1);
 						wave.enqueue(there);
 					}
+					if (linked != null) {
+						linked.both(key, there);
+					}
 				}
 			}
 		}
-		return spots;
 	}
 
 	/** На какой высоте окажется, шагнув из клетки в соседнюю. Волна идёт от человека, а он пойдёт к нему: спуск и подъём меняются местами */

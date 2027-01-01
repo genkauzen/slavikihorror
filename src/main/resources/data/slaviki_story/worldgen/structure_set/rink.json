@@ -1,0 +1,17 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:rink",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:nooks",
+		"salt": 1922014,
+		"spacing": 48,
+		"separation": 18,
+		"min": 320,
+		"reach": 5,
+		"preferred": "#slaviki_story:near_towers"
+	}
+}

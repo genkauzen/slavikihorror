@@ -893,7 +893,8 @@ public final class Director {
 		List<Vec3> good = new ArrayList<>();
 		BlockPos origin = BlockPos.containing(stage);
 		int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.getX(), origin.getZ());
-		if (!level.canSeeSky(origin) && surface - stage.y > 14) {
+		// под вышкой тоже крыша над головой, но сбоку светит небо: это не пещера, иначе он выходил прямо в комнате наверху
+		if (!level.canSeeSky(origin) && surface - stage.y > 14 && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, origin) < 4) {
 			List<Reach.Spot> spots = new ArrayList<>(Reach.around(level, origin, 52));
 			net.minecraft.Util.shuffle(spots, random);
 			int looks = 0;
@@ -903,7 +904,7 @@ public final class Director {
 				}
 				double dist = spot.at().distanceTo(stage);
 				BlockPos feet = BlockPos.containing(spot.at());
-				if (dist < 16 || dist > 44 || !level.isPositionEntityTicking(feet) || !Sight.standable(level, feet)) {
+				if (dist < 16 || dist > 44 || spot.at().y - stage.y > 10 || !level.isPositionEntityTicking(feet) || !Sight.standable(level, feet)) {
 					continue;
 				}
 				if (good.stream().anyMatch(d -> d.distanceTo(spot.at()) < 4)) {
@@ -956,7 +957,7 @@ public final class Director {
 		if (!act.failed() && act.target().getUUID().equals(wanted)) {
 			promised = wanted = null;      // пришёл, к кому собирался: дальше выбирает как обычно
 		}
-		if (act.attack()) {
+		if (act.attack() || act.killed()) {
 			memory.attacked(level, act.killed());
 		}
 		if (!forced) {

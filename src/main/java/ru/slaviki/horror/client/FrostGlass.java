@@ -24,10 +24,14 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import ru.slaviki.horror.SlavikiHorror;
 import ru.slaviki.horror.night.Frost;
+import ru.slaviki.horror.night.Glass;
 
-/** Пыль и иней поверх любого стекла и любой стеклянной панели. Иней растёт от краёв всего окна, а не каждого блока */
+/**
+ * Пыль и иней поверх любого стекла и любой стеклянной панели. Иней растёт от краёв всего окна, а не каждого блока.
+ * В тёплой комнате от него остаются кромка у рамы и перья в углах: сквозь такое окно видно двор.
+ */
 public final class FrostGlass extends ForwardingBakedModel {
-	private static final ResourceLocation FROST = own("frost"), EDGE = own("frost_edge"), DUST = own("glass_dust");
+	private static final ResourceLocation FROST = own("frost"), EDGE = own("frost_edge"), CORNER = own("frost_corner"), RIM = own("frost_rim"), DUST = own("glass_dust");
 	/** Эти стёкла сейчас оттаивают: иней на них рисует Windows, по клеткам. Читают потоки сборки */
 	public static final java.util.Set<BlockPos> MELTING = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -68,7 +72,7 @@ public final class FrostGlass extends ForwardingBakedModel {
 		if (renderer == null) {
 			return;
 		}
-		boolean frost = Frost.on(world, pos, state) && !MELTING.contains(pos);
+		boolean melting = MELTING.contains(pos), frost = !melting && Frost.on(world, pos, state), rim = !melting && !frost && Frost.rim(world, pos, state);
 		RenderMaterial material = renderer.materialFinder().blendMode(BlendMode.TRANSLUCENT).find();
 		QuadEmitter out = context.getEmitter();
 		boolean pane = state.getBlock() instanceof IronBarsBlock;
@@ -83,10 +87,27 @@ public final class FrostGlass extends ForwardingBakedModel {
 			}
 			// у панели стёкла в глубине блока, поэтому пыль чуть ближе к раме, а иней поверх неё
 			layer(out, material, side, pane ? .4365f : -.001f, sprite(DUST), -1);
+			if (rim) {
+				boolean[] open = new boolean[4];
+				for (int edge = 0; edge < 4; edge++) {
+					open[edge] = open(world, pos, side, edge);
+					if (open[edge]) {
+						layer(out, material, side, pane ? .4355f - edge * .0004f : -.002f - edge * .0004f, sprite(RIM), edge);
+					}
+				}
+				for (int k = 0; k < 4; k++) {
+					// нижние углы холоднее: туда перья доросли всегда, а вверху через одно окно
+					boolean right = k % 2 == 1, top = k > 1;
+					if (open[top ? 1 : 0] && open[right ? 3 : 2] && (!top || (pos.asLong() * 31 + k) % 3 != 0)) {
+						layer(out, material, side, pane ? .4335f - k * .0004f : -.004f - k * .0004f, sprite(CORNER), 4 + k);
+					}
+				}
+				continue;
+			}
 			if (!frost) {
 				continue;
 			}
-			layer(out, material, side, pane ? .4355f : -.002f, sprite(FROST), -1);
+			whole(out, material, side, pane ? .4355f : -.002f, pos);
 			for (int edge = 0; edge < 4; edge++) {
 				if (open(world, pos, side, edge)) {
 					layer(out, material, side, pane ? .4345f - edge * .0004f : -.003f - edge * .0004f, sprite(EDGE), edge);
@@ -102,11 +123,25 @@ public final class FrostGlass extends ForwardingBakedModel {
 		return !Frost.glass(world.getBlockState(pos.relative(to)));
 	}
 
+	/** Перья по всему стеклу: узор занимает два блока, поэтому соседние стёкла продолжают друг друга */
+	private static void whole(QuadEmitter out, RenderMaterial material, Direction side, float depth, BlockPos pos) {
+		TextureAtlasSprite sprite = sprite(FROST);
+		boolean x = side.getAxis() == Direction.Axis.Z;
+		out.square(side, 0, 0, 1, 1, depth);
+		for (int i = 0; i < 4; i++) {
+			out.uv(i, sprite.getU(Glass.half(x ? pos.getX() : pos.getZ(), x ? out.x(i) : out.z(i))), sprite.getV(1 - Glass.half(pos.getY(), out.y(i))));
+		}
+		out.color(-1, -1, -1, -1);
+		out.material(material);
+		out.emit();
+	}
+
+	/** edge: -1 - на всё стекло, 0..3 - от края, 4..7 - из угла */
 	private static void layer(QuadEmitter out, RenderMaterial material, Direction side, float depth, TextureAtlasSprite sprite, int edge) {
 		out.square(side, 0, 0, 1, 1, depth);
 		for (int i = 0; i < 4; i++) {
 			float along = side.getAxis() == Direction.Axis.Z ? out.x(i) : out.z(i);
-			float[] uv = ru.slaviki.horror.night.Glass.edge(Math.max(0, edge), along, out.y(i));
+			float[] uv = edge > 3 ? Glass.corner(edge % 2 == 1, edge > 5, along, out.y(i)) : Glass.edge(Math.max(0, edge), along, out.y(i));
 			out.uv(i, sprite.getU(uv[0]), sprite.getV(uv[1]));
 		}
 		out.color(-1, -1, -1, -1);

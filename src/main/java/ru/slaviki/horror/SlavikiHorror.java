@@ -31,6 +31,7 @@ public class SlavikiHorror implements ModInitializer {
 		ru.slaviki.horror.night.Frost.init();
 		ru.slaviki.horror.night.Sleigh.init();
 		ru.slaviki.horror.signal.Signals.init();
+		ru.slaviki.horror.voice.Speech.init();
 		// Тестовая команда /horror, у игроков её нет
 		if (!Debug.ON) {
 			return;

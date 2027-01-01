@@ -248,6 +248,7 @@ public class StoryInit implements ModInitializer {
 		ru.slaviki.horror.story.build.Woods.init();
 		RadioStation.init();
 		StoryLoot.init();
+		Park.init();
 		ru.slaviki.horror.story.yule.Yule.init();
 		ru.slaviki.horror.story.trail.Trails.init();
 		ru.slaviki.horror.story.yule.SnowmanBlock.init();

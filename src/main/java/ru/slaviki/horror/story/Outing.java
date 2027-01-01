@@ -3,7 +3,7 @@ package ru.slaviki.horror.story;
 import java.util.Locale;
 
 /**
- * 16 полевых вылазок доски поручений («На сегодня»).
+ * Полевые вылазки доски поручений («На сегодня»).
  * Не меняют enum Errand и декабрьский календарь.
  */
 public enum Outing {
@@ -25,7 +25,13 @@ public enum Outing {
 	TWO_HALVES(1, false, 1, 59, null),
 	MONITOR(1, false, 90, -1, null),
 	DEAD_AIR(2, false, 1, 60, null),
-	ECHO_LINE(2, false, 2, 61, null);
+	ECHO_LINE(2, false, 2, 61, null),
+
+	// зимние места, 1.4.0. Только в конец: имена лежат в сохранениях
+	RINK_LIGHTS(1, true, 1, -1, Sites.RINK),
+	BUS_SHEET(1, true, 1, -1, Sites.BUS),
+	RELAY_ON(2, true, 1, -1, Sites.RELAY),
+	POST_LETTER(2, true, 1, -1, Sites.POST);
 
 	public final int act;
 	public final boolean far;

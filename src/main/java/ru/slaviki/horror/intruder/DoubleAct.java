@@ -22,10 +22,12 @@ import ru.slaviki.horror.night.Night;
 import ru.slaviki.horror.story.StoryInit;
 import ru.slaviki.horror.track.Tracks;
 import ru.slaviki.horror.voice.Radios;
+import ru.slaviki.horror.voice.Speech;
 
 /**
  * Попутчик. Друг отошёл и пропал из виду, а потом вернулся первым и пошёл рядом. Настоящий всё это время жив и где-то ходит.
- * Держится как живой: по шагу, расстоянию и привычкам того, кого изображает. Потом зовёт за собой туда, где темно и никого.
+ * Держится как живой: по шагу, расстоянию и привычкам того, кого изображает. Понимает, что ему говорят, голосом или в чате.
+ * Пришёл не просто так ({@link Ruse}): увести одного от остальных или туда, где темно, дождаться, пока поверят, и ударить в спину.
  */
 public final class DoubleAct extends Act {
 	public static final String ID = "double";
@@ -35,7 +37,7 @@ public final class DoubleAct extends Act {
 	static final int LOST = 20 * 5;
 	private static final int REST = 36000;
 
-	private enum Part { COMES, WALKS, LEADS, WAITS, BACKS, MEETS, TURNS }
+	private enum Part { COMES, WALKS, LEADS, WAITS, CREEPS, BACKS, MEETS, TURNS }
 	private enum TowerStep { NONE, TO_FOOT, PAUSE_FOOT, CLIMB, AT_HATCH, DONE }
 	private static final String[] TOWER_FOOT_INTENTS = {"hello", "me", "here"};
 	private static final String[] TOWER_HATCH_INTENTS = {"me", "here", "tower"};
@@ -43,6 +45,8 @@ public final class DoubleAct extends Act {
 	private static final int LATE = 16, STEPS = 3;
 
 	private final Tells tells = new Tells(this);
+	/** Тесты подставляют свой замысел */
+	Ruse ruse;
 	private final ServerPlayer friend;
 	private final List<Vec3> from;
 	private final Vec3 near;
@@ -74,6 +78,9 @@ public final class DoubleAct extends Act {
 		this.near = near;
 		this.towerHatch = towerHatch;
 		this.towerSteps = towerSteps;
+		boolean attacks = Memory.of(level).phase(level) > 1 && !Memory.of(level).peaceful(level);
+		int company = (int) level.players().stream().filter(p -> p != target && p != friend && Party.plays(p) && p.distanceTo(target) < 20).count();
+		ruse = new Ruse(Ruse.choose(attacks, company, level.getMaxLocalRawBrightness(target.blockPosition().above()), s.inside()), s.person().sharp);
 	}
 
 /**
@@ -183,7 +190,7 @@ public final class DoubleAct extends Act {
 
 	/** Для журнала и тестов: на какой он ступени */
 	String state() {
-		return part + " " + at + ", всего " + total + ", этапов " + legs + ", отказов " + refusals + ", зовёт в " + leadsAt + (leaves() ? ", уходит" : "") + (failed() ? ", сорвалось" : "");
+		return part + " " + at + ", всего " + total + ", этапов " + legs + ", отказов " + refusals + ", зовёт в " + leadsAt + ", " + ruse + (leaves() ? ", уходит" : "") + (failed() ? ", сорвалось" : "");
 	}
 
 	@Override
@@ -214,7 +221,7 @@ public final class DoubleAct extends Act {
 		// встаёт с той стороны, с которой обычно держится настоящий
 		side = Math.abs(manner().flank) > .12f ? manner().flank > 0 ? 1 : -1 : random.nextBoolean() ? 1 : -1;
 		missed = Habits.unseen(target, friend) > 20 * 40;
-		leadsAt = 20 * (15 + random.nextInt(16));
+		leadsAt = 20 * (15 + random.nextInt(16)) + ruse.patience();
 		me.traceless = dry;
 		if (towerSteps != null && towerHatch != null && me.getY() <= towerHatch.getY() - 3) {
 			towerStep = TowerStep.TO_FOOT;
@@ -262,6 +269,20 @@ public final class DoubleAct extends Act {
 			caught("попятились");
 			return;
 		}
+		if (part == Part.CREEPS) {
+			creeps(trace.visible);
+			return;
+		}
+		judges(trace.visible);
+		if (ruse.blown()) {
+			// не ссорится и не сбрасывает лицо: пятится, как обиженный, и пропадает
+			foiled("не поверили словам");
+			Memory.of(level).person(target).sharper();
+			scared(.3f);
+			part = Part.BACKS;
+			next();
+			return;
+		}
 		oneMore(trace.visible);
 		if (calls() && known != null && level.getGameTime() - trace.when > 20 * 5) {
 			// позвал, а человек ушёл своей дорогой: догоняет, как догнал бы друг, и только потом отстаёт
@@ -295,6 +316,9 @@ public final class DoubleAct extends Act {
 					&& me.gaze().dot(known.add(0, 1, 0).subtract(me.eyes()).normalize()) <= .8;
 			known = unchecked ? known : trail(trace);
 		}
+		if (!onTower && (part == Part.WALKS || calls()) && converses(known)) {
+			return;
+		}
 		if ((part == Part.WALKS || part == Part.WAITS) && rummageTick(known)) {
 			return;
 		}
@@ -318,7 +342,14 @@ public final class DoubleAct extends Act {
 				}
 				hop();
 			}
-			case WALKS -> walks(known, trace.visible);
+			case WALKS -> {
+				if (strikesNow(trace.visible)) {
+					part = Part.CREEPS;
+					next();
+					return;
+				}
+				walks(known, trace.visible);
+			}
 			case LEADS -> leads(known);
 			default -> waits(known);
 		}
@@ -521,7 +552,7 @@ public final class DoubleAct extends Act {
 	}
 
 	private double gap() {
-		return Math.clamp(manner().gap, 2.6f, 4.6f);
+		return Math.clamp(manner().gap, 2.6f, 4.6f) + (total < closerTo ? -.6 : ruse.shy());
 	}
 
 	private Habits.Manner manner() {
@@ -555,6 +586,10 @@ public final class DoubleAct extends Act {
 			goal = known;
 			moving = true;
 		}
+		if (total > leadsAt && ruse.waits() && delays < 3) {
+			delays++;
+			leadsAt = total + 20 * 8;      // только что усомнились вслух: сейчас звать - выдать себя
+		}
 		if (total > leadsAt && sees) {
 			// пора звать, а человек на него не смотрит: обгоняет и встаёт перед глазами, как сделал бы любой
 			goal = known.add(target.getViewVector(1).multiply(1, 0, 1).normalize().scale(goes ? 5 : 3.4));
@@ -567,8 +602,8 @@ public final class DoubleAct extends Act {
 		if (moving) {
 			// под рукой ровной клетки может не быть: тогда просто к человеку
 			double speed = far > gap() + 4 || target.isSprinting() || far > gap() + 1.5 && manner().runs > .5f ? SPRINT : PACE;
-			if (at % 8 == 0 && me.onGround() && !me.go(goal, speed) && !me.go(known, speed)) {
-				astray = 40;      // послышалось там, куда не пройти: дальше ищет глазами
+			if (at % 8 == 0 && me.onGround() && !me.go(goal, speed) && !me.go(known, speed) && !me.approach(known, speed)) {
+				astray = 12;      // послышалось там, куда не пройти: осматривается, но не замирает столбом
 			}
 			hop();
 			if (at % 60 < 14 || blind) {
@@ -668,6 +703,191 @@ public final class DoubleAct extends Act {
 		Tells.step(me);
 	}
 
+	// ---------- разговор и замысел ----------
+
+	private int closerTo, frozenTo, sharesTo, nodsTo, shakesTo, delays, heard, answerAt = -1, tried, strikeAt = 20 * 14;
+	private boolean flees;
+	private Speech.Sense said;
+	/** Дальше его слов он бы не разобрал и сам */
+	private static final double EARSHOT = 14;
+
+	/** Раз в четверть секунды прикидывает, верят ли ему */
+	private void judges(boolean sees) {
+		if (total % 5 != 0) {
+			return;
+		}
+		double gap = me.distanceTo(target);
+		boolean looks = Sight.looks(target, me.position().add(0, 1.4, 0), 25);
+		Vec3 pace = target.getKnownMovement().multiply(1, 0, 1), to = me.position().subtract(target.position()).multiply(1, 0, 1);
+		boolean back = to.lengthSqr() > .01 && target.getViewVector(1).multiply(1, 0, 1).normalize().dot(to.normalize()) < -.2;
+		boolean follows = calls() && pace.lengthSqr() > .0025 && pace.normalize().dot(to.normalize()) > .5;
+		var item = target.getMainHandItem().getItem();
+		ruse.see(new Ruse.View(gap, sees, looks, back && sees, follows, item instanceof net.minecraft.world.item.SwordItem || item instanceof net.minecraft.world.item.AxeItem));
+	}
+
+	/** Услышал - понял - через человеческую паузу ответил делом. true - сейчас занят ответом */
+	private boolean converses(Vec3 known) {
+		for (ServerPlayer who : level.players()) {
+			Speech.Said last = who.getUUID().equals(friend.getUUID()) || who.distanceTo(me) > EARSHOT ? null : Speech.of(who);
+			// остальных слушает, только когда говорят, что он не настоящий
+			if (last != null && last.number() > heard && (who == target || last.sense() == Speech.Sense.ACCUSES)) {
+				heard = last.number();
+				said = last.sense();
+				answerAt = total + 7 + random.nextInt(9);
+			}
+		}
+		if (said != null && total >= answerAt) {
+			Speech.Sense sense = said;
+			said = null;
+			if (responds(sense, known)) {
+				return true;
+			}
+		}
+		if (total < nodsTo || total < shakesTo) {
+			// кивает или качает головой: небыстро, как живой
+			boolean yes = total < nodsTo;
+			double swing = Math.sin(total * .55);
+			Vec3 aside = known.subtract(me.position()).multiply(1, 0, 1).yRot((float) Math.PI / 2).normalize().scale(yes ? 0 : swing * 1.1);
+			me.getNavigation().stop();
+			me.turnTo(known, 12);
+			me.look(known.add(aside).add(0, 1.5 + (yes ? swing * .8 - .3 : 0), 0), 16);
+			return true;
+		}
+		if (total < frozenTo) {
+			me.getNavigation().stop();
+			idles(known);
+			return true;
+		}
+		if (total < sharesTo && me.senses().sees(target)) {
+			// «смотри»: смотрит туда же, куда и человек
+			me.getNavigation().stop();
+			Vec3 there = target.getEyePosition().add(target.getViewVector(1).scale(14));
+			me.turnTo(there, 10);
+			me.look(there, 12);
+			return true;
+		}
+		return false;
+	}
+
+	/** true - бросил прежнее дело ради ответа */
+	private boolean responds(Speech.Sense sense, Vec3 known) {
+		switch (sense) {
+			case DANGER -> {
+				// «беги!» - и он бежит. Только не к дому, а туда, куда хотел увести
+				ruse.word(.05f);
+				if (!calls()) {
+					flees = true;
+					lead(known);
+					return true;
+				}
+				flees = true;
+			}
+			case ACCUSES -> {
+				ruse.word(-.34f);
+				shakesTo = total + 34;
+			}
+			case DOUBTS -> {
+				ruse.word(-.12f);
+				answer = total + 16;      // «это я»: кивает и приседает, как делают все
+				nodsTo = total + 14;
+			}
+			case REFUSES -> {
+				ruse.word(-.08f);
+				if (calls()) {
+					// уговаривать дважды друг бы не стал
+					if (++refusals > 1) {
+						foiled("не поверили");
+						scared(.2f);
+						part = Part.BACKS;
+						next();
+						return true;
+					}
+					rejoins(20 * 14);
+				} else {
+					leadsAt = Math.max(leadsAt, total + 20 * 14);
+				}
+			}
+			case STOP -> {
+				ruse.word(.06f);
+				frozenTo = total + 20 * (4 + random.nextInt(4));
+			}
+			case HOME, COME, HELP -> {
+				// идёт за человеком сам: так верят быстрее, а увести можно и потом
+				ruse.word(.1f);
+				closerTo = total + 20 * 8;
+				if (calls()) {
+					rejoins(20 * 10);
+				}
+			}
+			case LOOK -> {
+				ruse.word(.06f);
+				sharesTo = total + 50;
+			}
+			case SEEKS, GREETS -> {
+				ruse.word(.05f);
+				me.swing(InteractionHand.MAIN_HAND);
+				answer = total + 5;
+			}
+			case AGREES -> {
+				ruse.word(.1f);
+				if (part == Part.WAITS) {
+					nodsTo = total + 12;
+					next();      // «иду» - значит, подождёт ещё
+				}
+			}
+		}
+		return false;
+	}
+
+	private void rejoins(int later) {
+		flees = false;
+		part = Part.WALKS;
+		leadsAt = total + later;
+		next();
+	}
+
+	/** Верят, рядом никого, человек отвернулся, и улика уже была: тот, кто слушал шаги, мог успеть понять */
+	private boolean strikesNow(boolean sees) {
+		return total > strikeAt && tried < 3 && sees && gaveAway() && ruse.sure() && me.onGround() && me.distanceTo(target) < 6.5
+				&& ruse.strikes(alone(), level.getMaxLocalRawBrightness(target.blockPosition().above())) && !Sight.looks(target, me.position().add(0, 1.4, 0), 75);
+	}
+
+	/**
+	 * Шаги друга за спиной стихли, а он не отстал. Это последний честный знак: обернулся вовремя - он стоит как ни в чём не бывало.
+	 * Не обернулся - руки уже на голове.
+	 */
+	private void creeps(boolean sees) {
+		boolean noticed = Sight.looks(target, me.position().add(0, 1.4, 0), 55);
+		if (noticed || !sees || at > 20 * 7 || !alone()) {
+			tried++;
+			strikeAt = total + 20 * (8 + random.nextInt(8));
+			me.steps(Intruder.Steps.PLAYER);
+			me.getNavigation().stop();
+			if (noticed) {
+				scared(.15f);
+				ruse.word(-.1f);
+				away = 26;
+				facing = me.eyes().add(Vec3.directionFromRotation(0, me.getYRot() + (random.nextBoolean() ? 70 : -70)).scale(6));
+				me.look(facing, 12);
+			}
+			part = Part.WALKS;
+			next();
+			return;
+		}
+		me.setShiftKeyDown(false);
+		me.steps(Intruder.Steps.SILENT);
+		me.look(target.getEyePosition(), 12);
+		if (at > 16 && me.distanceTo(target) < 2.1 && !target.getAbilities().invulnerable) {
+			ends("ударил в спину");
+			unmask();
+			catchIfClose(target);
+			return;
+		}
+		if (at % 4 == 1) {
+			me.go(target.position(), target.getKnownMovement().horizontalDistanceSqr() > .0025 ? SPRINT : PACE);
+		}
+	}
+
 	/** После улики человек пятится и не сводит с него глаз: слов тут не нужно, он всё понял */
 	private boolean doubted(boolean sees) {
 		Vec3 back = target.getKnownMovement().multiply(1, 0, 1);
@@ -681,6 +901,7 @@ public final class DoubleAct extends Act {
 	private void caught(String how) {
 		closeChest();
 		foiled(how);
+		Memory.of(level).person(target).sharper();
 		settled();
 		scared(.6f);
 		sound(IntruderSounds.LUNGE, me.eyes(), 1.4f, .85f);
@@ -756,7 +977,7 @@ public final class DoubleAct extends Act {
 			post = me.position();
 		}
 		// за угол и за дверь без человека не уходит: встаёт там, где его ещё видно, и ждёт
-		if (!open && post != null && me.position().distanceTo(known) > 4 || arriveSoft(goal, PACE, 1.6) || me.position().distanceTo(known) > 8.5 || at > 20 * 15) {
+		if (!open && post != null && me.position().distanceTo(known) > 4 || arriveSoft(goal, flees ? SPRINT : PACE, 1.6) || me.position().distanceTo(known) > 8.5 || at > 20 * 15) {
 			me.getNavigation().stop();
 			part = Part.WAITS;
 			next();

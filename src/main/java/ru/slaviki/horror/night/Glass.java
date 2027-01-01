@@ -66,6 +66,16 @@ public final class Glass {
 		};
 	}
 
+	/** Место в узоре на два блока: at - координата блока, part - доля внутри него */
+	public static float half(int at, float part) {
+		return (Math.floorMod(at, 2) + part) / 2;
+	}
+
+	/** То же для узора, который растёт из угла окна */
+	public static float[] corner(boolean right, boolean top, float a, float b) {
+		return new float[]{right ? 1 - a : a, top ? b : 1 - b};
+	}
+
 	/** Осталось ли инея в точке. x, y - в блоках от середины пятна, r - размер: 0 - ещё не тронуто, 1 - вся ладонь. 0 - чисто, 1 - иней */
 	public static float palm(double x, double y, double r) {
 		if (r <= 0) {

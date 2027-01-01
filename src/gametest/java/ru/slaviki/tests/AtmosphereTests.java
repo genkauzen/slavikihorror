@@ -159,6 +159,27 @@ public class AtmosphereTests implements FabricGameTest {
 		});
 	}
 
+	/** Окно тает целиком: лампа у одного края отогревает и дальний, где света уже мало */
+	@GameTest(template = EMPTY_STRUCTURE, batch = "winter", skyAccess = true)
+	public void wholeWindowMelts(GameTestHelper test) {
+		var level = test.getLevel();
+		for (int x = 0; x < 5; x++) {
+			test.setBlock(AT.east(x), Blocks.GLASS);
+		}
+		test.runAfterDelay(10, () -> {
+			Winter.set(1);
+			BlockPos far = test.absolutePos(AT.east(4));
+			boolean frozen = Frost.on(level, far, level.getBlockState(far));
+			// рядом с дальним стеклом света меньше 10: само по себе оно бы не растаяло
+			test.setBlock(AT.north().west(2), Blocks.GLOWSTONE);
+			if (!frozen) {
+				Winter.set(0);
+			}
+			test.assertTrue(frozen, "зимой нет инея");
+			melts(test, level, far, 70);
+		});
+	}
+
 	/** Свет считает отдельный поток, под нагрузкой он опаздывает: ждём его, а не число тиков */
 	private static void melts(GameTestHelper test, net.minecraft.server.level.ServerLevel level, BlockPos pos, int left) {
 		test.runAfterDelay(2, () -> {

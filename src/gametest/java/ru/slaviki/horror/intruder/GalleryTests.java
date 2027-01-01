@@ -74,10 +74,14 @@ public class GalleryTests implements FabricGameTest {
 			}
 		});
 		int[] top = {0};
+		StringBuilder trail = new StringBuilder();     // как вылезал из люка
 		test.onEachTick(() -> {
 			Intruder me = Director.of(level.getServer()).body();
 			if (me != null && act[0] != null && me.act() == act[0]) {
 				top[0] = Math.max(top[0], (int) Math.round(me.getY() - o.getY()));
+				if (act[0].state().startsWith("RISE") && level.getGameTime() % 5 == 0) {
+					trail.append(String.format(java.util.Locale.ROOT, " %.1f,%.1f,%.1f", me.getX() - o.getX(), me.getY() - o.getY(), me.getZ() - o.getZ()));
+				}
 			}
 		});
 		wait(test, 2400, () -> act[0] != null && (act[0].leaves() || Director.of(level.getServer()).body() == null), () -> {
@@ -87,7 +91,7 @@ public class GalleryTests implements FabricGameTest {
 				open += state.getBlock() instanceof ShutterBlock && state.getValue(ShutterBlock.OPEN) ? 1 : 0;
 			}
 			boolean shut = !level.getBlockState(hatch[0]).getValue(TrapDoorBlock.OPEN);
-			String state = act[0].state() + ", поднялся на " + top[0] + ", открытых створок " + open + (shut ? ", люк закрыт" : ", люк открыт") + (act[0].failed() ? ", сорвалось: " + act[0].why() : "");
+			String state = act[0].state() + ", поднялся на " + top[0] + ", открытых створок " + open + (shut ? ", люк закрыт" : ", люк открыт") + ", ушёл: " + act[0].why() + ", вылезал:" + trail;
 			end.run();
 			test.assertTrue(top[0] >= deck && open == 0 && shut, state);
 			test.succeed();

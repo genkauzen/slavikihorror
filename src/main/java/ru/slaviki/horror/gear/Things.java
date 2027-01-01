@@ -64,6 +64,22 @@ public final class Things {
 	public static final Block MONITOR_BLOCK = block("monitor", new MonitorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
 			.strength(.6f).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.DESTROY)
 			.lightLevel(state -> state.getValue(MonitorBlock.ON) ? 4 : 0)));
+	public static final Block HEATER = block("heater", new HeaterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+			.strength(.6f).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.DESTROY)
+			.lightLevel(state -> state.getValue(PluggedEntity.LIT) ? 6 : 0)));
+	public static final Block WEATHER_STATION = block("weather_station", new WeatherStationBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+			.strength(.4f).sound(SoundType.COPPER).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY)));
+	public static final Block SEARCHLIGHT = block("searchlight", new SearchlightBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+			.strength(.6f).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.DESTROY)
+			.lightLevel(state -> state.getValue(PluggedEntity.LIT) ? 10 : 0)));
+	/** Работающие обогреватели и прожекторы */
+	public static final Running WARM = new Running(), BEAMS = new Running();
+	public static final BlockEntityType<HeaterEntity> HEATER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("heater"),
+			FabricBlockEntityTypeBuilder.create(HeaterEntity::new, HEATER).build());
+	public static final BlockEntityType<WeatherStationEntity> WEATHER_STATION_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("weather_station"),
+			FabricBlockEntityTypeBuilder.create(WeatherStationEntity::new, WEATHER_STATION).build());
+	public static final BlockEntityType<SearchlightEntity> SEARCHLIGHT_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("searchlight"),
+			FabricBlockEntityTypeBuilder.create(SearchlightEntity::new, SEARCHLIGHT).build());
 	public static final BlockEntityType<TripodEntity> TRIPOD_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("camera"),
 			FabricBlockEntityTypeBuilder.create(TripodEntity::new, TRIPOD).build());
 	public static final BlockEntityType<MarkerEntity> MARKER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("marker"),
@@ -80,6 +96,9 @@ public final class Things {
 	public static final Item MARKER_ITEM = item("marker", new PoweredBlockItem(MARKER, MarkerEntity.CAPACITY, new Item.Properties().stacksTo(16)));
 	public static final Item SENSOR_ITEM = item("sensor", new BlockItem(SENSOR_BLOCK, new Item.Properties().stacksTo(16)));
 	public static final Item MONITOR_ITEM = item("monitor", new BlockItem(MONITOR_BLOCK, new Item.Properties().stacksTo(4)));
+	public static final Item HEATER_ITEM = item("heater", new BlockItem(HEATER, new Item.Properties().stacksTo(4)));
+	public static final Item WEATHER_STATION_ITEM = item("weather_station", new BlockItem(WEATHER_STATION, new Item.Properties().stacksTo(4)));
+	public static final Item SEARCHLIGHT_ITEM = item("searchlight", new BlockItem(SEARCHLIGHT, new Item.Properties().stacksTo(4)));
 	public static final Item HEADCAM = item("headcam", new HeadCamItem(new Item.Properties()));
 	public static final Item TAPE_ITEM = item("tape", new TapeItem(new Item.Properties().stacksTo(1).fireResistant()));
 	public static final Item MANUAL = item("manual", new ManualItem(new Item.Properties().stacksTo(1)));
@@ -110,7 +129,8 @@ public final class Things {
 	static void init() {
 		MonitorEntity.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> {
-			for (Item item : new Item[]{BATTERY, TABLET, CAMERA_ITEM, SENSOR_ITEM, MONITOR_ITEM, MARKER_ITEM, HEADCAM, MANUAL}) {
+			for (Item item : new Item[]{BATTERY, TABLET, CAMERA_ITEM, SENSOR_ITEM, MONITOR_ITEM, MARKER_ITEM, HEADCAM, MANUAL,
+					HEATER_ITEM, WEATHER_STATION_ITEM, SEARCHLIGHT_ITEM}) {
 				tab.accept(item);
 			}
 		});

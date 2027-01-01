@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": false,
+	"pattern": [
+		"PGP",
+		"CRC",
+		"PPP"
+	],
+	"key": {
+		"P": {
+			"tag": "minecraft:planks"
+		},
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"C": {
+			"item": "minecraft:copper_ingot"
+		},
+		"R": {
+			"item": "minecraft:redstone"
+		}
+	},
+	"result": {
+		"id": "slaviki_gear:weather_station",
+		"count": 1
+	}
+}

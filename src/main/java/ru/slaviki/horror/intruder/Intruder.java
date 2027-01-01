@@ -212,7 +212,7 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 		goalSelector.addGoal(1, new OpenDoorGoal(this, true) {
 			@Override
 			public void start() {
-				if (doorway > 0 || act() != null && !act().opensDoors()) {
+				if (doorway > 0 || !opens()) {
 					return;
 				}
 				if (level() instanceof ServerLevel server && ru.slaviki.horror.api.Locks.locked(server,
@@ -245,9 +245,20 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 		});
 	}
 
+	/** Можно ли ему сейчас открывать двери: решает сцена */
+	public boolean opens() {
+		return act == null || act.opensDoors();
+	}
+
 	@Override
 	protected PathNavigation createNavigation(Level level) {
 		GroundPathNavigation navigation = new GroundPathNavigation(this, level) {
+			@Override
+			protected Path createPath(java.util.Set<BlockPos> targets, int margin, boolean above, int close, float range) {
+				nodeEvaluator.setCanOpenDoors(opens());
+				return super.createPath(targets, margin, above, close, range);
+			}
+
 			@Override
 			public void recomputePath() {
 				// дорогой Проводника правит он сам: ваниль проложила бы её заново напрямик, через открытое место

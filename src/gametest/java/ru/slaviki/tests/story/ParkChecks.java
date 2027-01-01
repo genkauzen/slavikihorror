@@ -135,7 +135,7 @@ public final class ParkChecks {
 			}
 		}
 		Set<String> after = old(now, places), before = old(state(test.getLevel(), false), new ArrayList<>());
-		test.assertTrue(kinds == 3 && fresh.size() > 10, "новых наборов " + kinds + ", новых мест " + fresh.size());
+		test.assertTrue(kinds == 7 && fresh.size() > 10, "новых наборов " + kinds + ", новых мест " + fresh.size());
 		test.assertTrue(before.equals(after) && before.size() > 30, "старые места сдвинулись: было " + before.size() + ", стало " + after.size());
 		for (ChunkPos one : fresh) {
 			for (ChunkPos place : places) {

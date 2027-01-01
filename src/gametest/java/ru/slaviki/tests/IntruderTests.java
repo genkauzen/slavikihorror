@@ -399,14 +399,19 @@ public class IntruderTests implements FabricGameTest {
 			test.assertTrue(target.isAlive() && !pulled[0], "нашёл молчащего");
 			test.assertTrue(!body.senses().sees(target), "видит сквозь шкаф");
 		});
+		StringBuilder trail = new StringBuilder();
 		test.onEachTick(() -> {
+			if (test.getTick() % 15 == 0 && body.act() instanceof ru.slaviki.horror.intruder.HuntAct act) {
+				Vec3 off = body.position().subtract(front);
+				trail.append(String.format(java.util.Locale.ROOT, " %s@%.0f,%.0f,%.0f", act.state().split(" ")[0], off.x, off.y, off.z));
+			}
 			if (test.getTick() > 130 && test.getTick() % 10 == 0 && Hiding.of(target) != null) {
 				Noise.make(test.getLevel(), target.position(), target, 30);
 				body.senses().hint(target, 1);
 			}
 		});
 		test.succeedWhen(() -> {
-			test.assertTrue(pulled[0], "не пришёл на шум");
+			test.assertTrue(pulled[0], "не пришёл на шум: " + (body.act() instanceof ru.slaviki.horror.intruder.HuntAct act ? act.state() : body.act()) + trail);
 			Hiding.leave(target);
 			leave(test, target);
 			body.discard();

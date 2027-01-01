@@ -1,0 +1,25 @@
+# Проверка 1.4.0: вышка под сиянием 31 декабря, прожектор, комната с обогревателем и метеостанцией, иней
+include set_tower
+season set mid_winter
+winter 1
+weather clear
+time set 737500
+fill ~-8 ~26 ~6 ~-6 ~28 ~8 slaviki_gear:searchlight[on=true,facing=1,pitch=3] replace slaviki_gear:searchlight
+wait 30
+cam 6 22 42 look -14 14 8 fov 70
+settle
+wait 40
+shot w14_beam
+cam 20 12 34 look -4 34 -6 fov 84
+wait 30
+shot w14_aurora
+cam -2.6 27.2 3.2 look 1.6 25.4 -2.4 fov 84
+settle
+shot w14_room
+cam 3.2 27.3 -2.6 look -1.6 25.5 2.2 fov 84
+settle
+shot w14_room2
+cam -2.8 27.1 -1.6 look 3 25.4 1.8 fov 84
+settle
+shot w14_room3
+actor friendoff

@@ -1,0 +1,17 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_story:relay",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_story:nooks",
+		"salt": 1922016,
+		"spacing": 50,
+		"separation": 18,
+		"min": 360,
+		"reach": 5,
+		"preferred": "#slaviki_story:near_towers"
+	}
+}

@@ -8,9 +8,9 @@ fi
 # моды из сборки CurseForge: Fabric сам переделывает их под dev-окружение, вместе с вложенными библиотеками
 PACK="$HOME/$(sed -n 's/^pack_dir=//p' gradle.properties)/mods"
 mkdir -p run/mods && rm -f run/mods/*.jar
-# betterfullscreen падает, если экран погас; farmers delight расширяет перечисления игры, dev-перевод имён на этом падает; iris не заводится в dev-окружении; voicechat включает микрофон, и Bluetooth-наушники уходят в режим звонка
+# e4steam без Steam и на dev-именах не заводится; betterfullscreen падает, если экран погас; farmers delight расширяет перечисления игры, dev-перевод имён на этом падает; iris не заводится в dev-окружении; voicechat включает микрофон, и Bluetooth-наушники уходят в режим звонка
 for f in "$PACK"/*.jar; do
-	case "${f##*/}" in fabric-api-*|slavikihorror-*|drist-cam-*|iris-*|voicechat-*|FarmersDelight-*|BetterFullscreen-*|Essential_*|essential*) continue ;; esac
+	case "${f##*/}" in fabric-api-*|slavikihorror-*|drist-cam-*|iris-*|voicechat-*|FarmersDelight-*|BetterFullscreen-*|Essential_*|essential*|e4steam-*) continue ;; esac
 	# FancyMenu и Drippy без библиотеки Konkrete не дают игре запуститься
 	case "${f##*/}" in fancymenu*|drippyloadingscreen*)
 		ls "$PACK" | grep -qi '^konkrete.*\.jar$' || { echo "Пропущен ${f##*/}: в сборке нет Konkrete"; continue; } ;;

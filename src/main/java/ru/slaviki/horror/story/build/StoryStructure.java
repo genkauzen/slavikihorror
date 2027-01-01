@@ -45,8 +45,9 @@ public final class StoryStructure extends Structure {
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
 		boolean route = kind.equals(Sites.ROUTE);
-		if (route || kind.equals(Sites.HIS) || kind.equals(Sites.RIDGE)) {
-			return OldLand.near(context.chunkPos(), kind.equals(Sites.RIDGE) ? 8 : 9) ? Optional.empty() : later(context, kind);
+		boolean winter = Sites.WINTER.contains(kind);
+		if (route || winter || kind.equals(Sites.HIS) || kind.equals(Sites.RIDGE)) {
+			return OldLand.near(context.chunkPos(), winter ? 5 : kind.equals(Sites.RIDGE) ? 8 : 9) ? Optional.empty() : later(context, kind);
 		}
 		Long2IntOpenHashMap known = new Long2IntOpenHashMap();
 		IntBinaryOperator height = (x, z) -> known.computeIfAbsent(ChunkPos.asLong(x, z), at ->
@@ -95,6 +96,7 @@ public final class StoryStructure extends Structure {
 		List<ChunkPos> strangers = Route.strangers(context);
 		List<Stand> stands = route ? Route.find(height, sea, cx, cz, strangers, random)
 				: kind.equals(Sites.RIDGE) ? ridge(height, sea, cx, cz, strangers, random)
+				: Sites.WINTER.contains(kind) ? winter(height, sea, cx, cz, strangers, random)
 				: Route.his(height, sea, cx, cz, strangers, random);
 		if (stands.isEmpty()) {
 			return Optional.empty();
@@ -102,7 +104,9 @@ public final class StoryStructure extends Structure {
 		List<PlacePiece> pieces = stands.stream().map(stand -> new PlacePiece(stand.kind, 0, stand.deck, stand.pos, stand.turn, random.nextLong(), height)).toList();
 		List<TrailPiece> trails = route ? TrailPiece.ring(height, sea, stands.stream().map(Stand::pos).toList(), random) : List.of();
 		return Optional.of(new GenerationStub(stands.getFirst().pos, builder -> {
-			pieces.forEach(piece -> builder.addPiece(new ThicketPiece(piece.origin, 10, route ? 32 : 46)));
+			// каток шире прочих, чаща начинается за его краем; малым местам широкая опушка ни к чему
+			int from = kind.equals(Sites.RINK) ? 16 : 10, to = Sites.WINTER.contains(kind) ? 34 : route ? 32 : 46;
+			pieces.forEach(piece -> builder.addPiece(new ThicketPiece(piece.origin, from, to)));
 			pieces.forEach(builder::addPiece);
 			trails.forEach(builder::addPiece);
 		}));
@@ -151,6 +155,29 @@ public final class StoryStructure extends Structure {
 			}
 		}
 		return best == null ? List.of() : List.of(best);
+	}
+
+	/** Зимние места стоят вровень с землёй: самое ровное пятно рядом, высота - по середине разброса. В воду и на кручу не ставим */
+	private List<Stand> winter(IntBinaryOperator height, int sea, int cx, int cz, List<ChunkPos> strangers, RandomSource random) {
+		int half = kind.equals(Sites.RINK) ? 11 : 7;
+		BlockPos best = null;
+		int score = kind.equals(Sites.RINK) ? 8 : 10;
+		for (int i = 0; i < 14 && score > 1; i++) {
+			int x = cx + (i == 0 ? 0 : random.nextInt(49) - 24), z = cz + (i == 0 ? 0 : random.nextInt(49) - 24);
+			if (strangers.stream().anyMatch(one -> Math.hypot(one.getMiddleBlockX() - x, one.getMiddleBlockZ() - z) < 40)) {
+				continue;
+			}
+			int[] all = new int[9];
+			for (int a = 0; a < 9; a++) {
+				all[a] = height.applyAsInt(x + (a % 3 - 1) * half, z + (a / 3 - 1) * half);
+			}
+			java.util.Arrays.sort(all);
+			if (all[0] > sea && all[8] - all[0] < score) {
+				score = all[8] - all[0];
+				best = new BlockPos(x, all[4], z);
+			}
+		}
+		return best == null ? List.of() : List.of(new Stand(kind, 0, best, Parts.door(height, best, Direction.SOUTH, 16, random)));
 	}
 
 	private record Seat(BlockPos pos, Rotation turn) {

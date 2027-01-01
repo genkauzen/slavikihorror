@@ -160,5 +160,20 @@
 	"screen.slaviki_gear.tape_vhs": "VHS",
 	"screen.slaviki_gear.tape_back": "← К списку",
 	"screen.slaviki_gear.tape_audio": "♪ ЗВУК [M]",
-	"screen.slaviki_gear.tape_muted": "✕ ТИХО [M]"
+	"screen.slaviki_gear.tape_muted": "✕ ТИХО [M]",
+	"block.slaviki_gear.heater": "Обогреватель",
+	"block.slaviki_gear.weather_station": "Метеостанция",
+	"block.slaviki_gear.searchlight": "Прожектор",
+	"message.slaviki_gear.heater.on": "Обогреватель греет",
+	"message.slaviki_gear.heater.off": "Обогреватель выключен",
+	"message.slaviki_gear.heater.no_power": "Нет тока. Можно вставить батарейку",
+	"message.slaviki_gear.searchlight.on": "Прожектор горит",
+	"message.slaviki_gear.searchlight.off": "Прожектор погашен",
+	"message.slaviki_gear.searchlight.no_power": "Тумблер включён, но тока нет",
+	"message.slaviki_gear.searchlight.pitch": "Наклон вниз: %s°",
+	"message.slaviki_gear.weather_station.0": "К вечеру ясно",
+	"message.slaviki_gear.weather_station.1": "К вечеру снег",
+	"message.slaviki_gear.weather_station.2": "К вечеру метель",
+	"message.slaviki_gear.weather_station.3": "Буря: снежная гроза к вечеру",
+	"message.slaviki_gear.weather_station.4": "Оттепель, к ночи наст"
 }
