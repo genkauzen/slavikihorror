@@ -81,8 +81,6 @@ public class GalleryTests implements FabricGameTest {
 				top[0] = Math.max(top[0], (int) Math.round(me.getY() - o.getY()));
 				if (act[0].state().startsWith("RISE") && level.getGameTime() % 5 == 0) {
 					trail.append(String.format(java.util.Locale.ROOT, " %.1f,%.1f,%.1f", me.getX() - o.getX(), me.getY() - o.getY(), me.getZ() - o.getZ()));
-					var path = me.getNavigation().getPath();
-					trail.append(path == null ? "-" : "[" + path.getNextNodeIndex() + "/" + path.getNodeCount() + (path.canReach() ? "" : "!") + ">" + path.getTarget().subtract(o).toShortString() + (path.getNodeCount() > 0 ? " " + java.util.stream.IntStream.range(0, path.getNodeCount()).mapToObj(i -> path.getNodePos(i).subtract(o).toShortString()).collect(java.util.stream.Collectors.joining(";")) : "") + "]");
 				}
 			}
 		});
