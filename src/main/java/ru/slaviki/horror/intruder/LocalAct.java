@@ -169,7 +169,7 @@ final class LocalAct extends Act {
 				start = floor(origin.subtract(ahead.scale(6)), 4);
 			}
 		}
-		if (s.force() && start == null) start = floor(origin.add(ahead.scale(4)), 5);
+		for (int step = 4; s.force() && step > 0 && (start == null || !level.isPositionEntityTicking(BlockPos.containing(start))); step -= 2) start = floor(origin.add(ahead.scale(step)), 5);
 		if (start == null) return false;
 		if (focus == null) focus = scene == Scene.WHITEOUT ? here : BlockPos.containing(start);
 		if (roof == null) roof = focus.above(4);

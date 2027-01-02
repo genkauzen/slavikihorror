@@ -276,8 +276,8 @@ public abstract class Act {
 		Memory memory = Memory.of(level);
 		Memory.Person person = memory.person(player);
 		person.resetNight(level);
-		if (memory.firstDay(level) || !person.struck && Party.size(level) <= 1) fate = Fate.WOUND;
-		person.struck = true;
+		// в первые сутки главы никто не гибнет; первый захват и так прощается (Fate)
+		if (memory.firstDay(level)) fate = Fate.WOUND;
 		memory.struck(level, player, false);
 		held = player;
 		holding = 0;

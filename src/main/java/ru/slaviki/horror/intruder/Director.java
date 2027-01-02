@@ -258,6 +258,7 @@ public final class Director {
 
 	public void pause(int ticks) {
 		dueAt = nextAt = level.getGameTime() + ticks;
+		Memory.of(level).hushUntil = 0;
 	}
 
 	private void tick() {
@@ -285,7 +286,6 @@ public final class Director {
 			Roadbook.of(level).watch(level);
 		}
 		scanHouses(memory, now);
-		if (body == null && now < memory.hushUntil && !Finale.active(level)) return;
 		sleepers(memory, now);
 		if (body != null) {
 			// участок перестал жить вместе с ним: сам он уже ничего не решит
@@ -325,7 +325,8 @@ public final class Director {
 			sign(memory, now);
 			hosts(memory);
 		}
-		if (body == null && now % 20 == 0 && now >= nextAt && now >= heldUntil) {
+		// тишина после сильной встречи держит только случайные выходы: сюжет и обещанные повторы идут своим чередом
+		if (body == null && now % 20 == 0 && now >= nextAt && now >= heldUntil && (now >= memory.hushUntil || Finale.active(level))) {
 			choose(memory, now);
 		}
 	}
@@ -897,7 +898,6 @@ public final class Director {
 		if (body() != null) {
 			return "он уже здесь: " + running.id;
 		}
-		if (!force && !Finale.active(level) && level.getGameTime() < Memory.of(level).hushUntil) return "после встречи тихо";
 		Trick known = Trick.of(trick);
 		if (known == null) {
 			return "нет такого трюка";

@@ -27,14 +27,14 @@ public final class Memory extends SavedData {
 		long hideNight = -1;
 		int once, twice, fireTicks;
 		BlockPos fire;
-		boolean pulled, struck;
+		boolean pulled;
 
 		void resetNight(ServerLevel level) {
 			long today = Night.day(level.getDayTime() - 12000);
 			if (hideNight == today) return;
 			hideNight = today;
 			once = twice = 0;
-			pulled = struck = false;
+			pulled = false;
 		}
 
 		boolean prefers(int kind) {
@@ -258,7 +258,7 @@ public final class Memory extends SavedData {
 			chapterDay = day;
 			setDirty();
 		}
-		return day == 1 || day == chapterDay;
+		return chapterDay != 0 && day == chapterDay;
 	}
 
 	static void entered(ServerPlayer player, ru.slaviki.horror.api.Hiding.Spot spot) {
@@ -561,7 +561,6 @@ public final class Memory extends SavedData {
 			one.putInt("hideOnce", person.once);
 			one.putInt("hideTwice", person.twice);
 			one.putBoolean("pulled", person.pulled);
-			one.putBoolean("struck", person.struck);
 			one.putLong("lastScene", person.lastScene);
 			one.putBoolean("pardoned", person.pardoned);
 			one.putLong("bleeds", person.bleedsUntil);
@@ -649,7 +648,6 @@ public final class Memory extends SavedData {
 			person.once = one.getInt("hideOnce");
 			person.twice = one.getInt("hideTwice");
 			person.pulled = one.getBoolean("pulled");
-			person.struck = one.getBoolean("struck");
 			person.lastScene = one.getLong("lastScene");
 			person.pardoned = one.getBoolean("pardoned");
 			person.bleedsUntil = one.getLong("bleeds");
