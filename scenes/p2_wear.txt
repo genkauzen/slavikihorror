@@ -1,0 +1,50 @@
+# Одежда: камера, шапка, борода, шуба, мешок поверх брони
+hud off
+gamemode survival @s
+time set 4500
+execute as @s run tp @s 455 79 622 200 0
+wait 40
+item replace entity @s armor.head with minecraft:iron_helmet
+item replace entity @s armor.chest with minecraft:diamond_chestplate
+item replace entity @s weapon.offhand with minecraft:air
+item replace entity @s weapon.mainhand with slaviki_wear:santa_hat
+wait 6
+key use on
+key use off
+wait 6
+item replace entity @s weapon.mainhand with slaviki_gear:headcam
+wait 6
+key use on
+key use off
+wait 6
+item replace entity @s weapon.mainhand with slaviki_wear:santa_coat
+wait 6
+key use on
+key use off
+wait 6
+item replace entity @s weapon.mainhand with slaviki_wear:beard
+wait 6
+key use on
+key use off
+wait 6
+item replace entity @s weapon.mainhand with slaviki_wear:santa_sack
+wait 6
+key use on
+key use off
+wait 6
+item replace entity @s weapon.mainhand with slaviki_wear:santa_mittens
+wait 6
+key use on
+key use off
+wait 6
+item replace entity @s weapon.mainhand with minecraft:air
+view front
+wait 20
+window p2_w1
+view back
+wait 20
+window p2_w2
+view first
+hud on
+wait 10
+window p2_w3

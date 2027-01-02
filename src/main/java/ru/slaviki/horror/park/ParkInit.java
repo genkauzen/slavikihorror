@@ -62,6 +62,7 @@ public final class ParkInit implements ModInitializer {
 		Kits.add(new SiteKit());
 		Kits.add(new FarmKit());
 		ParkWorld.init();
+		ParkCommand.init();
 		Atlas.ready();
 	}
 }

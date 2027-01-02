@@ -24,5 +24,7 @@
 	"place.slaviki_park.hutor_log": "Хутор Лог",
 	"place.slaviki_park.hutor_gar": "Хутор Гарь",
 	"place.slaviki_park.hutor_tihiy": "Хутор Тихий",
-	"sign.slaviki_park.far": "%s м"
+	"sign.slaviki_park.far": "%s м",
+	"park.slaviki_park.off": "В этом мире нет карты второй главы",
+	"park.slaviki_park.unknown": "Такого места нет"
 }

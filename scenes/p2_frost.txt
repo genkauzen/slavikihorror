@@ -1,0 +1,29 @@
+# Смертельный мороз: предупреждение, пик, улица; и инвентарь с одеждой
+hud on
+intruder off
+view first
+gamemode survival @s
+effect clear @s
+time set 1000000
+execute as @s run tp @s 455 79 622 200 0
+wait 200
+park frost
+time set 1006100
+wait 50
+window p2_f1
+time set 1018000
+wait 260
+window p2_f2
+wait 900
+window p2_f3
+wait 900
+window p2_f4
+gamemode creative @s
+park calm
+time set 1004500
+wait 60
+gamemode survival @s
+inventory
+wait 20
+window p2_f5
+close

@@ -48,7 +48,8 @@ places = dict(
     ru_ru='Кедровка|Автобаза|Лагерь «Ёлочка»|База «Снежинка»|Метеостанция|Лесопилка|Заозёрье|Радиополе|Станция Седая|Нижние Ели|Карьер|Зарянск-6|Резиденция|Колонна|Мост|Хутор Бор|Хутор Ключ|Хутор Дальний|Хутор Лог|Хутор Гарь|Хутор Тихий',
     en_us='Kedrovka|Motor Depot|Camp Yolochka|Snezhinka Lodge|Weather Station|Sawmill|Zaozerye|Radio Field|Sedaya Station|Nizhnie Yeli|Quarry|Zaryansk-6|Residence|Convoy|Bridge|Bor Farm|Klyuch Farm|Dalniy Farm|Log Farm|Gar Farm|Tikhiy Farm',
     de_de='Kedrowka|Fuhrpark|Lager Jolotschka|Skihütte Sneschinka|Wetterstation|Sägewerk|Saosjorje|Funkfeld|Bahnhof Sedaja|Nischnije Jeli|Steinbruch|Sarjansk-6|Residenz|Kolonne|Brücke|Hof Bor|Hof Kljutsch|Hof Dalnij|Hof Log|Hof Gar|Hof Tichij')
+TEXT = dict(ru_ru=('В этом мире нет карты второй главы', 'Такого места нет'), en_us=('This world has no chapter two map', 'No such place'), de_de=('Diese Welt hat keine Karte des zweiten Kapitels', 'Diesen Ort gibt es nicht'))
 keys = ('road_post', 'lamp_pole', 'street_lamp', 'road_sign')
 for l in blocks:
-    w(R / f'lang/{l}.json', {f'block.slaviki_park.{k}': v for k, v in zip(keys, blocks[l])} | {f'place.slaviki_park.{k}': v for k, v in zip(ids, places[l].split('|'))} | {'sign.slaviki_park.far': '%s м' if l == 'ru_ru' else '%s m'})
+    w(R / f'lang/{l}.json', {f'block.slaviki_park.{k}': v for k, v in zip(keys, blocks[l])} | {f'place.slaviki_park.{k}': v for k, v in zip(ids, places[l].split('|'))} | {'sign.slaviki_park.far': '%s м' if l == 'ru_ru' else '%s m'} | dict(zip(('park.slaviki_park.off', 'park.slaviki_park.unknown'), TEXT[l])))
 for b in keys: w(pathlib.Path(f'src/main/resources/data/slaviki_park/loot_table/blocks/{b}.json'), {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"slaviki_park:{b}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})

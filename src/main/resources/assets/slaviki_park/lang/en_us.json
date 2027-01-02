@@ -24,5 +24,7 @@
 	"place.slaviki_park.hutor_log": "Log Farm",
 	"place.slaviki_park.hutor_gar": "Gar Farm",
 	"place.slaviki_park.hutor_tihiy": "Tikhiy Farm",
-	"sign.slaviki_park.far": "%s m"
+	"sign.slaviki_park.far": "%s m",
+	"park.slaviki_park.off": "This world has no chapter two map",
+	"park.slaviki_park.unknown": "No such place"
 }

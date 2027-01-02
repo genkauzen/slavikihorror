@@ -24,5 +24,7 @@
 	"place.slaviki_park.hutor_log": "Hof Log",
 	"place.slaviki_park.hutor_gar": "Hof Gar",
 	"place.slaviki_park.hutor_tihiy": "Hof Tichij",
-	"sign.slaviki_park.far": "%s m"
+	"sign.slaviki_park.far": "%s m",
+	"park.slaviki_park.off": "Diese Welt hat keine Karte des zweiten Kapitels",
+	"park.slaviki_park.unknown": "Diesen Ort gibt es nicht"
 }
