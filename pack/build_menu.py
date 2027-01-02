@@ -56,8 +56,7 @@ def button(ident, y):
 
 # ---------- главное меню ----------
 layout("slavikhorror_title", "title_screen", [
-    block("menu_background", background_type="image", instance_identifier=uid("forest"), show_background=True, image_path=IMG % "menu_background",
-          parallax=True, parallax_intensity_x="0.02", parallax_intensity_y="0.012"),
+    # фон без картинки: слои зимней деревни рисует сам мод (fest/client/MenuScene) поверх панорамы
     element("image", "logo", place("mid-left", 22, -106, 190, 77), source=IMG % "logo"),
     button("mc_titlescreen_singleplayer_button", -22),
     button("mc_titlescreen_multiplayer_button", 3),

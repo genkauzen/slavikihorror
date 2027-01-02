@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" W ",
+		"WLW",
+		" W "
+	],
+	"key": {
+		"W": {
+			"item": "minecraft:white_wool"
+		},
+		"L": {
+			"item": "minecraft:lantern"
+		}
+	},
+	"result": {
+		"id": "slaviki_fest:blowup_snowman",
+		"count": 1
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_fest:block/wreath"
+		},
+		"facing=east": {
+			"model": "slaviki_fest:block/wreath",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_fest:block/wreath",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_fest:block/wreath",
+			"y": 270
+		}
+	}
+}

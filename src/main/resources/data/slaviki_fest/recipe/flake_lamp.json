@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"NG"
+	],
+	"key": {
+		"G": {
+			"item": "minecraft:glowstone_dust"
+		},
+		"N": {
+			"item": "minecraft:iron_ingot"
+		}
+	},
+	"result": {
+		"id": "slaviki_fest:flake_lamp",
+		"count": 1
+	}
+}

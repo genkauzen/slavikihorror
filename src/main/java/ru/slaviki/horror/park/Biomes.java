@@ -15,7 +15,7 @@ public final class Biomes {
 		DEEP("terralith:siberian_grove", "terralith:wintry_forest", "minecraft:old_growth_spruce_taiga"),
 		PINE("terralith:shield", "terralith:snowy_shield", "minecraft:old_growth_pine_taiga"),
 		HIGH("terralith:wintry_forest", "minecraft:grove", "minecraft:snowy_taiga"),
-		PEAK("terralith:haze_mountain", "minecraft:snowy_slopes", "minecraft:grove"),
+		PEAK("terralith:wintry_forest", "minecraft:snowy_slopes", "minecraft:grove"),
 		WATER("minecraft:frozen_river", "minecraft:river");
 
 		final String[] names;

@@ -1,0 +1,23 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SDS",
+		" G "
+	],
+	"key": {
+		"S": {
+			"item": "minecraft:string"
+		},
+		"D": {
+			"item": "minecraft:green_dye"
+		},
+		"G": {
+			"item": "minecraft:glowstone_dust"
+		}
+	},
+	"result": {
+		"id": "slaviki_fest:light_string_green",
+		"count": 2
+	}
+}

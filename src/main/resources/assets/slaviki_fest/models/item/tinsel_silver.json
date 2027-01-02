@@ -1,0 +1,20 @@
+{
+	"parent": "slaviki_fest:block/tinsel_silver",
+	"display": {
+		"gui": {
+			"translation": [
+				0,
+				-3,
+				0
+			]
+		},
+		"ground": {
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"fixed": {}
+	}
+}

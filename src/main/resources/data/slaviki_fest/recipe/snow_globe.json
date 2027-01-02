@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"GGG",
+		"GSG",
+		"PPP"
+	],
+	"key": {
+		"G": {
+			"item": "minecraft:glass"
+		},
+		"S": {
+			"item": "minecraft:snowball"
+		},
+		"P": {
+			"tag": "minecraft:planks"
+		}
+	},
+	"result": {
+		"id": "slaviki_fest:snow_globe",
+		"count": 1
+	}
+}

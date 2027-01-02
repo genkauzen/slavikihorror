@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" N ",
+		"NGN",
+		"N N"
+	],
+	"key": {
+		"G": {
+			"item": "minecraft:glowstone_dust"
+		},
+		"N": {
+			"item": "minecraft:gold_nugget"
+		}
+	},
+	"result": {
+		"id": "slaviki_fest:star_figure",
+		"count": 1
+	}
+}

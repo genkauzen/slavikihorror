@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_fest:block/tinsel_red"
+		},
+		"facing=east": {
+			"model": "slaviki_fest:block/tinsel_red",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_fest:block/tinsel_red",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_fest:block/tinsel_red",
+			"y": 270
+		}
+	}
+}

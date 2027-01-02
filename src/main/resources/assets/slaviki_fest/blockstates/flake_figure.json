@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_fest:block/flake_figure"
+		},
+		"facing=east": {
+			"model": "slaviki_fest:block/flake_figure",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_fest:block/flake_figure",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_fest:block/flake_figure",
+			"y": 270
+		}
+	}
+}

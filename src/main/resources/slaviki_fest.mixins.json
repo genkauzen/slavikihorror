@@ -3,7 +3,7 @@
 	"package": "ru.slaviki.horror.fest.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [],
-	"client": [],
+	"client": ["SkyMixin", "TitleMixin", "LoadingMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}
