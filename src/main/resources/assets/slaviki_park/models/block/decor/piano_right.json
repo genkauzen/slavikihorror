@@ -1,0 +1,172 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"black": "slaviki_park:block/decor/black",
+		"dark": "slaviki_park:block/decor/dark",
+		"keys": "slaviki_park:block/decor/keys",
+		"paper": "slaviki_park:block/decor/paper",
+		"particle": "slaviki_park:block/decor/dark"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				8
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				0,
+				7,
+				3
+			],
+			"to": [
+				16,
+				9,
+				8
+			],
+			"faces": {
+				"north": {
+					"texture": "#black"
+				},
+				"south": {
+					"texture": "#black"
+				},
+				"east": {
+					"texture": "#black"
+				},
+				"west": {
+					"texture": "#black"
+				},
+				"up": {
+					"texture": "#keys"
+				},
+				"down": {
+					"texture": "#black"
+				}
+			}
+		},
+		{
+			"from": [
+				0.5,
+				0,
+				4
+			],
+			"to": [
+				1.5,
+				7,
+				5
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				0,
+				14,
+				7
+			],
+			"to": [
+				16,
+				15,
+				8
+			],
+			"faces": {
+				"north": {
+					"texture": "#black"
+				},
+				"south": {
+					"texture": "#black"
+				},
+				"east": {
+					"texture": "#black"
+				},
+				"west": {
+					"texture": "#black"
+				},
+				"up": {
+					"texture": "#black"
+				},
+				"down": {
+					"texture": "#black"
+				}
+			}
+		},
+		{
+			"from": [
+				3,
+				10,
+				6
+			],
+			"to": [
+				12,
+				15,
+				7
+			],
+			"faces": {
+				"north": {
+					"texture": "#paper"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,34 @@
+{
+	"variants": {
+		"facing=north,piece=0": {
+			"model": "slaviki_park:block/decor/piano_left"
+		},
+		"facing=north,piece=1": {
+			"model": "slaviki_park:block/decor/piano_right"
+		},
+		"facing=east,piece=0": {
+			"model": "slaviki_park:block/decor/piano_left",
+			"y": 90
+		},
+		"facing=east,piece=1": {
+			"model": "slaviki_park:block/decor/piano_right",
+			"y": 90
+		},
+		"facing=south,piece=0": {
+			"model": "slaviki_park:block/decor/piano_left",
+			"y": 180
+		},
+		"facing=south,piece=1": {
+			"model": "slaviki_park:block/decor/piano_right",
+			"y": 180
+		},
+		"facing=west,piece=0": {
+			"model": "slaviki_park:block/decor/piano_left",
+			"y": 270
+		},
+		"facing=west,piece=1": {
+			"model": "slaviki_park:block/decor/piano_right",
+			"y": 270
+		}
+	}
+}

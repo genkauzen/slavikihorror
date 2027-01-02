@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_park:block/decor/scales"
+		},
+		"facing=east": {
+			"model": "slaviki_park:block/decor/scales",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_park:block/decor/scales",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_park:block/decor/scales",
+			"y": 270
+		}
+	}
+}

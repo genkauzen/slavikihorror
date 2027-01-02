@@ -1,4 +1,4 @@
-# Внутри зданий: клуб, магазин, котельная, квартира, кинотеатр, горисполком, вокзал
+# Внутри зданий: клуб, магазин, котельная, дом, кинотеатр, квартиры, школа
 gamerule sendCommandFeedback false
 intruder off
 cam off
@@ -9,21 +9,21 @@ gamerule doDaylightCycle false
 weather clear
 time set 1009500
 effect give @s minecraft:night_vision 999 0 true
-execute as @s run tp @s 466 80.5 640 180 6
-wait 700
+execute as @s run tp @s 466 81.5 648 180 12
+wait 800
 shot p2_i1
-execute as @s run tp @s 491 80.5 573 200 6
-wait 60
+execute as @s run tp @s 491 81 579 200 12
+wait 40
 shot p2_i2
-execute as @s run tp @s 512 80.5 668 60 8
-wait 60
+execute as @s run tp @s 518 82 668 75 14
+wait 40
 shot p2_i3
-execute as @s run tp @s 441 80.5 604 180 8
-wait 60
+execute as @s run tp @s 441 80.8 604 180 14
+wait 40
 shot p2_i4
-execute as @s run tp @s 1420 81.5 722 0 6
-wait 600
+execute as @s run tp @s 414 80.8 604 150 14
+wait 40
 shot p2_i5
-execute as @s run tp @s 1470 84.5 728 180 10
-wait 60
+execute as @s run tp @s 520 80.8 603 200 14
+wait 40
 shot p2_i6

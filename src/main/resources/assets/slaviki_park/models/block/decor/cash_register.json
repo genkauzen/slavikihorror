@@ -1,0 +1,108 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"brass": "slaviki_park:block/decor/brass",
+		"metal": "slaviki_park:block/decor/metal",
+		"register_front": "slaviki_park:block/decor/register_front",
+		"register_top": "slaviki_park:block/decor/register_top",
+		"particle": "slaviki_park:block/decor/brass"
+	},
+	"elements": [
+		{
+			"from": [
+				3,
+				0,
+				3
+			],
+			"to": [
+				13,
+				5,
+				13
+			],
+			"faces": {
+				"north": {
+					"texture": "#register_front"
+				},
+				"south": {
+					"texture": "#brass"
+				},
+				"east": {
+					"texture": "#brass"
+				},
+				"west": {
+					"texture": "#brass"
+				},
+				"up": {
+					"texture": "#register_front"
+				},
+				"down": {
+					"texture": "#brass"
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				5,
+				8
+			],
+			"to": [
+				12,
+				10,
+				12
+			],
+			"faces": {
+				"north": {
+					"texture": "#register_top"
+				},
+				"south": {
+					"texture": "#brass"
+				},
+				"east": {
+					"texture": "#brass"
+				},
+				"west": {
+					"texture": "#brass"
+				},
+				"up": {
+					"texture": "#brass"
+				},
+				"down": {
+					"texture": "#brass"
+				}
+			}
+		},
+		{
+			"from": [
+				13,
+				2,
+				7
+			],
+			"to": [
+				14,
+				6,
+				8
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal"
+				},
+				"south": {
+					"texture": "#metal"
+				},
+				"east": {
+					"texture": "#metal"
+				},
+				"west": {
+					"texture": "#metal"
+				},
+				"up": {
+					"texture": "#metal"
+				},
+				"down": {
+					"texture": "#metal"
+				}
+			}
+		}
+	]
+}

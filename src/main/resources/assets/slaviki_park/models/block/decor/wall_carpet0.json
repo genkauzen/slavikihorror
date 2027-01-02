@@ -1,0 +1,48 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"carpet0": "slaviki_park:block/decor/carpet0",
+		"dark": "slaviki_park:block/decor/dark",
+		"particle": "slaviki_park:block/decor/dark"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				15
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#carpet0",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		}
+	]
+}

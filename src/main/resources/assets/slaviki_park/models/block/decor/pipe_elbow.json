@@ -1,0 +1,138 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"metal": "slaviki_park:block/decor/metal",
+		"rust": "slaviki_park:block/decor/rust",
+		"particle": "slaviki_park:block/decor/rust"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				11,
+				11
+			],
+			"to": [
+				10,
+				15,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#rust"
+				},
+				"south": {
+					"texture": "#rust"
+				},
+				"east": {
+					"texture": "#rust"
+				},
+				"west": {
+					"texture": "#rust"
+				},
+				"up": {
+					"texture": "#rust"
+				},
+				"down": {
+					"texture": "#rust"
+				}
+			}
+		},
+		{
+			"from": [
+				6,
+				11,
+				15
+			],
+			"to": [
+				10,
+				15,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#rust"
+				},
+				"south": {
+					"texture": "#rust"
+				},
+				"east": {
+					"texture": "#rust"
+				},
+				"west": {
+					"texture": "#rust"
+				},
+				"up": {
+					"texture": "#rust"
+				},
+				"down": {
+					"texture": "#rust"
+				}
+			}
+		},
+		{
+			"from": [
+				5,
+				10,
+				15
+			],
+			"to": [
+				11,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal"
+				},
+				"south": {
+					"texture": "#metal"
+				},
+				"east": {
+					"texture": "#metal"
+				},
+				"west": {
+					"texture": "#metal"
+				},
+				"up": {
+					"texture": "#metal"
+				},
+				"down": {
+					"texture": "#metal"
+				}
+			}
+		},
+		{
+			"from": [
+				1,
+				10,
+				10
+			],
+			"to": [
+				3,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal"
+				},
+				"south": {
+					"texture": "#metal"
+				},
+				"east": {
+					"texture": "#metal"
+				},
+				"west": {
+					"texture": "#metal"
+				},
+				"up": {
+					"texture": "#metal"
+				},
+				"down": {
+					"texture": "#metal"
+				}
+			}
+		}
+	]
+}

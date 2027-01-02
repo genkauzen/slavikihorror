@@ -1,0 +1,64 @@
+{
+	"variants": {
+		"facing=north,art=0": {
+			"model": "slaviki_park:block/decor/poster0"
+		},
+		"facing=north,art=1": {
+			"model": "slaviki_park:block/decor/poster1"
+		},
+		"facing=north,art=2": {
+			"model": "slaviki_park:block/decor/poster2"
+		},
+		"facing=north,art=3": {
+			"model": "slaviki_park:block/decor/poster3"
+		},
+		"facing=east,art=0": {
+			"model": "slaviki_park:block/decor/poster0",
+			"y": 90
+		},
+		"facing=east,art=1": {
+			"model": "slaviki_park:block/decor/poster1",
+			"y": 90
+		},
+		"facing=east,art=2": {
+			"model": "slaviki_park:block/decor/poster2",
+			"y": 90
+		},
+		"facing=east,art=3": {
+			"model": "slaviki_park:block/decor/poster3",
+			"y": 90
+		},
+		"facing=south,art=0": {
+			"model": "slaviki_park:block/decor/poster0",
+			"y": 180
+		},
+		"facing=south,art=1": {
+			"model": "slaviki_park:block/decor/poster1",
+			"y": 180
+		},
+		"facing=south,art=2": {
+			"model": "slaviki_park:block/decor/poster2",
+			"y": 180
+		},
+		"facing=south,art=3": {
+			"model": "slaviki_park:block/decor/poster3",
+			"y": 180
+		},
+		"facing=west,art=0": {
+			"model": "slaviki_park:block/decor/poster0",
+			"y": 270
+		},
+		"facing=west,art=1": {
+			"model": "slaviki_park:block/decor/poster1",
+			"y": 270
+		},
+		"facing=west,art=2": {
+			"model": "slaviki_park:block/decor/poster2",
+			"y": 270
+		},
+		"facing=west,art=3": {
+			"model": "slaviki_park:block/decor/poster3",
+			"y": 270
+		}
+	}
+}

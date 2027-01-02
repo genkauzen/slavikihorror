@@ -10,6 +10,11 @@ public final class Kits {
 	private Kits() {
 	}
 
+	// мебель регистрируется вместе с первым набором: ParkInit зовёт add при запуске мода
+	static {
+		Decor.init();
+	}
+
 	public static void add(Kit kit) {
 		ALL.add(kit);
 	}
@@ -22,7 +27,10 @@ public final class Kits {
 		for (Kit kit : ALL) {
 			Kit.Draw draw = kit.draws().get(kind);
 			if (draw != null) {
-				return draw;
+				return (plan, ground) -> {
+					draw.draw(plan, ground);
+					Furnish.apply(kind, plan);
+				};
 			}
 		}
 		throw new IllegalArgumentException(kind);

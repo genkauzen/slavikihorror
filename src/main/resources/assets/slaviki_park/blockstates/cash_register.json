@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_park:block/decor/cash_register"
+		},
+		"facing=east": {
+			"model": "slaviki_park:block/decor/cash_register",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_park:block/decor/cash_register",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_park:block/decor/cash_register",
+			"y": 270
+		}
+	}
+}

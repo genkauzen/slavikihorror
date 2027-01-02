@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_park:block/decor/suitcase"
+		},
+		"facing=east": {
+			"model": "slaviki_park:block/decor/suitcase",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_park:block/decor/suitcase",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_park:block/decor/suitcase",
+			"y": 270
+		}
+	}
+}

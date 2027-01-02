@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_park:block/decor/coat_hook"
+		},
+		"facing=east": {
+			"model": "slaviki_park:block/decor/coat_hook",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_park:block/decor/coat_hook",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_park:block/decor/coat_hook",
+			"y": 270
+		}
+	}
+}

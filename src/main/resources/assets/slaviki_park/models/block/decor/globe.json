@@ -1,0 +1,171 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"brass": "slaviki_park:block/decor/brass",
+		"dark": "slaviki_park:block/decor/dark",
+		"globe_ball": "slaviki_park:block/decor/globe_ball",
+		"particle": "slaviki_park:block/decor/dark"
+	},
+	"elements": [
+		{
+			"from": [
+				5,
+				0,
+				5
+			],
+			"to": [
+				11,
+				1,
+				11
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				7.5,
+				1,
+				7.5
+			],
+			"to": [
+				8.5,
+				4,
+				8.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#brass"
+				},
+				"south": {
+					"texture": "#brass"
+				},
+				"east": {
+					"texture": "#brass"
+				},
+				"west": {
+					"texture": "#brass"
+				},
+				"up": {
+					"texture": "#brass"
+				},
+				"down": {
+					"texture": "#brass"
+				}
+			}
+		},
+		{
+			"from": [
+				5,
+				4,
+				5
+			],
+			"to": [
+				11,
+				12,
+				11
+			],
+			"faces": {
+				"north": {
+					"texture": "#globe_ball"
+				},
+				"south": {
+					"texture": "#globe_ball"
+				},
+				"east": {
+					"texture": "#globe_ball"
+				},
+				"west": {
+					"texture": "#globe_ball"
+				},
+				"up": {
+					"texture": "#globe_ball"
+				},
+				"down": {
+					"texture": "#globe_ball"
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				5.5,
+				5.5
+			],
+			"to": [
+				12,
+				10.5,
+				10.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#globe_ball"
+				},
+				"south": {
+					"texture": "#globe_ball"
+				},
+				"east": {
+					"texture": "#globe_ball"
+				},
+				"west": {
+					"texture": "#globe_ball"
+				},
+				"up": {
+					"texture": "#globe_ball"
+				},
+				"down": {
+					"texture": "#globe_ball"
+				}
+			}
+		},
+		{
+			"from": [
+				7.5,
+				12,
+				7.5
+			],
+			"to": [
+				8.5,
+				13,
+				8.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#brass"
+				},
+				"south": {
+					"texture": "#brass"
+				},
+				"east": {
+					"texture": "#brass"
+				},
+				"west": {
+					"texture": "#brass"
+				},
+				"up": {
+					"texture": "#brass"
+				},
+				"down": {
+					"texture": "#brass"
+				}
+			}
+		}
+	]
+}

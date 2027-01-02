@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_park:block/decor/sewing_machine"
+		},
+		"facing=east": {
+			"model": "slaviki_park:block/decor/sewing_machine",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_park:block/decor/sewing_machine",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_park:block/decor/sewing_machine",
+			"y": 270
+		}
+	}
+}

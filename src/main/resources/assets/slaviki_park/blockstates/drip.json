@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_park:block/decor/drip"
+		},
+		"facing=east": {
+			"model": "slaviki_park:block/decor/drip",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_park:block/decor/drip",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_park:block/decor/drip",
+			"y": 270
+		}
+	}
+}
