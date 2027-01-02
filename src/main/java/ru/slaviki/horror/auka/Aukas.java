@@ -148,7 +148,7 @@ public final class Aukas extends SavedData {
 			var entry = each.next();
 			BlockPos pos = entry.getKey();
 			Auka auka = entry.getValue();
-			if (auka.now == null && now % 10 != 0 || !level.isLoaded(pos)) {
+			if (auka.now == null && now % 10 != 0 || level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
 				continue;      // участок спит: разберётся, когда проснётся
 			}
 			BlockState state = level.getBlockState(pos);

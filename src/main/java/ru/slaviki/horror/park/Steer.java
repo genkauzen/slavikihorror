@@ -28,7 +28,8 @@ public record Steer(Kind kind, DensityFunction inner) implements DensityFunction
 	@Override
 	public double compute(FunctionContext at) {
 		double was = inner.compute(at);
-		if (!Atlas.on()) {
+		// прежние места ищутся по биомам тысячи раз подряд, высота парка им не нужна
+		if (!Atlas.on() || Biomes.natural()) {
 			return was;
 		}
 		int x = at.blockX(), z = at.blockZ();

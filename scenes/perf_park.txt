@@ -1,0 +1,26 @@
+# Цена кадра во второй главе: лес у базы, деревня, город. Запуск: tools/perf.sh perf_park
+intruder off
+cam off
+view first
+hud on
+free on
+gamemode spectator @s
+time set 1009500
+execute as @s run tp @s -60 92 260 180 5
+wait 120
+say PERF лес у вышки, день
+wait 120
+execute as @s run tp @s 430 84 620 -90 4
+wait 500
+say PERF Кедровка, день
+wait 120
+time set 1022000
+wait 60
+say PERF Кедровка, ночь
+wait 120
+time set 1009500
+execute as @s run tp @s 1330 84 760 -90 2
+wait 500
+say PERF Зарянск, день
+wait 120
+free off

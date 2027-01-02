@@ -229,7 +229,11 @@ public final class ParkMap {
 		guesses.sort(Comparator.comparingDouble(Guess::far));
 		int shownIdx = SHOWN.indexOf(kind);
 		for (Guess guess : guesses) {
-			var start = level.getChunk(guess.chunk.x, guess.chunk.z, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
+			var chunk = starts(level, guesses, guess);
+			if (chunk == null) {
+				return null;     // ещё не создан: ответ будет в следующий раз, сервер не ждёт
+			}
+			var start = chunk.getStartForStructure(structure);
 			if (start == null) {
 				continue;
 			}
@@ -297,7 +301,11 @@ public final class ParkMap {
 		}
 		guesses.sort(Comparator.comparingDouble(Guess::far));
 		for (Guess guess : guesses) {
-			var start = level.getChunk(guess.chunk.x, guess.chunk.z, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
+			var chunk = starts(level, guesses, guess);
+			if (chunk == null) {
+				return null;     // ещё не создан: ответ будет в следующий раз, сервер не ждёт
+			}
+			var start = chunk.getStartForStructure(structure);
 			if (start == null) {
 				continue;
 			}
@@ -313,5 +321,34 @@ public final class ParkMap {
 			}
 		}
 		return null;
+	}
+
+	/** Заготовки кусков мира, о которых уже спросили. Раньше сервер ждал каждую, и на нехоженой карте это были секунды */
+	private static final Map<ServerLevel, Map<Long, java.util.concurrent.CompletableFuture<net.minecraft.server.level.ChunkResult<net.minecraft.world.level.chunk.ChunkAccess>>>> ASKED = new java.util.WeakHashMap<>();
+	private static final int AHEAD = 4;
+
+	/** Кусок с началами построек; null - ещё считается. Заодно просит несколько следующих */
+	private static net.minecraft.world.level.chunk.ChunkAccess starts(ServerLevel level, List<Guess> guesses, Guess guess) {
+		var source = level.getChunkSource();
+		var now = source.getChunkNow(guess.chunk.x, guess.chunk.z);
+		if (now != null) {
+			return now;
+		}
+		var asked = ASKED.computeIfAbsent(level, l -> new HashMap<>());
+		for (int i = guesses.indexOf(guess), end = Math.min(guesses.size(), i + AHEAD); i < end; i++) {
+			ChunkPos at = guesses.get(i).chunk;
+			// с чужого потока просьба не блокирует
+			asked.computeIfAbsent(at.toLong(), key -> java.util.concurrent.CompletableFuture
+					.supplyAsync(() -> source.getChunkFuture(at.x, at.z, ChunkStatus.STRUCTURE_STARTS, true), net.minecraft.Util.backgroundExecutor()).thenCompose(java.util.function.Function.identity()));
+		}
+		var future = asked.get(guess.chunk.toLong());
+		if (!future.isDone()) {
+			return null;
+		}
+		var result = future.isCompletedExceptionally() ? null : future.join().orElse(null);
+		if (result == null) {
+			asked.remove(guess.chunk.toLong());
+		}
+		return result;
 	}
 }

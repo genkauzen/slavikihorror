@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /**
  * До 1.5 стекло тянулось к закрытой ставне, и такие окна уже лежат в старых мирах. Куски карты, где есть ставни,
@@ -39,7 +38,7 @@ public final class StraightPanes {
 			Queue<BlockPos> waiting = WAITING.get(level.dimension());
 			for (int i = waiting == null ? 0 : Math.min(PER_TICK, waiting.size()); i > 0; i--) {
 				BlockPos shutter = waiting.poll();
-				if (level.getChunk(shutter.getX() >> 4, shutter.getZ() >> 4, ChunkStatus.FULL, false) != null && !straighten(level, shutter)) {
+				if (level.getChunkSource().getChunkNow(shutter.getX() >> 4, shutter.getZ() >> 4) != null && !straighten(level, shutter)) {
 					waiting.add(shutter);      // сосед через границу куска ещё не загружен
 				}
 			}
@@ -71,7 +70,7 @@ public final class StraightPanes {
 		boolean all = true;
 		for (Direction side : Direction.Plane.HORIZONTAL) {
 			BlockPos pos = shutter.relative(side);
-			if (level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false) == null) {
+			if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
 				all = false;
 				continue;
 			}

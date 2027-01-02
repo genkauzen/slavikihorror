@@ -1,0 +1,22 @@
+# Стык базы с новой землёй со всех сторон, сама вышка, ночная трасса с фарами
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud off
+view first
+gamemode spectator @s
+gamerule doDaylightCycle false
+weather clear
+time set 1009500
+execute as @s run tp @s -60 125 290 0 25
+wait 900
+shot p2_s1
+execute as @s run tp @s 150 125 170 -90 25
+wait 600
+shot p2_s2
+execute as @s run tp @s -215 125 150 90 25
+wait 600
+shot p2_s3
+execute as @s run tp @s -30 104 222 125 8
+wait 300
+shot p2_s4
