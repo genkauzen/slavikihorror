@@ -726,16 +726,25 @@ public final class HuntAct extends Act {
 		double near = radius * radius + .01;
 		for (BlockPos pos : BlockPos.betweenClosed(from.offset(-far, -1, -far), from.offset(far, 2, far))) {
 			var state = level.getBlockState(pos);
-			int kind = Memory.shelter(state);
+			int kind = Memory.shelter(level, pos);
 			boolean wardrobe = kind == 8;
 			if (kind == 0 || pos.distToCenterSqr(around) > near || times < 0 && !person.prefers(kind)
-					|| (kind == 5 || kind == 6) && Ways.place(around) != ru.slaviki.horror.park.Place.STANCIYA
 					|| kind == 4 && times == 0 && !person.prefers(kind)) {
 				continue;
 			}
 			if (state.getBlock() instanceof ru.slaviki.horror.hide.CoverBlock && state.getValue(ru.slaviki.horror.hide.CoverBlock.TOP)) continue;
 			BlockPos base = wardrobe ? ru.slaviki.horror.home.WardrobeBlock.controller(pos, state) : pos.immutable();
 			if (checked.stream().anyMatch(one -> one.distManhattan(base) <= 1) || times > 0 && person.hides(base) < times) {
+				continue;
+			}
+			if (kind == 5 || kind == 6) {
+				// к полке и стеллажу подходит по проходу вагона
+				Vec3 front = ru.slaviki.horror.hide.HideInit.front(level, base);
+				if (front != null && Sight.standable(level, BlockPos.containing(front))) {
+					near = pos.distToCenterSqr(around);
+					best = new Hiding.Spot(base, front, 1, who -> {
+					});
+				}
 				continue;
 			}
 			for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {

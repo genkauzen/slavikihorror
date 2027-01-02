@@ -15,6 +15,7 @@ public final class Seams implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		HeatSources.register(player -> player.getRootVehicle() instanceof Vehicle vehicle && vehicle.warm() ? 1 : 0);
+		HeatSources.wind(player -> player.getRootVehicle() instanceof Vehicle vehicle && vehicle.windy() ? 1.5 : 1);
 		Wheels.set(new Wheels.Source() {
 			@Override
 			public Wheels.Car read(Entity entity) {

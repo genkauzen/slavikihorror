@@ -19,14 +19,25 @@ import ru.slaviki.horror.frost.mixin.TeaAccess;
 import ru.slaviki.horror.gear.HeaterBlock;
 
 public final class HeatSources {
-	private static final List<ToDoubleFunction<ServerPlayer>> SOURCES = new ArrayList<>();
+	private static final List<ToDoubleFunction<ServerPlayer>> SOURCES = new ArrayList<>(), WINDS = new ArrayList<>();
 
 	/** 0 на улице, 1 в прогретой кабине. */
 	public static void register(ToDoubleFunction<ServerPlayer> source) {
 		SOURCES.add(source);
 	}
 
-	static float of(ServerPlayer player) {
+	/** Во сколько раз быстрее мёрзнет на ветру: 1 - ветра нет, 1.5 на открытом снегоходе на ходу. Берётся самый сильный */
+	public static void wind(ToDoubleFunction<ServerPlayer> source) {
+		WINDS.add(source);
+	}
+
+	public static float wind(ServerPlayer player) {
+		double most = 1;
+		for (var source : WINDS) most = Math.max(most, source.applyAsDouble(player));
+		return (float) most;
+	}
+
+	public static float of(ServerPlayer player) {
 		var level = player.serverLevel();
 		if (TeaAccess.frost$tea().getOrDefault(player.getUUID(), 0L) > level.getGameTime()) return 1;
 		for (var source : SOURCES) {

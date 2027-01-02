@@ -66,6 +66,8 @@
 	"key.slaviki_ride.lock": "Lock or unlock doors",
 	"subtitles.slaviki_ride.handle": "A locked handle rattles",
 	"block.slaviki_ride.still": "Fuel still",
+	"ride.still_shut": "The tap is shut: turn it with right-click",
+	"ride.still_open": "Tap opened",
 	"ride.still": "Coal %s/32 · Water %s · Tank %s L · Can %s",
 	"ride.yours": "Vehicle claimed",
 	"ride.in_lock": "Key in the ignition",

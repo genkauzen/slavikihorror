@@ -161,6 +161,28 @@ public final class Furnish {
 		for (int i = 0; i < rooms.size(); i++) {
 			f.furnish(rooms.get(i), i);
 		}
+		f.hooks(rooms);
+	}
+
+	/** Сколько пальто висит там, где живут и работают не избами: в лагере, городе и на Автобазе. По одному на комнату, пока хватает */
+	private static int hooksIn(Theme theme) {
+		return switch (theme) {
+			case FLAT -> 4;
+			case BARRACK -> 3;
+			case GARAGE, HOSPITAL -> 2;
+			case DISPATCH, METEO, NURSERY -> 1;
+			default -> 0;
+		};
+	}
+
+	/** Идёт последним и своим проходом: остальная обстановка от него не сдвигается */
+	private void hooks(List<Room> rooms) {
+		int left = hooksIn(theme);
+		for (int round = 0; round < 2 && left > 0; round++) {
+			for (Room room : rooms) {
+				if (left > 0 && (hang(room, Decor.COAT, 1) || hang(room, Decor.COAT, 2))) left--;
+			}
+		}
 	}
 
 	// ---------- что занято ----------

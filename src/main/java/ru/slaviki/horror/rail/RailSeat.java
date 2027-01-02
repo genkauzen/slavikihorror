@@ -20,6 +20,8 @@ public final class RailSeat extends Entity {
 	private static final EntityDataAccessor<Boolean> LYING = SynchedEntityData.defineId(RailSeat.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Float> SEAT_YAW = SynchedEntityData.defineId(RailSeat.class, EntityDataSerializers.FLOAT);
 	private BlockPos dismountPos = BlockPos.ZERO;
+	/** Ложатся как раз с зажатым Shift: пока его не отпустили, он не значит «встать» */
+	private boolean shiftFree;
 
 	public RailSeat(EntityType<? extends RailSeat> type, Level level) {
 		super(type, level);
@@ -28,6 +30,11 @@ public final class RailSeat extends Entity {
 
 	public boolean lying() {
 		return entityData.get(LYING);
+	}
+
+	/** Можно ли уже встать по Shift */
+	public boolean shiftFree() {
+		return shiftFree;
 	}
 
 	public float seatYaw() {
@@ -64,6 +71,9 @@ public final class RailSeat extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (getFirstPassenger() instanceof Player rider && !rider.isShiftKeyDown()) {
+			shiftFree = true;
+		}
 		if (!level().isClientSide && tickCount > 8) {
 			if (!isVehicle() || !level().getBlockState(blockPosition()).is(RailInit.HULL)) {
 				ejectPassengers();
@@ -112,22 +122,14 @@ public final class RailSeat extends Entity {
 		seat.entityData.set(LYING, lie);
 		seat.entityData.set(SEAT_YAW, faceDir.toYRot());
 		// высадка на свободный пол рядом с полкой (в купе — в центр своего купе, в остальных — в проход)
-		int dismountAlong = cell.along();
-		if (anchor.kind() == CarKind.COMPARTMENT) {
-			int best = 4;
-			int bestDist = Integer.MAX_VALUE;
-			for (int mid : new int[]{4, 1, -2, -5}) {
-				int dist = Math.abs(cell.along() - mid);
-				if (dist < bestDist) {
-					bestDist = dist;
-					best = mid;
-				}
-			}
-			dismountAlong = best;
-		}
-		seat.dismountPos = CarKind.world(anchor.railPos(), anchor.facing(), dismountAlong, 2, 0);
+		seat.dismountPos = BlockPos.containing(anchor.aisle(pos));
 		level.addFreshEntity(seat);
 		player.setYRot(faceDir.toYRot());
-		return player.startRiding(seat);
+		// без force зажатый Shift не даёт сесть вовсе: лечь по Shift было нельзя
+		if (player.startRiding(seat, true)) {
+			return true;
+		}
+		seat.discard();
+		return false;
 	}
 }

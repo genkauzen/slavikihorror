@@ -65,6 +65,28 @@
 		},
 		{
 			"when": {
+				"facing": "south",
+				"part": "1",
+				"shut": "false"
+			},
+			"apply": {
+				"model": "slaviki_ride:block/still_6",
+				"y": 0
+			}
+		},
+		{
+			"when": {
+				"facing": "south",
+				"part": "1",
+				"shut": "true"
+			},
+			"apply": {
+				"model": "slaviki_ride:block/still_7",
+				"y": 0
+			}
+		},
+		{
+			"when": {
 				"facing": "west",
 				"part": "0",
 				"lit": "false"
@@ -128,6 +150,28 @@
 		},
 		{
 			"when": {
+				"facing": "west",
+				"part": "1",
+				"shut": "false"
+			},
+			"apply": {
+				"model": "slaviki_ride:block/still_6",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"facing": "west",
+				"part": "1",
+				"shut": "true"
+			},
+			"apply": {
+				"model": "slaviki_ride:block/still_7",
+				"y": 90
+			}
+		},
+		{
+			"when": {
 				"facing": "north",
 				"part": "0",
 				"lit": "false"
@@ -191,6 +235,28 @@
 		},
 		{
 			"when": {
+				"facing": "north",
+				"part": "1",
+				"shut": "false"
+			},
+			"apply": {
+				"model": "slaviki_ride:block/still_6",
+				"y": 180
+			}
+		},
+		{
+			"when": {
+				"facing": "north",
+				"part": "1",
+				"shut": "true"
+			},
+			"apply": {
+				"model": "slaviki_ride:block/still_7",
+				"y": 180
+			}
+		},
+		{
+			"when": {
 				"facing": "east",
 				"part": "0",
 				"lit": "false"
@@ -249,6 +315,28 @@
 			},
 			"apply": {
 				"model": "slaviki_ride:block/still_5",
+				"y": 270
+			}
+		},
+		{
+			"when": {
+				"facing": "east",
+				"part": "1",
+				"shut": "false"
+			},
+			"apply": {
+				"model": "slaviki_ride:block/still_6",
+				"y": 270
+			}
+		},
+		{
+			"when": {
+				"facing": "east",
+				"part": "1",
+				"shut": "true"
+			},
+			"apply": {
+				"model": "slaviki_ride:block/still_7",
 				"y": 270
 			}
 		}

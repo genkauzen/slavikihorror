@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.core.BlockPos;
+import ru.slaviki.horror.api.Thin;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
@@ -99,6 +100,9 @@ public final class Reach {
 
 	private static void wave(ServerLevel level, BlockPos from, int far, Found found, Linked linked, Long2IntLinkedOpenHashMap steps) {
 		Terrain land = new Terrain(level);
+		if (level.getBlockState(from).getBlock() instanceof Thin thin && thin.floor(level.getBlockState(from))) {
+			from = from.above();      // человек в вагоне: его клетка округлилась до клетки пола
+		}
 		steps.defaultReturnValue(-1);
 		LongArrayFIFOQueue wave = new LongArrayFIFOQueue();
 		for (BlockPos pos : BlockPos.betweenClosed(from.offset(-1, -1, -1), from.offset(1, 1, 1))) {
@@ -117,6 +121,9 @@ public final class Reach {
 				continue;
 			}
 			for (Direction way : Direction.Plane.HORIZONTAL) {
+				if (land.fenced(x, y, z, way)) {
+					continue;
+				}
 				int nx = x + way.getStepX(), nz = z + way.getStepZ();
 				int next = next(land, x, y, z, nx, nz);
 				if (next != Integer.MIN_VALUE) {

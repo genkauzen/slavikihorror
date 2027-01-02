@@ -92,6 +92,10 @@ final class RideModel extends EntityModel<Vehicle> {
 			for (int i = 0; i < kind.seats; i++)
 				root.getChild("door" + i).yRot = (i % 2 == 0 ? 1 : -1) * v.door(i, partial);
 		} else root.getChild("ski1").visible = !v.missing(5);
+		// у кабины капот на петлях у лобового стекла, у снегохода - у фары: ремень остаётся на моторе
+		float lid = v.lid(partial);
+		root.getChild("hood").xRot = lid * (kind.cab() ? -1.15f : 1.9f);
+		if (!kind.cab()) root.getChild("part2").y = root.getChild("part2").getInitialPose().y - 1.9f * Math.min(1, lid * 3);
 		float power = v.ignition() ? 1 : 0;
 		// стрелки идут слева направо для того, кто сидит за рулём
 		root.getChild("dial0").zRot = -2.2f + power * v.kmh * .047f;

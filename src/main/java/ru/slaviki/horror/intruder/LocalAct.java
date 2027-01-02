@@ -3,7 +3,6 @@ package ru.slaviki.horror.intruder;
 import java.util.*;
 import java.util.function.Predicate;
 import net.minecraft.core.*;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
@@ -14,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.hide.*;
 import ru.slaviki.horror.home.MugsBlock;
 import ru.slaviki.horror.park.*;
+import ru.slaviki.horror.rail.Rail;
 import ru.slaviki.horror.story.StoryInit;
 import ru.slaviki.horror.voice.Radios;
 
@@ -55,14 +55,17 @@ final class LocalAct extends Act {
 	private final Scene scene;
 	private final List<Prop> props = new ArrayList<>();
 	private final Map<BlockPos, BlockState> changed = new LinkedHashMap<>();
-	private final List<BlockPos> doors = new ArrayList<>();
+	/** Двери состава, дальняя первой, и те, что открыл он сам */
+	private final List<Rail.Door> doors = new ArrayList<>(), slid = new ArrayList<>();
 	private final List<BlockPos> lamps = new ArrayList<>();
 	private final Vec3 origin;
 	private Vec3 start;
 	private BlockPos focus, roof;
 	private Wheels.Car car;
 	private ServerPlayer friend;
-	private int delay = 48, index;
+	/** Сколько он водит ладонью по стеклу, прежде чем выбить его */
+	private static final int GLASS = 60;
+	private int delay = 48, index, pressed;
 	private Prop moving;
 	private Vec3 last;
 
@@ -93,21 +96,25 @@ final class LocalAct extends Act {
 		Vec3 ahead = Vec3.directionFromRotation(0, target.getYRot());
 		switch (scene) {
 			case TRAIN -> {
-				focus = find(here, 10, 2, LocalAct::door);
-				if (focus == null) return false;
-				Direction along = level.getBlockState(focus).getValue(DoorBlock.FACING).getClockWise();
-				doors.add(focus);
-				for (int i = 1; i <= 30; i++) {
-					for (int sign : new int[]{1, -1}) {
-						BlockPos at = focus.relative(along, sign * i);
-						if (Atlas.live(level, at) && door(level.getBlockState(at))) doors.add(at);
+				// двери состава по одну сторону от человека: с той, где их больше
+				List<Rail.Door> all = Rail.doors(level, here, 30).stream()
+						.filter(door -> door.inner() && Math.abs(door.pos().getY() - here.getY()) <= 2 && Atlas.live(level, door.pos())).toList();
+				if (all.isEmpty()) return false;
+				Direction.Axis axis = all.getFirst().axis();
+				for (int sign : new int[]{1, -1}) {
+					List<Rail.Door> side = all.stream().filter(door -> door.axis() == axis && !door.open() && along(door, here, axis) * sign >= 1).toList();
+					if (side.size() > doors.size()) {
+						doors.clear();
+						doors.addAll(side);
 					}
 				}
-				BlockPos far = doors.getLast();
-				doors.removeIf(pos -> pos.distManhattan(far) > focus.distManhattan(far));
-				Collections.reverse(doors);
-				Direction side = level.getBlockState(far).getValue(DoorBlock.FACING);
-				start = floor(far.relative(side).getCenter(), 2);
+				if (doors.isEmpty()) return false;
+				// до восьми дверей, с дальней: он идёт к человеку
+				doors.sort(Comparator.comparingInt(door -> -Math.abs(along(door, here, axis))));
+				if (doors.size() > 8) doors.subList(0, doors.size() - 8).clear();
+				focus = doors.getLast().pos();
+				Vec3 far = doors.getFirst().beside();
+				start = Sight.standable(level, BlockPos.containing(far)) && Sight.nearest(level, far) > 1.5 ? far : floor(far, 2);
 			}
 			case FLATS -> {
 				focus = find(here, 13, 2, LocalAct::door);
@@ -176,6 +183,10 @@ final class LocalAct extends Act {
 		return level.isPositionEntityTicking(BlockPos.containing(start)) && (s.force() || Sight.nearest(level, start) > 1.25);
 	}
 
+	private static int along(Rail.Door door, BlockPos from, Direction.Axis axis) {
+		return door.pos().get(axis) - from.get(axis);
+	}
+
 	private static boolean door(BlockState b) {
 		return b.getBlock() instanceof DoorBlock && b.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER;
 	}
@@ -194,7 +205,7 @@ final class LocalAct extends Act {
 	}
 
 	@Override protected void run() {
-		if (me.isRemoved() || at > delay + (scene == Scene.TRAIN ? 420 : scene == Scene.CHIMNEY ? 700 : 180)
+		if (me.isRemoved() || at > delay + (scene == Scene.TRAIN ? 420 : scene == Scene.CHIMNEY ? 700 : scene == Scene.HANDLES ? 360 : 180)
 				|| target.distanceToSqr(start) > 80 * 80 || car != null && (car.body().isRemoved() || car.at().distanceToSqr(start) > 25)
 				|| friend != null && (friend.isRemoved() || friend.level() != level || !friend.isAlive())) {
 			leave(Intruder.WALK);
@@ -291,32 +302,19 @@ final class LocalAct extends Act {
 	}
 
 	private void train(int t) {
-		Vec3 to = index < doors.size() ? Vec3.atBottomCenterOf(doors.get(index)) : target.position();
-		if (t % 10 == 0) {
-			Vec3 passage = to;
-			if (index < doors.size()) {
-				BlockPos pos = doors.get(index);
-				BlockState state = level.getBlockState(pos);
-				if (door(state)) {
-					Direction side = state.getValue(DoorBlock.FACING);
-					if (!Sight.standable(level, pos.relative(side))) side = side.getOpposite();
-					passage = Vec3.atBottomCenterOf(pos.relative(side));
-				}
-			}
-			me.go(passage, Intruder.WALK);
-		}
+		Vec3 to = index < doors.size() ? doors.get(index).pos().getBottomCenter() : target.position();
+		if (t % 10 == 0) me.go(to, Intruder.WALK);
 		if (t % 13 == 0 && (last == null || me.position().distanceToSqr(last) > .1)) {
 			last = me.position();
 			sound(IntruderSounds.STEP_FLOOR, last, 1, .9f);
 			Vec3 below = last.add(0, -1, 0);
 			later(5, () -> sound(IntruderSounds.KNOCK_WOOD, below, 1, .65f));
 		}
-		if (index < doors.size() && me.position().distanceTo(to) < 2 && t >= index * 20) {
-			BlockPos pos = doors.get(index++);
-			BlockState state = level.getBlockState(pos);
-			if (door(state) && ru.slaviki.horror.home.SlowDoors.open(level, pos, me, 15)) {
-				changed.put(pos, state);
-			}
+		// дверь отъезжает, когда он рядом; если застрял сзади - сама, в свой черёд: пауза в ряду хуже, чем опоздавшие шаги
+		if (index < doors.size() && (me.position().distanceTo(to) < 2.4 && t >= index * 20 || t >= (index + 1) * 45)) {
+			Rail.Door door = doors.get(index++);
+			door.open(true);
+			slid.add(door);      // закроет и ту, что успела открыться от его шагов
 		}
 	}
 
@@ -346,16 +344,24 @@ final class LocalAct extends Act {
 		Vec3 pit = car.at();
 		for (int down = 1; down <= 3 && level.isEmptyBlock(focus.below(down)); down++) pit = car.at().add(0, -down, 0);
 		me.setPos(pit);
-		Vec3 hood = car.at().add(car.forward().scale(1.25)).add(0, 1.2, 0);
-		boolean east = Math.abs(car.forward().x) > .7;
-		show(Blocks.GRAY_CONCRETE, hood.add(east ? -.05 : -.9, 0, east ? -.9 : -.05), east ? .1f : 1.8f, 1, east ? 1.8f : .1f);
-		Block still = BuiltInRegistries.BLOCK.get(ru.slaviki.horror.ride.RideInit.id("still"));
-		BlockPos tap = still == Blocks.AIR ? null : find(focus, 12, 3, b -> b.is(still));
-		if (tap != null) {
-			show(Blocks.LEVER, Vec3.atLowerCornerOf(tap.above()), 1, 1, 1);
-			sound(SoundEvents.LEVER_CLICK, tap.getCenter(), 1, .7f);
+		Ties.hood(car.body());
+		// деталь вынимает редко, у целой машины и не в первую ночь; она лежит рядом, а не пропадает
+		Memory memory = Memory.of(level);
+		int part = 1 + random.nextInt(3);
+		if (level.getDayTime() >= 24000 && !memory.firstDay(level) && level.getGameTime() >= memory.pluckAt && Ties.pluck(car.body(), part)) {
+			memory.pluckAt = level.getGameTime() + PLUCKS;
+			memory.setDirty();
+			var lies = new net.minecraft.world.entity.item.ItemEntity(level, start.x, start.y + .2, start.z,
+					new net.minecraft.world.item.ItemStack(ru.slaviki.horror.ride.RideInit.ITEMS.get(ru.slaviki.horror.ride.RideInit.PARTS[part])), 0, .1, 0);
+			lies.setUnlimitedLifetime();
+			level.addFreshEntity(lies);
 		}
+		BlockPos still = find(focus, 12, 3, b -> b.is(ru.slaviki.horror.ride.Still.BLOCK));
+		if (still != null) Ties.tap(level, still);
 	}
+
+	/** Три игровых дня между вынутыми деталями */
+	static final int PLUCKS = 24000 * 3;
 
 	private void handles(int t) {
 		if (target.getVehicle() != car.body()) {
@@ -382,7 +388,7 @@ final class LocalAct extends Act {
 			Vec3 stroke = glass.add(car.forward().scale(.38 * Math.cos(t * .12))).add(0, .22 * Math.sin(t * .24), 0);
 			show(Blocks.SNOW_BLOCK, stroke, .045f, .045f, .045f);
 		}
-		if (t == 155 && !Ties.locked(car.body()) && Memory.of(level).phase(level) >= 3) {
+		if (++pressed == GLASS && !Ties.locked(car.body()) && Memory.of(level).phase(level) >= 3 && Ties.glass(car.body())) {
 			sound(SoundEvents.GLASS_BREAK, glass, 1, 1);
 			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), glass.x, glass.y, glass.z, 32, .3, .2, .3, .1);
 		}
@@ -404,6 +410,10 @@ final class LocalAct extends Act {
 		if (me != null && me.isPassenger()) me.stopRiding();
 		props.forEach(Prop::discard);
 		props.clear();
+		slid.forEach(door -> {
+			if (Atlas.live(level, door.pos())) door.open(false);
+		});
+		slid.clear();
 		changed.forEach((pos, before) -> {
 			if (!Atlas.live(level, pos)) return;
 			BlockState now = level.getBlockState(pos);

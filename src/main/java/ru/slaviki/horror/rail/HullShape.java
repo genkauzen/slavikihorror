@@ -47,6 +47,24 @@ public enum HullShape implements StringRepresentable {
 		return collision.getOrDefault(facing, Shapes.block());
 	}
 
+	/** Клетка, в середине которой можно стоять: мешают только тонкие стенки по краям */
+	public boolean hollow() {
+		return switch (this) {
+			case WALL, CORNER_L, CORNER_R, DOOR_CLOSED, DOOR_OPEN -> true;
+			default -> false;
+		};
+	}
+
+	/** Есть ли у клетки стенка на стороне side */
+	public boolean wall(Direction facing, Direction side) {
+		return switch (this) {
+			case WALL, DOOR_CLOSED -> side == facing;
+			case CORNER_L -> side == facing || side == facing.getCounterClockWise();
+			case CORNER_R -> side == facing || side == facing.getClockWise();
+			default -> false;
+		};
+	}
+
 	public VoxelShape outline(Direction facing) {
 		return outline.getOrDefault(facing, Shapes.block());
 	}

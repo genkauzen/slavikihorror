@@ -317,8 +317,10 @@ public final class Frosts extends SavedData {
 			boolean sheltered = HeatSources.of(player) > 0;
 			underdressed = warmth < needed;
 			boolean slowDay = Climate.kind(player.serverLevel()) == Climate.Kind.COLD && Night.daylight(player.serverLevel().getDayTime()) > .5f;
+			boolean bitter = Climate.storm(player.level()) || Climate.kind(player.level()).ordinal() >= Climate.Kind.COLD.ordinal();
+			float wind = bitter ? HeatSources.wind(player) : 1;
 			float hidingCold = ru.slaviki.horror.api.Hiding.cold(player);      // в сугробе втрое холоднее
-			hurt = advance(id, local == Phase.PEAK, warmth, needed, sheltered, (slowDay ? .5f : 1f) * hidingCold);
+			hurt = advance(id, local == Phase.PEAK, warmth, needed, sheltered, (slowDay ? .5f : 1f) * hidingCold * wind);
 		}
 		Exposure body = cold.get(id);
 		float seconds = body == null ? 0 : (float) body.seconds;

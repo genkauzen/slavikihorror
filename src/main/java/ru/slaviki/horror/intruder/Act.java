@@ -732,6 +732,11 @@ public abstract class Act {
 		return beat >= 8 + opening;
 	}
 
+	/** Сидит в машине или кресле. Полка вагона не в счёт: с неё он стаскивает, как из любого укрытия */
+	protected static boolean carried(ServerPlayer who) {
+		return who.isPassenger() && ru.slaviki.horror.hide.HideInit.pose(who) != ru.slaviki.horror.hide.HideInit.BUNK;
+	}
+
 	/** Первый раз за ночь отпускает. true, если захват продолжается. */
 	protected boolean dragOut(ServerPlayer who) {
 		Hiding.Spot spot = Hiding.of(who);

@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
+import ru.slaviki.horror.api.Thin;
 
 /**
  * Что за место в этой клетке для тела в два блока высотой: пол, пустота, вода, стена. Читает живые блоки и помнит их,
@@ -50,15 +51,23 @@ public final class Terrain {
 	private LevelChunk chunk;
 	private long chunkAt = ChunkPos.INVALID_CHUNK_POS;
 
+	/** Встретился ли хоть один блок с тонкими стенками */
+	private boolean fences;
 	/** Открывает ли закрытые двери: кому по сцене нельзя, тот ищет дорогу в обход комнаты, а не упирается в створку */
 	private final boolean doors;
+	private final Bulk bulk;
 
 	public Terrain(ServerLevel level) {
 		this(level, true);
 	}
 
 	Terrain(ServerLevel level, boolean doors) {
+		this(level, doors, Bulk.NONE);
+	}
+
+	Terrain(ServerLevel level, boolean doors, Bulk bulk) {
 		this.level = level;
+		this.bulk = bulk;
 		this.doors = doors;
 		cells.defaultReturnValue(-1);
 		blocks.defaultReturnValue(-1);
@@ -89,6 +98,9 @@ public final class Terrain {
 	}
 
 	private int work(int x, int y, int z) {
+		if (bulk.fills(x, y, z)) {
+			return BLOCKED;
+		}
 		int feet = block(x, y, z), head = block(x, y + 1, z);
 		int feetWhat = feet & 7, headWhat = head & 7;
 		if (feetWhat == B_SOLID || feetWhat == B_BAD || headWhat != B_FREE && headWhat != B_WATER) {
@@ -163,6 +175,14 @@ public final class Terrain {
 				|| state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.CACTUS) || state.is(Blocks.WITHER_ROSE)) {
 			return B_BAD;
 		}
+		if (block instanceof Thin thin) {
+			fences = true;
+			// вагон: между клетками стоят тонкие стенки, их проверяет wall(), а не форма в середине клетки
+			if (thin.hollow(state)) {
+				return B_FREE | (door(state, thin) ? DOOR : 0);
+			}
+			return B_SOLID | (thin.floor(state) ? (int) Math.round(state.getCollisionShape(level, at).max(Direction.Axis.Y) * 16) : 16) << HEIGHT;
+		}
 		int flags = state.is(BlockTags.CLIMBABLE) ? LADDER : 0;
 		var shape = state.getCollisionShape(level, at);
 		if (shape.isEmpty()) {
@@ -207,6 +227,31 @@ public final class Terrain {
 	boolean free(int x, int y, int z) {
 		int what = block(x, y, z) & 7;
 		return what == B_FREE || what == B_WATER;
+	}
+
+	private static boolean door(BlockState state, Thin thin) {
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			if (thin.door(state, side)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Не пускает ли тонкая стенка из клетки на сторону side; закрытую дверь он откроет, если ему по сцене можно */
+	boolean fenced(int x, int y, int z, Direction side) {
+		cell(x, y, z);
+		cell(x + side.getStepX(), y, z + side.getStepZ());
+		if (!fences) {
+			return false;      // рядом нет ни одного вагона: в обычном лесу проверка ничего не стоит
+		}
+		for (int up = 0; up < 2; up++) {
+			BlockState here = state(x, y + up, z), there = state(x + side.getStepX(), y + up, z + side.getStepZ());
+			if (here != null && Thin.shut(here, side, doors) || there != null && Thin.shut(there, side.getOpposite(), doors)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Гладкая ли стена перед лицом: иначе искать край незачем */

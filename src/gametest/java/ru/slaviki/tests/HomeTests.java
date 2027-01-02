@@ -553,6 +553,29 @@ public class HomeTests implements FabricGameTest {
 		test.setBlock(foot.south(), state.setValue(BedBlock.PART, BedPart.HEAD));
 	}
 
+	/** Вещь в руке под кроватью работает, пустая рука вылезает, блок оттуда не поставить */
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_bed_hands")
+	public void heldItemWorksUnderBed(GameTestHelper test) {
+		floor(test);
+		bed(test, AT);
+		ServerPlayer who = player(test, AT.east());
+		who.getInventory().clearContent();
+		who.setShiftKeyDown(true);
+		use(test, who, AT);
+		who.setShiftKeyDown(false);
+		test.assertTrue(HomeHiding.has(who), "не залез под кровать");
+		who.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SNOWBALL, 2));
+		who.gameMode.useItem(who, test.getLevel(), who.getMainHandItem(), InteractionHand.MAIN_HAND);
+		test.assertTrue(HomeHiding.has(who) && who.getMainHandItem().getCount() == 1, "вещь в руке не сработала под кроватью");
+		who.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 2));
+		test.assertTrue(use(test, who, AT) == InteractionResult.FAIL && HomeHiding.has(who), "из-под кровати ставится блок");
+		who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		use(test, who, AT);
+		test.assertTrue(!HomeHiding.has(who) && Hiding.of(who) == null, "пустая рука не вылезла");
+		leave(test, who);
+		test.succeed();
+	}
+
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void underTheBed(GameTestHelper test) {
 		floor(test);

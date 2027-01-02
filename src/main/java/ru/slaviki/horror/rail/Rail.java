@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.story.build.Plan;
 
 /** Публичный API железной дороги: постановка/снятие вагонов, запись в Plan и двери для Intruder. */
@@ -43,6 +44,22 @@ public final class Rail {
 
 		public String name() {
 			return spec.part();
+		}
+
+		/** Стоит ли эта дверь на пути по составу: торцевая или дверь купе. Тамбурные наружу, грузовые и люк - нет */
+		public boolean inner() {
+			return spec.side() == CarKind.Side.FORWARD && !spec.hatch() || spec.side() == CarKind.Side.BACK
+					|| spec.sliding() && anchor.kind() == CarKind.COMPARTMENT;
+		}
+
+		/** Вдоль чего стоит вагон */
+		public Direction.Axis axis() {
+			return anchor.facing().getAxis();
+		}
+
+		/** Место в вагоне у этой двери */
+		public Vec3 beside() {
+			return anchor.aisle(pos);
 		}
 
 		public void open(boolean state) {

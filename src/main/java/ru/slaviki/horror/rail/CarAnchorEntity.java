@@ -88,6 +88,21 @@ public final class CarAnchorEntity extends BlockEntity {
 				Math.max(a.getX(), b.getX()) + 1.5, Math.max(a.getY(), b.getY()) + 1.0, Math.max(a.getZ(), b.getZ()) + 1.5);
 	}
 
+	/** Свободный пол рядом с местом pos: в купе - середина своего купе, в остальных вагонах - проход напротив */
+	public Vec3 aisle(BlockPos pos) {
+		int along = CarKind.local(railPos(), facing(), pos)[0];
+		if (kind() == CarKind.COMPARTMENT) {
+			int best = 4;
+			for (int mid : new int[]{1, -2, -5}) {
+				if (Math.abs(along - mid) < Math.abs(along - best)) {
+					best = mid;
+				}
+			}
+			along = best;
+		}
+		return Vec3.atBottomCenterOf(CarKind.world(railPos(), facing(), along, 2, 0));
+	}
+
 	public boolean containsBlock(BlockPos pos) {
 		int[] loc = CarKind.local(railPos(), facing(), pos);
 		CarKind k = kind();
@@ -369,7 +384,14 @@ public final class CarAnchorEntity extends BlockEntity {
 				}
 				boolean lie = cell.role() == CarKind.Role.HIGH_BUNK || (cell.role() != CarKind.Role.SEAT && player.isShiftKeyDown());
 				if (level instanceof ServerLevel server) {
-					return RailSeat.mount(server, player, this, hitPos, cell, lie) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+					boolean hide = lie && player.isShiftKeyDown();
+					if (!RailSeat.mount(server, player, this, hitPos, cell, lie)) {
+						return InteractionResult.PASS;
+					}
+					if (hide && player instanceof ServerPlayer hidden) {
+						ru.slaviki.horror.hide.HideInit.bunk(hidden, hitPos, aisle(hitPos));
+					}
+					return InteractionResult.SUCCESS;
 				}
 				return InteractionResult.SUCCESS;
 			}

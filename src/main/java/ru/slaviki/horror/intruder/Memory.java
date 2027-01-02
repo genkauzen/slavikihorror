@@ -248,7 +248,7 @@ public final class Memory extends SavedData {
 		}
 	}
 
-	private long observed;
+	long observed;
 	private long chapterDay;
 	long hushUntil;
 
@@ -268,7 +268,7 @@ public final class Memory extends SavedData {
 		Person person = memory.person(player);
 		person.resetNight(level);
 		int kind = ru.slaviki.horror.hide.HideInit.pose(player);
-		if (kind == 0) kind = shelter(level.getBlockState(spot.block()));
+		if (kind == 0) kind = shelter(level, spot.block());
 		if (kind == 0) return;
 		int bit = 1 << kind;
 		person.twice |= person.once & bit;
@@ -276,10 +276,11 @@ public final class Memory extends SavedData {
 		memory.setDirty();
 	}
 
-	static int shelter(net.minecraft.world.level.block.state.BlockState state) {
+	static int shelter(ServerLevel level, BlockPos pos) {
+		var state = level.getBlockState(pos);
 		if (state.getBlock() instanceof ru.slaviki.horror.home.WardrobeBlock) return 8;
 		if (state.getBlock() instanceof net.minecraft.world.level.block.BedBlock) return 9;
-		return ru.slaviki.horror.hide.HideInit.kind(state);
+		return ru.slaviki.horror.hide.HideInit.kind(level, pos);
 	}
 	/** Замысел: чего он добивается в эти дни и от кого */
 	final Plot.Scheme scheme = new Plot.Scheme();
@@ -299,8 +300,7 @@ public final class Memory extends SavedData {
 	public Evening evening(ServerLevel level) {
 		long day = Night.day(level.getDayTime());
 		if (day != eveningOf) {
-			evening = Evening.pick(calm(level) ? Math.min(2, phase(level)) : phase(level), evening, level.random,
-					ru.slaviki.horror.frost.Climate.scale(level));
+			evening = Evening.pick(calm(level) ? Math.min(2, phase(level)) : phase(level), evening, level.random);
 			eveningOf = day;
 			setDirty();
 		}
@@ -318,6 +318,8 @@ public final class Memory extends SavedData {
 	}
 	/** Раньше этого тика камер не трогает */
 	long smashAt;
+	/** Раньше этого тика деталей из машин не вынимает */
+	long pluckAt;
 	/** Изгнан до этого тика мира; 0 - не изгнан */
 	private long banished;
 	/** Сколько «дней» забыл после изгнания */
@@ -610,6 +612,7 @@ public final class Memory extends SavedData {
 		tag.putString("evening", evening.name());
 		tag.putLong("eveningOf", eveningOf);
 		tag.putLong("smash", smashAt);
+		tag.putLong("pluck", pluckAt);
 		tag.putInt("exile", exile);
 		tag.putLong("banished", banished);
 		tag.putFloat("forgot", forgot);
@@ -633,6 +636,7 @@ public final class Memory extends SavedData {
 			memory.eveningOf = tag.getLong("eveningOf");
 		}
 		memory.smashAt = tag.getLong("smash");
+		memory.pluckAt = tag.getLong("pluck");
 		memory.exile = tag.getInt("exile");
 		memory.banished = tag.getLong("banished");
 		memory.forgot = tag.getFloat("forgot");

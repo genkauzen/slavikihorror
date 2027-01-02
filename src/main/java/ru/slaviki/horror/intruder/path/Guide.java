@@ -166,8 +166,8 @@ public final class Guide {
 	}
 
 	private Search begin(ServerLevel level, Search.Style how) {
-		BlockPos from = BlockPos.containing(me.getX(), me.getY() + .1, me.getZ());
-		return new Search(level, new Terrain(level, me.opens()), looking, how, from, BlockPos.containing(goal.x, goal.y + .1, goal.z), Math.max(0, close - .3));
+		BlockPos from = Sight.feet(level, me.position().add(0, .1, 0));
+		return new Search(level, new Terrain(level, me.opens(), Bulk.around(level, me.position(), 40, goal)), looking, how, from, Sight.feet(level, goal.add(0, .1, 0)), Math.max(0, close - .3));
 	}
 
 	/** Глаза только тех, кого он сам заметил за последнюю минуту. Взгляд - только если видит человека сейчас. */
@@ -380,7 +380,7 @@ public final class Guide {
 
 	/** Дорога на ближайшие клетки ещё цела */
 	private boolean whole(ServerLevel level, List<Route.Step> steps) {
-		Terrain land = new Terrain(level, me.opens());
+		Terrain land = new Terrain(level, me.opens(), Bulk.around(level, me.position(), 40, goal));
 		for (int i = index + 1; i < Math.min(steps.size(), index + 1 + AHEAD); i++) {
 			Route.Step step = steps.get(i);
 			BlockPos at = step.pos();

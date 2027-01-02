@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import ru.slaviki.horror.hide.HideInit;
 import ru.slaviki.horror.api.Hiding;
 import ru.slaviki.horror.api.Noise;
 import ru.slaviki.horror.crawl.Crawl;
@@ -86,7 +87,8 @@ public final class HomeHiding {
 
 		UseBlockCallback.EVENT.register(HomeHiding::useBlock);
 		UseItemCallback.EVENT.register((player, level, hand) -> {
-			if (!busy(player)) {
+			// вещь в руке работает и под кроватью, вылезает только пустая рука
+			if (!busy(player) || !HideInit.bare(player)) {
 				return InteractionResultHolder.pass(player.getItemInHand(hand));
 			}
 			exit(player);
@@ -113,6 +115,10 @@ public final class HomeHiding {
 			return InteractionResult.PASS;
 		}
 		if (busy(player)) {
+			if (!HideInit.bare(player)) {
+				// ставить блоки из-под кровати нельзя
+				return player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem ? InteractionResult.FAIL : InteractionResult.PASS;
+			}
 			exit(player);
 			return InteractionResult.SUCCESS;
 		}

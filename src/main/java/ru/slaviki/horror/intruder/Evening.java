@@ -66,26 +66,20 @@ public enum Evening {
 	}
 
 	static Evening pick(int phase, Evening last, RandomSource random) {
-		return pick(phase, last, random, 1);
-	}
-
-	static Evening pick(int phase, Evening last, RandomSource random, float appetite) {
 		int[] shares = SHARES[Math.min(phase, SHARES.length - 1)];
-		Evening next = roll(shares, appetite, random);
+		Evening next = roll(shares, random);
 		// одинаковые ночи подряд редки, кроме охоты, а двух тихих подряд не бывает вовсе
 		for (int i = 0; i < 8 && next == last && next != HUNT && (next == QUIET || i == 0); i++) {
-			next = roll(shares, appetite, random);
+			next = roll(shares, random);
 		}
 		return next == QUIET && last == QUIET ? WATCH : next;
 	}
 
-	private static Evening roll(int[] shares, float appetite, RandomSource random) {
-		int[] weighted = shares.clone();
-		weighted[HUNT.ordinal()] = Math.round(weighted[HUNT.ordinal()] * appetite);
-		int total = java.util.Arrays.stream(weighted).sum();
+	private static Evening roll(int[] shares, RandomSource random) {
+		int total = java.util.Arrays.stream(shares).sum();
 		int roll = random.nextInt(total);
 		for (Evening evening : values()) {
-			roll -= weighted[evening.ordinal()];
+			roll -= shares[evening.ordinal()];
 			if (roll < 0) {
 				return evening;
 			}

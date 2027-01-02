@@ -5,6 +5,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -38,6 +39,8 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import ru.slaviki.horror.intruder.path.Bulk;
+import ru.slaviki.horror.api.Thin;
 import ru.slaviki.horror.home.SlowDoors;
 
 /**
@@ -259,9 +262,47 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	@Override
 	protected PathNavigation createNavigation(Level level) {
 		GroundPathNavigation navigation = new GroundPathNavigation(this, level) {
+			private Bulk bulk = Bulk.NONE;
+			private boolean again;
+
+			@Override
+			public void tick() {
+				if (again && canUpdatePath()) {
+					again = false;
+					recomputePath();
+				}
+				super.tick();
+			}
+
+			@Override
+			protected net.minecraft.world.level.pathfinder.PathFinder createPathFinder(int most) {
+				// ваниль видит форму только в середине клетки и вела бы его сквозь борт вагона
+				nodeEvaluator = new net.minecraft.world.level.pathfinder.WalkNodeEvaluator() {
+					private boolean bumps(net.minecraft.world.level.pathfinder.Node from, net.minecraft.world.level.pathfinder.Node to) {
+						return bulk.fills(to.x, to.y, to.z) || from.x != to.x && from.z != to.z && bulk.fills((from.x + to.x + 1) / 2., to.y, (from.z + to.z + 1) / 2.);
+					}
+
+					@Override
+					public int getNeighbors(net.minecraft.world.level.pathfinder.Node[] out, net.minecraft.world.level.pathfinder.Node from) {
+						int count = super.getNeighbors(out, from), kept = 0;
+						BlockPos here = from.asBlockPos();
+						for (int i = 0; i < count; i++) {
+							if (!Thin.blocks(level, here, Integer.signum(out[i].x - from.x), Integer.signum(out[i].z - from.z), canOpenDoors()) && !bumps(from, out[i])) {
+								out[kept++] = out[i];
+							}
+						}
+						return kept;
+					}
+				};
+				nodeEvaluator.setCanPassDoors(true);
+				return new net.minecraft.world.level.pathfinder.PathFinder(nodeEvaluator, most);
+			}
+
 			@Override
 			protected Path createPath(java.util.Set<BlockPos> targets, int margin, boolean above, int close, float range) {
 				nodeEvaluator.setCanOpenDoors(opens());
+				bulk = targets.isEmpty() || !(level instanceof ServerLevel server) ? Bulk.NONE
+						: Bulk.around(server, position(), 24, Vec3.atBottomCenterOf(targets.iterator().next()));
 				return super.createPath(targets, margin, above, close, range);
 			}
 
@@ -270,6 +311,8 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 				// дорогой Проводника правит он сам: ваниль проложила бы её заново напрямик, через открытое место
 				if (guide != null && guide.leads()) {
 					guide.changed();
+				} else if (!canUpdatePath()) {
+					again = true;      // соскальзывает с приступки: из воздуха ваниль дороги не найдёт и забудет ту, что есть
 				} else {
 					super.recomputePath();
 				}
@@ -856,16 +899,20 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 
 	/** false - дороги нет */
 	public boolean go(Vec3 to, double pace) {
-		Path path = getNavigation().createPath(BlockPos.containing(to), 0);
-		if (path == null || path.getEndNode() == null || path.getEndNode().asBlockPos().distSqr(BlockPos.containing(to)) > 5) {
+		BlockPos feet = Sight.feet(level(), to);
+		Path path = getNavigation().createPath(feet, 0);
+		if (path == null || path.getEndNode() == null || path.getEndNode().asBlockPos().distSqr(feet) > 5) {
 			return false;
 		}
 		return getNavigation().moveTo(path, pace);
 	}
 
+	/** До какого тика он помнит, что зацепился плечом */
+	private int shoulder;
+
 	/** Туда не дойти, но можно подойти ближе: к берегу, к краю. false - ближе уже некуда */
 	public boolean approach(Vec3 to, double pace) {
-		Path path = getNavigation().createPath(BlockPos.containing(to), 0);
+		Path path = getNavigation().createPath(Sight.feet(level(), to), 0);
 		return path != null && path.getEndNode() != null && Vec3.atBottomCenterOf(path.getEndNode().asBlockPos()).distanceTo(to) < position().distanceTo(to) - 1.5
 				&& getNavigation().moveTo(path, pace);
 	}
@@ -888,9 +935,12 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 			}
 		}
 		// зацепился плечом за косяк: сперва обратно к той клетке, куда пройти можно
-		for (int i = now; horizontalCollision && i >= 0; i--) {
+		if (horizontalCollision) {
+			shoulder = tickCount + 8;      // не на один тик, иначе мнётся у косяка: шаг назад, шаг вперёд
+		}
+		for (int i = now; shoulder > tickCount && i >= 0; i--) {
 			Vec3 to = path.getEntityPosAtNode(this, i);
-			if (to.subtract(position()).horizontalDistanceSqr() > .02 && open(to)) {
+			if (to.subtract(position()).horizontalDistanceSqr() > .002 && open(to, .01)) {
 				path.setNextNodeIndex(i);
 				return to;
 			}
@@ -899,9 +949,14 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	}
 
 	private boolean open(Vec3 to) {
+		return open(to, .03);      // с запасом: два сантиметра столба в углу держали его полминуты
+	}
+
+	/** spare - запас по бокам. В проходе вагона от плеча до борта чуть больше сантиметра, с обычным запасом он бы туда не вернулся */
+	private boolean open(Vec3 to, double spare) {
 		Vec3 way = to.subtract(position()).multiply(1, 0, 1);
 		int steps = Mth.ceil(way.length() / .5);
-		AABB body = getBoundingBox().inflate(.03, -.02, .03);      // с запасом: два сантиметра столба в углу держали его полминуты
+		AABB body = getBoundingBox().inflate(spare, -.02, spare);
 		double up = 0;      // высота земли относительно ног: на холм идёт так же прямо, как по ровному
 		for (int i = 1; i <= steps; i++) {
 			AABB there = body.move(way.scale((double) i / steps)).move(0, up, 0);
@@ -960,7 +1015,32 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 		Budget.spent(Budget.Part.WHOLE, getServer().getTickCount(), since);
 	}
 
+	/** Двери вагона и других сооружений: открывает ту, сквозь которую сейчас идёт дорога */
+	private void slides(ServerLevel level) {
+		Path path = getNavigation().getPath();
+		if (path == null || path.isDone() || !opens()) {
+			return;
+		}
+		int next = path.getNextNodeIndex();
+		for (int i = Math.max(1, next); i <= Math.min(next + 1, path.getNodeCount() - 1); i++) {
+			BlockPos from = path.getNodePos(i - 1), to = path.getNodePos(i);
+			Direction side = Direction.fromDelta(Integer.signum(to.getX() - from.getX()), 0, Integer.signum(to.getZ() - from.getZ()));
+			if (side != null && from.distToCenterSqr(position()) < 5) {
+				Thin.pass(level, from, side, this);
+			}
+		}
+		// дорога началась уже за дверью
+		if (next == 0 && path.getNodeCount() > 0) {
+			BlockPos from = Sight.feet(level, position()), to = path.getNodePos(0);
+			Direction side = Direction.fromDelta(Integer.signum(to.getX() - from.getX()), 0, Integer.signum(to.getZ() - from.getZ()));
+			if (side != null) {
+				Thin.pass(level, from, side, this);
+			}
+		}
+	}
+
 	private void think(ServerLevel level) {
+		slides(level);
 		if (tickCount % 20 == 1) {
 			freezes(level);
 		}

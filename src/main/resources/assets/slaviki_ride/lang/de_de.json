@@ -66,6 +66,8 @@
 	"key.slaviki_ride.lock": "Türen verriegeln oder öffnen",
 	"subtitles.slaviki_ride.handle": "Ein verriegelter Griff klappert",
 	"block.slaviki_ride.still": "Destillieranlage",
+	"ride.still_shut": "Der Hahn ist zu: mit Rechtsklick öffnen",
+	"ride.still_open": "Hahn geöffnet",
 	"ride.still": "Kohle %s/32 · Wasser %s · Tank %s l · Kanister %s",
 	"ride.yours": "Euer Fahrzeug",
 	"ride.in_lock": "Schlüssel steckt",

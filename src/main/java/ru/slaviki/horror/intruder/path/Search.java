@@ -183,11 +183,13 @@ public final class Search {
 		boolean tall = Terrain.kind(here) >= Terrain.FLOOR && land.free(at.x, at.y + 2, at.z);
 		for (Direction side : Direction.Plane.HORIZONTAL) {
 			int dx = side.getStepX(), dz = side.getStepZ();
-			boolean went = walk(at, dx, dz, 1, floor, tall);
+			boolean shut = land.fenced(at.x, at.y, at.z, side) || tall && land.fenced(at.x, at.y + 1, at.z, side);
+			boolean went = !shut && walk(at, dx, dz, 1, floor, tall);
 			// наискосок, только если обе стороны угла свободны
 			Direction next = side.getClockWise();
 			int ex = next.getStepX(), ez = next.getStepZ();
-			if (roomy(at.x + dx, at.y, at.z + dz) && roomy(at.x + ex, at.y, at.z + ez)) {
+			if (!shut && roomy(at.x + dx, at.y, at.z + dz) && roomy(at.x + ex, at.y, at.z + ez) && !land.fenced(at.x, at.y, at.z, next)
+					&& !land.fenced(at.x + dx, at.y, at.z + dz, next) && !land.fenced(at.x + ex, at.y, at.z + ez, side)) {
 				walk(at, dx + ex, dz + ez, 1.414, floor, tall);
 			}
 			if (!went) {

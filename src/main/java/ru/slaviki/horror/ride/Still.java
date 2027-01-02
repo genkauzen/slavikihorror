@@ -34,7 +34,8 @@ import ru.slaviki.horror.api.Noise;
 public final class Still extends BaseEntityBlock {
 	private static final DirectionProperty FACE = BlockStateProperties.HORIZONTAL_FACING;
 	private static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
-	private static final BooleanProperty LIT = BlockStateProperties.LIT, CAN = BooleanProperty.create("can");
+	private static final BooleanProperty LIT = BlockStateProperties.LIT, CAN = BooleanProperty.create("can"),
+			SHUT = BooleanProperty.create("shut");
 	private static final MapCodec<Still> CODEC = simpleCodec(Still::new);
 	public static final Still BLOCK = Registry.register(BuiltInRegistries.BLOCK, RideInit.id("still"),
 			new Still(Properties.of().strength(3).noOcclusion().lightLevel(s -> s.getValue(LIT) ? 9 : 0)));
@@ -53,12 +54,12 @@ public final class Still extends BaseEntityBlock {
 	public static BlockState part(Direction face, int part) { return BLOCK.partState(face, part); }
 
 	private BlockState partState(Direction face, int part) {
-		return defaultBlockState().setValue(FACE, face).setValue(PART, part).setValue(LIT, false).setValue(CAN, false);
+		return defaultBlockState().setValue(FACE, face).setValue(PART, part).setValue(LIT, false).setValue(CAN, false).setValue(SHUT, false);
 	}
 
 	@Override protected MapCodec<Still> codec() { return CODEC; }
 	@Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
-	@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACE, PART, LIT, CAN); }
+	@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACE, PART, LIT, CAN, SHUT); }
 	@Override protected BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACE, r.rotate(s.getValue(FACE))); }
 
 	private static BlockPos offset(BlockPos pos, Direction face, int part, int sign) {
@@ -98,6 +99,31 @@ public final class Still extends BaseEntityBlock {
 			}
 		}
 		super.onRemove(state, level, pos, next, moved);
+	}
+
+	/** Клетка крана у аппарата, которому принадлежит pos; null - это не он или аппарат разобран */
+	private static BlockPos tap(Level level, BlockPos pos) {
+		var state = level.getBlockState(pos);
+		if (!state.is(BLOCK)) return null;
+		Direction face = state.getValue(FACE);
+		BlockPos tap = offset(offset(pos, face, state.getValue(PART), -1), face, 1, 1);
+		var side = level.getBlockState(tap);
+		return side.is(BLOCK) && side.getValue(PART) == 1 && side.getValue(FACE) == face ? tap : null;
+	}
+
+	/** Закрыт ли кран */
+	public static boolean shut(Level level, BlockPos pos) {
+		BlockPos tap = tap(level, pos);
+		return tap != null && level.getBlockState(tap).getValue(SHUT);
+	}
+
+	/** Закрыть или открыть кран. Закрытый копит бензин в баке аппарата: ничего не пропадает, но канистра пуста. true - повернулся */
+	public static boolean turn(Level level, BlockPos pos, boolean shut) {
+		BlockPos tap = tap(level, pos);
+		if (tap == null || level.getBlockState(tap).getValue(SHUT) == shut) return false;
+		level.setBlockAndUpdate(tap, level.getBlockState(tap).setValue(SHUT, shut));
+		level.playSound(null, tap, RideInit.sound("handle"), SoundSource.BLOCKS, .7f, shut ? .8f : 1.1f);
+		return true;
 	}
 
 	@Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -145,6 +171,11 @@ public final class Still extends BaseEntityBlock {
 			ItemStack hand = p.getMainHandItem();
 			long now = level.getGameTime();
 			boolean lit = getBlockState().getValue(LIT);
+			if (shut() && (tap || hand.is(RideInit.ITEMS.get("canister")))) {
+				if (tap) turn(level, worldPosition, false);
+				p.displayClientMessage(Component.translatable(tap ? "ride.still_open" : "ride.still_shut"), true);
+				return;
+			}
 			if (hand.is(Items.COAL) || hand.is(Items.CHARCOAL)) {
 				int n = Math.min(hand.getCount(), 32 - coal - (charge >= 4 ? 1 : 0));
 				coal += n;
@@ -173,7 +204,9 @@ public final class Still extends BaseEntityBlock {
 					can.isEmpty() ? "-" : Pumps.litres(Pumps.Canister.amount(can))), true);
 		}
 
-		private boolean ready() { return (coal > 0 || charge >= 4) && water > 0 && (tank < 400 || !can.isEmpty() && Pumps.Canister.amount(can) < 200); }
+		private boolean ready() { return (coal > 0 || charge >= 4) && water > 0 && (tank < 400 || !shut() && !can.isEmpty() && Pumps.Canister.amount(can) < 200); }
+
+		private boolean shut() { return level != null && Still.shut(level, worldPosition); }
 
 		void tick(ServerLevel world) {
 			long now = world.getGameTime();
@@ -196,9 +229,10 @@ public final class Still extends BaseEntityBlock {
 		void advance(int ticks) {
 			if (!getBlockState().getValue(LIT)) return;
 			elapsed += ticks;
+			boolean shut = shut();
 			while (elapsed >= 18 && ready()) {
 				elapsed -= 18;
-				tank += fill(can, 1);
+				tank += shut ? 1 : fill(can, 1);
 				water--;
 				// В одной десятой литра четыре доли, остаток пойдёт в следующую закладку.
 				if (charge < 4) {

@@ -53,7 +53,7 @@ public final class Vehicle extends Entity {
 	private static final EntityDataAccessor<Integer> TOW = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT);
 	private static final int KEY = 1, IGNITION = 2, RUN = 4, LIGHT = 8, DOWN = 16, SNOW = 32,
 			CRANK = 64, READY = 128, FLOOD = 256, COLD = 512, GRIT = 1024, PLUG = 2048, MISSING = 63 * PLUG, LOCKED = 131072,
-			DENT = 262144, FLIPPED = 524288, ROAD = 1048576;
+			DENT = 262144, FLIPPED = 524288, ROAD = 1048576, HOOD = 2097152;
 	private static final List<EntityDataAccessor<Integer>> SEATS = java.util.stream.IntStream.range(0, 4)
 			.mapToObj(i -> SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT)).toList();
 	private static final EntityDataAccessor<Integer> DOORS = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT);
@@ -117,6 +117,9 @@ public final class Vehicle extends Entity {
 
 	public boolean engine() { return flag(RUN); }
 	public boolean warm() { return kind.cab() && engine() && !missing(4); }
+
+	/** Открытая машина на ходу: едущих и тех, кого тащат на санях, продувает */
+	public boolean windy() { return !kind.cab() && kmh > 5; }
 	public boolean locked() { return kind.cab() && flag(LOCKED); }
 	public boolean lights() { return flag(LIGHT) && !missing(3); }
 	public boolean lowered() { return flag(DOWN); }
@@ -132,6 +135,24 @@ public final class Vehicle extends Entity {
 	public int load() { return entityData.get(LOAD); }
 	public boolean flipped() { return flag(FLIPPED); }
 	public boolean dented() { return flag(DENT); }
+	public boolean hooded() { return flag(HOOD); }
+
+	/** Поднять или закрыть капот. Ехать он не мешает: захлопнется сам, как тронетесь */
+	public void hood(boolean open) {
+		if (kind == Kind.SLED || hooded() == open) return;
+		flag(HOOD, open);
+		play("door", .8f, open ? .7f : .6f);
+	}
+
+	/** Все шесть деталей на месте, и ни одна не держится на проволоке */
+	public boolean sound() { return kind != Kind.SLED && !broken() && temporary == 0; }
+
+	/** Intruder вынул деталь. Свечу не трогает: без неё не завестись, а это тупик. false - её и так нет */
+	public boolean pluck(int part) {
+		if (kind == Kind.SLED || part < 1 || part >= RideInit.PARTS.length || missing(part)) return false;
+		flag(PLUG << part, true);
+		return true;
+	}
 	public int seatOf(Entity entity) {
 		for (int i = 0; i < kind.seats; i++) if (entityData.get(SEATS.get(i)) == entity.getId()) return i;
 		return -1;
@@ -431,6 +452,9 @@ public final class Vehicle extends Entity {
 
 	private final float[] door = new float[4], oldDoor = new float[4];
 	public float door(int seat, float partial) { return Mth.lerp(partial, oldDoor[seat], door[seat]); }
+	private float lid, oldLid;
+	/** Насколько поднят капот, 0..1 */
+	public float lid(float partial) { return Mth.lerp(partial, oldLid, lid); }
 
 	private void doors() {
 		for (int i = 0; i < kind.seats; i++) {
@@ -547,6 +571,8 @@ public final class Vehicle extends Entity {
 			else hint(p, "wire");
 		} else if ((broken() || temporary != 0) && repair(p, item, front)) {
 			return InteractionResult.CONSUME;
+		} else if (hooded() && front > .05 && item.isEmpty()) {
+			hood(false);
 		} else if (locked()) {
 			handle(nearestSeat(hit, false));
 		} else {
@@ -724,6 +750,10 @@ public final class Vehicle extends Entity {
 		super.tick();
 		if (isRemoved()) return;
 		if (kind.cab()) doors();
+		if (level().isClientSide) {
+			oldLid = lid;
+			lid = tickCount < 3 ? hooded() ? 1 : 0 : Mth.approach(lid, hooded() ? 1 : 0, .14f);
+		}
 		if (level().isClientSide && !mounted.isEmpty()) {
 			mounted.removeIf(id -> {
 				for (var passenger : getPassengers()) if (passenger.getId() == id) return false;
@@ -774,6 +804,7 @@ public final class Vehicle extends Entity {
 					parked = 0;
 					flag(SNOW, false);
 				}
+				if (hooded() && kmh > 4) hood(false);
 				if (kind == Kind.PLOW && engine()) clear(level, delta);
 				if (kmh > 8) {
 					for (Mob mob : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(.3), m -> !hasPassenger(m))) {

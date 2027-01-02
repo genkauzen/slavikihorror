@@ -1,0 +1,152 @@
+{
+	"textures": {
+		"iron": "slaviki_ride:block/still_iron",
+		"coal": "slaviki_ride:block/still_coal",
+		"copper": "slaviki_ride:block/still_copper",
+		"rim": "slaviki_ride:block/still_rim",
+		"valve": "slaviki_ride:block/still_valve",
+		"dial": "slaviki_ride:block/still_dial",
+		"grate": "slaviki_ride:block/still_grate",
+		"fire": "slaviki_ride:block/still_fire",
+		"can": "slaviki_ride:block/still_can",
+		"particle": "slaviki_ride:block/still_iron"
+	},
+	"elements": [
+		{
+			"from": [
+				7,
+				15,
+				9.5
+			],
+			"to": [
+				8,
+				15.5,
+				10.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#rim",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"east": {
+					"texture": "#rim",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#rim",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"west": {
+					"texture": "#rim",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"up": {
+					"texture": "#rim",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"down": {
+					"texture": "#rim",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				7,
+				15.5,
+				6.5
+			],
+			"to": [
+				8,
+				16.3,
+				13.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#valve",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"east": {
+					"texture": "#valve",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#valve",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"west": {
+					"texture": "#valve",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"up": {
+					"texture": "#valve",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"down": {
+					"texture": "#valve",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				}
+			}
+		}
+	]
+}

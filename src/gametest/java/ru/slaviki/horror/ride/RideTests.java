@@ -380,7 +380,6 @@ public class RideTests implements FabricGameTest {
 		test.assertTrue(!car.locked(), "пустая машина осталась запертой после выхода");
 		car.setBroken(true);
 		// Проволока на капоте снимает поломку временно; следующий удар от 15 км/ч возвращает её.
-		test.setBlock(new BlockPos(3, 3, 6), Blocks.STONE);
 		driver.moveTo(car.getX(), car.getY(), car.getZ() + 2.2, 180, 15);
 		driver.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, car.position().add(0, .9, 1.1));
 		driver.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RideInit.ITEMS.get("wire"), 3));
@@ -390,6 +389,8 @@ public class RideTests implements FabricGameTest {
 			car.hold(driver);
 		}
 		test.assertTrue(!car.missing(0) && driver.getMainHandItem().getCount() == 2, "проволока не починила деталь");
+		driver.moveTo(car.getX() + 3, car.getY(), car.getZ(), 0, 0);
+		test.setBlock(new BlockPos(3, 3, 5), Blocks.STONE);      // стена вплотную к бамперу, а не через блок от него
 		car.impact(20, car.forward());
 		test.assertTrue(car.missing(0), "временный ремонт не слетел при ударе");
 		car.kill();

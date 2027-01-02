@@ -66,6 +66,8 @@
 	"key.slaviki_ride.lock": "Запереть или отпереть двери",
 	"subtitles.slaviki_ride.handle": "Дёрнули запертую ручку",
 	"block.slaviki_ride.still": "Перегонный аппарат",
+	"ride.still_shut": "Кран закрыт: открой его, ПКМ",
+	"ride.still_open": "Кран открыт",
 	"ride.still": "Уголь %s/32 · Вода %s · Бак %s л · Канистра %s",
 	"ride.yours": "Машина ваша",
 	"ride.in_lock": "Ключ в замке",

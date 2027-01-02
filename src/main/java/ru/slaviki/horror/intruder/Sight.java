@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.SlavikiHorror;
+import ru.slaviki.horror.api.Thin;
 import ru.slaviki.horror.night.Frost;
 
 /** Честный взгляд, один для Intruder и для игроков: стекло и решётки прозрачны, стены, глухие двери и густая листва - нет */
@@ -177,12 +178,21 @@ public final class Sight {
 
 	/** Место, где он может стоять хотя бы сложившись */
 	public static boolean standable(Level level, BlockPos feet) {
-		return level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
+		BlockState ground = level.getBlockState(feet.below());
+		return (ground.isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP) || ground.getBlock() instanceof Thin thin && thin.floor(ground))
 				&& free(level, feet) && free(level, feet.above());
+	}
+
+	/** Клетка ступней. Пол вагона чуть ниже целого блока, и простое округление дало бы клетку самого пола */
+	public static BlockPos feet(BlockGetter level, Vec3 at) {
+		BlockPos pos = BlockPos.containing(at);
+		BlockState state = level.getBlockState(pos);
+		return state.getBlock() instanceof Thin thin && thin.floor(state) ? pos.above() : pos;
 	}
 
 	private static boolean free(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		return state.getFluidState().isEmpty() && (state.getBlock() instanceof LeavesBlock || state.getCollisionShape(level, pos).isEmpty());
+		return state.getFluidState().isEmpty() && (state.getBlock() instanceof LeavesBlock || state.getCollisionShape(level, pos).isEmpty()
+				|| state.getBlock() instanceof Thin thin && thin.hollow(state));
 	}
 }

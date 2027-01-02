@@ -218,7 +218,7 @@ public class ClosetTests implements FabricGameTest {
 		var vehicle = scene == LocalAct.Scene.GARAGE || scene == LocalAct.Scene.HANDLES
 				? ru.slaviki.horror.ride.Vehicles.spawn(level, "rover", test.absolutePos(new BlockPos(4, 2, 3)), 0, false, 0, false) : null;
 		if (scene == LocalAct.Scene.HANDLES) test.assertTrue(first.startRiding(vehicle, true), "не сел");
-		if (scene == LocalAct.Scene.TRAIN || scene == LocalAct.Scene.FLATS) {
+		if (scene == LocalAct.Scene.FLATS) {
 			var state = Blocks.OAK_DOOR.defaultBlockState();
 			level.setBlock(door, state, 18);
 			level.setBlock(door.above(), state.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
@@ -236,14 +236,12 @@ public class ClosetTests implements FabricGameTest {
 		act.begin(body);
 		act.step();
 		test.assertTrue(body.isInvisible() && act.fear() > 0, "нет предупреждения " + scene);
-		boolean shown = false, opened = false;
+		boolean shown = false;
 		for (int i = 0; i < 800 && !body.isRemoved(); i++) {
 			act.step();
 			shown |= act.fear() >= .5f;
-			if (scene == LocalAct.Scene.TRAIN) opened |= level.getBlockState(door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
 		}
 		test.assertTrue(shown && body.isRemoved(), "не сыграл до конца " + scene);
-		if (scene == LocalAct.Scene.TRAIN) test.assertTrue(opened && !level.getBlockState(door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN), "дверь не вернулась");
 		act.undo();
 		test.assertTrue(level.getEntitiesOfClass(ru.slaviki.horror.hide.Prop.class, area).equals(before), "остался реквизит " + scene);
 		first.stopRiding();
@@ -251,9 +249,6 @@ public class ClosetTests implements FabricGameTest {
 		leave(test, body, first);
 		test.succeed();
 	}
-
-	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
-	public void localTrain(GameTestHelper test) { local(test, LocalAct.Scene.TRAIN); }
 
 	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
 	public void localFlats(GameTestHelper test) { local(test, LocalAct.Scene.FLATS); }

@@ -85,8 +85,7 @@ parts = [
 	[box('coal', 0,0,1,16,2,15), box('iron', 1,2,2,15,16,14), box('copper', 0,4,1,16,6,15),
 	 box('rim', 0,14,1,16,16,15), box('coal', 3,6,14,13,13,15,front='grate'), box('rim', 12,9,15,14,10,16)],
 	[box('coal', 0,0,1,16,2,15), box('iron', 2,2,2,14,11,7), box('rim', 1,10,1,15,12,8),
-	 box('iron', 6,12,4,9,16,7), box('copper', 6,13,7,9,15,13), box('copper', 6,11,11,9,13,13),
-	 box('valve', 4,15,9,11,16,11)],
+	 box('iron', 6,12,4,9,16,7), box('copper', 6,13,7,9,15,13), box('copper', 6,11,11,9,13,13)],
 	[box('iron', 1,0,2,15,6,14), box('copper', 1,6,2,15,7,14), box('rim', 3,7,3,13,9,13),
 	 box('coal', 5,9,6,10,16,11), box('rim', 4,14,5,11,15,12), box('dial', 5,0,14,11,6,16),
 	 box('copper', 12,7,6,14,12,8), box('copper', 14,10,6,16,12,8)],
@@ -96,12 +95,16 @@ parts = [
 	[box('can', 4,2,8,11,9,14), box('coal', 5,9,10,7,10,13), box('can', 8,9,10,10,10,12)]
 ]
 parts.append(json.loads(json.dumps(parts[0]).replace('#grate', '#fire')))
+# вентиль крана: вдоль носика - открыт, поперёк - закрыт
+parts.append([box('rim', 7,15,9.5,8,15.5,10.5), box('valve', 7,15.5,6.5,8,16.3,13.5)])
+parts.append([box('rim', 7,15,9.5,8,15.5,10.5), box('valve', 3.5,15.5,9.5,11.5,16.3,10.5)])
 for i, elements in enumerate(parts):
 	save(assets / f'models/block/still_{i}.json', dict(textures=textures, elements=elements))
 multipart = []
 for y, face in enumerate(('south','west','north','east')):
-	for i in range(6):
-		when = dict(facing=face, part=str(i if i < 4 else 5-i))
+	for i in range(8):
+		when = dict(facing=face, part=str(i if i < 4 else 5-i if i < 6 else 1))
+		if i > 5: when['shut'] = str(i == 7).lower()
 		if i == 4: when['can'] = 'true'
 		if i in (0, 5): when['lit'] = str(i == 5).lower()
 		multipart.append(dict(when=when, apply=dict(model=f'slaviki_ride:block/still_{i}', y=y*90)))

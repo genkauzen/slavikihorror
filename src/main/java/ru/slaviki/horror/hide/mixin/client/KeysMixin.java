@@ -26,6 +26,8 @@ abstract class KeysMixin extends Input {
 			p.refreshDimensions();
 		}
 		boolean use = mc.options.keyUse.isDown();
+		boolean bed = ru.slaviki.horror.home.HomeHiding.kind(p) != ru.slaviki.horror.home.HomeNet.NONE;
+		if (bed && use && !hide$using && HideInit.bare(p) && ClientPlayNetworking.canSend(HideInit.Keys.TYPE)) ClientPlayNetworking.send(new HideInit.Keys(4));
 		if (kind > 0 && kind != HideInit.CAB) {
 			if (use && !hide$using && HideInit.bare(p) && ClientPlayNetworking.canSend(HideInit.Keys.TYPE)) ClientPlayNetworking.send(new HideInit.Keys(4));
 			forwardImpulse = leftImpulse = 0;

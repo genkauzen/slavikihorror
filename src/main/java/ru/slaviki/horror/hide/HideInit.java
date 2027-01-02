@@ -19,12 +19,14 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.api.Hiding;
 import ru.slaviki.horror.api.Noise;
-import ru.slaviki.horror.park.*;
+import ru.slaviki.horror.rail.RailInit;
+import ru.slaviki.horror.rail.RailSeat;
 import ru.slaviki.horror.ride.Vehicle;
 import ru.slaviki.horror.track.Tracks;
 
@@ -64,7 +66,7 @@ public final class HideInit implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(Keys.TYPE, Keys.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Keys.TYPE, (msg, ctx) -> {
 			ServerPlayer p = ctx.player();
-			if (msg.bits() == 4) { if (bare(p)) exit(p); }
+			if (msg.bits() == 4) { if (bare(p) && !exit(p)) ru.slaviki.horror.home.HomeHiding.leave(p); }
 			else state(p).keys = msg.bits() & 3;
 		});
 		UseBlockCallback.EVENT.register((p, l, hand, hit) -> {
@@ -77,9 +79,14 @@ public final class HideInit implements ModInitializer {
 			if (p.isSpectator() || p.isPassenger() || hand != InteractionHand.MAIN_HAND || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty()) return InteractionResult.PASS;
 			BlockPos pos = hit.getBlockPos();
 			BlockState b = l.getBlockState(pos);
-			int kind = kind(b);
-			if (kind == 0 || kind >= BUNK && (Atlas.place(pos.getX(), pos.getZ()) != Place.STANCIYA
-					|| !l.getBlockState(pos.below()).is(Blocks.DARK_PRISMARINE))) return InteractionResult.PASS;
+			int kind = kind(l, pos);
+			if (kind == BUNK && Berth.edge(b, hit)) {
+				// смотрит не на полку, а под неё: лезет под нижнюю
+				pos = pos.below();
+				kind = kind(l, pos);
+			}
+			// на саму полку ложатся через вагон: он сажает, а bunk() прячет
+			if (kind == 0 || kind == BUNK) return InteractionResult.PASS;
 			if (p instanceof ServerPlayer player) enter(player, pos, b, kind);
 			return InteractionResult.SUCCESS;
 		});
@@ -99,10 +106,30 @@ public final class HideInit implements ModInitializer {
 	public static int kind(BlockState b) {
 		if (b.getBlock() instanceof CoverBlock cover) return cover.kind;
 		if (b.is(Blocks.SNOW) && b.getValue(SnowLayerBlock.LAYERS) >= 5) return SNOW;
-		if (b.is(Blocks.RED_NETHER_BRICK_SLAB)) return BUNK;
-		if (b.is(Blocks.BARREL)) return BAG;
 		return 0;
 	}
+
+	/** То же, но вместе с местами вагона: полка, место под ней, стеллаж багажного */
+	public static int kind(Level level, BlockPos pos) {
+		BlockState b = level.getBlockState(pos);
+		return b.is(RailInit.HULL) ? Berth.kind(level, pos, b) : kind(b);
+	}
+
+	/** Лёг на полку вагона с Shift: с головой под одеяло. Зовёт сам вагон, когда человек уже лежит */
+	public static void bunk(ServerPlayer p, BlockPos pos, Vec3 front) {
+		State s = state(p);
+		if (Hiding.of(p) != null || s.dig > 0 || !(p.getVehicle() instanceof RailSeat seat) || !seat.lying() || Hiding.occupied(p.level(), pos)) return;
+		s.block = pos.immutable();
+		s.level = p.serverLevel();
+		s.anchor = seat.position();
+		s.front = front;
+		s.free = false;
+		s.yaw = p.getYRot();
+		hide(p, s, BUNK);
+	}
+
+	/** Место в проходе вагона перед полкой или стеллажом; null - это не вагон */
+	public static Vec3 front(Level level, BlockPos pos) { return Berth.front(level, pos); }
 
 	/** Обе руки пустые: ПКМ значит «вылезти», а не «взять вещь» */
 	public static boolean bare(Player p) { return p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty(); }
@@ -130,31 +157,22 @@ public final class HideInit implements ModInitializer {
 		State s = state(p);
 		if (Hiding.of(p) != null || s.dig > 0 || !pos.closerToCenterThan(p.position(), 3)) return;
 		if (b.hasProperty(CoverBlock.TOP) && b.getValue(CoverBlock.TOP)) pos = pos.below();
-		Direction face = b.getBlock() instanceof CoverBlock ? b.getValue(CoverBlock.FACING) : kind >= BUNK ? Direction.SOUTH : p.getDirection().getOpposite();
+		Direction face = b.getBlock() instanceof CoverBlock ? b.getValue(CoverBlock.FACING) : p.getDirection().getOpposite();
 		ServerLevel level = p.serverLevel();
 		if (Hiding.occupied(level, pos)) return;
-		BlockPos end = pos;
-		if (kind == BUNK) {
-			if (level.getBlockState(pos.north()).is(Blocks.RED_NETHER_BRICK_SLAB)) pos = pos.north();
-			end = level.getBlockState(pos.south()).is(Blocks.RED_NETHER_BRICK_SLAB) ? pos.south() : pos;
-			if (Hiding.occupied(level, pos)) return;
-		}
-		if (kind == BAG) end = pos.south();
 		if (kind == LOCKER && !level.getBlockState(pos.above()).is(b.getBlock())) return;
 		if (kind <= CRATE && level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) return;
-		s.front = free(p, end, face, kind >= BUNK || kind == TABLE);
-		if (s.front == null) return;
+		s.front = kind == BAG ? Berth.front(level, pos) : free(p, pos, face, kind == TABLE);
+		if (s.front == null || kind == BAG && !level.noCollision(p, Player.STANDING_DIMENSIONS.makeBoundingBox(s.front))) return;
 		s.block = pos.immutable();
 		s.level = level;
-		s.anchor = Vec3.atBottomCenterOf(pos).add(0, kind == BUNK ? .5 : 0, 0);
+		s.anchor = kind == BAG ? Berth.under(level, pos) : Vec3.atBottomCenterOf(pos);
 		s.free = false;
 		s.yaw = p.getYRot();
 		if (kind == SNOW) {
 			s.dig = 40;
 			s.anchor = p.position();
 		} else {
-			if (kind == BAG) s.anchor = Vec3.atBottomCenterOf(end);
-			if (kind >= BUNK && !level.noCollision(p, EntityDimensions.fixed(.6f, .6f).makeBoundingBox(s.anchor))) return;
 			hide(p, s, kind);
 		}
 	}
@@ -166,7 +184,7 @@ public final class HideInit implements ModInitializer {
 		if (kind <= CRATE) p.setYRot(s.yaw = s.level.getBlockState(s.block).getValue(CoverBlock.FACING).toYRot());
 		p.setPose(kind >= SNOW ? Pose.SWIMMING : kind == LOCKER ? Pose.STANDING : Pose.CROUCHING);
 		p.refreshDimensions();
-		place(p, s.anchor);
+		if (kind != BUNK) place(p, s.anchor);
 		Hiding.enter(p, new Hiding.Spot(s.block, s.front, kind == TABLE ? .8f : .48f, who -> leave(who, true)));
 		Noise.make(s.level, s.anchor, p, kind == LOCKER ? 18 : 7);
 	}
@@ -189,7 +207,13 @@ public final class HideInit implements ModInitializer {
 			s.mound = null;
 		}
 		p.refreshDimensions();
-		if (kind == CAB || !move || p.level() != s.level || p.position().distanceToSqr(s.anchor) > 4) return;
+		if (kind == BUNK && p.getVehicle() instanceof RailSeat) {
+			// высадит сам вагон: в проход или на середину купе
+			p.stopRiding();
+			if (move && p.level() == s.level) Noise.make(s.level, s.front, p, 6);
+			return;
+		}
+		if (kind == CAB || kind == BUNK || !move || p.level() != s.level || p.position().distanceToSqr(s.anchor) > 4) return;
 		Vec3 to = s.front;
 		if (!s.level.noCollision(p, Player.STANDING_DIMENSIONS.makeBoundingBox(to))) {
 			to = free(p, s.block, Direction.NORTH, false);
@@ -230,12 +254,13 @@ public final class HideInit implements ModInitializer {
 				hide(p, s, SNOW);
 			}
 		} else if (inside(p)) {
-			if (p.level() != s.level || p.position().distanceToSqr(s.anchor) > 4 || p.isPassenger()) {
+			if (p.level() != s.level || p.position().distanceToSqr(s.anchor) > 4
+					|| (kind == BUNK ? !(p.getVehicle() instanceof RailSeat seat && seat.lying()) : p.isPassenger())) {
 				leave(p, false);
 				return;
 			}
 			if (!p.isShiftKeyDown()) s.free = true;
-			if (s.free && p.isShiftKeyDown() || kind(s.level.getBlockState(s.block)) != kind || Hiding.of(p) == null
+			if (s.free && p.isShiftKeyDown() || kind(s.level, s.block) != kind || Hiding.of(p) == null
 					|| kind == LOCKER && !s.level.getBlockState(s.block.above()).is(s.level.getBlockState(s.block).getBlock())) {
 				leave(p, true);
 				return;
@@ -247,7 +272,7 @@ public final class HideInit implements ModInitializer {
 				p.playSound(SoundEvents.IRON_TRAPDOOR_CLOSE, .7f, .8f);
 				Noise.make(s.level, s.anchor, p, 22);
 			}
-			if (drift > .01) place(p, s.anchor);
+			if (drift > .01 && kind != BUNK) place(p, s.anchor);
 		} else if ((s.keys & 2) != 0 && p.getVehicle() instanceof Vehicle car && car.kind.cab()) {
 			if (kind == CAB && Hiding.of(p) != null && !car.blockPosition().equals(Hiding.of(p).block())) {
 				Hiding.enter(p, new Hiding.Spot(car.blockPosition(), car.position(), Hiding.of(p).muffle(), who -> leave(who, false)));

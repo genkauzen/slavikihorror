@@ -92,6 +92,14 @@ def engine(m, places):
 	box(p, 'rubber', 1.1, .3, -2, 1.7, 1.3, 2, 'track')
 
 
+def lid(m, mat, x0, y0, z0, x1, y1, z1, cab=False):
+	"""Крышка капота: у кабины на петлях у стекла, у снегохода - у фары. Под ней моторный отсек"""
+	p = m.part('hood', (0, y0, z0 if cab else z1))
+	box(p, mat, x0, 0, 0 if cab else z0 - z1, x1, y1 - y0, z1 - z0 if cab else 0, 'hood')
+	e = .4
+	box(m.body, 'dark', x0 + 1.5, y0, z0 + e, x1 - 1.5, y0 + e, z1 - e, 'ribs')      # видно, только когда поднята
+
+
 def ski(m, side, x, z):
 	p = m.part(f'ski{side}', (side * x, 0, z))
 	box(p, 'steel', -.6, 0, -8, .6, .8, 9)
@@ -149,7 +157,7 @@ def buran():
 	box(b, 'red', 7.5, 8.5, -8.6, 8.4, 10.5, -6.4, 'cap')
 	# капот: коробчатый, со скосом
 	box(b, 'paint', -7, 8, 5, 7, 13.5, 17, 'hood')
-	box(b, 'paint', -6, 13.5, 6, 6, 15.5, 13, 'hood')
+	lid(m, 'paint', -6, 13.5, 6, 6, 15.5, 13)
 	box(b, 'paint', -6.5, 8.5, 17, 6.5, 12, 19.5)
 	box(b, 'grille', -4.5, 8.5, 19.5, 4.5, 11.5, 20, 'grille')
 	mirror(b, 'grille', 7, 9, 8, 7.4, 12, 14, 'grille')
@@ -194,7 +202,7 @@ def taiga():
 	box(b, 'red', 7, 8.5, -8.6, 7.9, 10.5, -6.4, 'cap')
 	# острый нос ступенями
 	box(b, 'paint', -7, 7.5, 5, 7, 12.5, 15, 'stripe')
-	box(b, 'paint', -6, 12.5, 6, 6, 14.5, 12, 'hood')
+	lid(m, 'paint', -6, 12.5, 6, 6, 14.5, 12)
 	box(b, 'paint', -6, 8, 15, 6, 11.8, 18, 'stripe')
 	box(b, 'paint', -4.5, 8, 18, 4.5, 10.8, 20.5)
 	box(b, 'dark', -3, 8, 20.5, 3, 9.8, 22)
@@ -287,7 +295,8 @@ def plow():
 	box(b, 'seat', -15, 18, 6, 15, 20, 15, 'stitch')
 	box(b, 'seat', -15, 20, 2, 15, 30, 6, 'stitch')
 	# капот
-	box(b, 'paint', -13, 15, 22, 13, 25, 27, 'hood')
+	box(b, 'paint', -13, 15, 22, 13, 24, 27, 'hood')
+	lid(m, 'paint', -13, 24, 22, 13, 25, 27, cab=True)
 	box(b, 'grille', -8, 16, 27, 8, 22, 27.6, 'grille')
 	box(b, 'white', -3, 22.6, 27, 3, 24.2, 27.3, 'plate')
 	box(b, 'dark', -14, 11, 26, 14, 15, 29, 'hazard')
@@ -357,7 +366,8 @@ def rover():
 	box(b, 'seat', -15, 17, -13, 15, 19, -5, 'stitch')
 	box(b, 'seat', -15, 19, -16, 15, 27, -13, 'stitch')
 	# капот со скосом
-	box(b, 'paint', -14, 15, 22, 14, 24, 27, 'hood')
+	box(b, 'paint', -14, 15, 22, 14, 23, 27, 'hood')
+	lid(m, 'paint', -14, 23, 22, 14, 24, 27, cab=True)
 	box(b, 'paint', -13, 15, 27, 13, 20, 29)
 	box(b, 'grille', -7, 15.5, 29, 7, 19.5, 29.6, 'grille')
 	box(b, 'white', -3, 21, 27, 3, 22.6, 27.3, 'plate')

@@ -15,6 +15,8 @@ import ru.slaviki.horror.night.Night;
 /** «Спор», когда кто-то вышел или всё уже кончилось */
 public class BreakTrialTests implements FabricGameTest {
 	private static void begin(GameTestHelper test, int number, java.util.function.BiConsumer<DoubleTests.Yard, Trial> run) {
+		// забытые другими тестами игроки встают в кольцо жетонов, и ручаться за друга некому
+		Strangers.leave(test, 0);
 		DoubleTests.Yard yard = new DoubleTests.Yard(test, number);
 		yard.place(yard.friend, 13, 16, 90);
 		yard.third = yard.person(11, 19, 180);
