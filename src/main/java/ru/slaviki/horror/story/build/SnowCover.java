@@ -55,6 +55,10 @@ public final class SnowCover extends Feature<NoneFeatureConfiguration> {
 	private static void lay(WorldGenLevel level, BlockPos at, int layers) {
 		BlockState snow = Blocks.SNOW.defaultBlockState();
 		BlockState here = level.getBlockState(at);
+		// зимой трава под снегом, наружу торчат редкие кустики
+		if ((here.is(Blocks.SHORT_GRASS) || here.is(Blocks.FERN)) && ru.slaviki.horror.park.Atlas.on() && ru.slaviki.horror.park.Land.weight(at.getX(), at.getZ()) > .5 && ru.slaviki.horror.park.Land.noise(at.getX(), at.getZ(), 9, 61) < .45) {
+			here = Blocks.AIR.defaultBlockState();
+		}
 		if (!here.isAir() && !here.is(Blocks.SNOW) || !snow.canSurvive(level, at)) {
 			return;
 		}

@@ -198,7 +198,7 @@ public final class Earthworks extends Feature<NoneFeatureConfiguration> {
 	static BlockState asphalt(int x, int z) {
 		int roll = mix(x, z);
 		double worn = Land.noise(x, z, 24, 53);
-		return (worn > .5 && roll < 4 ? Blocks.GRAVEL : roll < 6 ? Blocks.GRAY_CONCRETE : roll < 8 ? Blocks.GRAY_TERRACOTTA : roll < 9 ? Blocks.CYAN_TERRACOTTA : Blocks.DEEPSLATE_TILES).defaultBlockState();
+		return (worn > .5 && roll < 4 ? Blocks.GRAVEL : roll < 7 ? Blocks.GRAY_CONCRETE : roll < 9 ? Blocks.GRAY_CONCRETE_POWDER : Blocks.DEEPSLATE_TILES).defaultBlockState();
 	}
 
 	private static BlockState packed(int x, int z) {

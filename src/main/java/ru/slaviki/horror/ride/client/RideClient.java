@@ -62,8 +62,11 @@ public final class RideClient implements ClientModInitializer {
 
 	public static Iterable<Vehicle> tracked() { return MOTORS.keySet(); }
 
+	/** Клавиши, которые держит съёмочная студия: настоящей клавиатуры у неё нет */
+	public static final java.util.Set<String> STUDIO = new java.util.HashSet<>();
+
 	private static boolean pressed(Minecraft mc, KeyMapping mapping) {
-		return down(mc, KeyBindingHelper.getBoundKeyOf(mapping), mapping);
+		return STUDIO.contains(mapping.getName()) || down(mc, KeyBindingHelper.getBoundKeyOf(mapping), mapping);
 	}
 
 	/**

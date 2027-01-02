@@ -210,7 +210,7 @@ public final class Roadside extends Feature<NoneFeatureConfiguration> {
 				double off = street.wide() / 2.0 + 1.2;
 				int x = (int) Math.floor(place.x + street.x1() + dx / len * step - dz / len * off * side), z = (int) Math.floor(place.z + street.z1() + dz / len * step + dx / len * off * side);
 				if (Atlas.street(place, x, z) == null) {
-					lantern(level, chunk, x, z, Direction.getNearest(dz * side, 0, -dx * side), Earthworks.mix(x, z) < (place == Place.REZIDENCIYA ? 10 : 3));
+					lantern(level, chunk, x, z, Direction.getNearest(dz * side, 0, -dx * side), Earthworks.mix(x, z) < (place == Place.REZIDENCIYA ? 10 : place == Place.KEDROVKA ? 6 : 3));
 				}
 			}
 		}

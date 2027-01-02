@@ -1,0 +1,24 @@
+# Техника второй главы: снегоход, снегоуборщик, вездеход на улице Кедровки
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud off
+view first
+gamemode spectator @s
+gamerule doDaylightCycle false
+weather clear
+time set 4000
+execute as @s run tp @s 470 82 624 160 12
+wait 260
+execute positioned 466 80 618 run ride spawn buran
+execute positioned 461 80 618 run ride spawn taiga
+execute positioned 474 80 617 run ride spawn plow
+execute positioned 454 80 617 run ride spawn rover
+wait 60
+shot p2_ride1
+execute as @s run tp @s 480 83 611 75 14
+wait 40
+shot p2_ride2
+time set 13000
+wait 60
+shot p2_ride3

@@ -561,12 +561,27 @@ public class Scenes implements ClientModInitializer {
 			case "paper" -> ru.slaviki.horror.story.client.StudioPaper.step(mc, p);
 			case "swing" -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
 			case "key" -> {
-				// key forward|sprint|sneak|jump|use on|off
+				// key forward|sprint|sneak|jump|use|left|right|back on|off, key ride:start|blade|horn on|off
+				if (arg.startsWith("ride:")) {
+					for (var mapping : mc.options.keyMappings) {
+						if (mapping.getName().contains("slaviki_ride") && mapping.getName().endsWith(arg.substring(5))) {
+							if (p[2].equals("on")) {
+								ru.slaviki.horror.ride.client.RideClient.STUDIO.add(mapping.getName());
+							} else {
+								ru.slaviki.horror.ride.client.RideClient.STUDIO.remove(mapping.getName());
+							}
+						}
+					}
+					return;
+				}
 				var key = switch (arg) {
 					case "forward" -> mc.options.keyUp;
 					case "sprint" -> mc.options.keySprint;
 					case "sneak" -> mc.options.keyShift;
 					case "jump" -> mc.options.keyJump;
+					case "left" -> mc.options.keyLeft;
+					case "right" -> mc.options.keyRight;
+					case "back" -> mc.options.keyDown;
 					default -> mc.options.keyUse;
 				};
 				key.setDown(p[2].equals("on"));
