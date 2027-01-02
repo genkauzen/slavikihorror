@@ -1,0 +1,57 @@
+# Снегоуборщик с опущенным отвалом
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+far 14
+time set 1019700
+intruder weather plain
+gamemode spectator @s
+view first
+execute as @s run tp @s 105 84 539 -110 5
+wait 40
+settle
+kill @e[type=slaviki_ride:buran,distance=..200]
+kill @e[type=slaviki_ride:taiga,distance=..200]
+kill @e[type=slaviki_ride:plow,distance=..200]
+kill @e[type=slaviki_ride:rover,distance=..200]
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+item replace entity @s weapon.mainhand with minecraft:air
+item replace entity @s weapon.offhand with minecraft:air
+execute as @s run tp @s 105 82 539 -110 5
+execute positioned 105 81 539 rotated -110 0 run ride spawn plow
+wait 10
+ride @s mount @e[type=slaviki_ride:plow,limit=1,sort=nearest]
+wait 10
+key ride:start on
+wait 8
+key ride:start off
+wait 16
+key ride:start on
+until caught 120
+wait 2
+key ride:start off
+wait 6
+view back
+drive 121 532 139 528 156 522 172 515 190 513 207 519 223 527 239 535 255 542 273 546 290 553 305 562
+wait 40
+key ride:blade on
+wait 4
+key ride:blade off
+wait 20
+chase -3.4 .9 9 look .2 1.7 0 to 3.6 1.3 7.5 90 fov 52 stiff .15
+record y_plow 30
+wait 90
+chase 4.6 1.6 -1 look 0 1.2 3 to 3.8 1.2 4 60 fov 60 stiff .15
+wait 60
+stop
+drive off
+ride @s dismount
+view first

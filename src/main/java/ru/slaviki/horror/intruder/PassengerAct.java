@@ -29,6 +29,11 @@ public final class PassengerAct extends Act {
 		this.door = door;
 	}
 
+	/** В кабине сидит, сложившись под крышу. За водителем снегохода - почти прямо, иначе его голова входит в чужую */
+	private float stoop() {
+		return car.cab() ? 1 : .55f;
+	}
+
 	private static Wheels.Car free(Stage s) {
 		Wheels.Car car = Roadbook.of(s.level()).parked(s.level(), s.target(), s.force() ? 12 : GAP, s.force());
 		return car != null && car.seats() > 1 ? car : null;
@@ -101,7 +106,7 @@ public final class PassengerAct extends Act {
 				if (gone()) {
 					return;
 				}
-				me.bend(1);
+				me.bend(stoop());
 				ServerPlayer near = nearest();
 				if (near != null && near.distanceTo(body) < 30) {
 					me.look(near.getEyePosition(), 3);       // голова медленно поворачивается за тем, кто ходит снаружи
@@ -120,7 +125,7 @@ public final class PassengerAct extends Act {
 				if (gone()) {
 					return;
 				}
-				me.bend(1);
+				me.bend(stoop());
 				ServerPlayer driver = body.getPassengers().stream().filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast).findFirst().orElse(null);
 				if (driver == null) {
 					out("вышли, не заметив", .3f);

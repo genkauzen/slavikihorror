@@ -1,0 +1,27 @@
+# Вдоль брошенной колонны
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 14
+time set 1020100
+intruder weather plain
+gamemode spectator @s
+execute as @s run tp @s 905 86 800
+two goto convoy plow
+cam 940 84.5 797 look 925 83 787 fov 50
+wait 20
+settle
+wait 20
+shake 0
+record o_konvoy 30
+
+move 170 884 84.5 798 look 869 83 788 fov 50 linear
+wait cam
+stop

@@ -60,6 +60,7 @@ public class Scenes implements ClientModInitializer {
 	private static void tick(Minecraft mc) {
 		Studio.onTick();
 		Real.tick(mc);
+		Drive.tick(mc);
 		IntegratedServer server = mc.getSingleplayerServer();
 		if (mc.level == null || mc.player == null || server == null || mc.getOverlay() != null) {
 			return;
@@ -361,16 +362,50 @@ public class Scenes implements ClientModInitializer {
 			}
 			case "track" -> // track x y z [fov]: камера стоит на месте и поворачивается за ним
 					Studio.pilot(Real.track(mc, point(p, 1), p.length > 4 ? Float.parseFloat(p[4]) : 60));
+			case "chase" -> {
+				// chase x y z look x y z [to x y z тики] [fov N] [stiff 0..1]: камера едет с машиной, точки в её осях (вправо, вверх, вперёд)
+				Vec3 eye = raw(p, 1), target = raw(p, 5), end = eye;
+				int ticks = 0;
+				float fov = 60;
+				double stiff = .25;
+				for (int i = 8; i < p.length; i++) {
+					switch (p[i]) {
+						case "to" -> {
+							end = raw(p, i + 1);
+							ticks = Integer.parseInt(p[i + 4]);
+							i += 4;
+						}
+						case "fov" -> fov = Float.parseFloat(p[++i]);
+						case "stiff" -> stiff = Double.parseDouble(p[++i]);
+						default -> throw new IllegalArgumentException(p[i]);
+					}
+				}
+				Studio.pilot(Drive.chase(mc, eye, target, end, ticks, fov, stiff));
+			}
+			case "watch" -> // watch x y z [fov]: камера стоит и провожает машину зрителя
+					Studio.pilot(Drive.watch(mc, point(p, 1), p.length > 4 ? Float.parseFloat(p[4]) : 50));
+			case "drive" -> {
+				// drive x z [x z ...] | drive off: вести машину по точкам
+				var way = new java.util.ArrayList<Vec3>();
+				for (int i = 1; i + 1 < p.length; i += 2) {
+					way.add(base().add(Double.parseDouble(p[i]), 0, Double.parseDouble(p[i + 1])));
+				}
+				Drive.way(mc, way);
+			}
+			case "pace" -> Drive.pace = Float.parseFloat(arg);      // не быстрее стольких км/ч, 0 - без предела
+			case "far" -> mc.options.renderDistance().set(Integer.parseInt(arg));
+			case "overlay" -> Studio.overlay = arg.equals("on");      // приборы, цель и плашки мода в кадре записи
 			case "until" -> {
 				// until near <блоков> [тиков] | gone [тиков] | say <часть отчёта> [тиков]
 				BooleanSupplier done = switch (arg) {
 					case "near" -> () -> Real.distance(mc) < Double.parseDouble(p[2]);
 					case "gone" -> () -> Real.body(mc) == null;
+					case "caught" -> () -> mc.player.getRootVehicle() instanceof ru.slaviki.horror.ride.Vehicle v && v.caught();     // мотор схватил: можно отпускать стартер
 					case "lurk" -> () -> ru.slaviki.horror.intruder.LurkDesk.step(server).equals(p[2]);
 					case "say" -> () -> Real.report.contains(p[2].replace('_', ' '));
 					default -> throw new IllegalArgumentException(arg);
 				};
-				int last = arg.equals("gone") ? 2 : 3;
+				int last = arg.equals("gone") || arg.equals("caught") ? 2 : 3;
 				waitFor(done, p.length > last ? Integer.parseInt(p[last]) : 1200);
 			}
 			case "wait" -> {
@@ -604,6 +639,9 @@ public class Scenes implements ClientModInitializer {
 				BlockPos at = origin;
 				server.execute(() -> {
 					CommandSourceStack source = player(server).createCommandSourceStack();
+					if (at == null && step.startsWith("actor ")) {
+						source = source.withPosition(Vec3.ZERO).withRotation(Vec2.ZERO);      // без площадки актёры ставятся по координатам мира
+					}
 					if (at != null) {
 						source = source.withPosition(Vec3.atBottomCenterOf(at)).withRotation(Vec2.ZERO);
 					}
@@ -649,6 +687,10 @@ public class Scenes implements ClientModInitializer {
 
 	private static Vec3 point(String[] p, int i) {
 		return base().add(Double.parseDouble(p[i]), Double.parseDouble(p[i + 1]), Double.parseDouble(p[i + 2]));
+	}
+
+	private static Vec3 raw(String[] p, int i) {
+		return new Vec3(Double.parseDouble(p[i]), Double.parseDouble(p[i + 1]), Double.parseDouble(p[i + 2]));
 	}
 
 	private static Studio.Cam seek(Minecraft mc, Vec3 target, double near, double far, double height, float fov, Vec3 side) {
@@ -724,6 +766,10 @@ public class Scenes implements ClientModInitializer {
 
 	private static void finish(Minecraft mc, String result) {
 		running = false;
+		Drive.way(mc, java.util.List.of());
+		Studio.overlay = false;
+		Drive.pace = 0;
+		mc.options.renderDistance().set(10);
 		Real.gazeSpeed = 0;
 		Studio.stopRecording();
 		Studio.cameraOff();

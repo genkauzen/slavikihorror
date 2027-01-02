@@ -1,0 +1,26 @@
+# Антенна Радиополя
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 14
+time set 1018500
+gamemode spectator @s
+execute as @s run tp @s 1135 100 -900
+two goto bearing west
+cam 1139 98.5 -925 look 1160 103 -918 fov 55
+wait 20
+settle
+wait 20
+shake 0
+record m_dish 30
+
+move 120 1146 98 -926 look 1160 106 -917 fov 50 linear
+wait cam
+stop

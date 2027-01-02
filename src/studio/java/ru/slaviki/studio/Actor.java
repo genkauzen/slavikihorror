@@ -428,6 +428,7 @@ public class Actor implements ModInitializer {
 					me.feast(meal);
 					eaten = 0;
 				}
+				case "board" -> ru.slaviki.horror.intruder.StudioDoor.board(level, me);      // сесть в ближайшую машину сзади
 				case "crouch" -> me.setShiftKeyDown(on);
 				case "swing" -> me.swing(InteractionHand.MAIN_HAND);
 				case "steps" -> me.steps(Intruder.Steps.values()[Integer.parseInt(p[1])]);

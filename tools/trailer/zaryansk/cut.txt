@@ -1,0 +1,45 @@
+# Трейлер 2.0 «Закрытый город». имя|с|сколько|громкость|фильтр. Доля 0.6 с, такт 2.4 с: склейки стоят на долях.
+# 1. Перепись
+black|0|3.6|0
+o_city|0.4|4.8|0.5
+o_block|0.6|4.2|0.5|eq=gamma=1.15
+o_konvoy|1.4|4.8|0.5|eq=gamma=1.15
+o_train|0.6|4.8|0.5|eq=gamma=1.15
+black|0|2.7|0
+# 2. Дорога
+v_dawn|0.6|4.2|0.4
+y_start|0.3|4.2|0.75,lowpass=f=5200|crop=1920:942:0:138,pad=1920:1080:0:0
+y_buran|0.3|2.4|0|eq=gamma=1.3
+y_plow|0.1|1.2|0|eq=gamma=1.15
+y_plow|3.3|1.2|0|eq=gamma=1.15
+y_bridge|0.2|2.4|0
+y_taiga|0.5|1.2|0
+y_rover|4.3|1.2|0|eq=gamma=1.2
+v_rez|1.0|2.4|0
+v_lake|1.0|1.2|0
+v_ski|0.6|1.2|0
+y_rear|1.2|1.8|0|eq=gamma=1.2
+black|0|0.6|0
+# 3. Дела-загадки
+m_dish|0.8|3.6|0.4
+m_knock|1.2|3.9|0.2|eq=gamma=1.1
+m_valve|0.4|3.3|0.3|eq=gamma=1.5
+m_bunk|0.4|3.6|0.3|eq=gamma=1.3
+m_lever|0.3|3.3|0.3|eq=gamma=1.1
+build/stills2/u_live.png|0|3.9|0|zoompan=z='1+0.0035*on':x='iw/2-iw/zoom/2':y='(ih-ih/zoom)*0.72':d=1:s=1920x1080:fps=30
+build/stills2/u_cases.png|0|1.8|0|zoompan=z='1+0.0007*on':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1920x1080:fps=30
+build/stills2/u_map.png|0|2.4|0|zoompan=z='1+0.0045*on':x='(iw-iw/zoom)*0.62':y='(ih-ih/zoom)*0.5':d=1:s=1920x1080:fps=30
+# 4. Он
+black|0|0.6|0
+k_street1|0.3|1.8|0|eq=gamma=1.55:contrast=1.08
+black|0|0.3|0
+k_street2|0.3|1.5|0|eq=gamma=1.5:contrast=1.08
+black|0|0.6|0
+y_run|1.4|4.8|0|eq=gamma=1.35
+# 5. Найдите лишнего
+black|0|1.2|0
+m_count42|1.5|7.5|0.3|eq=gamma=1.35:contrast=1.05
+black|0|1.8|0
+y_back|0.3|6.0|0|eq=gamma=1.35
+# титр
+black|0|7.2|0

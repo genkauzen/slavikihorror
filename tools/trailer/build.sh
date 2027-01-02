@@ -1,7 +1,8 @@
 #!/bin/zsh
-# Сборка трейлера: tools/trailer/build.sh [выход.mp4]. Черновик по умолчанию, FINAL=1 - чистовое сжатие (CRF=22 - файл меньше). Куски, чья строка в cut.txt не менялась, берутся готовыми.
+# Сборка трейлера: tools/trailer/build.sh [выход.mp4]. Черновик по умолчанию, FINAL=1 - чистовое сжатие (CRF=22 - файл меньше, CLICKS=0.5 - тише стук букв). Куски, чья строка в cut.txt не менялась, берутся готовыми.
 # cut.txt - монтаж по порядку: имя ролика из showcase/video или картинка.png|с какой секунды|сколько|громкость сцены|фильтр картинки (можно пусто). black - чёрный кадр.
 # В титрах и музыке время пишется от куска: tr_five+2.8 (black2 - второй чёрный), чтобы правка монтажа ничего не сдвигала.
+# CUT=zaryansk - трейлер 2.0: музыка на живых записях из lib.tsv, голос переклички делает zaryansk/voice.sh
 # CUT=klimov - второй трейлер, его файлы в tools/trailer/klimov: ещё voice.txt (голос: файл|с|по|когда|громкость) и look.txt (общий фильтр картинки: полосы, цвет)
 # titles.txt - титры (см. Titles.java), score.txt - музыка (см. Score.java). Всё считается от нуля ролика.
 cd "$(dirname "$0")/../.."; T=tools/trailer; D=$T${CUT:+/$CUT}; W=build/trailer${CUT:+_$CUT}; OUT=${1:-showcase/video/трейлер${CUT:+_$CUT}.mp4}; J=.jdk25/Contents/Home/bin/java
@@ -23,7 +24,7 @@ while IFS='|' read -r file from long vol vf; do
 done < $D/cut.txt
 total=$(printf %.2f $total); echo "всего $total с"
 python3 $T/times.py $D $W || exit 1; { [ $W/titles.mov -nt $W/titles.txt ] && [ $W/titles.mov -nt $T/Titles.java ] && [ "$(cat $W/titles.len 2>/dev/null)" = $total ]; } || { $J $T/Titles.java $W/titles.txt $total | ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 1920x1080 -r 30 -i - -c:v qtrle $W/titles.mov && echo $total > $W/titles.len; } || exit 1
-cat $W/music.txt $W/clicks.txt > $W/score.txt; $J $T/Score.java $W/score.txt $W/score.wav $total || exit 1
+{ cat $W/music.txt; awk -v k=${CLICKS:-1} '{print $1, $2, $3*k}' $W/clicks.txt; } > $W/score.txt; $J $T/Score.java $W/score.txt $W/score.wav $total || exit 1
 # голос: плёнка и рация, лёгкая комната
 voice=(); vg=''; vn=0
 if [ -s $W/voice.txt ]; then while IFS='|' read -r f a b at g; do

@@ -1,0 +1,70 @@
+boom1	sound/raw/sonniss-gdc-2026/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_011.wav
+boom2	sound/raw/sonniss-gdc-2026/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_075.wav
+boom3	sound/raw/sonniss-gdc-2026/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav
+half	sound/raw/sonniss-gdc-2026/Federico Soler - Effective Trailer Alarms Vol. 2/EffectiveTrailer_Alarms_Vol2_HalfNotes_003.wav
+quarter	sound/raw/sonniss-gdc-2026/Federico Soler - Effective Trailer Alarms Vol. 2/EffectiveTrailer_Alarms_Vol2_QuarterNotes_013.wav
+whole	sound/raw/sonniss-gdc-2026/Federico Soler - Effective Trailer Alarms Vol. 2/EffectiveTrailer_Alarms_Vol2_WholeNotes_011.wav
+horn1	sound/raw/sonniss-gdc-2026/Jake Fielding - Cinematic Horn Braams/DSGNBram____Cinematic Horn Braam, Epic, Cinematic, Dark, Instrument, Huge-32.wav
+horn2	sound/raw/sonniss-gdc-2026/Jake Fielding - Cinematic Horn Braams/DSGNBram____Cinematic Horn Braam, Epic, Cinematic, Dark, Instrument, Huge-67.wav
+box1	sound/raw/sonniss-gdc-2026/InMotionAudio - Sinister Textures 4/DSGNErie_NoiseBoxHit_10_InMotionAudio_SinisterTextures4.wav
+box2	sound/raw/sonniss-gdc-2026/InMotionAudio - Sinister Textures 4/DSGNErie_NoiseBoxHit_36_InMotionAudio_SinisterTextures4.wav
+whistle	sound/raw/sonniss-gdc-2026/InMotionAudio - The Death Whistle/CREAEthr_Aztec Death Whistle Drone_05_IMA_Death Whistle Samples.wav
+church	sound/raw/sonniss-gdc-2026/Ivo Vicic - Church Bells/04 Church Bells, Near Distance, In Church Tower-3 Different Bell 02.wav
+braam	sound/raw/sonniss-gdc-2026/Cinematic Sound Design - Ultra Transitions & Impacts/Transition Braam Slow Dark Creepy.wav
+wood	sound/raw/sonniss-gdc-2026/344 Audio - Haunting Ambiences Vol. 3/WOODImpt_Wooden Hit, Dark, Heavy Hit, Vampire's Prison_344 Audio_Haunting Ambiences Vol 3.wav
+metal	sound/raw/sonniss-gdc-2026/344 Audio - Haunting Ambiences Vol. 3/METLImpt_Metal Bangs, Metal Hits, Banging On Doors_344 Audio_Haunting Ambiences Vol 3.wav
+sleigh	sound/raw/sonniss-gdc-2026/344 Audio - Christmas Vol. 1/MAGMisc_Sleigh Movement, Pulling_344 Audio_Christmas.wav
+magic	sound/raw/sonniss-gdc-2026/344 Audio - Christmas Vol. 1/MAGMisc_Magic Christmas Bells 2_344 Audio_Christmas.wav
+jin1	sound/raw/freesound-sleigh/255104.mp3
+jin2	sound/raw/freesound-sleigh/261006.mp3
+jin3	sound/raw/freesound-sleigh/369506.mp3
+jin4	sound/raw/freesound-sleigh/550317.mp3
+jin5	sound/raw/freesound-sleigh/550320.mp3
+siren	src/main/resources/assets/slaviki_frost/sounds/siren.ogg
+cut	sound/raw/sonniss-gdc-2026/Cinematic Sound Design - Colossal Impacts/Impact Cut Sweep.wav
+v_list	build/trailer_zaryansk/voice/list.wav
+v_forty	build/trailer_zaryansk/voice/forty.wav
+v_one	build/trailer_zaryansk/voice/one.wav
+v_two	build/trailer_zaryansk/voice/two.wav
+v_ok	build/trailer_zaryansk/voice/ok.wav
+key_in	src/main/resources/assets/slaviki_ride/sounds/key_in.ogg
+ignition	src/main/resources/assets/slaviki_ride/sounds/ignition.ogg
+crank_1	src/main/resources/assets/slaviki_ride/sounds/crank_1.ogg
+crank_2	src/main/resources/assets/slaviki_ride/sounds/crank_2.ogg
+crank_3	src/main/resources/assets/slaviki_ride/sounds/crank_3.ogg
+catch	src/main/resources/assets/slaviki_ride/sounds/catch.ogg
+idle	src/main/resources/assets/slaviki_ride/sounds/idle.ogg
+drive	src/main/resources/assets/slaviki_ride/sounds/drive.ogg
+plow_scrape	src/main/resources/assets/slaviki_ride/sounds/plow_scrape.ogg
+plow_down	src/main/resources/assets/slaviki_ride/sounds/plow_down.ogg
+horn	src/main/resources/assets/slaviki_ride/sounds/horn.ogg
+pump_flow	src/main/resources/assets/slaviki_ride/sounds/pump_flow.ogg
+pump_take	src/main/resources/assets/slaviki_ride/sounds/pump_take.ogg
+valve	src/main/resources/assets/slaviki_two/sounds/valve.ogg
+steam	src/main/resources/assets/slaviki_two/sounds/steam.ogg
+switch_rail	src/main/resources/assets/slaviki_two/sounds/switch_rail.ogg
+crank_dish	src/main/resources/assets/slaviki_two/sounds/crank_dish.ogg
+numbers_static	src/main/resources/assets/slaviki_two/sounds/numbers_static.ogg
+bell_far	src/main/resources/assets/slaviki_two/sounds/bell_far.ogg
+train_far	src/main/resources/assets/slaviki_two/sounds/train_far.ogg
+board_open	src/main/resources/assets/slaviki_two/sounds/board_open.ogg
+speaker_click	src/main/resources/assets/slaviki_two/sounds/speaker_click.ogg
+heartbeat	src/main/resources/assets/slaviki_frost/sounds/heartbeat.ogg
+teletype	src/main/resources/assets/slaviki_frost/sounds/teletype.ogg
+wood_crack_1	src/main/resources/assets/slaviki_frost/sounds/wood_crack_1.ogg
+seat	src/main/resources/assets/slavikihorror/sounds/intruder/seat.ogg
+knuckles_1	src/main/resources/assets/slavikihorror/sounds/intruder/knuckles_1.ogg
+screamer1	src/main/resources/assets/slavikihorror/sounds/intruder/screamer1.ogg
+screamer2	src/main/resources/assets/slavikihorror/sounds/intruder/screamer2.ogg
+far	src/main/resources/assets/slavikihorror/sounds/intruder/far.ogg
+seen	src/main/resources/assets/slavikihorror/sounds/intruder/seen.ogg
+carol_1	src/main/resources/assets/slavikihorror/sounds/intruder/carol_1.ogg
+behind_run	src/main/resources/assets/slavikihorror/sounds/intruder/behind_run.ogg
+lunge	src/main/resources/assets/slavikihorror/sounds/intruder/lunge.ogg
+knock_wood1	src/main/resources/assets/slavikihorror/sounds/intruder/knock_wood1.ogg
+breath	sound/out/inhale.ogg
+heavy1	src/main/resources/assets/slavikihorror/sounds/step/ground1.ogg
+heavy2	src/main/resources/assets/slavikihorror/sounds/step/ground2.ogg
+heavy3	src/main/resources/assets/slavikihorror/sounds/step/ground3.ogg
+heavy4	src/main/resources/assets/slavikihorror/sounds/step/ground4.ogg
+gauge	src/main/resources/assets/slaviki_two/sounds/gauge_tick.ogg

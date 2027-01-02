@@ -4,6 +4,8 @@ import java.util.*;
 
 /** Музыка трейлера: всё синтезировано здесь, чужих записей нет. java Score.java events.txt out.wav секунд
  * note t нота громкость [сбой в центах] | hit t громкость [высота] | drone t0 t1 громкость | bow t0 t1 нота громкость | rise t0 t1 громкость | click t громкость | static t0 t1 громкость | wind t0 t1 громкость
+ * play t имя громкость [с какой секунды] [сколько] [скорость] [вход] [выход] - живая запись из lib.tsv | jingle t0 t1 доля громкость (живые бубенцы на каждую долю)
+ * bells t0 t1 доля громкость (бубенцы) | ost t0 t1 доля нота громкость (низкие струнные восьмыми, разгоняются) | drum t громкость (большой барабан с комнатой)
  * braam t громкость нота (на 3 октавы ниже) | suck t длина громкость (кончается в t) | pulse t0 t1 доля громкость | shrill t0 t1 нота громкость */
 public class Score {
 	static final int R = 48000;
@@ -132,6 +134,77 @@ public class Score {
 		}
 	}
 
+	/** Бубенцы упряжки: горсть мелких колокольчиков на каждую долю, на слабую тише */
+	static void bells(double a, double b, double beat, double g) {
+		int k = 0;
+		for (double t = a; t < b - .05; t += beat / 2, k++) {
+			double loud = g * (k % 2 == 0 ? 1 : .45) * (.85 + RND.nextDouble() * .3) * Math.min(1, (t - a) / .6 + .25);
+			for (int j = 0; j < 9; j++) {
+				double f = 4200 + RND.nextDouble() * 5200, at = t + RND.nextDouble() * .028, fall = .05 + RND.nextDouble() * .09, ph = RND.nextDouble() * 6, pan = (RND.nextDouble() - .5) * 1.2;
+				for (int i = 0; i < R * .35; i++) { double s = i / (double) R; put((int) (at * R) + i, Math.sin(ph + 2 * Math.PI * f * s) * Math.exp(-s / fall) * Math.min(1, i / 30.0) * loud * .028, pan, .25); }
+			}
+		}
+	}
+
+	/** Низкие струнные восьмыми: корень, корень, терция, корень, квинта... Фильтр раскрывается к концу */
+	static void ost(double a, double b, double beat, double f, double g) {
+		int[] step = {0, 0, 3, 0, 7, 0, 3, 2}; int k = 0;
+		for (double t = a; t < b - .03; t += beat / 2, k++) {
+			double w = f * Math.pow(2, step[k % 8] / 12.0), open = (t - a) / (b - a), x = 0, y = 0, u = 0, v = 0; double[] ph = {RND.nextDouble(), RND.nextDouble(), RND.nextDouble()};
+			double c = .05 + .13 * open, loud = g * (k % 4 == 0 ? 1 : .72) * (.55 + .45 * open);
+			for (int i = 0; i < R * beat * .62; i++) {
+				double s = i / (double) R; for (int j = 0; j < 3; j++) ph[j] = (ph[j] + w * (1 + (j - 1) * .004) / R) % 1;
+				double l1 = ph[0] + ph[1] - 1, r1 = ph[1] + ph[2] - 1, cut = c * (.35 + .65 * Math.exp(-s / .09));
+				x += cut * (l1 - x); y += cut * (x - y); u += cut * (r1 - u); v += cut * (u - v);
+				double e = Math.min(1, s / .006) * Math.exp(-s / (beat * .3)) * loud * .34;
+				put((int) (t * R) + i, y * e, -.45, .3); put((int) (t * R) + i, v * e, .45, .3);
+			}
+		}
+	}
+
+	static final Map<String, float[]> LIB = new HashMap<>();
+
+	/** Живая запись, стерео 48 кГц. Пути лежат в lib.tsv рядом со скриптом */
+	static float[] lib(String name) {
+		return LIB.computeIfAbsent(name, key -> {
+			try {
+				String path = Files.readAllLines(Path.of("tools/trailer/lib.tsv")).stream().filter(x -> x.startsWith(key + "\t")).findFirst().orElseThrow(() -> new IllegalArgumentException("нет записи " + key)).split("\t")[1];
+				byte[] raw = new ProcessBuilder("ffmpeg", "-nostdin", "-v", "error", "-i", path, "-ac", "2", "-ar", "" + R, "-f", "f32le", "-").redirectError(ProcessBuilder.Redirect.INHERIT).start().getInputStream().readAllBytes();
+				if (raw.length < 400) throw new IllegalArgumentException("не читается запись " + key + ": " + path);
+				float[] x = new float[raw.length / 4]; java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(x);
+				float top = 1e-6f; for (float v : x) top = Math.max(top, Math.abs(v));
+				for (int i = 0; i < x.length; i++) x[i] /= top;      // у записей разная громкость: ноль дБ у всех
+				return x;
+			} catch (IOException e) { throw new UncheckedIOException(e); }
+		});
+	}
+
+	static void play(double t, String name, double g, double from, double len, double rate, double in, double out) {
+		float[] x = lib(name); int n = x.length / 2;
+		double all = Math.min(len <= 0 ? 1e9 : len, (n / (double) R - from) / rate - .01);
+		for (int i = 0; i < all * R; i++) {
+			int at = (int) (t * R) + i; if (at < 0) continue; if (at >= l.length) break;
+			double s = i / (double) R, pos = (from + s * rate) * R, e = g * Math.min(1, s / Math.max(.002, in)) * Math.min(1, (all - s) / Math.max(.002, out)); int k = (int) pos; double f = pos - k;
+			if (k * 2 + 3 >= x.length) break;
+			l[at] += (x[k * 2] * (1 - f) + x[k * 2 + 2] * f) * e; r[at] += (x[k * 2 + 1] * (1 - f) + x[k * 2 + 3] * f) * e;
+		}
+	}
+
+	static void jingle(double a, double b, double beat, double g) {
+		int k = 0;
+		for (double t = a; t < b - .05; t += beat, k++) play(t + (RND.nextDouble() - .5) * .012, "jin3", g * (k % 2 == 0 ? 1 : .6) * (.85 + RND.nextDouble() * .3), 0, 0, .94 + RND.nextDouble() * .12, .002, .1);
+	}
+
+	static double arg(String[] p, int i, double or) { return p.length > i ? Double.parseDouble(p[i]) : or; }
+
+	static void drum(double t, double g) {
+		double ph = 0, n = 0;
+		for (int i = 0; i < R * 1.2; i++) {
+			double s = i / (double) R; ph += 2 * Math.PI * (52 + 75 * Math.exp(-s / .03)) / R; n += .12 * ((RND.nextDouble() * 2 - 1) - n);
+			put((int) (t * R) + i, (Math.tanh(2.2 * Math.sin(ph) * Math.exp(-s / .2)) * .75 + n * 1.6 * Math.exp(-s / .045)) * g * .62, 0, .45);
+		}
+	}
+
 	static void click(double t, double g) {
 		double v = .7 + RND.nextDouble() * .5, low = 0;
 		for (int i = 0; i < R / 40; i++) {
@@ -196,6 +269,11 @@ public class Score {
 				case "shrill" -> shrill(t, Double.parseDouble(p[2]), freq(p[3]), Double.parseDouble(p[4]));
 				case "bow" -> bow(t, Double.parseDouble(p[2]), freq(p[3]), Double.parseDouble(p[4]));
 				case "rise" -> rise(t, Double.parseDouble(p[2]), Double.parseDouble(p[3]));
+				case "play" -> play(t, p[2], Double.parseDouble(p[3]), arg(p, 4, 0), arg(p, 5, 0), arg(p, 6, 1), arg(p, 7, .005), arg(p, 8, .05));
+				case "jingle" -> jingle(t, Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]));
+				case "bells" -> bells(t, Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]));
+				case "ost" -> ost(t, Double.parseDouble(p[2]), Double.parseDouble(p[3]), freq(p[4]), Double.parseDouble(p[5]));
+				case "drum" -> drum(t, Double.parseDouble(p[2]));
 				case "click" -> click(t, Double.parseDouble(p[2]));
 				case "static" -> hiss(t, Double.parseDouble(p[2]), Double.parseDouble(p[3]));
 				case "wind" -> wind(t, Double.parseDouble(p[2]), Double.parseDouble(p[3]));

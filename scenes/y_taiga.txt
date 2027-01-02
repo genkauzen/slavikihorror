@@ -1,0 +1,51 @@
+# Тайга по льду озера
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+far 16
+time set 1014000
+intruder weather plain
+gamemode spectator @s
+view first
+execute as @s run tp @s 1070 67 -165 -80 5
+wait 40
+settle
+kill @e[type=slaviki_ride:buran,distance=..200]
+kill @e[type=slaviki_ride:taiga,distance=..200]
+kill @e[type=slaviki_ride:plow,distance=..200]
+kill @e[type=slaviki_ride:rover,distance=..200]
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+item replace entity @s weapon.mainhand with minecraft:air
+item replace entity @s weapon.offhand with minecraft:air
+execute as @s run tp @s 1070 65 -165 -80 5
+execute positioned 1070 64 -165 rotated -80 0 run ride spawn taiga
+wait 10
+ride @s mount @e[type=slaviki_ride:taiga,limit=1,sort=nearest]
+wait 10
+key ride:start on
+wait 8
+key ride:start off
+wait 16
+key ride:start on
+until caught 120
+wait 2
+key ride:start off
+wait 6
+view back
+drive 1130 -155 1200 -150 1280 -145 1340 -143
+wait 40
+chase 4.6 .9 2.5 look 0 .9 .4 to 3.4 .8 -3 90 fov 55 stiff .12
+record y_taiga 30
+wait 100
+stop
+drive off
+ride @s dismount
+view first

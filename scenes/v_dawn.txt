@@ -1,0 +1,26 @@
+# Мост и дорога на рассвете, с высоты
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 18
+time set 1008140
+gamemode spectator @s
+execute as @s run tp @s 640 88 674
+
+cam 632 92 668 look 705 74 702 fov 52
+wait 20
+settle
+wait 20
+shake 0
+record v_dawn 30
+
+move 150 654 88 684 look 720 74 704 fov 48 linear
+wait cam
+stop

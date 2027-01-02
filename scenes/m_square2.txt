@@ -1,0 +1,26 @@
+# Жильцы вокруг ёлки, с высоты
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 16
+time set 1018700
+gamemode spectator @s
+execute as @s run tp @s 1420 100 810
+two goto midnight book
+cam 1436 83.2 784 look 1418 90 758 fov 64
+wait 20
+settle
+wait 20
+shake 0
+record m_square2 30
+
+move 150 1446 104 796 look 1418 86 758 fov 52 linear
+wait cam
+stop

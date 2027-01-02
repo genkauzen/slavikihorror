@@ -57,6 +57,8 @@ public final class Studio {
 	private static double pathTicks;
 	private static float shake;
 	public static volatile Fog fog;
+	/** Рисовать в записи экран мода: приборы, цель, плашки */
+	static boolean overlay;
 
 	private static long ticks;
 
@@ -342,6 +344,12 @@ public final class Studio {
 		double oldScale = window.getGuiScale();
 		int w = mc.screen.width, h = mc.screen.height;
 		window.setGuiScale(4 * scale);
+		// журнал и вопросы раскладывают страницу при открытии: размер кадра говорим им по-настоящему, один раз
+		if (recording && (w != window.getGuiScaledWidth() || h != window.getGuiScaledHeight())) {
+			mc.screen.resize(mc, window.getGuiScaledWidth(), window.getGuiScaledHeight());
+			w = mc.screen.width;
+			h = mc.screen.height;
+		}
 		mc.screen.width = window.getGuiScaledWidth();
 		mc.screen.height = window.getGuiScaledHeight();
 		try {
@@ -372,6 +380,9 @@ public final class Studio {
 		ru.slaviki.horror.client.intruder.GrabView.hud(graphics, delta.getGameTimeDeltaPartialTick(false));
 		ru.slaviki.horror.client.badge.BadgeView.render(graphics, delta.getGameTimeDeltaPartialTick(false));
 		ru.slaviki.horror.gear.client.StudioTablet.hud(graphics, delta);
+		if (overlay) {
+			net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.invoker().onHudRender(graphics, delta);
+		}
 		graphics.flush();
 		stack.popMatrix();
 		com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();

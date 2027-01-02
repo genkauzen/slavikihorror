@@ -1,0 +1,27 @@
+# Седьмая машина, в ней стучат
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 12
+time set 1020000
+intruder weather plain
+gamemode spectator @s
+execute as @s run tp @s 925 86 795
+two goto convoy knock
+cam 930 85.2 794 look 922 84.8 787 fov 50
+wait 20
+settle
+wait 20
+shake 0
+record m_knock 30
+
+move 120 925.5 85 790.6 look 921.5 84.9 786.6 fov 42 linear
+wait cam
+stop

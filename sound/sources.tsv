@@ -74,7 +74,6 @@ slaviki_ride:key_in	VEHMech_Kawasaki Ninja ZX 10R Keys In Out 01_SNDBTS_MCK.wav	
 slaviki_ride:ignition	MECHLtch_Click Deep Mechanism Latch Button Nearfield Thunk 02_ESM_HDLM.wav	Sonniss GDC 2026, Epic Stock Media - HD Lock And Mechanism Sound Design Kit	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_ride:ignition	MACHAppl_Deep Fridge Hum, Buzz, Electric Tone, Deep_Jake Fielding_Fridge Hums Pt2.wav	Sonniss GDC 2026, Jake Fielding - Fridge Hums Vol.2	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_ride:crank_1, crank_2	579213_vwcrank.mp3	Freesound 579213, bowlingballout (превью mp3)	CC0	черновик 2.0, ждёт одобрения
-slaviki_ride:crank_3	450984_kyles.mp3	Freesound 450984, kyles (превью mp3)	CC0	черновик 2.0, ждёт одобрения
 slaviki_ride:catch	450984_kyles.mp3	Freesound 450984, kyles (превью mp3)	CC0	черновик 2.0, ждёт одобрения
 slaviki_ride:idle	450948_kyles.mp3	Freesound 450948, kyles (превью mp3)	CC0	черновик 2.0, ждёт одобрения
 slaviki_ride:stop	450943_kyles.mp3	Freesound 450943, kyles (превью mp3)	CC0	черновик 2.0, ждёт одобрения
@@ -84,7 +83,6 @@ slaviki_ride:pump_take	750486_fuelpump.mp3	Freesound 750486, Nomracer (прев�
 slaviki_ride:cap	METLMvmt_  Opening Lid Of Antique Blowtorch_344 Audio_Antique Small Metals.wav	Sonniss GDC 2026, 344 Audio - Antique Small Metals	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_ride:plow_down	DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_The Noisery_Moaning Metal.wav	Sonniss GDC 2026, The Noisery - Moaning Metal	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_ride:plow_down	268056_icyshovel.mp3	Freesound 268056, jobel0092 (превью mp3)	CC0	черновик 2.0, ждёт одобрения
-slaviki_ride:plow_scrape	450718_rinkshovel.mp3	Freesound 450718, kyles (превью mp3)	CC0	черновик 2.0, ждёт одобрения
 slaviki_ride:beacon	CLOCKTick_Crooked Antique Clock_344 Audio_Antique Clocks.wav	Sonniss GDC 2026, 344 Audio - Antique Clocks	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_frost:siren	336640_siren.mp3	Freesound 336640, audiojacked (превью mp3)	CC0	черновик 2.0, ждёт одобрения
 slaviki_frost:heartbeat	369017_heart2.mp3	Freesound 369017, patobottos (превью mp3)	CC0	черновик 2.0, ждёт одобрения
@@ -100,8 +98,6 @@ slaviki_fest:string_hang	OBJMisc_Cracker_Grab02_InMotionAudio_ChristmasCracker.w
 slaviki_fest:string_hang	EQUISprt_Climbing Gear, Flicking Carabiner On Rope_344 Audio_Climbing Gear Foley Vol 1.wav	Sonniss GDC 2026, 344 Audio - Climbing Gear Foley Vol. 1	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_fest:string_switch	MECHClik_USALightSwitch_On05_InMotionAudio_USAHotel.wav	Sonniss GDC 2026, InMotionAudio - USA Hotel	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_fest:blowup_squeak	511673_balloon.mp3	Freesound 511673, jerry.berumen (превью mp3)	CC0	черновик 2.0, ждёт одобрения
-slaviki_two:valve	340643_valve.mp3	Freesound 340643, mickyman5000 (превью mp3)	CC0	черновик 2.0, ждёт одобрения
-slaviki_two:valve	ICEFric_Dry Ice Squeak Metal Animal Mouse Imitation Short 07_ESM_HDGM.wav	Sonniss GDC 2026, Epic Stock Media - HD Game Materials	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_two:steam	42 Campfire, Putting Out Fire, Water from Bottle, Variation, Close.wav	Sonniss GDC 2026, Ivo Vicic - Campfire - Bonfire FX	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_two:gauge_tick	CLOCKTick_Crooked Antique Clock_344 Audio_Antique Clocks.wav	Sonniss GDC 2026, 344 Audio - Antique Clocks	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_two:switch_rail	MECHLtch_Click Deep Mechanism Latch Button Nearfield Thunk 02_ESM_HDLM.wav	Sonniss GDC 2026, Epic Stock Media - HD Lock And Mechanism Sound Design Kit	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
@@ -113,7 +109,6 @@ slaviki_two:cassette_out	98329_cassact.mp3	Freesound 98329, cognito perceptu (п
 slaviki_two:numbers_static	COMStatic_Radio Ham Loop Static Hum Active Powered On Garbled Noise 01_ESM_FA.wav	Sonniss GDC 2026, Epic Stock Media - Fake Advertisements and Radio Sound Effects Audio Construction Kit	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_two:flare	348766_flare.mp3	Freesound 348766, frankelmedico (превью mp3)	CC0	черновик 2.0, ждёт одобрения
 slaviki_two:bell_far	04 Church Bells, Near Distance, In Church Tower-3 Different Bell 02.wav	Sonniss GDC 2026, Ivo Vicic - Church Bells	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
-slaviki_two:step_done	UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds.wav	Sonniss GDC 2026, CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_two:board_open	A4 Printing Paper Rattle Page Turn Tail.wav	Sonniss GDC 2026, Cinematic Sound Design - Paper Foley	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_two:train_far	AMBTran_Ambience Platform Bahnhof Train Station Whistle_The Noisery_Transit Tunes_ The German Train Collection.wav	Sonniss GDC 2026, The Noisery - Transit Tunes - The German Train Collection	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slaviki_two:projector	412145_projector.mp3	Freesound 412145, Stefan021 (превью mp3)	CC0	черновик 2.0, ждёт одобрения
@@ -127,5 +122,11 @@ slaviki_ride:pump_flow	451551_WryFighter.mp3	Freesound 451551, WryFighter (пр�
 slaviki_frost:wood_crack_1, wood_crack_3	183453_utsuru.mp3	Freesound 183453, utsuru (превью mp3)	CC0	черновик 2.0, ждёт одобрения
 slaviki_frost:wood_crack_2	354104_Bini_trns.mp3	Freesound 354104, Bini_trns (превью mp3)	CC0	черновик 2.0, ждёт одобрения
 slaviki_frost:ice_ring	549899_wineglass.mp3	Freesound 549899, Tairblenn (превью mp3)	CC0	черновик 2.0, ждёт одобрения
+slaviki_ride:crank_3	579213_vwcrank.mp3	Freesound 579213, bowlingballout (превью mp3)	CC0	черновик 2.0, ждёт одобрения
+slaviki_ride:plow_scrape	WEAPArmr_Metal Shield Spin On Floor, Buckler MKH_344 Audio_Medieval Weapons Vol 2.wav	Sonniss GDC 2026, 344 Audio - Historical Weapons Vol. 2	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
+slaviki_ride:plow_scrape	450718_rinkshovel.mp3	Freesound 450718, kyles (превью mp3)	CC0	черновик 2.0, ждёт одобрения
+slaviki_two:valve	454148_winch.mp3	Freesound 454148, kyles (превью mp3)	CC0	черновик 2.0, ждёт одобрения
+slaviki_two:valve	248021_sophiehall3535.mp3	Freesound 248021, sophiehall3535 (превью mp3)	CC0	черновик 2.0, ждёт одобрения
+slaviki_two:step_done	UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds.wav	Sonniss GDC 2026, CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения
 slavikihorror:intruder/seat	593145_21100375.mp3	Freesound 593145, 21100375 (превью mp3)	CC0	черновик 2.0, ждёт одобрения
-slavikihorror:intruder/seat	151892_carroll27.mp3	Freesound 151892, carroll27 (превью mp3)	CC0	черновик 2.0, ждёт одобрения
+slavikihorror:intruder/seat	FOLYProp_Sitting Down, Creaky Seat, Squeaks 3_344 Audio_CInema Experience.wav	Sonniss GDC 2026, 344 Audio - Cinema Experience Vol. 1	Sonniss GDC v2.0	черновик 2.0, ждёт одобрения

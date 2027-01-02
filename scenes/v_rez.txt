@@ -1,0 +1,27 @@
+# Ворота Резиденции вечером
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 16
+time set 1020000
+intruder weather plain
+gamemode spectator @s
+execute as @s run tp @s -1420 110 -350
+
+cam -1420 113 -336 look -1420 101 -420 fov 55
+wait 20
+settle
+wait 20
+shake 0
+record v_rez 30
+
+move 130 -1420 109.6 -356 look -1420 101 -420 fov 48 linear
+wait cam
+stop

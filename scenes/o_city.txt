@@ -1,0 +1,27 @@
+# Трейлер 2.0: пустая улица Зарянска вечером
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 18
+time set 1019900
+intruder weather plain
+gamemode spectator @s
+execute as @s run tp @s 1350 92 764
+two goto census flats
+cam 1352 88 765 look 1440 92 760 fov 50
+wait 20
+settle
+wait 20
+shake 0
+record o_city 30
+
+move 130 1378 87 764.4 look 1440 93 760 fov 46 linear
+wait cam
+stop

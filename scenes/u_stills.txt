@@ -1,0 +1,44 @@
+# Журнал и вопрос как есть, вместе с окном
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+time set 1019900
+intruder weather plain
+gamemode creative @s
+two goto census flats
+execute as @s run tp @s 455 79 622 200 0
+wait 60
+item replace entity @s weapon.mainhand with slaviki_story:journal
+wait 10
+key use on
+key use off
+wait 20
+screenkey 54
+wait 10
+screenkey 263
+wait 5
+screenkey 263
+wait 5
+screenkey 263
+wait 20
+window u_cases
+screenkey 262
+wait 20
+window u_map
+screenkey 262
+wait 20
+window u_people
+close
+two goto census door
+wait 100
+two use live
+wait 30
+window u_live
+close

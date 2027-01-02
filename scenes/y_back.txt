@@ -1,0 +1,63 @@
+# Сзади сидит он: сначала видно только ладони
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+far 14
+time set 1020250
+intruder weather plain
+gamemode spectator @s
+view first
+execute as @s run tp @s 105 84 539 -110 5
+wait 40
+settle
+kill @e[type=slaviki_ride:buran,distance=..200]
+kill @e[type=slaviki_ride:taiga,distance=..200]
+kill @e[type=slaviki_ride:plow,distance=..200]
+kill @e[type=slaviki_ride:rover,distance=..200]
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+item replace entity @s weapon.mainhand with minecraft:air
+item replace entity @s weapon.offhand with minecraft:air
+execute as @s run tp @s 105 82 539 -110 5
+execute positioned 105 81 539 rotated -110 0 run ride spawn buran
+wait 10
+ride @s mount @e[type=slaviki_ride:buran,limit=1,sort=nearest]
+wait 10
+pace 24
+actor spawn 105 g 543 -110
+wait 4
+actor do board
+actor do bend .55
+wait 10
+key ride:start on
+wait 8
+key ride:start off
+wait 16
+key ride:start on
+until caught 120
+wait 2
+key ride:start off
+wait 6
+view back
+drive 121 532 139 528 156 522 172 515 190 513 207 519 223 527 239 535 255 542 273 546 290 553 305 562
+wait 30
+chase 0 1.5 4 look 0 1.42 0 fov 24 stiff .7
+bright .7
+weather clear
+record y_back 30
+wait 60
+chase 0 1.5 4 look 0 2.1 -.4 to .5 1.35 3.4 50 fov 46 stiff .7
+wait 30
+actor do face 1 .15
+wait 60
+stop
+drive off
+ride @s dismount
+view first

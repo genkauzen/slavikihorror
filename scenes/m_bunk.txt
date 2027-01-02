@@ -1,0 +1,28 @@
+# Спальня третьего отряда
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 10
+time set 1018600
+gamemode spectator @s
+execute as @s run tp @s -941 99 360
+two goto roll roll
+bright 1
+setblock -941 99 357 minecraft:light[level=9]
+cam -941 99.2 369.4 look -941 97.8 356 fov 60
+wait 20
+settle
+wait 20
+shake 0
+record m_bunk 30
+
+move 130 -941 98.6 363 look -941 97.6 352 fov 52 linear
+wait cam
+stop

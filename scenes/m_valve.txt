@@ -1,0 +1,28 @@
+# Вентили котельной, печь горит
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 10
+time set 1018600
+gamemode spectator @s
+execute as @s run tp @s 513 82 672
+two goto heat night
+bright 1
+setblock 513 82 670 minecraft:light[level=11]
+cam 512.2 81.6 673.6 look 516.4 80.7 669 fov 60
+wait 20
+settle
+wait 20
+shake 0
+record m_valve 30
+
+move 110 513.2 81.3 672.2 look 516.4 80.6 668.6 fov 50 linear
+wait cam
+stop

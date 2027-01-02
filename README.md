@@ -102,6 +102,7 @@
 
 `tools/studio.sh nature` поднимает студию в обычном мире и ждёт входа, `tools/film.sh s_window s_grab` снимает сцены подряд.
 Актёры (`/actor`): Intruder по сценарию и манекен-друг, описание в `Actor.java`. Как писать сцены: `scenes/README.md`.
+- Трейлер 2.0: `CLICKS=.45 CUT=zaryansk tools/trailer/build.sh выход.mp4` (чистовой с `FINAL=1 CRF=19`). Сцены `o_* v_* y_* m_* k_*`, голос `tools/trailer/zaryansk/voice.sh`, экраны `tools/trailer/zaryansk/stills.py`, живые записи для музыки `tools/trailer/lib.tsv`. Снимать в мире `ch2`: `tools/ch2.sh`.
 - `tools/perf.sh perf` - кадры в секунду и худший кадр, причины длинных кадров в журнале студии строками `[Hitch]`. Пока идёт запись видео, игра всегда тормозит.
 
 ## Главное меню и экран загрузки

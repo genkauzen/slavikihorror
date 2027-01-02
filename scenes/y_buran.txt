@@ -1,0 +1,53 @@
+# Снегоход по трассе: сбоку-спереди, потом сзади
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+far 14
+time set 1008000
+intruder weather plain
+gamemode spectator @s
+view first
+execute as @s run tp @s 105 84 539 -110 5
+wait 40
+settle
+kill @e[type=slaviki_ride:buran,distance=..200]
+kill @e[type=slaviki_ride:taiga,distance=..200]
+kill @e[type=slaviki_ride:plow,distance=..200]
+kill @e[type=slaviki_ride:rover,distance=..200]
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+item replace entity @s weapon.mainhand with minecraft:air
+item replace entity @s weapon.offhand with minecraft:air
+execute as @s run tp @s 105 82 539 -110 5
+execute positioned 105 81 539 rotated -110 0 run ride spawn buran
+wait 10
+ride @s mount @e[type=slaviki_ride:buran,limit=1,sort=nearest]
+wait 10
+key ride:start on
+wait 8
+key ride:start off
+wait 16
+key ride:start on
+until caught 120
+wait 2
+key ride:start off
+wait 6
+view back
+drive 121 532 139 528 156 522 172 515 190 513 207 519 223 527 239 535 255 542 273 546 290 553 305 562
+wait 30
+chase 2.6 1.3 5.5 look 0 1 0 to -2.4 1.0 4.6 70 fov 55 stiff .2
+record y_buran 30
+wait 75
+chase -1.2 2.0 -5.2 look 0 1.2 4 to 1.4 1.5 -4.4 60 fov 68 stiff .2
+wait 60
+stop
+drive off
+ride @s dismount
+view first

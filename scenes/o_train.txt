@@ -1,0 +1,28 @@
+# Вдоль поезда, горят окна
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 14
+time set 1020850
+intruder weather plain
+gamemode spectator @s
+execute as @s run tp @s -1168 90 1100
+two goto roll line
+bright .8
+cam -1158 86.5 1101 look -1172 85 1122 fov 48
+wait 20
+settle
+wait 20
+shake 0
+record o_train 30
+
+move 150 -1182 86.5 1101 look -1196 85 1122 fov 48 linear
+wait cam
+stop

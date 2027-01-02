@@ -1,0 +1,29 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звуки 2.0</title>
+<style>
+:root{--bg:#10151b;--card:#171e26;--line:#26313c;--text:#dfe6ec;--dim:#8b9aa8;--lamp:#f0c27b;--ok:#8fc79a;--no:#e58a7b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,system-ui,sans-serif;padding-bottom:96px}
+main{max-width:760px;margin:auto;padding:36px 18px}h1{font-size:30px;margin:0 0 6px;letter-spacing:-.01em}h1+p{color:var(--dim);margin:0;max-width:60ch}
+h2{font-size:18px;margin:38px 0 4px}.note{color:var(--dim);margin:0 0 10px;font-size:14px}
+.row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;min-height:40px}button:hover{border-color:var(--dim)}button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.play{width:44px;height:44px;flex:none;border-radius:50%;padding:0;display:grid;place-items:center;position:relative;background:conic-gradient(var(--lamp) var(--p,0%),var(--card) 0)}
+.play::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card)}.play i{position:relative;border:solid transparent;border-width:8px 0 8px 13px;border-left-color:var(--lamp);margin-left:3px}.on.play i{border:0;width:12px;height:12px;background:var(--lamp);margin:0}
+.t{flex:1;min-width:0}.t b{font-weight:600}.t small{display:block;color:var(--dim);font-size:13px;overflow-wrap:anywhere}.t em{color:var(--dim);font-style:normal;font-size:13px;margin-left:6px}
+.old{color:var(--dim);font-size:14px}.old.on{color:var(--lamp);border-color:var(--lamp)}.v{display:flex;gap:6px}.v button{font-size:14px;color:var(--dim)}
+[data-s=ok] [data-v=ok]{color:#10151b;background:var(--ok);border-color:var(--ok)}[data-s=no] [data-v=no]{color:#10151b;background:var(--no);border-color:var(--no)}
+footer{position:fixed;inset:auto 0 0;background:#0c1116;border-top:1px solid var(--line);padding:12px 18px}footer div{max-width:724px;margin:auto;display:flex;align-items:center;gap:14px}footer span{flex:1;color:var(--dim);font-size:14px}
+#copy{background:var(--lamp);color:#14100a;border-color:var(--lamp);font-weight:600}
+@media(max-width:560px){.row{flex-wrap:wrap}.v{width:100%;padding-left:58px}.v button{flex:1}}
+</style></head><body><main><h1>Звуки 2.0</h1><p>Нажми «оставить» или «заменить», потом скопируй вердикт внизу и пришли его мне. Тихие звуки здесь подняты по громкости, в игре они тише.</p>
+<!--ROWS-->
+</main><footer><div><span id="n"></span><button id="copy">Скопировать вердикт</button></div></footer>
+<script>
+const a=new Audio();let cur=null;const S='slaviki-sounds-2.0',mem=JSON.parse(localStorage.getItem(S)||'{}'),rows=[...document.querySelectorAll('.row')];
+const stop=()=>{if(cur){cur.classList.remove('on');cur.style.removeProperty('--p')}cur=null};
+document.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{const same=cur===b;a.pause();stop();if(same)return;cur=b;b.classList.add('on');a.src=b.dataset.src;a.play()});
+a.onended=stop;(function tick(){if(cur&&a.duration)cur.style.setProperty('--p',a.currentTime/a.duration*100+'%');requestAnimationFrame(tick)})();
+const draw=()=>{let ok=0,no=0;rows.forEach(r=>{const v=mem[r.dataset.key]||'';r.dataset.s=v;ok+=v==='ok';no+=v==='no'});n.textContent=`Оставить ${ok}, заменить ${no}, без ответа ${rows.length-ok-no}`};
+rows.forEach(r=>r.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=r.dataset.key;mem[k]=mem[k]===b.dataset.v?'':b.dataset.v;localStorage.setItem(S,JSON.stringify(mem));draw()}));
+copy.onclick=async()=>{const pick=v=>rows.filter(r=>(mem[r.dataset.key]||'')===v).map(r=>`${r.dataset.name} (${r.dataset.key})`).join(', ')||'нет';
+const text=`Заменить: ${pick('no')}\nОставить: ${pick('ok')}\nБез ответа: ${pick('')}`;try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove()}copy.textContent='Скопировано';setTimeout(()=>copy.textContent='Скопировать вердикт',1600)};draw();
+</script></body></html>

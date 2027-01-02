@@ -1,0 +1,52 @@
+# Сзади за снегоходом к Кедровке
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+far 14
+time set 1019900
+intruder weather plain
+gamemode spectator @s
+view first
+execute as @s run tp @s 300 84 560 -50 5
+wait 40
+settle
+kill @e[type=slaviki_ride:buran,distance=..200]
+kill @e[type=slaviki_ride:taiga,distance=..200]
+kill @e[type=slaviki_ride:plow,distance=..200]
+kill @e[type=slaviki_ride:rover,distance=..200]
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+item replace entity @s weapon.mainhand with minecraft:air
+item replace entity @s weapon.offhand with minecraft:air
+execute as @s run tp @s 300 82 560 -50 5
+execute positioned 300 81 560 rotated -50 0 run ride spawn buran
+wait 10
+ride @s mount @e[type=slaviki_ride:buran,limit=1,sort=nearest]
+wait 10
+key ride:start on
+wait 8
+key ride:start off
+wait 16
+key ride:start on
+until caught 120
+wait 2
+key ride:start off
+wait 6
+view back
+drive 305 562 319 574 334 583 351 590 368 594 382 605 396 616 412 620 440 620 470 620 500 620
+wait 25
+pace 46
+chase -1.2 2.0 -5.2 look 0 1.2 4 to 1.4 1.5 -4.4 100 fov 66 stiff .2
+record y_rear 30
+wait 120
+stop
+drive off
+ride @s dismount
+view first

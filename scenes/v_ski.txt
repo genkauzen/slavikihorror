@@ -1,0 +1,26 @@
+# Лыжная база
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 16
+time set 1014000
+gamemode spectator @s
+execute as @s run tp @s -720 112 -500
+
+cam -716 116 -496 look -772 90 -566 fov 55
+wait 20
+settle
+wait 20
+shake 0
+record v_ski 30
+
+move 120 -730 108 -512 look -776 91 -568 fov 50 linear
+wait cam
+stop

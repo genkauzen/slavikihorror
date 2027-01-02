@@ -1,0 +1,165 @@
+# 1. Перепись: эфир, голос, шкатулка играет «В лесу родилась ёлочка» в миноре (мелодия Л. Бекмана, 1905)
+play black+0.1 numbers_static .10 0 3.5 1 .3 .2
+play black+0.1 v_list .55
+play black+3.5 speaker_click .3
+wind o_city-0.3 black2+0 .55
+drone o_city+0 black2+0 .55
+note o_city+0.6 G4 .5
+note o_city+1.2 D#5 .5
+note o_city+1.8 D#5 .5
+note o_city+2.4 D5 .5
+note o_city+3.0 D#5 .5
+note o_city+3.6 C5 .5
+note o_city+4.2 G4 .5
+note o_block+0.6 G4 .5
+note o_block+1.2 D#5 .5
+note o_block+1.8 D#5 .5
+note o_block+2.4 F5 .5
+note o_block+3.0 D5 .5
+note o_block+3.6 G5 .5 -40
+play o_block+0 boom3 .35 0 5 1 .005 2
+play o_konvoy+0 boom1 .45 0 6 1 .005 2
+play o_konvoy+0.4 teletype .12 0 1.6 1 .01 .3
+play o_konvoy+2.4 wood_crack_1 .16
+play o_train+0 boom3 .5 0 6 .94 .005 2
+play o_train+0.9 train_far .5
+bow o_train+1 black2+0 D5 .3
+suck black2+0 1.4 .7
+play black2+0 boom2 .85
+play black2+0 box2 .35
+play black2+0.6 v_two .0
+# 2. Дорога: рассвет, ключ, разгон
+wind v_dawn-0.4 y_start+2 .5
+note v_dawn+0.6 G4 .42
+note v_dawn+1.2 E5 .42
+note v_dawn+1.8 E5 .42
+note v_dawn+2.4 D5 .42
+note v_dawn+3.0 E5 .42
+note v_dawn+3.6 C5 .42
+note v_dawn+4.2 G4 .42
+rise y_start+2.9 y_buran+0 .5
+suck y_buran+0 1 .7
+play y_buran+0 quarter .62 0 15.6 1 .002 .05
+jingle y_buran+0 black3+0 .6 .22
+play y_buran+0 boom1 .8 0 5 1 .005 1.5
+play y_plow+0 boom3 .55 0 4 1 .005 1.5
+play y_bridge+0 boom1 .6 0 4 1.06 .005 1.5
+play y_taiga+0 boom3 .5 0 3 1.12 .005 1
+play y_rover+0 boom3 .45 0 3 1 .005 1
+play v_rez+0 boom1 .6 0 5 1 .005 3
+play v_rez+0 magic .25 0 5 1 .05 1
+play v_lake+0 boom3 .45 0 3 1.12 .005 1
+play v_ski+0 boom3 .45 0 3 1 .005 1
+play y_rear+0 horn1 .32 0 3 1 .02 .6
+rise y_bridge+0 black3+0 .55
+play y_buran+0 catch .3
+play y_buran+0 drive .18 0 2.5 1 .01 .1
+play y_plow+0 plow_down .45
+play y_plow+0 plow_scrape .22 0 2.5 1 .02 .1
+play y_bridge+0 drive .10 0 2.5 .9 .05 .2
+play y_taiga+0 drive .2 0 1.25 1.15 .02 .05
+play y_rover+0 idle .2 0 1.25 .8 .02 .05
+play y_rear+0 drive .2 0 1.8 1.05 .02 .02
+# 3. Дела: редкий пульс, у каждого дела свой звук
+play u_live+0.6 gauge .3
+play u_live+1.8 gauge .3
+play u_live+3.0 gauge .3
+drone m_dish+0 m_knock-0.3 .6
+drone m_knock+0 m_valve-0.3 .6
+drone m_valve+0 m_bunk-0.3 .6
+drone m_bunk+0 m_lever-0.3 .5
+drone m_lever+0 u_live-0.3 .6
+drone u_live+0 black4-0.2 .6
+wind m_dish+0 m_valve+0 .5
+play m_dish+0 boom2 .6 0 6 1 .005 2
+play m_dish+0.9 crank_dish .4
+play m_dish+1.9 numbers_static .10 0 2.2 1 .3 .3
+play m_knock+0 boom3 .45 0 5 1 .005 2
+play m_knock+2.0 knock_wood1 .55
+play m_knock+2.45 knock_wood1 .6
+play m_knock+2.9 knock_wood1 .7
+play m_valve+0 boom3 .45 0 5 .94 .005 2
+play m_valve+0.3 valve .42
+play m_valve+2.0 steam .28 0 1.5 1 .02 .3
+play m_bunk+0 boom3 .45 0 5 1 .005 2
+note m_bunk+0.9 G4 .36
+note m_bunk+1.5 D#5 .36
+note m_bunk+2.1 D#5 .36
+note m_bunk+2.7 D5 .36
+note m_bunk+3.3 D#5 .36 -45
+play m_lever+0 boom3 .5 0 5 .94 .005 2
+play m_lever+0.6 switch_rail .45
+play m_lever+2.1 switch_rail .5 0 0 .85
+play u_live+0 boom1 .5 0 5 1 .005 2
+play u_live+0.1 board_open .4
+play u_live+1.2 heartbeat .4
+play u_live+2.4 heartbeat .45
+play u_live+3.6 heartbeat .5
+play u_cases+0 board_open .45
+play u_map+0 board_open .35 0 0 1.1
+rise u_cases+1 black4+0 .7
+# 4. Он
+play black4+0 siren .30 0 8 1 .1 1
+pulse black4+0.2 k_street2+0 .9 .8
+pulse k_street2+0 y_run+0 .45 1
+play k_street1+0 box1 .45 0 1.75 1 .005 .03
+play k_street1+0 boom3 .6 0 1.8 1 .005 .05
+play k_street2+0 box1 .55 0 1.45 .94 .005 .03
+play k_street2+0 boom3 .7 0 1.5 1 .005 .05
+play k_street1+0.3 heavy1 .5
+play k_street1+1.1 heavy2 .5
+play k_street1+1.9 heavy3 .5
+play k_street2+0.2 heavy2 .75
+play k_street2+0.7 heavy1 .75
+play k_street2+1.15 heavy3 .75
+play y_run+0.15 heavy1 0.45
+play y_run+0.45 heavy2 0.48
+play y_run+0.75 heavy3 0.51
+play y_run+1.05 heavy4 0.54
+play y_run+1.35 heavy1 0.57
+play y_run+1.65 heavy2 0.60
+play y_run+1.95 heavy3 0.63
+play y_run+2.25 heavy4 0.66
+play y_run+2.55 heavy1 0.69
+play y_run+2.85 heavy2 0.72
+play y_run+3.15 heavy3 0.75
+play y_run+3.45 heavy4 0.78
+play y_run+3.75 heavy1 0.81
+play y_run+4.05 heavy2 0.84
+play y_run+0 quarter .6 0 4.8 1 .002 .03
+play y_run+0 horn2 .6 0 4 1 .005 .5
+play y_run+0 boom2 .8 0 4 1 .005 1
+play y_run+0 drive .18 0 4.8 1.1 .02 .03
+play y_run+0.3 behind_run .5
+shrill y_run+0.6 black7+0 C5 .6
+rise y_run+0 black7+0 .6
+# 5. Площадь: колокол, счёт, тишина
+play black7+0 cut .5
+wind m_count42-0.4 black8+0 .6
+play m_count42+0 church .42 1.5 7.7 1 .02 .4
+drone m_count42+0 black8+0 .8
+play m_count42+2.4 v_forty .5
+play m_count42+4.3 v_one .5
+bow m_count42+2 black8+0 D#5 .45
+play m_count42+5.9 heartbeat .5
+play m_count42+6.5 box1 .4 0 2.5 .8 .005 1
+play black8+0.1 v_two .6
+# сзади сидит он
+play y_back+0 idle .10 0 2.2 1.1 .1 .15
+static y_back+0.2 y_back+0.6 .35
+static y_back+2.7 y_back+3.1 .35
+play y_back+0.8 seat .5
+play y_back+2.2 breath .6
+play y_back+2.8 box1 .7 0 4 .8 .005 1
+play y_back+2.8 braam .55 0 4 .8 .005 .5
+play y_back+2.8 whistle .25 0 3.2 1 1.5 .03
+shrill y_back+3.2 black9+0 G4 .9
+# титр
+play black9+0 boom1 .8
+play black9+0 horn2 .5 0 7 .9 .005 3
+note black9+2.6 G4 .45
+note black9+3.2 D#5 .45
+note black9+3.8 D#5 .45
+note black9+4.4 D5 .45
+note black9+5.0 D#5 .45 -45
+play black9+5.6 v_ok .5

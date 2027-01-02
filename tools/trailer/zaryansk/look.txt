@@ -1,0 +1,1 @@
+eq=contrast=1.05:saturation=0.96,colorbalance=rs=-0.02:bs=0.03:rh=0.03:bh=-0.02,vignette=PI/6,noise=alls=3:allf=t,drawbox=y=0:h=138:color=black:t=fill,drawbox=y=942:h=138:color=black:t=fill

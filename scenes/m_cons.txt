@@ -1,0 +1,26 @@
+# Пульт пеленгатора
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 10
+time set 1018500
+gamemode spectator @s
+execute as @s run tp @s 1157 97 -878
+two goto bearing listen
+cam 1159.5 98 -878.6 look 1155 96.5 -883 fov 60
+wait 20
+settle
+wait 20
+shake 0
+record m_cons 30
+
+move 110 1157.6 97.6 -879.6 look 1155 96.4 -883 fov 50 linear
+wait cam
+stop

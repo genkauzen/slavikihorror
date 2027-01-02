@@ -1,0 +1,28 @@
+# Ночная улица, горят окна одного дома
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 18
+time set 1020950
+intruder weather plain
+gamemode spectator @s
+execute as @s run tp @s 1350 86 764
+two goto census flats
+bright 1
+cam 1350 84 764 look 1440 90 760 fov 50
+wait 20
+settle
+wait 20
+shake 0
+record o_block 30
+
+move 130 1366 84 763.5 look 1440 91 760 fov 44 linear
+wait cam
+stop

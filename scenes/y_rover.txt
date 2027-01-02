@@ -1,0 +1,64 @@
+# Вездеход с командой
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+far 14
+time set 1019700
+intruder weather plain
+gamemode spectator @s
+view first
+execute as @s run tp @s 105 84 539 -110 5
+wait 40
+settle
+kill @e[type=slaviki_ride:buran,distance=..200]
+kill @e[type=slaviki_ride:taiga,distance=..200]
+kill @e[type=slaviki_ride:plow,distance=..200]
+kill @e[type=slaviki_ride:rover,distance=..200]
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+item replace entity @s weapon.mainhand with minecraft:air
+item replace entity @s weapon.offhand with minecraft:air
+execute as @s run tp @s 105 82 539 -110 5
+execute positioned 105 81 539 rotated -110 0 run ride spawn rover
+wait 10
+ride @s mount @e[type=slaviki_ride:rover,limit=1,sort=nearest]
+wait 10
+actor friendname Slava
+actor friend 105 82 541 0
+wait 2
+ride Slava mount @e[type=slaviki_ride:rover,limit=1,sort=nearest]
+actor secondname Artem
+actor second 105 82 541 0
+wait 2
+ride Artem mount @e[type=slaviki_ride:rover,limit=1,sort=nearest]
+actor thirdname Nikita
+actor third 105 82 541 0
+wait 2
+ride Nikita mount @e[type=slaviki_ride:rover,limit=1,sort=nearest]
+wait 10
+key ride:start on
+wait 8
+key ride:start off
+wait 16
+key ride:start on
+until caught 120
+wait 2
+key ride:start off
+wait 6
+view back
+drive 121 532 139 528 156 522 172 515 190 513 207 519 223 527 239 535 255 542 273 546 290 553 305 562
+wait 40
+chase 4.2 2.2 7.5 look 0 1.4 0 to -3.8 1.8 7 100 fov 50 stiff .15
+record y_rover 30
+wait 110
+stop
+drive off
+ride @s dismount
+view first

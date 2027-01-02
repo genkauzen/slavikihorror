@@ -1,0 +1,26 @@
+# Кедровка на рассвете
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 16
+time set 1008120
+gamemode spectator @s
+execute as @s run tp @s 424 86 618
+
+cam 418 86 618.5 look 480 82 620 fov 52
+wait 20
+settle
+wait 20
+shake 0
+record v_kedr 30
+
+move 130 434 84 618.4 look 490 83 620 fov 48 linear
+wait cam
+stop

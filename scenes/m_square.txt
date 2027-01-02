@@ -1,0 +1,26 @@
+# Площадь в полночь: стоят жильцы
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 16
+time set 1018700
+gamemode spectator @s
+execute as @s run tp @s 1420 88 800
+two goto midnight book
+cam 1420 83.6 806 look 1420 92 760 fov 62
+wait 20
+settle
+wait 20
+shake 0
+record m_square 30
+
+move 150 1420 83.2 789 look 1420 95 760 fov 62 linear
+wait cam
+stop

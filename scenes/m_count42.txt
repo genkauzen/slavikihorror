@@ -1,0 +1,38 @@
+# Площадь: среди жильцов стоит он, спиной, потом оборачивается
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+far 14
+two goto midnight book
+time set 1020900
+intruder weather plain
+gamemode spectator @s
+execute as @s run tp @s 1420 92 776
+wait 60
+bright .9
+actor spawn 1430.6 g 773.4 142
+actor do look 1420 88 760
+cam 1437.4 83.5 781.6 look 1419 90.5 758 fov 62
+wait 20
+settle
+record m_count42 30
+move 190 1435.2 83.3 779 look 1424 86.5 765 fov 46 linear
+wait 118
+actor do look 1435.2 84 779 4; turn 1435.2 84 779
+wait 6
+setblock 1432 84 775 minecraft:light[level=9]
+wait 5
+setblock 1432 84 775 minecraft:light[level=14]
+wait 15
+actor do face .9 .1
+wait 42
+stop
+setblock 1432 84 775 minecraft:air
+actor off

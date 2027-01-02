@@ -1,0 +1,42 @@
+# Улица в сумерках: он всё ближе
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+far 12
+time set 1020500
+intruder weather plain
+gamemode spectator @s
+execute as @s run tp @s 430 90 618
+bright .8
+cam 424 82.4 618 look 480 82 620 fov 40
+wait 20
+settle
+actor spawn 458 g 619 90
+actor do look 424 82 618
+wait 30
+record k_street1 30
+move 60 425 82.4 618 look 480 82 620 fov 36 linear
+wait 60
+stop
+actor spawn 439 g 618.4 90
+actor do look 424 82 618
+wait 20
+record k_street2 30
+move 45 426 82.2 618 look 480 80.5 620 fov 34 linear
+wait 45
+stop
+actor spawn 430 g 618.2 90
+actor do look 426 82.6 618; face 1 .2
+wait 20
+cam 426 82.0 618 look 430 81.9 618.2 fov 46
+record k_street3 30
+wait 40
+stop
+actor off

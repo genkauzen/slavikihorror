@@ -1,0 +1,26 @@
+# Заозёрье
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+close
+cam off
+view first
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+far 16
+time set 1014000
+gamemode spectator @s
+execute as @s run tp @s 1040 84 -130
+
+cam 1046 88 -122 look 985 70 -180 fov 50
+wait 20
+settle
+wait 20
+shake 0
+record v_lake 30
+
+move 120 1026 84 -126 look 980 71 -182 fov 50 linear
+wait cam
+stop
