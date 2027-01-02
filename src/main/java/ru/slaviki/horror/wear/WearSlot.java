@@ -11,7 +11,7 @@ public final class WearSlot extends Slot {
 	public boolean visible;
 
 	public WearSlot(Player owner, Wear place) {
-		super(new SimpleContainer(1), 0, -19, 24 + 18 * place.ordinal());
+		super(new SimpleContainer(1), 0, 180, 24 + 18 * place.ordinal());
 		this.owner = owner;
 		this.place = place;
 	}

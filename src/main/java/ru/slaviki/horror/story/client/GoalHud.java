@@ -31,6 +31,8 @@ import ru.slaviki.horror.client.intruder.GrabView;
 import ru.slaviki.horror.gear.client.CameraView;
 import ru.slaviki.horror.home.client.HomeClient;
 import ru.slaviki.horror.story.StoryNet;
+import ru.slaviki.horror.two.client.HudPlace;
+import ru.slaviki.horror.two.client.Way;
 
 /**
  * Строка цели слева сверху, под меткой дня: что делать и куда, ниже недолго - как. Что показывать, решает сервер (Goals),
@@ -74,6 +76,11 @@ final class GoalHud {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (key.consumeClick()) {
+				if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+					HudPlace.flip();
+					how = HOW;
+					continue;
+				}
 				mode = Mode.values()[(mode.ordinal() + 1) % Mode.values().length];
 				save();
 				take(false);
@@ -169,10 +176,20 @@ final class GoalHud {
 		return font.substrByWidth(text, Math.max(0, wide - font.width("..."))).getString().stripTrailing() + "...";
 	}
 
+	/** Насколько строка сдвинута вправо: 0 - слева сверху, иначе стоит по центру */
+	private static int shift;
+
+	private static void middle(GuiGraphics gui, int wide) {
+		shift = HudPlace.middle() ? Math.max(0, (gui.guiWidth() - wide) / 2 - 8) : 0;
+	}
+
 	private static void line(GuiGraphics gui, Font font, int y, String text, int color, int extra) {
+		gui.pose().pushPose();
+		gui.pose().translate(shift, 0, 0);
 		gui.fill(8, y, 14 + font.width(text) + extra, y + 11, BACK);
 		gui.fill(6, y, 8, y + 11, 0xFF000000 | BONE);
 		gui.drawString(font, text, 11, y + 2, color, false);
+		gui.pose().popPose();
 	}
 
 	private static void render(GuiGraphics gui, DeltaTracker delta) {
@@ -184,9 +201,10 @@ final class GoalHud {
 		int wide = Math.max(120, (int) (gui.guiWidth() * .45f) - 14);
 		if (strike > 0 && struck != null) {
 			String old = cut(font, title(struck), wide);
+			middle(gui, font.width(old) + 6);
 			line(gui, font, TOP, old, 0xFF000000 | GREEN, 0);
 			int across = (int) (font.width(old) * Mth.clamp((DONE - strike + delta.getGameTimeDeltaPartialTick(false)) / 10, 0, 1));
-			gui.fill(11, TOP + 5, 11 + across, TOP + 6, 0xFF000000 | GREEN);
+			gui.fill(shift + 11, TOP + 5, shift + 11 + across, TOP + 6, 0xFF000000 | GREEN);
 			line(gui, font, TOP + 12, cut(font, Component.translatable("hud.slaviki_story.goal.done"), wide), 0xFF000000 | GREEN, 0);
 			return;
 		}
@@ -195,16 +213,19 @@ final class GoalHud {
 		}
 		boolean way = shown.contains("X") && shown.contains("Z") && !shown.getBoolean("HalfBoth") && mc.level.dimension() == Level.OVERWORLD;
 		String steps = "";
+		// по дороге, а не напрямик: см. two/client/Way
+		double[] aim = way ? Way.aim(mc.player.getX(), mc.player.getZ(), shown.getInt("X") + .5, shown.getInt("Z") + .5) : null;
 		if (way) {
-			double far = Math.hypot(shown.getInt("X") + .5 - mc.player.getX(), shown.getInt("Z") + .5 - mc.player.getZ());
+			double far = aim[2];
 			steps = Component.translatable("journal.slaviki_story.far", Math.max(5, (int) Math.round(far / 5) * 5)).getString();
 		}
 		int tail = way ? ARROW + font.width(steps) + 4 : 0;
 		String name = cut(font, title(shown), wide - tail);
+		middle(gui, font.width(name) + 6 + tail);
 		line(gui, font, TOP, name, 0xFF000000 | BONE, tail);
 		if (way) {
-			int x = 11 + font.width(name) + ARROW / 2 + 2;
-			arrow(gui, mc, x, TOP + 5, delta);
+			int x = shift + 11 + font.width(name) + ARROW / 2 + 2;
+			arrow(gui, mc, x, TOP + 5, delta, aim);
 			gui.drawString(font, steps, x + ARROW / 2 + 1, TOP + 2, 0xFF000000 | BONE, false);
 		}
 		float alpha = Mth.clamp(how / 20f, 0, 1);
@@ -220,18 +241,19 @@ final class GoalHud {
 			rows.set(ROWS - 1, cut(font, Component.literal(rows.get(ROWS - 1) + "..."), wide));
 		}
 		int y = TOP + 13, most = rows.stream().mapToInt(font::width).max().orElse(0);
-		gui.fill(8, y - 2, 14 + most, y + rows.size() * ROW, (int) (alpha * 0x90) << 24 | 0x100D0D);
+		middle(gui, most + 6);
+		gui.fill(shift + 8, y - 2, shift + 14 + most, y + rows.size() * ROW, (int) (alpha * 0x90) << 24 | 0x100D0D);
 		for (String row : rows) {
-			gui.drawString(font, row, 11, y, (int) (alpha * 255) << 24 | GREY, false);
+			gui.drawString(font, row, shift + 11, y, (int) (alpha * 255) << 24 | GREY, false);
 			y += ROW;
 		}
 	}
 
 	/** Стрелка смотрит туда, куда идти, относительно взгляда: вверх - прямо */
-	private static void arrow(GuiGraphics gui, Minecraft mc, int x, int y, DeltaTracker delta) {
+	private static void arrow(GuiGraphics gui, Minecraft mc, int x, int y, DeltaTracker delta, double[] aim) {
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		var from = mc.player.getPosition(partial);
-		float to = (float) Math.toDegrees(Math.atan2(shown.getInt("Z") + .5 - from.z, shown.getInt("X") + .5 - from.x)) - 90;
+		float to = (float) Math.toDegrees(Math.atan2(aim[1] - from.z, aim[0] - from.x)) - 90;
 		float want = Mth.wrapDegrees(to - mc.player.getViewYRot(partial));
 		angle = aimed ? angle + Mth.wrapDegrees(want - angle) * Math.min(1, delta.getRealtimeDeltaTicks() * .5f) : want;
 		aimed = true;

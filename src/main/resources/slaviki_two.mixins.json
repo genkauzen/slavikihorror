@@ -3,7 +3,7 @@
 	"package": "ru.slaviki.horror.two.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [],
-	"client": [],
+	"client": ["client.FogMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}

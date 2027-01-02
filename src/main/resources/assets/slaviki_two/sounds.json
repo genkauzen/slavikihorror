@@ -1,0 +1,178 @@
+{
+	"chime": {
+		"subtitle": "subtitles.slaviki_two.chime",
+		"sounds": [
+			{
+				"name": "minecraft:block.amethyst_block.chime",
+				"type": "event",
+				"volume": 0.5,
+				"pitch": 1.2
+			}
+		]
+	},
+	"plaque": {
+		"subtitle": "subtitles.slaviki_two.plaque",
+		"sounds": [
+			{
+				"name": "minecraft:block.powder_snow.step",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.7
+			}
+		]
+	},
+	"shimmer": {
+		"subtitle": "subtitles.slaviki_two.shimmer",
+		"sounds": [
+			{
+				"name": "minecraft:block.amethyst_block.resonate",
+				"type": "event",
+				"volume": 0.5,
+				"pitch": 1.5
+			}
+		]
+	},
+	"gust": {
+		"subtitle": "subtitles.slaviki_two.gust",
+		"sounds": [
+			{
+				"name": "minecraft:item.elytra.flying",
+				"type": "event",
+				"volume": 0.35,
+				"pitch": 1.2
+			}
+		]
+	},
+	"dish": {
+		"subtitle": "subtitles.slaviki_two.dish",
+		"sounds": [
+			{
+				"name": "minecraft:block.grindstone.use",
+				"type": "event",
+				"volume": 0.35,
+				"pitch": 0.6
+			}
+		]
+	},
+	"wipers": {
+		"subtitle": "subtitles.slaviki_two.wipers",
+		"sounds": [
+			{
+				"name": "minecraft:block.wool.step",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.8
+			}
+		]
+	},
+	"rope": {
+		"subtitle": "subtitles.slaviki_two.rope",
+		"sounds": [
+			{
+				"name": "minecraft:block.ladder.step",
+				"type": "event",
+				"volume": 0.9,
+				"pitch": 0.6
+			}
+		]
+	},
+	"metal_knock": {
+		"subtitle": "subtitles.slaviki_two.metal_knock",
+		"sounds": [
+			{
+				"name": "minecraft:block.copper.hit",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.6
+			}
+		]
+	},
+	"car_door": {
+		"subtitle": "subtitles.slaviki_two.car_door",
+		"sounds": [
+			{
+				"name": "minecraft:block.iron_trapdoor.close",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.7
+			}
+		]
+	},
+	"valve": {
+		"subtitle": "subtitles.slaviki_two.valve",
+		"sounds": [
+			{
+				"name": "minecraft:block.iron_trapdoor.open",
+				"type": "event",
+				"volume": 0.5,
+				"pitch": 0.6
+			}
+		]
+	},
+	"steam": {
+		"subtitle": "subtitles.slaviki_two.steam",
+		"sounds": [
+			{
+				"name": "minecraft:block.fire.extinguish",
+				"type": "event",
+				"volume": 0.8,
+				"pitch": 0.8
+			}
+		]
+	},
+	"whistle": {
+		"subtitle": "subtitles.slaviki_two.whistle",
+		"sounds": [
+			{
+				"name": "minecraft:event.raid.horn",
+				"type": "event",
+				"volume": 0.6,
+				"pitch": 1.5
+			}
+		]
+	},
+	"house": {
+		"subtitle": "subtitles.slaviki_two.house",
+		"sounds": [
+			{
+				"name": "minecraft:block.copper_bulb.turn_on",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.8
+			}
+		]
+	},
+	"shovel": {
+		"subtitle": "subtitles.slaviki_two.shovel",
+		"sounds": [
+			{
+				"name": "minecraft:block.gravel.hit",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.8
+			}
+		]
+	},
+	"handle": {
+		"subtitle": "subtitles.slaviki_two.handle",
+		"sounds": [
+			{
+				"name": "minecraft:block.chain.step",
+				"type": "event",
+				"volume": 1,
+				"pitch": 1.1
+			}
+		]
+	},
+	"glasses": {
+		"subtitle": "subtitles.slaviki_two.glasses",
+		"sounds": [
+			{
+				"name": "minecraft:block.glass.hit",
+				"type": "event",
+				"volume": 0.8,
+				"pitch": 1.7
+			}
+		]
+	}
+}

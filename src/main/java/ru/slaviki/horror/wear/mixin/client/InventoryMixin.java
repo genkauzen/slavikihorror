@@ -4,7 +4,6 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -17,7 +16,6 @@ import ru.slaviki.horror.wear.*;
 
 @Mixin(InventoryScreen.class)
 abstract class InventoryMixin extends EffectRenderingInventoryScreen<InventoryMenu> {
-	@Shadow @Final private RecipeBookComponent recipeBookComponent;
 	@Unique private static final ResourceLocation ICONS = WearInit.id("textures/gui/wardrobe.png");
 	@Unique private boolean wear$open;
 	@Unique private long wear$start;
@@ -28,7 +26,7 @@ abstract class InventoryMixin extends EffectRenderingInventoryScreen<InventoryMe
 
 	@Unique
 	private boolean wear$inside(double x, double y) {
-		return !recipeBookComponent.isVisible() && x >= leftPos - 23 && x < leftPos
+		return x >= leftPos + 176 && x < leftPos + 199
 				&& y >= topPos && y < topPos + (wear$open ? 166 : 22);
 	}
 
@@ -55,16 +53,14 @@ abstract class InventoryMixin extends EffectRenderingInventoryScreen<InventoryMe
 
 	@Inject(method = "renderBg", at = @At("TAIL"))
 	private void wear$panel(GuiGraphics g, float partial, int mx, int my, CallbackInfo ci) {
-		boolean book = recipeBookComponent.isVisible();
-		if (book) wear$open = false;
-		int x = leftPos - 23, y = topPos;
-		int slide = Math.max(0, 23 - (int) Math.min(23, (Util.getMillis() - wear$start) / 5));
+		// справа: слева окно занимает книга рецептов
+		int x = leftPos + 176, y = topPos;
+		int slide = -Math.max(0, 23 - (int) Math.min(23, (Util.getMillis() - wear$start) / 5));
 		for (var slot : menu.slots) {
 			if (slot instanceof WearSlot cell) cell.visible = wear$open && slide == 0;
 		}
-		if (book) return;
 		if (wear$open) {
-			g.enableScissor(x, y, leftPos, y + 166);
+			g.enableScissor(x, y, x + 23, y + 166);
 			g.blit(ICONS, x + slide, y, 0, 0, 23, 166, 64, 166);
 			for (var slot : menu.slots) {
 				if (slot instanceof WearSlot cell && !cell.hasItem()) {

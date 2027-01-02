@@ -60,6 +60,7 @@
 			"ru.slaviki.horror.story.GoalsTests",
 			"ru.slaviki.horror.story.watch.WatchTests",
 			"ru.slaviki.horror.story.cases.CasesTests",
+			"ru.slaviki.horror.two.TwoTests",
 			"ru.slaviki.horror.story.zip.ZipTests",
 			"ru.slaviki.tests.StoryTests",
 			"ru.slaviki.tests.CaseTests",

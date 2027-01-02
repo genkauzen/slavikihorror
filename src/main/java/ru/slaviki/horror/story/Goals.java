@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import ru.slaviki.horror.story.cases.Cases;
+import ru.slaviki.horror.two.Chapter;
 
 /**
  * Одно главное и одно рядом. Главное - {@link Lead}, рядом - ровно одно побочное дело из тех, что идут.
@@ -36,6 +37,10 @@ final class Goals {
 	}
 
 	static CompoundTag main(ServerLevel level, Story story, ServerPlayer reader) {
+		CompoundTag two = Chapter.of(level.getServer()).goal(level, reader);
+		if (two != null) {
+			return here(level, reader, two);
+		}
 		CompoundTag tag = Lead.of(level, story, reader);
 		tag.putString("Kind", "lead");
 		return here(level, reader, tag);
@@ -46,6 +51,10 @@ final class Goals {
 		CompoundTag watch = ru.slaviki.horror.story.watch.NightWatch.of(level.getServer()).goal(level, reader);
 		if (watch != null) {
 			return watch;
+		}
+		CompoundTag two = Chapter.of(level.getServer()).side(level, reader);
+		if (two != null) {
+			return here(level, reader, two);
 		}
 		CompoundTag current = Cases.of(level.getServer()).goal(level, reader);
 		if (current != null) {
@@ -136,7 +145,7 @@ final class Goals {
 		for (Relic relic : Relic.values()) {
 			done += story.placed(relic) ? 1 : 0;
 		}
-		tag.putInt("Done", done);
+		tag.putInt("Done", done + Chapter.of(level.getServer()).done());
 		tag.putInt("SideDone", story.board().doneToday(Story.day(level)) + (story.errand() != null && story.errand().duty && story.errandDone() ? 1 : 0) + Cases.of(level.getServer()).count());
 		return tag;
 	}
