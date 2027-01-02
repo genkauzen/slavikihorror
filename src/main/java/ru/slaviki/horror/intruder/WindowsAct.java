@@ -123,7 +123,7 @@ public final class WindowsAct extends Act {
 	}
 
 	/** Стол в доме: готовый со свободным верхом или место на полу, где он встанет. Возвращает клетку стола */
-	private static BlockPos table(ServerLevel level, BoundingBox box) {
+	static BlockPos table(ServerLevel level, BoundingBox box) {
 		BlockPos free = null;
 		double best = Double.MAX_VALUE;
 		for (BlockPos pos : BlockPos.betweenClosed(box.minX() + 1, box.minY(), box.minZ() + 1, box.maxX() - 1, box.maxY() - 1, box.maxZ() - 1)) {

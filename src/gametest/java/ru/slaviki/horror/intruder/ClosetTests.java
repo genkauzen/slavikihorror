@@ -115,6 +115,9 @@ public class ClosetTests implements FabricGameTest {
 		WardrobeEntity wardrobe = room(test);
 		ServerPlayer first = player(test, .5);
 		IntruderTestAccess.struck(test.getLevel(), first);
+		Memory.Person person = Memory.of(test.getLevel()).person(first);
+		person.resetNight(test.getLevel());
+		person.pulled = true; // здесь проверяем повторный захват
 		Intruder[] body = {null};
 		long[] tick = {0}, wide = {0, 0};
 		test.onEachTick(() -> {
@@ -161,4 +164,118 @@ public class ClosetTests implements FabricGameTest {
 		leave(test, body, first);
 		test.succeed();
 	}
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void firstPullLetsGo(GameTestHelper test) {
+		room(test);
+		ServerPlayer first = player(test, .5);
+		Intruder body = hunter(test, new BlockPos(4, 2, 4), first);
+		boolean[] out = {false};
+		Hiding.Spot spot = new Hiding.Spot(first.blockPosition(), first.position(), .5f, p -> out[0] = true);
+		Hiding.enter(first, spot);
+		Act act = body.act();
+		for (int i = 1; i < 38; i++) test.assertTrue(!act.opens(spot, i), "слишком рано");
+		test.assertTrue(act.opens(spot, 58), "не открыл");
+		test.assertTrue(!act.dragOut(first) && out[0] && !act.holding() && act.leaves() && Hiding.of(first) == null, "не отпустил");
+		leave(test, body, first);
+		test.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void newCoversReleaseTheirOccupant(GameTestHelper test) {
+		room(test);
+		ServerPlayer first = player(test, .5);
+		var level = test.getLevel();
+		var use = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+		BlockPos base = test.absolutePos(new BlockPos(3, 2, 3));
+		for (String id : java.util.List.of("locker", "cloth_table", "crate")) {
+			var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("slaviki_hide", id));
+			var state = block.defaultBlockState();
+			level.setBlock(base, state, 3);
+			block.setPlacedBy(level, base, state, first, block.asItem().getDefaultInstance());
+			first.setPos(Vec3.atBottomCenterOf(base.north()));
+			first.setShiftKeyDown(true);
+			BlockPos part = id.equals("locker") ? base.above() : base;
+			var hit = new net.minecraft.world.phys.BlockHitResult(part.getCenter(), Direction.NORTH, part, false);
+			use.interact(first, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+			test.assertTrue(Hiding.occupied(level, base) && Hiding.of(first) != null, "не вошёл в " + id);
+			test.assertTrue(level.noCollision(first, first.getBoundingBox()), "застрял в " + id);
+			first.setShiftKeyDown(false);
+			use.interact(first, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+			test.assertTrue(Hiding.of(first) == null && first.blockPosition().equals(base.north()), "не вышел из " + id);
+			level.removeBlock(base, false);
+			test.assertTrue(level.isEmptyBlock(base.above()), "остался верх " + id);
+		}
+		level.getServer().getPlayerList().remove(first);
+		test.succeed();
+	}
+
+	private static void local(GameTestHelper test, LocalAct.Scene scene) {
+		var level = test.getLevel();
+		room(test);
+		ServerPlayer first = player(test, .5);
+		BlockPos door = test.absolutePos(new BlockPos(2, 2, 2));
+		var vehicle = scene == LocalAct.Scene.GARAGE || scene == LocalAct.Scene.HANDLES
+				? ru.slaviki.horror.ride.Vehicles.spawn(level, "rover", test.absolutePos(new BlockPos(4, 2, 3)), 0, false, 0, false) : null;
+		if (scene == LocalAct.Scene.HANDLES) test.assertTrue(first.startRiding(vehicle, true), "не сел");
+		if (scene == LocalAct.Scene.TRAIN || scene == LocalAct.Scene.FLATS) {
+			var state = Blocks.OAK_DOOR.defaultBlockState();
+			level.setBlock(door, state, 18);
+			level.setBlock(door.above(), state.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+					net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 18);
+		}
+		if (scene == LocalAct.Scene.CLASS) level.setBlock(door, Blocks.SPRUCE_STAIRS.defaultBlockState(), 3);
+		if (scene == LocalAct.Scene.AISLE) level.setBlock(door, Blocks.BOOKSHELF.defaultBlockState(), 3);
+		var area = new net.minecraft.world.phys.AABB(door).inflate(9);
+		var before = level.getEntitiesOfClass(ru.slaviki.horror.hide.Prop.class, area);
+		Act act = Trick.of(scene.id()).plan().apply(Stage.of(level, first, null, true));
+		test.assertTrue(act != null, "нет плана " + scene);
+		Intruder body = IntruderInit.TYPE.create(level);
+		body.setPos(act.entry());
+		level.addFreshEntity(body);
+		act.begin(body);
+		act.step();
+		test.assertTrue(body.isInvisible() && act.fear() > 0, "нет предупреждения " + scene);
+		boolean shown = false, opened = false;
+		for (int i = 0; i < 800 && !body.isRemoved(); i++) {
+			act.step();
+			shown |= act.fear() >= .5f;
+			if (scene == LocalAct.Scene.TRAIN) opened |= level.getBlockState(door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+		}
+		test.assertTrue(shown && body.isRemoved(), "не сыграл до конца " + scene);
+		if (scene == LocalAct.Scene.TRAIN) test.assertTrue(opened && !level.getBlockState(door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN), "дверь не вернулась");
+		act.undo();
+		test.assertTrue(level.getEntitiesOfClass(ru.slaviki.horror.hide.Prop.class, area).equals(before), "остался реквизит " + scene);
+		first.stopRiding();
+		if (vehicle != null) vehicle.discard();
+		leave(test, body, first);
+		test.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localTrain(GameTestHelper test) { local(test, LocalAct.Scene.TRAIN); }
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localFlats(GameTestHelper test) { local(test, LocalAct.Scene.FLATS); }
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localClass(GameTestHelper test) { local(test, LocalAct.Scene.CLASS); }
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localChimney(GameTestHelper test) { local(test, LocalAct.Scene.CHIMNEY); }
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localGarage(GameTestHelper test) { local(test, LocalAct.Scene.GARAGE); }
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localAisle(GameTestHelper test) { local(test, LocalAct.Scene.AISLE); }
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localHandles(GameTestHelper test) { local(test, LocalAct.Scene.HANDLES); }
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localWhiteout(GameTestHelper test) { local(test, LocalAct.Scene.WHITEOUT); }
+
+	@GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+	public void localSquelch(GameTestHelper test) { local(test, LocalAct.Scene.SQUELCH); }
 }

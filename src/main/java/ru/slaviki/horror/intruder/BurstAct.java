@@ -104,7 +104,7 @@ public final class BurstAct extends Act {
 	protected void run() {
 		Senses.Trace trace = me.senses().of(target);
 		boolean sees = me.senses().sees(target) || step.ordinal() >= Step.ENTER.ordinal() && spots();
-		if (!struck && step.ordinal() >= Step.ENTER.ordinal() && step != Step.POUNCE && step != Step.DRAG && step != Step.SEIZE && Hiding.of(target) != null && trace.hid != null) {
+		if (!struck && step.ordinal() >= Step.ENTER.ordinal() && step != Step.POUNCE && step != Step.DRAG && step != Step.SEIZE && !target.isPassenger() && Hiding.of(target) != null && trace.hid != null) {
 			suspect = trace.hid;       // залез в шкаф у него на глазах
 			to(Step.DRAG);
 		}
@@ -191,14 +191,16 @@ public final class BurstAct extends Act {
 			case DRAG -> {
 				Vec3 doors = Vec3.atCenterOf(suspect.block()).add(0, .6, 0);
 				me.look(doors, 40);
-				if (Hiding.of(target) == null) {
+				if (Hiding.of(target) != suspect || target.isPassenger()) {
 					to(sees ? Step.RUSH : Step.ENTER);
 				} else if (me.position().distanceTo(outside(suspect)) > (beat > 0 ? 2.5 : 1)) {
 					arriveSoft(outside(suspect), STORM, .9);
 					if (at > 20 * 7) {
 						to(Step.LOOT);
 					}
-				} else if (beat++ == 0) {
+				} else if (opens(suspect, ++beat)) {
+					if (dragOut(target)) seize();
+				} else if (beat == 1) {
 					me.reach(false);
 					me.getNavigation().stop();
 					me.steps(Intruder.Steps.SILENT);
@@ -206,9 +208,6 @@ public final class BurstAct extends Act {
 					me.face(0, .5f);       // замолчал у самой щели
 				} else if (beat <= 9) {
 					me.shuffle(outside(suspect), .3);
-				} else {
-					dragOut(target);
-					seize();
 				}
 			}
 			case SEIZE -> {

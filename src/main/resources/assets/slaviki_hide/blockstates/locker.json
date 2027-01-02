@@ -1,0 +1,36 @@
+{
+	"variants": {
+		"facing=north,upper=false": {
+			"model": "slaviki_hide:block/locker",
+			"y": 0
+		},
+		"facing=north,upper=true": {
+			"model": "slaviki_hide:block/locker_top",
+			"y": 0
+		},
+		"facing=east,upper=false": {
+			"model": "slaviki_hide:block/locker",
+			"y": 90
+		},
+		"facing=east,upper=true": {
+			"model": "slaviki_hide:block/locker_top",
+			"y": 90
+		},
+		"facing=south,upper=false": {
+			"model": "slaviki_hide:block/locker",
+			"y": 180
+		},
+		"facing=south,upper=true": {
+			"model": "slaviki_hide:block/locker_top",
+			"y": 180
+		},
+		"facing=west,upper=false": {
+			"model": "slaviki_hide:block/locker",
+			"y": 270
+		},
+		"facing=west,upper=true": {
+			"model": "slaviki_hide:block/locker_top",
+			"y": 270
+		}
+	}
+}

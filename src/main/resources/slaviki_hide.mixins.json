@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"package": "ru.slaviki.horror.hide.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["PoseMixin"],
+	"client": ["client.CameraMixin", "client.KeysMixin", "client.RenderMixin", "client.SittingMixin"],
+	"injectors": {"defaultRequire": 1}
+}

@@ -135,6 +135,10 @@ public final class HuntAct extends Act {
 
 	@Override
 	protected void run() {
+		if (opened > 0) {
+			pulls();
+			return;
+		}
 		Senses.Trace trace = me.senses().of(target);
 		boolean sees = me.senses().sees(target);
 		long since = level.getGameTime() - trace.when;
@@ -153,6 +157,11 @@ public final class HuntAct extends Act {
 		}
 		// заговорил в шкафу при нём или залез туда у него на глазах
 		Hiding.Spot near = Hiding.of(target);
+		if (near != null && ru.slaviki.horror.hide.HideInit.pose(target) == ru.slaviki.horror.hide.HideInit.CAB) {
+			ends("пригнулся в кабине");
+			leave(Intruder.WALK);
+			return;
+		}
 		if (near != null && !found && mode != Mode.SPARE && (trace.hid != null || talking(near))) {
 			found = true;
 			saw = trace.hid != null;
@@ -334,11 +343,7 @@ public final class HuntAct extends Act {
 			}
 			case LISTEN -> {
 				// стоит у самой дверцы. Любой звук внутри - конец.
-				if (opened > 0) {
-					pulls();
-					return;
-				}
-				if (found && Hiding.of(target) == null || sees) {
+				if (found && !inside(suspect) || sees) {
 					found = saw = false;      // сам вылез или уже вытащен
 					proof = null;
 					to(Mode.CHASE);
@@ -369,12 +374,9 @@ public final class HuntAct extends Act {
 					me.bend(.6f);
 					me.face(0, .5f);
 					me.raiseHand((float) (suspect.block().getY() + 1.3 - me.getY()));
-					if (beat == 8) {
-						me.tap();
-						sound(IntruderSounds.KNOCK_WARDROBE, doors, .8f, .9f);
-					}
-					if (beat > (saw ? 12 : 22)) {
+					if (opens(suspect, beat)) {
 						// дверцы настежь: сперва человек видит его лицо
+						openedSpot = Hiding.of(target);
 						rip(suspect.block());
 						scared(.4f);
 						opened = 1;
@@ -400,9 +402,12 @@ public final class HuntAct extends Act {
 						return;
 					}
 				}
-				if (rustled && beat == 50 && !inside(suspect)) {
-					// шорох был за соседней дверцей, а он грешит на эту
-					rip(suspect.block());
+				if (rustled && !inside(suspect) && beat <= 58) {
+					if (opens(suspect, beat)) {
+						// шорох был за соседней дверцей, а он грешит на эту
+						rip(suspect.block());
+						beat = 59;
+					}
 				} else if (rustled && beat > 72 && !inside(suspect)) {
 					search(me.position());
 				} else if (beat > 30 + patience * 14 + 45 * Math.min(4, Memory.of(level).person(target).hides(suspect.block()))) {
@@ -640,6 +645,7 @@ public final class HuntAct extends Act {
 
 	/** Тиков с распахнутых дверец: он стоит в проёме, и только потом руки */
 	private int opened;
+	private Hiding.Spot openedSpot;
 	private static final int STARES = 11;
 
 	private void pulls() {
@@ -665,8 +671,9 @@ public final class HuntAct extends Act {
 			return;
 		}
 		org.slf4j.LoggerFactory.getLogger(HuntAct.class).info("Вытащил из укрытия: {} в {}, выдало: {}", target.getScoreboardName(), suspect.block().toShortString(), proof);
-		dragOut(target);
-		grab(target);
+		if (still == null && openedSpot != null && level.getBlockState(openedSpot.block()).getBlock() instanceof ru.slaviki.horror.home.WardrobeBlock)
+			openedSpot.expel().accept(target);
+		if (dragOut(target)) grab(target);
 	}
 
 	/** Сидит ли человек именно здесь. Сам он этого не знает, это для сцены */
@@ -688,6 +695,12 @@ public final class HuntAct extends Act {
 	/** Шкаф или кровать рядом, куда ещё не заглядывал. Чем чаще этот человек прятался у него на глазах, тем вероятнее. Там он только слушает. null - не сейчас */
 	private Hiding.Spot nook(Vec3 around) {
 		// любимое место помнит: к нему идёт первым. Открыть всё равно может только на звук
+		Memory.Person person = Memory.of(level).person(target);
+		person.resetNight(level);
+		if (person.twice != 0) {
+			Hiding.Spot first = nearest(around, 14, checked, -1);
+			if (first != null) return first;
+		}
 		Hiding.Spot known = nearest(around, 14, checked, 2);
 		if (known != null && random.nextInt(4) > 0) {
 			return known;
@@ -713,10 +726,14 @@ public final class HuntAct extends Act {
 		double near = radius * radius + .01;
 		for (BlockPos pos : BlockPos.betweenClosed(from.offset(-far, -1, -far), from.offset(far, 2, far))) {
 			var state = level.getBlockState(pos);
-			boolean wardrobe = state.getBlock() instanceof ru.slaviki.horror.home.WardrobeBlock;
-			if (!wardrobe && !(state.getBlock() instanceof net.minecraft.world.level.block.BedBlock) || pos.distToCenterSqr(around) > near) {
+			int kind = Memory.shelter(state);
+			boolean wardrobe = kind == 8;
+			if (kind == 0 || pos.distToCenterSqr(around) > near || times < 0 && !person.prefers(kind)
+					|| (kind == 5 || kind == 6) && Ways.place(around) != ru.slaviki.horror.park.Place.STANCIYA
+					|| kind == 4 && times == 0 && !person.prefers(kind)) {
 				continue;
 			}
+			if (state.getBlock() instanceof ru.slaviki.horror.hide.CoverBlock && state.getValue(ru.slaviki.horror.hide.CoverBlock.TOP)) continue;
 			BlockPos base = wardrobe ? ru.slaviki.horror.home.WardrobeBlock.controller(pos, state) : pos.immutable();
 			if (checked.stream().anyMatch(one -> one.distManhattan(base) <= 1) || times > 0 && person.hides(base) < times) {
 				continue;

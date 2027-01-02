@@ -21,11 +21,25 @@ public final class Hiding {
 
 	private static final Map<UUID, Spot> HIDDEN = new ConcurrentHashMap<>();
 
+	private static java.util.function.BiConsumer<ServerPlayer, Spot> entered = (p, s) -> {};
+
+	public static void onEnter(java.util.function.BiConsumer<ServerPlayer, Spot> listener) {
+		entered = listener;
+	}
+
+	public static float cold(Player player) {
+		return ru.slaviki.horror.hide.HideInit.pose(player) == ru.slaviki.horror.hide.HideInit.SNOW ? 3 : 1;
+	}
+
+	public static boolean holdingBreath(Player player) {
+		return ru.slaviki.horror.hide.HideInit.holding(player);
+	}
+
 	private Hiding() {
 	}
 
 	public static void enter(ServerPlayer player, Spot spot) {
-		HIDDEN.put(player.getUUID(), spot);
+		if (HIDDEN.put(player.getUUID(), spot) == null) entered.accept(player, spot);
 	}
 
 	public static void leave(ServerPlayer player) {

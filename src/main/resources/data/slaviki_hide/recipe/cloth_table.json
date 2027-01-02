@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"III",
+		"TTT",
+		"T T"
+	],
+	"key": {
+		"I": {
+			"item": "minecraft:red_wool"
+		},
+		"T": {
+			"item": "minecraft:spruce_planks"
+		}
+	},
+	"result": {
+		"id": "slaviki_hide:cloth_table",
+		"count": 1
+	}
+}

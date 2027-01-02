@@ -80,16 +80,26 @@ public record Trick(String id, int phase, ToDoubleFunction<Stage> weight, Functi
 			new Trick(CarolAct.ID, 1, CarolAct::weight, CarolAct::plan),
 			new Trick(ChalkAct.ID, 1, ChalkAct::weight, ChalkAct::plan),
 			new Trick(WarmAct.ID, 0, WarmAct::weight, WarmAct::plan),
+			LocalAct.Scene.TRAIN.trick(),
+			LocalAct.Scene.FLATS.trick(),
+			LocalAct.Scene.CLASS.trick(),
+			LocalAct.Scene.CHIMNEY.trick(),
+			LocalAct.Scene.GARAGE.trick(),
+			LocalAct.Scene.AISLE.trick(),
+			LocalAct.Scene.HANDLES.trick(),
+			LocalAct.Scene.WHITEOUT.trick(),
+			LocalAct.Scene.SQUELCH.trick(),
 			// ---------- охота ----------
 			new Trick(HuntAct.ID, 3, s -> s.night() && s.friends(12).size() <= Party.company(Party.size(s.level()), s.phase()) ? .8 * s.drawn() : 0, HuntAct::plan));
 
 	/** Сцены у дорог и машин: ими он охотнее занят на знакомой дороге */
 	static final java.util.Set<String> ROADS = java.util.Set.of(HitchAct.ID, PassengerAct.ID, KeyAct.ID, BlockadeAct.ID, TrackAct.ID, DriftAct.ID);
+	private static final java.util.Set<String> LOCAL = java.util.Arrays.stream(LocalAct.Scene.values()).map(LocalAct.Scene::id).collect(java.util.stream.Collectors.toSet());
 	private static final java.util.Set<String> TOWNS = java.util.Set.of(WindowsAct.ID, SpeakerAct.ID, CarolAct.ID, ChalkAct.ID, WarmAct.ID);
 
 	/** Сцена второй главы: только в парке вне базы и не чаще двух за ночь */
 	static boolean chapter(String id) {
-		return ROADS.contains(id) || TOWNS.contains(id);
+		return ROADS.contains(id) || TOWNS.contains(id) || LOCAL.contains(id);
 	}
 
 	public static Trick of(String id) {

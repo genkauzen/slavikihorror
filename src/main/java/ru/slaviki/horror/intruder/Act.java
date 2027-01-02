@@ -204,7 +204,7 @@ public abstract class Act {
 	private int holding;
 
 	protected boolean catchIfClose(ServerPlayer player) {
-		if (me.distanceTo(player) > 2.1 || Math.abs(player.getY() - me.getY()) > 2.2 || player.getAbilities().invulnerable || held != null || shielded(player)) {
+		if (Hiding.of(player) != null || me.distanceTo(player) > 2.1 || Math.abs(player.getY() - me.getY()) > 2.2 || player.getAbilities().invulnerable || held != null || shielded(player)) {
 			return false;
 		}
 		grab(player);
@@ -273,7 +273,12 @@ public abstract class Act {
 
 	protected void grab(ServerPlayer player, Fate fate) {
 		// считается сразу: выйти из игры в его руках - не способ забыть эту встречу
-		Memory.of(level).struck(level, player, false);
+		Memory memory = Memory.of(level);
+		Memory.Person person = memory.person(player);
+		person.resetNight(level);
+		if (memory.firstDay(level) || !person.struck && Party.size(level) <= 1) fate = Fate.WOUND;
+		person.struck = true;
+		memory.struck(level, player, false);
 		held = player;
 		holding = 0;
 		peak();
@@ -706,13 +711,44 @@ public abstract class Act {
 		return false;
 	}
 
-	/** Дверцы настежь, человека наружу. Дальше он в этом доме первым делом смотрит в укрытия. */
-	protected void dragOut(ServerPlayer who) {
+	private int opening;
+	private boolean resisted;
+
+	protected boolean opens(Hiding.Spot spot, int beat) {
+		Vec3 at = Vec3.atCenterOf(spot.block());
+		if (beat == 1) {
+			sound(IntruderSounds.STEP_FLOOR, me.position(), 1, .85f);
+			opening = 30 + random.nextInt(21);
+			resisted = false;
+		}
+		if (beat == 8) {
+			me.tap();
+			sound(IntruderSounds.KNOCK_WARDROBE, at, 1, .9f);
+		}
+		if (beat >= 8 && !resisted && level.getBlockState(spot.block()).getBlock() instanceof WardrobeBlock && ru.slaviki.horror.hide.Ties.held(target)) {
+			resisted = true;
+			opening *= 2;
+		}
+		return beat >= 8 + opening;
+	}
+
+	/** Первый раз за ночь отпускает. true, если захват продолжается. */
+	protected boolean dragOut(ServerPlayer who) {
 		Hiding.Spot spot = Hiding.of(who);
 		Memory.of(level).person(who).hid(spot == null ? who.blockPosition() : spot.block());
 		Hiding.expel(who);
 		sound(IntruderSounds.KNOCK_WOOD, who.position().add(0, 1, 0), 2, .6f);
 		scared(.8f);
+		Memory memory = Memory.of(level);
+		Memory.Person person = memory.person(who);
+		person.resetNight(level);
+		if (person.pulled) return true;
+		person.pulled = true;
+		memory.setDirty();
+		peak();
+		ends("вытащил и отпустил");
+		leave(Intruder.WALK);
+		return false;
 	}
 
 	/** Где встать, чтобы вытащенный оказался перед лицом, а не внутри него */

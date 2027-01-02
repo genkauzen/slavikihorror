@@ -164,6 +164,11 @@ public final class Senses implements GameEventListener {
 	/** 0 - не видит, иначе как быстро замечает */
 	private float visibility(ServerLevel level, ServerPlayer player) {
 		if (Hiding.of(player) != null) {
+			if (ru.slaviki.horror.hide.HideInit.pose(player) == ru.slaviki.horror.hide.HideInit.TABLE && me.distanceTo(player) < 4) {
+				var spot = Hiding.of(player);
+				Vec3 out = spot.front().subtract(player.position());
+				if (out.dot(me.position().subtract(player.position())) > .5 && Sight.clear(level, me.eyes(), spot.front().add(0, .4, 0))) of(player).hid = spot;
+			}
 			return 0;       // в шкафу и под кроватью не видно, выдаёт только шум
 		}
 		Vec3 eyes = me.eyes();
@@ -302,6 +307,7 @@ public final class Senses implements GameEventListener {
 			if (kind == Noise.Kind.STEP && player.getKnownMovement().horizontalDistanceSqr() < SHUFFLE * SHUFFLE) {
 				return;
 			}
+			if (Hiding.holdingBreath(player) && kind == Noise.Kind.STEP) return;
 			loudness *= hidden.muffle();
 		}
 		// спрятанного глушит само укрытие, стены считаем до места перед ним
@@ -310,6 +316,7 @@ public final class Senses implements GameEventListener {
 		}
 		// ветер глушит шаги на улице, а стены дома ветра не пускают
 		loudness *= ru.slaviki.horror.night.Storm.air(player.level(), player.blockPosition().above()).hearing();
+		if (ru.slaviki.horror.hide.HideInit.gasping(player)) loudness = 6;
 		Trace trace = of(player);
 		if (distance > loudness || trace.visible && trace.notice >= 1) {
 			return;

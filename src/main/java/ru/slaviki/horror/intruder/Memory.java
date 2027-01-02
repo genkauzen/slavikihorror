@@ -24,6 +24,23 @@ public final class Memory extends SavedData {
 	private static final int MAX_CELLS = 3000;
 
 	public static final class Person {
+		long hideNight = -1;
+		int once, twice, fireTicks;
+		BlockPos fire;
+		boolean pulled, struck;
+
+		void resetNight(ServerLevel level) {
+			long today = Night.day(level.getDayTime() - 12000);
+			if (hideNight == today) return;
+			hideNight = today;
+			once = twice = 0;
+			pulled = struck = false;
+		}
+
+		boolean prefers(int kind) {
+			return kind > 0 && (twice & (1 << kind)) != 0;
+		}
+
 		/** Участок 16x16x16 -> сколько раз видели там, отдельно днём и ночью */
 		final Long2IntOpenHashMap day = new Long2IntOpenHashMap();
 		final Long2IntOpenHashMap night = new Long2IntOpenHashMap();
@@ -232,6 +249,38 @@ public final class Memory extends SavedData {
 	}
 
 	private long observed;
+	private long chapterDay;
+	long hushUntil;
+
+	boolean firstDay(ServerLevel level) {
+		long day = Night.day(level.getDayTime());
+		if (chapterDay == 0 && ru.slaviki.horror.two.Chapter.of(level.getServer()).begun()) {
+			chapterDay = day;
+			setDirty();
+		}
+		return day == 1 || day == chapterDay;
+	}
+
+	static void entered(ServerPlayer player, ru.slaviki.horror.api.Hiding.Spot spot) {
+		ServerLevel level = player.serverLevel();
+		if (Night.daylight(level.getDayTime()) >= .5f) return;
+		Memory memory = of(level);
+		Person person = memory.person(player);
+		person.resetNight(level);
+		int kind = ru.slaviki.horror.hide.HideInit.pose(player);
+		if (kind == 0) kind = shelter(level.getBlockState(spot.block()));
+		if (kind == 0) return;
+		int bit = 1 << kind;
+		person.twice |= person.once & bit;
+		person.once |= bit;
+		memory.setDirty();
+	}
+
+	static int shelter(net.minecraft.world.level.block.state.BlockState state) {
+		if (state.getBlock() instanceof ru.slaviki.horror.home.WardrobeBlock) return 8;
+		if (state.getBlock() instanceof net.minecraft.world.level.block.BedBlock) return 9;
+		return ru.slaviki.horror.hide.HideInit.kind(state);
+	}
 	/** Замысел: чего он добивается в эти дни и от кого */
 	final Plot.Scheme scheme = new Plot.Scheme();
 	/** Чего он хочет сегодня вечером и что уже сыграл */
@@ -398,6 +447,7 @@ public final class Memory extends SavedData {
 	}
 
 	public void sample(ServerLevel level) {
+		firstDay(level);
 		fade(Night.day(level.getDayTime()));
 		boolean anyone = false;
 		boolean night = Night.daylight(level.getDayTime()) < .5f;
@@ -407,6 +457,16 @@ public final class Memory extends SavedData {
 			}
 			anyone = true;
 			Person person = person(player);
+			BlockPos fire = null;
+			for (BlockPos pos : BlockPos.withinManhattan(player.blockPosition(), 4, 2, 4)) {
+				var b = level.getBlockState(pos);
+				if (b.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock && b.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) {
+					fire = pos.immutable();
+					break;
+				}
+			}
+			person.fireTicks = fire != null && fire.equals(person.fire) ? person.fireTicks + SAMPLE : 0;
+			person.fire = fire;
 			person.walk(SectionPos.asLong(player.blockPosition()));
 			BlockPos bed = home(player);
 			if (bed != null) {
@@ -479,6 +539,8 @@ public final class Memory extends SavedData {
 
 	@Override
 	public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+		tag.putLong("chapterDay", chapterDay);
+		tag.putLong("hushUntil", hushUntil);
 		tag.putLong("observed", observed);
 		tag.putFloat("pace", pace);
 		tag.put("scheme", scheme.save());
@@ -495,6 +557,11 @@ public final class Memory extends SavedData {
 				one.putLong("den", person.den.asLong());
 			}
 			one.putFloat("tension", person.tension);
+			one.putLong("hideNight", person.hideNight);
+			one.putInt("hideOnce", person.once);
+			one.putInt("hideTwice", person.twice);
+			one.putBoolean("pulled", person.pulled);
+			one.putBoolean("struck", person.struck);
 			one.putLong("lastScene", person.lastScene);
 			one.putBoolean("pardoned", person.pardoned);
 			one.putLong("bleeds", person.bleedsUntil);
@@ -552,6 +619,8 @@ public final class Memory extends SavedData {
 
 	public static Memory load(CompoundTag tag, HolderLookup.Provider registries) {
 		Memory memory = new Memory(tag.getFloat("pace"));
+		memory.chapterDay = tag.getLong("chapterDay");
+		memory.hushUntil = tag.getLong("hushUntil");
 		memory.observed = tag.getLong("observed");
 		memory.calmUntil = tag.getLong("calm");
 		memory.scheme.load(tag.getCompound("scheme"));
@@ -576,6 +645,11 @@ public final class Memory extends SavedData {
 			cells(one.getCompound("night"), person.night);
 			person.den = one.contains("den") ? BlockPos.of(one.getLong("den")) : null;
 			person.tension = one.getFloat("tension");
+			person.hideNight = one.getLong("hideNight");
+			person.once = one.getInt("hideOnce");
+			person.twice = one.getInt("hideTwice");
+			person.pulled = one.getBoolean("pulled");
+			person.struck = one.getBoolean("struck");
 			person.lastScene = one.getLong("lastScene");
 			person.pardoned = one.getBoolean("pardoned");
 			person.bleedsUntil = one.getLong("bleeds");

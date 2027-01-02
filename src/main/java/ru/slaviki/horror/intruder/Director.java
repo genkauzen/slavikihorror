@@ -63,6 +63,7 @@ public final class Director {
 	private Intruder body;
 	private boolean forced;
 	private Act running;
+	private boolean strong;
 	/** Для дневника: когда вышел и почему сидит тихо */
 	private long cameAt, saidAt;
 	private String said = "";
@@ -97,6 +98,7 @@ public final class Director {
 	}
 
 	static void init() {
+		ru.slaviki.horror.api.Hiding.onEnter(Memory::entered);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> current = new Director(server.overworld()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			current = null;
@@ -283,6 +285,7 @@ public final class Director {
 			Roadbook.of(level).watch(level);
 		}
 		scanHouses(memory, now);
+		if (body == null && now < memory.hushUntil && !Finale.active(level)) return;
 		sleepers(memory, now);
 		if (body != null) {
 			// участок перестал жить вместе с ним: сам он уже ничего не решит
@@ -894,6 +897,7 @@ public final class Director {
 		if (body() != null) {
 			return "он уже здесь: " + running.id;
 		}
+		if (!force && !Finale.active(level) && level.getGameTime() < Memory.of(level).hushUntil) return "после встречи тихо";
 		Trick known = Trick.of(trick);
 		if (known == null) {
 			return "нет такого трюка";
@@ -1085,6 +1089,7 @@ public final class Director {
 		}
 		body = next;
 		running = act;
+		strong = false;
 		reaction = 0;
 		forced = force;
 		cameAt = level.getGameTime();
@@ -1141,6 +1146,7 @@ public final class Director {
 	private void goOn(Memory memory, long now) {
 		String next = running.followUp();
 		running.undo();
+		strong |= running.peaked() || running.fear() >= .7f;
 		record(memory, running, now);
 		ServerPlayer target = running.prey();
 		Trick trick = next == null ? null : Trick.of(next);
@@ -1214,6 +1220,13 @@ public final class Director {
 			over(act, now);
 			return;
 		}
+		if (strong || act.peaked() || act.fear() >= .7f) {
+			peakedOn = Night.day(level.getDayTime());
+			memory.hushUntil = nextAt = tempo.hush(now, now + 4800 + random.nextInt(3601));
+			memory.setDirty();
+			over(act, now);
+			return;
+		}
 		if (act.failed() || act.fear() == 0) {
 			nextAt = now + 20 * (40 + random.nextInt(80));
 			over(act, now);
@@ -1222,12 +1235,8 @@ public final class Director {
 		// отдых без расписания: обычно 3-14 минут, но иногда он возвращается почти сразу
 		double minutes = random.nextInt(7) == 0 ? 1 + random.nextDouble() * .7 : 3 + Math.min(11, -Math.log(1 - random.nextDouble()) * 4);
 		nextAt = now + (long) (minutes * 60 * 20 * Party.pause(Party.size(level)) * (1.2 - .2 * Math.min(2, memory.phase(level))) * (memory.evening(level) == Evening.HUNT ? .55 : 1)
-				* (ru.slaviki.horror.night.Storm.force(level, 1) > .5f ? .6 : 1));      // в шторм он смелее
+				/ ru.slaviki.horror.hide.Ties.scale(level));
 		nextAt = tempo.rest(now, nextAt, random);
-		if (act.peaked()) {
-			peakedOn = Night.day(level.getDayTime());
-			nextAt = tempo.hush(now, Math.max(nextAt, now + (long) (20 * 60 * (5 + random.nextInt(3)) * Party.pause(Party.size(level)))));
-		}
 		over(act, now);
 	}
 
