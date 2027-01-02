@@ -1,0 +1,69 @@
+# 2.1: новое изнутри
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+gamerule doWeatherCycle false
+weather clear
+time set 1014000
+gamemode spectator @s
+execute as @s run tp @s 491 79.7 576 0 0
+wait 120
+cam 496 80.10000000000001 579 look 486 79.10000000000001 573 fov 85
+wait 15
+shot v21_shop0
+cam 486 80.10000000000001 573 look 496 79.10000000000001 579 fov 85
+wait 15
+shot v21_shop1
+cam off
+execute as @s run tp @s 520 79.6 603 0 0
+wait 120
+cam 523 80.0 605 look 517 79.0 601 fov 85
+wait 15
+shot v21_teacher0
+cam 517 80.0 601 look 523 79.0 605 fov 85
+wait 15
+shot v21_teacher1
+cam off
+execute as @s run tp @s 520 79.6 640 0 0
+wait 120
+cam 523 80.0 642 look 517 79.0 638 fov 85
+wait 15
+shot v21_baker0
+cam 517 80.0 638 look 523 79.0 642 fov 85
+wait 15
+shot v21_baker1
+cam off
+execute as @s run tp @s 466 80.2 638 0 0
+wait 120
+cam 472 80.60000000000001 641 look 460 79.60000000000001 635 fov 85
+wait 15
+shot v21_club0
+cam 460 80.60000000000001 635 look 472 79.60000000000001 641 fov 85
+wait 15
+shot v21_club1
+cam off
+execute as @s run tp @s -1180 86 1135 180 20
+wait 200
+cam -1160 90 1140 look -1185 84 1118 fov 65
+wait 20
+shot v21_train0
+cam -1205 86.5 1132 look -1190 84 1119 fov 70
+wait 15
+shot v21_train1
+cam -1180 85 1120 look -1190 84.6 1120 fov 80
+wait 15
+shot v21_train2
+cam -1164 85 1120 look -1154 84.6 1120 fov 80
+wait 15
+shot v21_train3
+cam off
+execute as @s run tp @s -455 82 690 180 20
+wait 200
+cam -452 82.5 687 look -459 79.5 677 fov 70
+wait 20
+shot v21_fuel
+cam off

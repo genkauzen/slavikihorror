@@ -42,7 +42,7 @@ public final class RailInit implements ModInitializer {
 	public static final String ID = "slaviki_rail";
 
 	private static BlockBehaviour.Properties hullProps() {
-		return BlockBehaviour.Properties.of()
+		return BlockBehaviour.Properties.of().forceSolidOn()      // иначе снег идёт сквозь крышу вагона
 				.strength(-1.0f, 3600000.0f)
 				.noLootTable()
 				.noOcclusion()

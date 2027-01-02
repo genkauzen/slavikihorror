@@ -1,0 +1,45 @@
+# 2.1: машины, двери, шкафчик, состав крупно
+gamerule sendCommandFeedback false
+intruder off
+quiet
+hud off
+cam off
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+weather clear
+time set 1014000
+gamemode creative @s
+execute as @s run tp @s -430 79 640 180 10
+wait 160
+kill @e[type=slaviki_ride:rover]
+kill @e[type=slaviki_ride:plow]
+kill @e[type=slaviki_ride:buran]
+setblock -424 78 634 slaviki_hide:locker[upper=false]
+setblock -424 79 634 slaviki_hide:locker[upper=true]
+setblock -426 78 634 slaviki_hide:cloth_table
+setblock -428 78 634 slaviki_hide:crate
+ride spawn rover
+wait 40
+cam -425.5 81.3 644.5 look -430 79.3 640 fov 65
+wait 10
+shot v21_rover
+cam -426 80.6 638.5 look -426 78.6 634 fov 65
+wait 10
+shot v21_hide
+cam off
+execute as @s run tp @s -1172 84 1123 90 0
+gamemode spectator @s
+wait 160
+cam -1150 88 1131 look -1178 84 1120 fov 75
+wait 10
+shot v21_trainA
+cam -1172 85.3 1120.5 look -1180 84.9 1120.5 fov 85
+wait 10
+shot v21_trainB
+cam -1188 85.3 1120.5 look -1196 84.9 1120.5 fov 85
+wait 10
+shot v21_trainC
+cam -1212 87 1106 look -1196 84 1120 fov 65
+wait 10
+shot v21_loco
+cam off
