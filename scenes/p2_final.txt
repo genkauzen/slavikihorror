@@ -1,0 +1,30 @@
+# Финал и поезд: площадь Зарянска вечером 31 декабря, станция ночью
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud on
+view first
+gamemode creative @s
+gamerule doDaylightCycle false
+weather clear
+time set 1016000
+execute as @s run tp @s 1420 82 782 180 -6
+wait 900
+two goto midnight
+wait 120
+window p2_z1
+wait 200
+window p2_z2
+time set 1022000
+wait 200
+window p2_z3
+execute as @s run tp @s -1180 90 1140 180 2
+wait 900
+two goto train points
+wait 200
+window p2_z4
+two goto train train
+wait 300
+window p2_z5
+wait 120
+window p2_z6
