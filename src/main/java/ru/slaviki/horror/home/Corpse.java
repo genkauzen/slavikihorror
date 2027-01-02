@@ -305,6 +305,13 @@ public class Corpse extends Entity {
 			if (stack.isEmpty()) {
 				continue;
 			}
+			Wear wear = Wear.slot(stack);
+			if (wear != null && wear.get(player).isEmpty()) {
+				wear.set(player, stack.copy());
+				items.setItem(i, ItemStack.EMPTY);
+				moved++;
+				continue;
+			}
 			var eq = CorpseMenu.equipSlot(player, stack);
 			if (eq != null && eq.isArmor()) {
 				int target = eq.getIndex(36);

@@ -694,7 +694,7 @@ public class HomeTests implements FabricGameTest {
 			// чужой открывает
 			friend.getInventory().setItem(3, new ItemStack(Items.APPLE));
 			body.interact(friend, InteractionHand.MAIN_HAND);
-			test.assertTrue(friend.containerMenu.slots.size() == 45 + 36 && friend.containerMenu.getSlot(3).getItem().is(Items.TORCH), "окно не 9x5");
+			test.assertTrue(friend.containerMenu.slots.size() == 54 + 36 && friend.containerMenu.getSlot(3).getItem().is(Items.TORCH), "окно не 9x5");
 			test.assertTrue(friend.experienceLevel == 5, "опыт не отдан");
 			friend.closeContainer();
 			friend.setShiftKeyDown(true);
@@ -1013,14 +1013,14 @@ public class HomeTests implements FabricGameTest {
 			var list = level.getEntitiesOfClass(Corpse.class, new AABB(test.absolutePos(new BlockPos(3, 2, 3))).inflate(4));
 			test.assertTrue(list.size() == 1, "тел: " + list.size());
 			Corpse body = list.getFirst();
-			// обычный ПКМ открывает CorpseMenu (45 + 36)
+			// обычный ПКМ открывает CorpseMenu (54 + 36)
 			body.interact(back, InteractionHand.MAIN_HAND);
-			test.assertTrue(back.containerMenu instanceof ru.slaviki.horror.home.CorpseMenu && back.containerMenu.slots.size() == 45 + 36, "меню тела не CorpseMenu");
+			test.assertTrue(back.containerMenu instanceof ru.slaviki.horror.home.CorpseMenu && back.containerMenu.slots.size() == 54 + 36, "меню тела не CorpseMenu");
 			back.closeContainer();
 			// Shift+ПКМ забирает всё (включая HeadCam на голову!), опыт и удаляет пустое тело
 			back.setShiftKeyDown(true);
 			body.interact(back, InteractionHand.MAIN_HAND);
-			test.assertTrue(back.getInventory().getItem(39).is(ru.slaviki.horror.gear.Things.HEADCAM), "HeadCam не наделся обратно на голову");
+			test.assertTrue(ru.slaviki.horror.wear.Worn.device(back).is(ru.slaviki.horror.gear.Things.HEADCAM), "HeadCam не наделся обратно на голову");
 			test.assertTrue(back.getInventory().getItem(38).is(Items.IRON_CHESTPLATE), "нагрудник не наделся");
 			test.assertTrue(back.getInventory().getItem(40).is(Items.TORCH), "левая рука не вернулась");
 			// бейдж выдают в любой миг, он мог занять первый слот раньше хлеба

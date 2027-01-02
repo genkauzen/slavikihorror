@@ -36,8 +36,16 @@ public final class Unlocks extends SavedData {
 		return tag;
 	}
 
+	/** Закрытые рецепты других частей: имя чертежа и рецепт */
+	private static final java.util.Map<String, String> OTHERS = java.util.Map.of("stove", "slaviki_frost:stove", "warm_suit", "slaviki_wear:warm_suit");
+
 	static Stream<String> names() {
-		return Stream.concat(Stream.of("all"), RideInit.ITEMS.keySet().stream().filter(k -> !k.equals("key")));
+		return Stream.concat(Stream.of("all"), Stream.concat(RideInit.ITEMS.keySet().stream().filter(k -> !k.equals("key")), OTHERS.keySet().stream().sorted()));
+	}
+
+	/** Имя чертежа, которым закрыт рецепт; null - рецепт открыт всегда */
+	private static String name(net.minecraft.resources.ResourceLocation recipe) {
+		return recipe.getNamespace().equals(RideInit.ID) ? recipe.getPath() : OTHERS.entrySet().stream().filter(e -> e.getValue().equals(recipe.toString())).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
 	}
 
 	public static boolean has(MinecraftServer server, String name) {
@@ -45,8 +53,8 @@ public final class Unlocks extends SavedData {
 	}
 
 	public static boolean locked(MinecraftServer server, RecipeHolder<?> recipe) {
-		var id = recipe.id();
-		return id.getNamespace().equals(RideInit.ID) && !has(server, id.getPath());
+		String name = name(recipe.id());
+		return name != null && !has(server, name);
 	}
 
 	public static boolean open(MinecraftServer server, String name) {
@@ -61,7 +69,7 @@ public final class Unlocks extends SavedData {
 		if (added.isEmpty()) return false;
 		data.setDirty();
 		var recipes = server.getRecipeManager().getRecipes().stream()
-				.filter(r -> r.id().getNamespace().equals(RideInit.ID) && added.contains(r.id().getPath())).toList();
+				.filter(r -> name(r.id()) != null && added.contains(name(r.id()))).toList();
 		for (var p : server.getPlayerList().getPlayers()) {
 			p.awardRecipes(recipes);
 			// один тост на открытие: «all» и «buran» не засыпают экран

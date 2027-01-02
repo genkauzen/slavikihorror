@@ -67,7 +67,6 @@ public final class WearInit implements ModInitializer {
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(tab -> ALL.forEach(tab::accept));
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(Wear::tick));
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			if (WarmRecipe.open(server)) handler.player.awardRecipesByKey(List.of(id("warm_suit")));
 		});
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
 			String pool;

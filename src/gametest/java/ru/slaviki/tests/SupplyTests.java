@@ -89,6 +89,8 @@ public class SupplyTests implements FabricGameTest {
 	public void everyRecipeCrafts(GameTestHelper test) throws IOException {
 		ServerLevel level = test.getLevel();
 		ServerPlayer player = player(test, test.absolutePos(new BlockPos(1, 2, 1)));
+		// чертежи второй главы закрыты до сюжета, здесь проверяем сами рецепты
+		ru.slaviki.horror.ride.Unlocks.open(level.getServer(), "all");
 		var manager = level.getRecipeManager();
 		List<String> wrong = new ArrayList<>();
 		Set<String> files = files();

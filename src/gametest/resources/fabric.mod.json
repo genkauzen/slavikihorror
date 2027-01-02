@@ -73,7 +73,9 @@
 			"ru.slaviki.horror.intruder.CameraFeastTests",
 			"ru.slaviki.horror.intruder.BranchTests",
 			"ru.slaviki.horror.intruder.VigilTests",
-			"ru.slaviki.horror.intruder.DoorTeaseTests"
+			"ru.slaviki.horror.intruder.DoorTeaseTests",
+			"ru.slaviki.horror.frost.FrostTests",
+			"ru.slaviki.horror.wear.WearTests"
 		]
 	},
 	"depends": {

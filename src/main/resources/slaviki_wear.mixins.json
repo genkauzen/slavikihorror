@@ -3,8 +3,7 @@
 	"package": "ru.slaviki.horror.wear.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"MenuMixin",
-		"RecipeMixin"
+		"MenuMixin"
 	],
 	"client": [
 		"client.InventoryMixin",
