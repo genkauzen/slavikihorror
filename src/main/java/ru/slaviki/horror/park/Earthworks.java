@@ -40,6 +40,16 @@ public final class Earthworks extends Feature<NoneFeatureConfiguration> {
 		return true;
 	}
 
+	private static Place near(int x, int z) {
+		Place best = Place.KEDROVKA;
+		for (Place place : Place.values()) {
+			if (Math.hypot(place.x - x, place.z - z) - place.radius < Math.hypot(best.x - x, best.z - z) - best.radius) {
+				best = place;
+			}
+		}
+		return best;
+	}
+
 	private static int top(WorldGenLevel level, int x, int z) {
 		return level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
 	}
@@ -66,6 +76,14 @@ public final class Earthworks extends Feature<NoneFeatureConfiguration> {
 			road(level, x, z, top, spot, weight);
 		} else if (spot != null && spot.off() <= Roads.half(spot.road().way()) + .5 && (stop == null)) {
 			level.setBlock(new BlockPos(x, Land.pad(place, x, z), z), cover(spot, x, z), 2);
+		}
+		// у дорог и посёлков провалы в пещеры засыпаны: на скорости их не видно
+		int now = top(level, x, z);
+		if (weight > .6 && !water && Land.river(x, z) > 30 && (Roads.get().near(x + .5, z + .5, 34) != null || Land.flat(near(x, z)) && Math.hypot(near(x, z).x - x, near(x, z).z - z) < near(x, z).radius + 40)) {
+			int want = (int) Math.round(Roads.get().height(x, z));
+			if (now < want - 3 && want > Land.SEA && (stop == null || stop.place() != null) && (spot == null || spot.y() - want < 4)) {
+				level(level, x, z, now, want, Blocks.GRASS_BLOCK.defaultBlockState());
+			}
 		}
 		if (top < Land.SEA && weight > .5) {
 			ice(level, x, z, spot);

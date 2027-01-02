@@ -1,0 +1,26 @@
+# Журнал второй главы и автобаза
+close
+item replace entity @s weapon.mainhand with slaviki_story:journal
+wait 20
+window p2_t1
+key use on
+key use off
+wait 40
+screenkey 54
+wait 40
+window p2_t2
+screenkey 262
+wait 30
+window p2_t3
+screenkey 262
+wait 30
+window p2_t4
+close
+wait 20
+item replace entity @s weapon.mainhand with minecraft:air
+execute as @s run tp @s -410 84 668 110 12
+wait 60
+window p2_t5
+execute as @s run tp @s -452 80 640 -60 5
+wait 60
+window p2_t6

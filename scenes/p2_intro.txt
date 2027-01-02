@@ -1,0 +1,30 @@
+# Общие виды для отчёта: город вечером, станция, радиополе, озеро, вершина, резиденция
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud off
+view first
+gamemode spectator @s
+gamerule doDaylightCycle false
+weather clear
+time set 1009500
+execute as @s run tp @s 1230 104 770 -95 12
+wait 900
+shot p2_v1
+execute as @s run tp @s -1120 100 1190 140 14
+wait 800
+shot p2_v2
+execute as @s run tp @s 1120 112 -840 -140 14
+wait 800
+shot p2_v3
+execute as @s run tp @s 1000 78 -110 -165 10
+wait 700
+shot p2_v4
+execute as @s run tp @s -140 182 -930 145 16
+wait 700
+shot p2_v5
+execute as @s run tp @s -1420 116 -370 180 14
+wait 800
+time set 1020400
+wait 60
+shot p2_v6

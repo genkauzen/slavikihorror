@@ -94,7 +94,9 @@ public final class Land {
 		double a = Math.hypot((x - 1180) / 168, (z + 150) / 128) + .16 * noise(x, z, 90, 13) + .05 * noise(x, z, 30, 14);
 		double b = Math.hypot((x + 620) / 70, (z - 980) / 52) + .18 * noise(x, z, 60, 15);
 		double c = Math.hypot((x - 160) / 60, (z + 900) / 46) + .18 * noise(x, z, 60, 16);
-		return Math.min(a, Math.min(b, c));
+		// залив у рыбацкой деревни: домики стоят на его льду
+		double bay = Math.hypot((x - 992) / 66, (z + 124) / 29) + .05 * noise(x, z, 30, 18);
+		return Math.min(Math.min(a, bay), Math.min(b, c));
 	}
 
 	// ---------- высота ----------
