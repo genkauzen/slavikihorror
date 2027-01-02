@@ -51,5 +51,20 @@
 	"block.slaviki_park.sewing_machine": "Sewing Machine",
 	"block.slaviki_park.cash_register": "Cash Register",
 	"block.slaviki_park.canister": "Jerrycan",
-	"block.slaviki_park.drip": "Drip Stand"
+	"block.slaviki_park.drip": "Drip Stand",
+	"block.slaviki_park.fridge_case": "Display Fridge",
+	"block.slaviki_park.shelf_groats": "Shelf of Groats",
+	"block.slaviki_park.shelf_cans": "Shelf of Canned Goods",
+	"block.slaviki_park.shelf_bread": "Bread Shelf",
+	"block.slaviki_park.bottle_crate": "Crate of Bottles",
+	"block.slaviki_park.price_tag": "Price Tag",
+	"block.slaviki_park.sideboard": "Sideboard Cabinet",
+	"block.slaviki_park.wall_phone": "Wall Telephone",
+	"block.slaviki_park.radiator": "Radiator",
+	"block.slaviki_park.gas_stove": "Gas Stove",
+	"block.slaviki_park.sink": "Sink",
+	"block.slaviki_park.school_desk": "School Desk",
+	"block.slaviki_park.chalkboard": "Chalkboard",
+	"block.slaviki_park.coat_rack": "Classroom Coat Rack",
+	"block.slaviki_park.ceiling_lamp": "Ceiling Lamp"
 }

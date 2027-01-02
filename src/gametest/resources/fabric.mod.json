@@ -80,7 +80,9 @@
 			"ru.slaviki.horror.frost.FrostTests",
 			"ru.slaviki.horror.wear.WearTests",
 			"ru.slaviki.horror.two.CaseTests",
-			"ru.slaviki.horror.ride.RideTests"
+			"ru.slaviki.horror.ride.RideTests",
+			"ru.slaviki.horror.rail.RailTests",
+			"ru.slaviki.horror.park.build.FurnishTests"
 		]
 	},
 	"depends": {

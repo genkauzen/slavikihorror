@@ -1,8 +1,8 @@
 package ru.slaviki.horror.frost;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -17,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import ru.slaviki.horror.gear.WeatherStationBlock;
 import ru.slaviki.horror.park.Atlas;
 import ru.slaviki.horror.voice.Radios;
 
@@ -31,6 +30,7 @@ public final class FrostInit implements ModInitializer {
 	public static final Block STOVE = block("stove", new Stove(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL)
 			.noOcclusion().lightLevel(state -> state.getValue(Stove.LIT) ? 15 : 0)));
 	public static final Block THERMOMETER = block("thermometer", new Thermometer(BlockBehaviour.Properties.of().strength(.4f).noCollission().sound(SoundType.GLASS)));
+	public static final Item THERMOS = Registry.register(BuiltInRegistries.ITEM, id("thermos"), new ThermosItem(new Item.Properties().stacksTo(1)));
 
 	public static ResourceLocation id(String path) {
 		return ResourceLocation.fromNamespaceAndPath(ID, path);
@@ -49,19 +49,18 @@ public final class FrostInit implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Frosts.init();
+		Warmth.init();
+		ThermosItem.init();
 		News.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(tab -> {
 			tab.accept(STOVE);
 			tab.accept(THERMOMETER);
 		});
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> tab.accept(THERMOS));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (!(level instanceof ServerLevel world) || !(player instanceof ServerPlayer reader) || player.isSpectator()
 					|| !Atlas.on() || !player.canInteractWithBlock(hit.getBlockPos(), 1)) return InteractionResult.PASS;
 			if (player.getItemInHand(hand).is(Radios.RADIO) && News.open(reader, hit.getBlockPos())) return InteractionResult.SUCCESS;
-			if (level.getBlockState(hit.getBlockPos()).getBlock() instanceof WeatherStationBlock && Frosts.warning(world)) {
-				player.displayClientMessage(Component.translatable("frost.warning"), true);
-				return InteractionResult.SUCCESS;
-			}
 			return InteractionResult.PASS;
 		});
 	}

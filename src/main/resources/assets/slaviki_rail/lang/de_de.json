@@ -1,0 +1,21 @@
+{
+	"block.slaviki_rail.car_anchor": "Wagenanker",
+	"block.slaviki_rail.hull": "Wagenhülle",
+	"entity.slaviki_rail.seat": "Wagenliege",
+	"entity.slaviki_rail.ghost_train": "Geisterzug",
+	"item.slaviki_rail.loco": "Diesellok",
+	"item.slaviki_rail.coach": "Großraumwagen",
+	"item.slaviki_rail.compartment": "Abteilwagen",
+	"item.slaviki_rail.luggage": "Gepäckwagen",
+	"item.slaviki_rail.tank": "Kesselwagen",
+	"rail.slaviki_rail.headlight_on": "Scheinwerfer ein",
+	"rail.slaviki_rail.headlight_off": "Scheinwerfer aus",
+	"rail.slaviki_rail.lever": "Fahrschalter: Stufe %s",
+	"subtitles.slaviki_rail.horn": "Lokpfeife ertönt",
+	"subtitles.slaviki_rail.door_swing": "Wagentür schlägt zu",
+	"subtitles.slaviki_rail.door_slide": "Schiebetür gleitet",
+	"subtitles.slaviki_rail.creak": "Wagenfedern knarren",
+	"subtitles.slaviki_rail.clank": "Kupplung klirrt",
+	"subtitles.slaviki_rail.lever": "Hebel im Führerstand rastet ein",
+	"subtitles.slaviki_rail.switch": "Scheinwerferschalter klickt"
+}

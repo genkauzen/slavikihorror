@@ -65,7 +65,9 @@ public final class Sight {
 			if (seeThrough(state) || state.getCollisionShape(world, pos).isEmpty()) {
 				return null;
 			}
-			return state.getShape(world, pos).clip(from, to, pos.immutable()) != null ? false : null;
+			// полка и штанга шкафа нужны прицелу, взгляду они не мешают
+			var shape = state.getBlock() instanceof ru.slaviki.horror.home.WardrobeBlock ? state.getCollisionShape(world, pos) : state.getShape(world, pos);
+			return shape.clip(from, to, pos.immutable()) != null ? false : null;
 		}, world -> true);
 	}
 

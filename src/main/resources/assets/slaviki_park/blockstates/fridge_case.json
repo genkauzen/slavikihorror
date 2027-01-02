@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "slaviki_park:block/decor/fridge_case"
+		},
+		"facing=east": {
+			"model": "slaviki_park:block/decor/fridge_case",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "slaviki_park:block/decor/fridge_case",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "slaviki_park:block/decor/fridge_case",
+			"y": 270
+		}
+	}
+}

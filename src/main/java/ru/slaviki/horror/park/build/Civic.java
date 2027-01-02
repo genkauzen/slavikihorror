@@ -56,24 +56,47 @@ final class Civic {
 	}
 
 	// Продавщица оставила последнюю буханку. Длинный кирпичный магазин с цветной стеклянной витриной.
-	// Справа касса, слева весы, за прилавком два ряда банок и открытый проход к складу.
+	// Справа касса, слева весы и витрины-холодильники, за прилавком полки с крупами, консервами и хлебом.
 	private static void shop(Plan p) {
 		hall(p,14,5,BRICK,DEEPSLATE_TILES,DEEPSLATE_TILE_STAIRS,true);
 		for (int s : BOTH) {
 			box(p,3*s,2,5,10*s,4,5,LIGHT_BLUE_STAINED_GLASS_PANE);
 			box(p,3*s,1,4,10*s,1,4,BIRCH_PLANKS);
-			for (int i = 3; i <= 10; i++) p.set(s*i,2,4,i%2 == 0 ? HONEY_BLOCK : PUMPKIN);
+			for (int i = 3; i <= 10; i++) {
+				Block display = switch (i % 4) {
+					case 0 -> Decor.BOTTLE_CRATE;
+					case 1 -> Decor.MANDARINS;
+					case 2 -> Decor.PRICE_TAG;
+					default -> Decor.DISHES;
+				};
+				p.set(s*i,2,4,Parts.facing(display,SOUTH));
+			}
 		}
-		box(p,-12,1,0,10,1,0,SMOOTH_QUARTZ);
+		for (int x = -12; x <= 10; x++) {
+			if (x >= -11 && x <= -5 && x != -8) {
+				p.set(x,1,0,Parts.facing(Decor.FRIDGE_CASE,SOUTH));
+			} else {
+				p.set(x,1,0,ModBlocks.counter("birch",SOUTH,"quartz_block",1 + Math.floorMod(x,3),SMOOTH_QUARTZ.defaultBlockState()));
+			}
+		}
 		p.set(7,2,0,Parts.facing(StoryInit.DEAD_RADIO,SOUTH));
-		p.set(-8,2,0,HEAVY_WEIGHTED_PRESSURE_PLATE);
-		p.set(-2,2,0,CAKE);
-		for (int y : new int[]{1,3}) {
-			box(p,-12,y,-4,12,y,-4,SPRUCE_PLANKS);
-			for (int x = -12; x <= 12; x++) p.set(x,y+1,-4,x%3 == 0 ? FLOWER_POT : POTTED_RED_MUSHROOM);
+		p.set(4,2,0,Parts.facing(Decor.REGISTER,SOUTH));
+		p.set(-8,2,0,Parts.facing(Decor.SCALES,SOUTH));
+		p.set(-2,2,0,Parts.facing(Decor.PRICE_TAG,SOUTH));
+		p.set(1,2,0,Parts.facing(Decor.PRICE_TAG,SOUTH));
+		p.set(-10,2,0,Parts.facing(Decor.PRICE_TAG,SOUTH));
+		Block[] goods = {Decor.SHELF_GROATS, Decor.SHELF_CANS, Decor.SHELF_BREAD, Decor.JARS};
+		for (int x = -12; x <= 12; x++) {
+			p.set(x,1,-4,ModBlocks.drawer("spruce",SOUTH,0,1,1 + Math.floorMod(x,4),SPRUCE_PLANKS.defaultBlockState()));
+			p.set(x,2,-4,Parts.facing(goods[Math.floorMod(x,goods.length)],SOUTH));
+			p.set(x,3,-4,Parts.facing(goods[Math.floorMod(x + 2,goods.length)],SOUTH));
 		}
+		p.set(-12,1,-2,Parts.facing(Decor.BOTTLE_CRATE,EAST));
+		p.set(-11,1,-2,Parts.facing(Decor.MANDARINS,SOUTH));
 		cache(p,12,1,-3,"village");
-		box(p,6,1,-2,7,1,-2,SPRUCE_STAIRS);
+		// при facing=SOUTH clockWise идёт на запад (-x): x=7 начало ряда (i=0), x=6 конец (i=1)
+		p.set(7,1,-2,ModBlocks.diningBench("spruce",SOUTH,0,2,SPRUCE_STAIRS));
+		p.set(6,1,-2,ModBlocks.diningBench("spruce",SOUTH,1,2,SPRUCE_STAIRS));
 		canopy(p,-15,6,15,6,6,RED_TERRACOTTA);
 		Roadside.sign(p,"ПРОДУКТЫ",7,6,RED_TERRACOTTA);
 	}
@@ -228,20 +251,25 @@ final class Civic {
 	}
 
 	// Учитель не отпустил последний ряд. Одноклассная школа с забитыми окнами и кустом труб.
-	// Доска на севере, восемь парт и девятый стул у стены.
+	// Доска на севере, восемь парт с лавками и девятый стул у стены.
 	private static void school(Plan p) {
 		hall(p,8,7,OLD,DARK_OAK_PLANKS,DARK_OAK_STAIRS,false);
 		for (int s : BOTH) {
 			box(p,9*s,3,-2,9*s,3,2,SPRUCE_PLANKS);
 			for (int z = -2; z <= 4; z+=2) {
-				box(p,3*s,1,z,4*s,1,z,OAK_PLANKS);
-				p.set(3*s,2,z,FLOWER_POT);
-				p.set(3*s,1,z+1,Parts.stair(SPRUCE_STAIRS,SOUTH));
+				p.set(3*s,1,z,Parts.facing(Decor.SCHOOL_DESK,SOUTH));
+				p.set(4*s,1,z,Parts.facing(Decor.SCHOOL_DESK,SOUTH));
 			}
 		}
-		box(p,-4,2,-6,4,4,-6,GREEN_TERRACOTTA);
+		for (int x = -3; x <= 3; x++) {
+			for (int y = 2; y <= 3; y++) {
+				p.set(x,y,-6,Parts.facing(Decor.CHALKBOARD,SOUTH).setValue(Decor.Twin.PIECE,Math.floorMod(x + y,2)));
+			}
+		}
+		p.set(-6,1,6,Parts.facing(Decor.COAT_RACK,NORTH));
+		p.set(-5,1,6,Parts.facing(Decor.COAT_RACK,NORTH));
 		p.set(0,1,-5,LECTERN);
-		p.set(7,1,0,Parts.stair(SPRUCE_STAIRS,WEST));
+		p.set(7,1,0,ModBlocks.chair("spruce",WEST,"none",SPRUCE_STAIRS));
 		stove(p,-7,1,-6,10,false);
 		box(p,6,1,-6,7,3,-6,BOOKSHELF);
 	}

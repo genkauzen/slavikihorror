@@ -42,18 +42,23 @@ public final class Flashlight extends PoweredItem {
 			return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
 		}
 		ItemStack stack = player.getItemInHand(hand);
+		toggle(stack, player);
+		return InteractionResultHolder.consume(stack);
+	}
+
+	public static void toggle(ItemStack stack, Player player) {
+		Level level = player.level();
 		if (!Battery.works(stack)) {
 			if (!level.isClientSide) {
 				empty(stack, player);
 			}
-			return InteractionResultHolder.consume(stack);
+			return;
 		}
 		if (!level.isClientSide) {
 			boolean lit = !on(stack);
 			stack.set(ON, lit);
 			level.playSound(null, player, SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, .35f, lit ? 1.7f : 1.45f);
 		}
-		return InteractionResultHolder.consume(stack);      // без взмаха: щёлкнул пальцем
 	}
 
 	@Override

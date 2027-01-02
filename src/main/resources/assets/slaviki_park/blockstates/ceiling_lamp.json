@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"lit=false": {
+			"model": "slaviki_park:block/decor/ceiling_lamp"
+		},
+		"lit=true": {
+			"model": "slaviki_park:block/decor/ceiling_lamp_lit"
+		}
+	}
+}

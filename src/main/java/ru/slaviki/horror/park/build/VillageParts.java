@@ -133,11 +133,13 @@ final class VillageParts {
 	}
 
 	static void tea(Plan p, int x, int y, int z, boolean lit) {
-		p.fill(x-1,y,z,x+1,y,z,Parts.slab(OAK_SLAB,true));
-		p.set(x,y,z,SPRUCE_PLANKS);
-		for (int s : BOTH) p.set(x+s,y+1,z,FLOWER_POT);
+		p.set(x-1,y,z,ModBlocks.table("spruce","none",OAK_SLAB));
+		p.set(x,y,z,ModBlocks.table("spruce","none",SPRUCE_SLAB));
+		p.set(x+1,y,z,ModBlocks.table("spruce","none",OAK_SLAB));
+		p.set(x-1,y+1,z,ModBlocks.crockery("wood_crockery_combo",SOUTH,Parts.facing(Decor.DISHES,SOUTH)));
+		p.set(x+1,y+1,z,ModBlocks.jamJar(SOUTH,2,FLOWER_POT.defaultBlockState()));
 		candle(p,x,y+1,z,1,lit);
-		p.set(x,y,z+1,Parts.stair(SPRUCE_STAIRS,SOUTH));
+		p.set(x,y,z+1,ModBlocks.chair("spruce",NORTH,"none",SPRUCE_STAIRS));
 	}
 
 	static void cache(Plan p, int x, int y, int z, String table) {

@@ -40,6 +40,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class Pumps {
+	private static final int CAPACITY = 600;
 	public static final Block BLOCK = Registry.register(BuiltInRegistries.BLOCK, RideInit.id("pump"),
 			new Pump(BlockBehaviour.Properties.of().strength(3).noOcclusion()));
 	public static final BlockEntityType<Meter> TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, RideInit.id("pump"),
@@ -71,7 +72,7 @@ public final class Pumps {
 	/** Прибавляет литры, возвращает новый остаток. */
 	public static float fill(Level level, BlockPos pos, double litres) {
 		if (level.isClientSide || !(level.getBlockEntity(pos) instanceof Meter meter)) return 0;
-		meter.stock = Math.clamp(meter.stock + Math.round(Math.clamp(litres, 0, 400) * 10), 0, 4000);
+		meter.stock = Math.clamp(meter.stock + Math.round(Math.clamp(litres, 0, 60) * 10), 0, CAPACITY);
 		meter.sync();
 		return meter.stock / 10f;
 	}
@@ -179,7 +180,7 @@ public final class Pumps {
 					meter.sold = 0;
 					meter.sync();
 				}
-				p.displayClientMessage(Component.translatable("ride.litres", litres(meter.stock), 400), true);
+				p.displayClientMessage(Component.translatable("ride.litres", litres(meter.stock), 60), true);
 				level.playSound(null, pos, RideInit.sound("pump_take"), SoundSource.BLOCKS, 1, 1);
 			}
 			return InteractionResult.sidedSuccess(level.isClientSide);
@@ -187,7 +188,7 @@ public final class Pumps {
 	}
 
 	public static final class Meter extends BlockEntity {
-		private int stock = 4000, sold;
+		private int stock = CAPACITY, sold;
 
 		Meter(BlockPos pos, BlockState state) {
 			super(TYPE, pos, state);
@@ -204,13 +205,18 @@ public final class Pumps {
 		protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
 			super.saveAdditional(tag, lookup);
 			tag.putInt("Stock", stock);
+			tag.putBoolean("Capped", true);
 			tag.putInt("Sold", sold);
 		}
 
 		@Override
 		protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
 			super.loadAdditional(tag, lookup);
-			stock = Math.clamp(tag.getInt("Stock"), 0, 4000);
+			stock = tag.contains("Stock") ? tag.getInt("Stock") : CAPACITY;
+			if (!tag.getBoolean("Capped")) {
+				stock = Math.clamp(stock, 0, CAPACITY);
+				setChanged();
+			}
 			sold = tag.getInt("Sold");
 		}
 
@@ -220,6 +226,7 @@ public final class Pumps {
 			super.collectImplicitComponents(builder);
 			var tag = new CompoundTag();
 			tag.putInt("Stock", stock);
+			tag.putBoolean("Capped", true);
 			builder.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		}
 
@@ -227,7 +234,7 @@ public final class Pumps {
 		protected void applyImplicitComponents(DataComponentInput input) {
 			super.applyImplicitComponents(input);
 			var tag = input.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-			if (tag.contains("Stock")) stock = Math.clamp(tag.getInt("Stock"), 0, 4000);
+			if (tag.contains("Stock")) stock = Math.clamp(tag.getInt("Stock"), 0, CAPACITY);
 		}
 
 		@Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) { return saveWithoutMetadata(lookup); }

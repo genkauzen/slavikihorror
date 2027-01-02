@@ -6,18 +6,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import ru.slaviki.horror.frost.Frosts;
 import ru.slaviki.horror.frost.HeatSources;
-import ru.slaviki.horror.frost.Insulation;
 import ru.slaviki.horror.intruder.Wheels;
 import ru.slaviki.horror.ride.Vehicle;
 import ru.slaviki.horror.ride.Vehicles;
-import ru.slaviki.horror.wear.Wear;
 
 /** Швы между частями второй главы: сами части друг о друге не знают */
 public final class Seams implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		HeatSources.register(player -> player.getRootVehicle() instanceof Vehicle vehicle && vehicle.warm() ? 1 : 0);
-		Insulation.register(Wear::insulation);
 		Wheels.set(new Wheels.Source() {
 			@Override
 			public Wheels.Car read(Entity entity) {

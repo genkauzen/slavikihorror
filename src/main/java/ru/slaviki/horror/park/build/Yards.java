@@ -68,7 +68,9 @@ final class Yards {
 	}
 
 	private static void room(Plan p, int l, int r, boolean warm, Block bed) {
-		Parts.bed(p,l,1,-3,NORTH,bed);
+		String wood = warm ? "spruce" : "dark_oak";
+		String color = bed == RED_BED ? "red" : bed == BLUE_BED ? "blue" : bed == WHITE_BED ? "white" : "brown";
+		ModBlocks.placeBed(p,l,1,-3,NORTH,wood,color,bed);
 		tea(p,r-1,1,1,warm);
 		stove(p,r,1,-3,11,warm);
 		cache(p,l,1,2,"village");
@@ -92,7 +94,7 @@ final class Yards {
 		p.air(-1,5,-1,-1,5,-1);
 		box(p,-1,1,-2,-1,5,-2,SPRUCE_LOG);
 		Parts.ladder(p,-1,1,6,-1,SOUTH);
-		Parts.bed(p,1,6,0,NORTH,WHITE_BED);
+		ModBlocks.placeBed(p,1,6,0,NORTH,warm ? "spruce" : "dark_oak","white",WHITE_BED);
 		box(p,-1,6,2,0,6,2,BARREL);
 		for (int x = -1; x <= 0; x++) p.set(x,7,2,FLOWER_POT);
 		tea(p,2,1,0,warm);
@@ -113,7 +115,7 @@ final class Yards {
 		roof(p,0,6,-4,3,6,wood,SPRUCE_PLANKS,SPRUCE_STAIRS);
 		box(p,-1,1,-3,-1,5,2,SPRUCE_PLANKS);
 		Parts.door(p,-1,1,0,BIRCH_DOOR,EAST,false);
-		Parts.bed(p,-5,1,-3,NORTH,GRAY_BED);
+		ModBlocks.placeBed(p,-5,1,-3,NORTH,warm ? "spruce" : "dark_oak","gray",GRAY_BED);
 		box(p,-3,1,-3,-2,1,-3,BOOKSHELF);
 		for (int x = -3; x <= -2; x++) p.set(x,2,-3,FLOWER_POT);
 		window(p,-4,2,3,!warm);

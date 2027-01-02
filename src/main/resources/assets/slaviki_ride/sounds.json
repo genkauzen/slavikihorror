@@ -85,6 +85,12 @@
 			"slaviki_ride:plow_scrape"
 		]
 	},
+	"handle": {
+		"subtitle": "subtitles.slaviki_ride.handle",
+		"sounds": [
+			"slaviki_ride:door"
+		]
+	},
 	"beacon": {
 		"subtitle": "subtitles.slaviki_ride.beacon",
 		"sounds": [

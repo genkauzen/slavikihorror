@@ -50,6 +50,7 @@ abstract class MenuMixin extends AbstractContainerMenu {
 		if (!(player instanceof ServerPlayer server) || player.isSpectator() || !player.isAlive()) return false;
 		if (button == 0) WearInit.toggle(server);
 		else if (button == 1) Clothing.open(server);
+		else if (button == 2) Belt.toggle(server);
 		else return false;
 		return true;
 	}

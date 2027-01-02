@@ -88,6 +88,17 @@ public final class WardrobeClient {
 		if (player == null || player.isSpectator() || HomeClient.kind() != HomeNet.NONE) {
 			return false;
 		}
+		// Внутри шкафа ПКМ с вещью принадлежит самой вещи. Дверцы берутся пустой рукой или с Shift.
+		if (!player.isShiftKeyDown() && (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty())) {
+			BlockPos feet = player.blockPosition();
+			for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-1, -1, -1), feet.offset(1, 1, 1))) {
+				WardrobeEntity wardrobe = remember(mc, pos);
+				if (wardrobe != null && !WardrobeSpace.doorInput(
+						WardrobeSpace.inside(wardrobe.getBlockPos(), wardrobe.facing(), player.position()), false, player.isShiftKeyDown())) {
+					return false;
+				}
+			}
+		}
 		heal(mc);
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1);
@@ -103,6 +114,13 @@ public final class WardrobeClient {
 					which = s;
 				}
 			}
+		}
+		if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+			var storage = remember(mc, hit.getBlockPos());
+			boolean quick = player.isShiftKeyDown() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
+			boolean openLeaf = found != null && found.open(which) >= WardrobeSpace.SOLID
+					&& best < hit.getLocation().distanceTo(eye) - .05;
+			if (storage != null && (quick || !openLeaf) && storage.storage(player, hit)) return false;
 		}
 		if (found == null) {
 			// створку лучом не задели, но смотришь на сам шкаф: рама, стенка, пустой проём - берётся дверца этой колонки

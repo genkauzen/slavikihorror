@@ -35,6 +35,9 @@ import ru.slaviki.horror.api.Voices.Mood;
 import ru.slaviki.horror.consent.Consent;
 import ru.slaviki.horror.gear.Battery;
 import ru.slaviki.horror.gear.Things;
+import ru.slaviki.horror.wear.Wear;
+import ru.slaviki.horror.wear.Belt;
+import ru.slaviki.horror.wear.WearInit;
 import ru.slaviki.tests.VoiceCheck;
 
 /** Голоса и рации на настоящем сервере, но с подставным голосовым чатом: настоящий включает микрофон */
@@ -568,9 +571,19 @@ public class VoiceTests implements FabricGameTest {
 	public void radioInBackpack(GameTestHelper test) {
 		Voice voice = voice();
 		ServerPlayer talker = player(test, 5000), hand = player(test, 5200), pack = player(test, 5400), near = player(test, 5403);
+		ServerPlayer belt = player(test, 5600), nearBelt = player(test, 5603);
 		talker.setItemInHand(InteractionHand.MAIN_HAND, radio(4));
 		hand.setItemInHand(InteractionHand.MAIN_HAND, radio(4));
 		pack.getInventory().setItem(20, radio(4));
+		var rig = new ItemStack(WearInit.BELT_RIG);
+		test.assertTrue(Belt.put(rig, radio(4)), "не удалось пристегнуть рацию");
+		Wear.BELT.set(belt, rig);
+		test.assertTrue(Radios.working(belt) == Belt.radio(belt) && !Radios.muffled(belt), "рация с пояса не готова говорить");
+		voice.air.press(belt, true);
+		Belt.tick(belt);
+		test.assertTrue(Belt.get(Wear.BELT.get(belt), 0).getOrDefault(Radios.LIVE, false), "огонёк пояса не мигает");
+		test.assertTrue(voice.air.talking(belt.getUUID()), "с пояса нельзя говорить");
+		voice.air.press(belt, false);
 		voice.air.press(pack, true);
 		test.assertTrue(!voice.air.talking(pack.getUUID()), "говорит из рюкзака");
 		voice.air.press(talker, true);
@@ -580,6 +593,8 @@ public class VoiceTests implements FabricGameTest {
 		double a = level(CHAT.got.get("ear" + hand.getUUID())), b = level(CHAT.got.get("ear" + pack.getUUID()));
 		test.assertTrue(a - b > 5 && b > -50, "в руке " + a + ", в рюкзаке " + b);
 		test.assertTrue(CHAT.frames("around", near) == 0, "сосед слышит рацию из рюкзака");
+		test.assertTrue(voice.air.listening(belt.getUUID()), "рация с пояса не принимает");
+		until(test, "голос у пояса", () -> CHAT.frames("ear", belt) > 30 && CHAT.frames("around", nearBelt) > 0);
 		voice.air.press(talker, false);
 
 		ItemStack radio = pack.getInventory().getItem(20);
@@ -590,7 +605,7 @@ public class VoiceTests implements FabricGameTest {
 		voice.air.press(talker, true);
 		test.assertTrue(!voice.air.listening(pack.getUUID()), "выключенная слышит");
 		voice.air.press(talker, false);
-		leave(test, talker, hand, pack, near);
+		leave(test, talker, hand, pack, near, belt, nearBelt);
 		test.succeed();
 	}
 

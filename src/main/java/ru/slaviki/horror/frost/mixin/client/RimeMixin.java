@@ -11,7 +11,7 @@ import ru.slaviki.horror.night.Cold;
 abstract class RimeMixin {
 	@ModifyReturnValue(method = "bitter", at = @At("RETURN"))
 	private static boolean frost$breath(boolean ordinary, Level level, net.minecraft.core.BlockPos pos) {
-		return ordinary || level.isClientSide && FrostClient.still();
+		return ordinary || level.isClientSide && (FrostClient.still() || FrostClient.coldAir());
 	}
 
 	@ModifyReturnValue(method = "rime", at = @At("RETURN"))

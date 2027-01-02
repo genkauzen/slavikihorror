@@ -223,5 +223,6 @@
 	"screen.slaviki_gear.spot.roof": "Plattform",
 	"screen.slaviki_gear.spot.room": "Zimmer",
 	"screen.slaviki_gear.spot.forest": "Wald",
-	"screen.slaviki_gear.spot.yard": "Hof"
+	"screen.slaviki_gear.spot.yard": "Hof",
+	"message.slaviki_gear.weather_station.reading": "Jetzt %s °C. Nächster Tag: %s, nachts %s °C."
 }

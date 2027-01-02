@@ -3,14 +3,14 @@
 	"package": "ru.slaviki.horror.wear.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"MenuMixin"
+		"MenuMixin", "StepsMixin"
 	],
 	"client": [
 		"client.InventoryMixin",
 		"client.CreativeMixin",
 		"client.HudMixin",
 		"client.ArmorMixin",
-		"client.HandMixin"
+		"client.HandMixin", "client.BeltBeamMixin", "client.BeltLightMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

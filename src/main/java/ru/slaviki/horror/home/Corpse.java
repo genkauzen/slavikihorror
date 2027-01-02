@@ -1,6 +1,7 @@
 package ru.slaviki.horror.home;
 
 import ru.slaviki.horror.wear.Wear;
+import ru.slaviki.horror.wear.WearInit;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -131,7 +132,7 @@ public class Corpse extends Entity {
 				}
 			}
 		}
-		if (inventory.isEmpty() && Wear.items(player).stream().allMatch(ItemStack::isEmpty)) {
+		if (inventory.isEmpty() && Wear.items(player).stream().noneMatch(Corpse::corpseWear)) {
 			return false;
 		}
 		Corpse corpse = HomeInit.CORPSE.create(player.level());
@@ -165,7 +166,7 @@ public class Corpse extends Entity {
 		}
 		for (Wear place : Wear.values()) {
 			ItemStack stack = place.get(player);
-			if (!stack.isEmpty()) {
+			if (!stack.isEmpty() && corpseWear(stack)) {
 				place.set(player, ItemStack.EMPTY);
 				if (!net.minecraft.world.item.enchantment.EnchantmentHelper.has(stack, net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
 					if (added) {
@@ -177,6 +178,11 @@ public class Corpse extends Entity {
 			}
 		}
 		return added;
+	}
+
+	private static boolean corpseWear(ItemStack stack) {
+		Wear slot = Wear.slot(stack);
+		return stack.is(WearInit.WARM) || slot == Wear.BACK || slot == Wear.BELT || slot == Wear.DEVICE;
 	}
 
 	/** Сколько очков опыта в этих уровнях, по формуле самой игры */
@@ -267,14 +273,15 @@ public class Corpse extends Entity {
 			player.giveExperiencePoints(experience);
 			experience = 0;
 		}
+		int moved = 0;
 		for (Wear place : Wear.values()) {
 			int i = CLOTHES + place.ordinal();
 			if (Wear.slot(items.getItem(i)) == place && place.get(player).isEmpty()) {
 				place.set(player, items.removeItemNoUpdate(i));
+				moved++;
 			}
 		}
 		Inventory inventory = player.getInventory();
-		int moved = 0;
 		boolean equippedArmor = false;
 		// 1-й проход: точное возвращение на свои слоты (0..35, броня 36..39, левая рука 40)
 		for (int i = 0; i < inventory.getContainerSize() && i < SLOTS; i++) {

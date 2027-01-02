@@ -6,7 +6,6 @@ final class Exposure {
 	static final int SUNSET = 12000;
 	enum Phase { CLEAR, WARNING, DUSK, PEAK, DAWN }
 
-	// По одной ночи на пятидневку. Сдвиг на сутки даёт промежутки от четырёх до шести.
 	static boolean scheduled(long seed, long first, long day, long order) {
 		if (day <= first) return false;
 		long offset = day - first - 3;
@@ -21,15 +20,26 @@ final class Exposure {
 	}
 
 	double seconds;
+	int exposed;
 	int critical;
 
-	boolean step(Phase phase, float heat, float insulation) {
-		if (phase != Phase.PEAK || heat > 0) {
-			seconds = Math.max(0, seconds - 8 * Math.max(1, heat));
+	boolean step(boolean deadly, float warmth, float needed, boolean sheltered, boolean slowDay) {
+		return step(deadly, warmth, needed, sheltered, slowDay ? .5f : 1f);
+	}
+
+	boolean step(boolean deadly, float warmth, float needed, boolean sheltered, float rate) {
+		if (sheltered || warmth >= needed) {
+			seconds = Math.max(0, seconds - 8);
+			exposed = Math.max(0, exposed - 8);
+		} else {
+			float deficit = (needed - warmth) / Math.max(1, needed);
+			seconds = Math.min(120, seconds + deficit * rate);
+			exposed = Math.min(180, exposed + 1);
+		}
+		if (!deadly || seconds < 119.999) {
 			critical = 0;
 			return false;
 		}
-		seconds = Math.min(120, seconds + 1.0 / Math.max(1, insulation));
-		return seconds >= 119.99999 && ++critical % 3 == 1;
+		return ++critical % 3 == 0;
 	}
 }

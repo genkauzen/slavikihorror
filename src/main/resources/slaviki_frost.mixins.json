@@ -2,8 +2,8 @@
 	"required": true,
 	"package": "ru.slaviki.horror.frost.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["TeaAccess", "GlassMixin"],
-	"client": ["client.DeviceAccess", "client.VolumeMixin", "client.ShiverMixin", "client.AirMixin", "client.RimeMixin"],
+	"mixins": ["TeaAccess", "GlassMixin", "HotFoodMixin"],
+	"client": ["client.DeviceAccess", "client.VolumeMixin", "client.ShiverMixin", "client.HandShiverMixin", "client.RimeMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}

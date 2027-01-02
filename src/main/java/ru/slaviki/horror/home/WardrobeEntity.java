@@ -12,6 +12,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import ru.slaviki.horror.wear.Clothing;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,9 +52,79 @@ public class WardrobeEntity extends BlockEntity {
 	private float clear;
 	private float clearBefore;
 	private boolean synced;
+	private boolean stocked;
+	private final SimpleContainer shelf = new SimpleContainer(18) {
+		@Override
+		public boolean stillValid(Player player) {
+			return !isRemoved() && player.level() == level && player.distanceToSqr(middle()) < 64;
+		}
+	};
+	private final SimpleContainer rail = new SimpleContainer(4);
 
 	public WardrobeEntity(BlockPos pos, BlockState state) {
 		super(HomeInit.WARDROBE_ENTITY, pos, state);
+		shelf.addListener(container -> setChanged());
+	}
+
+	void placed() {
+		stocked = true;
+		setChanged();
+	}
+
+	private void stock() {
+		if (!stocked && level instanceof ServerLevel server) {
+			placed();
+			if (rail.isEmpty()) rail.setItem(0, CoatHooks.old(server));
+			changed();
+		}
+	}
+
+	public ItemStack hanging(int index) {
+		return rail.getItem(index);
+	}
+
+	public boolean held(ServerPlayer player) {
+		return hides() && (holder[0] == player || holder[1] == player) && player.getMainHandItem().isEmpty()
+				&& player.getOffhandItem().isEmpty() && !player.hasDisconnected() && Wardrobes.around(player) == this;
+	}
+
+	public boolean storage(Player player, BlockHitResult hit) {
+		if (player.isSpectator() || WardrobeSpace.inside(worldPosition, facing(), player.position())) return false;
+		Vec3 point = WardrobeSpace.local(worldPosition, facing(), hit.getLocation());
+		var hand = player.getMainHandItem();
+		boolean empty = hand.isEmpty();
+		boolean quick = player.isShiftKeyDown() && empty && player.getOffhandItem().isEmpty();
+		if (!quick && (open(point.x < 1 ? 0 : 1) < WardrobeSpace.SOLID
+				|| point.x < .125 || point.x > 1.875 || WardrobeSpace.local(worldPosition, facing(), player.getEyePosition()).z > 0)) return false;
+		boolean top = quick || point.y >= 25.99 / 16;
+		if (!top && (player.isShiftKeyDown() || !(hand.getItem() instanceof Clothing) && (!empty || rail.isEmpty()))) return false;
+		if (player instanceof ServerPlayer server && shelf.stillValid(player)) {
+			stock();
+			if (top) {
+				server.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
+						new ChestMenu(MenuType.GENERIC_9x2, id, inventory, shelf, 2), getBlockState().getBlock().getName()));
+			} else if (empty) {
+				for (int i = 3; i >= 0; i--) {
+					if (hanging(i).isEmpty()) continue;
+					player.setItemInHand(InteractionHand.MAIN_HAND, rail.removeItemNoUpdate(i));
+					changed();
+					break;
+				}
+			} else {
+				for (int i = 0; i < 4; i++) {
+					if (!hanging(i).isEmpty()) continue;
+					rail.setItem(i, hand.split(1));
+					changed();
+					break;
+				}
+			}
+		}
+		return true;
+	}
+
+	void drop() {
+		Containers.dropContents(level, worldPosition, shelf);
+		Containers.dropContents(level, worldPosition, rail);
 	}
 
 	public Direction facing() {
@@ -155,6 +234,7 @@ public class WardrobeEntity extends BlockEntity {
 			}
 			return;
 		}
+		stock();
 		boolean changed = false;
 		for (int side = 0; side < 2; side++) {
 			ServerPlayer held = holder[side];
@@ -236,12 +316,24 @@ public class WardrobeEntity extends BlockEntity {
 
 	@Override
 	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+		tag.putBoolean("stocked", stocked);
+		tag.put("shelf", ContainerHelper.saveAllItems(new CompoundTag(), shelf.getItems(), registries));
+		saveVisible(tag, registries);
+	}
+
+	private void saveVisible(CompoundTag tag, HolderLookup.Provider registries) {
+		tag.put("rail", ContainerHelper.saveAllItems(new CompoundTag(), rail.getItems(), registries));
 		tag.putFloat("left", angle[0]);
 		tag.putFloat("right", angle[1]);
 	}
 
 	@Override
 	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+		stocked = tag.getBoolean("stocked");
+		shelf.getItems().clear();
+		rail.getItems().clear();
+		ContainerHelper.loadAllItems(tag.getCompound("shelf"), shelf.getItems(), registries);
+		ContainerHelper.loadAllItems(tag.getCompound("rail"), rail.getItems(), registries);
 		target[0] = whole(tag.getFloat("left"));
 		target[1] = whole(tag.getFloat("right"));
 		if (level == null || !level.isClientSide || !synced) {
@@ -254,7 +346,9 @@ public class WardrobeEntity extends BlockEntity {
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return saveWithoutMetadata(registries);
+		var tag = new CompoundTag();
+		saveVisible(tag, registries);
+		return tag;
 	}
 
 	@Override

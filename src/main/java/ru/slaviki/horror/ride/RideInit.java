@@ -2,6 +2,13 @@ package ru.slaviki.horror.ride;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -30,7 +37,7 @@ public final class RideInit implements ModInitializer {
 	public static final String ID = "slaviki_ride";
 	public static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 	static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
-	public static final String[] PARTS = {"plug", "hose", "belt"};
+	public static final String[] PARTS = {"plug", "hose", "belt", "lamp", "glass", "ski"};
 
 	public static ResourceLocation id(String path) {
 		return ResourceLocation.fromNamespaceAndPath(ID, path);
@@ -40,8 +47,43 @@ public final class RideInit implements ModInitializer {
 		return SOUNDS.get(name);
 	}
 
+	private static final AttachmentType<CompoundTag> RETURN = AttachmentRegistry.createPersistent(id("seat"), CompoundTag.CODEC);
+	public static final AttachmentType<Long> ROLL = AttachmentRegistry.create(id("roll"),
+			b -> b.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+
+	static void roll(Player p) { p.setAttached(ROLL, p.level().getGameTime() + 12); }
+
+	static void remember(Player p, Vehicle v, int seat) {
+		var tag = new CompoundTag();
+		tag.putUUID("Car", v.getUUID());
+		tag.putInt("Seat", seat);
+		p.setAttached(RETURN, tag);
+	}
+
+	static void resume(ServerPlayer p) {
+		var tag = p.getAttached(RETURN);
+		if (tag == null) return;
+		var entity = p.serverLevel().getEntity(tag.getUUID("Car"));
+		if (entity == null && p.tickCount < 200) return;
+		p.removeAttached(RETURN);
+		if (entity instanceof Vehicle v && p.distanceToSqr(v) < 64 && p.isAlive() && !p.isSpectator())
+			v.board(p, tag.getInt("Seat"), true);
+	}
+
+	public record Impact(int vehicle, float lost) implements CustomPacketPayload {
+		public static final Type<Impact> TYPE = new Type<>(id("impact"));
+		static final StreamCodec<FriendlyByteBuf, Impact> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, Impact::vehicle, ByteBufCodecs.FLOAT, Impact::lost, Impact::new);
+		@Override public Type<Impact> type() { return TYPE; }
+
+		void receive(ServerPlayer p) {
+			if (p.isAlive() && !p.isSpectator() && p.getVehicle() instanceof Vehicle v && v.getId() == vehicle
+					&& v.getControllingPassenger() == p) v.reportedImpact(lost);
+		}
+	}
+
 	public record Control(int vehicle, int action) implements CustomPacketPayload {
-		public static final int PRESS = 0, RELEASE = 1, LIGHT = 2, BLADE = 3, HORN = 4, SAND = 5, POUR = 6;
+		public static final int PRESS = 0, RELEASE = 1, LIGHT = 2, BLADE = 3, HORN = 4, SAND = 5, POUR = 6, LOCK = 7, HOLD = 8, SEAT = 9;
 		public static final Type<Control> TYPE = new Type<>(id("control"));
 		static final StreamCodec<FriendlyByteBuf, Control> CODEC = StreamCodec.composite(
 				ByteBufCodecs.VAR_INT, Control::vehicle, ByteBufCodecs.VAR_INT, Control::action, Control::new);
@@ -66,10 +108,13 @@ public final class RideInit implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		for (String name : "key_in ignition crank catch idle drive stop horn door pump_take pump_flow cap plow_down plow_scrape beacon".split(" ")) {
+		for (String name : "key_in ignition crank catch idle drive stop horn door handle pump_take pump_flow cap plow_down plow_scrape beacon".split(" ")) {
 			SOUNDS.put(name, Registry.register(BuiltInRegistries.SOUND_EVENT, id(name), SoundEvent.createVariableRangeEvent(id(name))));
 		}
 		Pumps.init();
+		Fleet.init();
+		Still.init();
+		ITEMS.put("wire", new Item(new Item.Properties()));
 		ITEMS.put("key", new Item(new Item.Properties().stacksTo(1)));
 		ITEMS.put("canister", new Pumps.Canister());
 		ITEMS.put("pump", new BlockItem(Pumps.BLOCK, new Item.Properties()));
@@ -82,16 +127,23 @@ public final class RideInit implements ModInitializer {
 				}));
 		// иначе ваниль заберёт машину из мира вместе с вышедшим игроком
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			if (handler.player.getVehicle() instanceof Vehicle) handler.player.stopRiding();
+			if (handler.player.getVehicle() instanceof Vehicle v) v.disconnect(handler.player);
 		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (var p : server.getPlayerList().getPlayers()) resume(p);
+		});
+		PayloadTypeRegistry.playC2S().register(Impact.TYPE, Impact.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Impact.TYPE, (msg, ctx) -> msg.receive(ctx.player()));
 		PayloadTypeRegistry.playS2C().register(Blueprint.TYPE, Blueprint.CODEC);
 		PayloadTypeRegistry.playC2S().register(Control.TYPE, Control.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Control.TYPE, (msg, ctx) -> {
 			var p = ctx.player();
 			if (p.isSpectator() || !p.isAlive()) return;
 			if (msg.action == Control.POUR) Pumps.pour(p, msg.vehicle);
-			else if (p.getVehicle() instanceof Vehicle v && v.getId() == msg.vehicle && v.getControllingPassenger() == p) {
-				v.control(p, msg.action);
+			else if (msg.action == Control.HOLD && p.level().getEntity(msg.vehicle) instanceof Vehicle v) v.hold(p);
+			else if (p.getVehicle() instanceof Vehicle v && v.getId() == msg.vehicle) {
+				if (msg.action >= Control.SEAT && msg.action < Control.SEAT + 4) v.changeSeat(p, msg.action - Control.SEAT);
+				else if (v.getControllingPassenger() == p || msg.action == Control.LOCK) v.control(p, msg.action);
 			}
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->

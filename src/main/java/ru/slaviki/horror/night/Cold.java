@@ -76,6 +76,10 @@ public final class Cold {
 
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (ru.slaviki.horror.park.Atlas.on() && player.level().dimension() == Level.OVERWORLD) {
+				if (ALL.remove(player.getUUID()) != null) set(player, 0);
+				continue;
+			}
 			float was = of(player);
 			boolean feels = player.isAlive() && !player.isCreative() && !player.isSpectator();
 			float now = feels ? step(was, player.level(), BlockPos.containing(player.getEyePosition()), player.isInWater()) : 0;
@@ -98,6 +102,7 @@ public final class Cold {
 	public static void warm(ServerPlayer player) {
 		TEA.put(player.getUUID(), player.level().getGameTime() + WARMS);
 		set(player, 0);
+		if (ru.slaviki.horror.park.Atlas.on() && player.level().dimension() == Level.OVERWORLD) ru.slaviki.horror.frost.Frosts.warm(player);
 	}
 
 	/** Для тика, тестов и съёмки */
@@ -113,6 +118,9 @@ public final class Cold {
 	}
 
 	public static float of(Player player) {
+		if (player instanceof ServerPlayer server && ru.slaviki.horror.park.Atlas.on() && player.level().dimension() == Level.OVERWORLD) {
+			return Math.min(1f, ru.slaviki.horror.frost.Frosts.cold(server) / 120f);
+		}
 		return ALL.getOrDefault(player.getUUID(), 0f);
 	}
 

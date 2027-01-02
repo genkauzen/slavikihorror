@@ -27,7 +27,7 @@ abstract class InventoryMixin extends EffectRenderingInventoryScreen<InventoryMe
 	@Unique
 	private boolean wear$inside(double x, double y) {
 		return x >= leftPos + 176 && x < leftPos + 199
-				&& y >= topPos && y < topPos + (wear$open ? 166 : 22);
+				&& y >= topPos && y < topPos + (wear$open ? 184 : 22);
 	}
 
 	@Inject(method = "hasClickedOutside", at = @At("HEAD"), cancellable = true)
@@ -42,10 +42,10 @@ abstract class InventoryMixin extends EffectRenderingInventoryScreen<InventoryMe
 		if (row < 22) {
 			wear$open = !wear$open;
 			wear$start = Util.getMillis();
-		} else if (row >= 150) {
+		} else if (row >= 167) {
 			minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
 		} else if (button == 1 && row >= 131 && row < 149 && menu.getCarried().isEmpty()
-				&& Wear.BACK.get(minecraft.player).is(WearInit.SACK)) {
+				&& Wear.BACK.get(minecraft.player).getItem() instanceof Clothing bag && bag.slot == Wear.BACK) {
 			minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1);
 		} else return;
 		ci.setReturnValue(true);
@@ -60,17 +60,17 @@ abstract class InventoryMixin extends EffectRenderingInventoryScreen<InventoryMe
 			if (slot instanceof WearSlot cell) cell.visible = wear$open && slide == 0;
 		}
 		if (wear$open) {
-			g.enableScissor(x, y, x + 23, y + 166);
-			g.blit(ICONS, x + slide, y, 0, 0, 23, 166, 64, 166);
+			g.enableScissor(x, y, x + 23, y + 184);
+			g.blit(ICONS, x + slide, y, 0, 0, 23, 184, 64, 184);
 			for (var slot : menu.slots) {
 				if (slot instanceof WearSlot cell && !cell.hasItem()) {
-					g.blit(ICONS, x + slide + 4, y + cell.y, 24, cell.y, 16, 16, 64, 166);
+					g.blit(ICONS, x + slide + 4, y + cell.y, 24, cell.y, 16, 16, 64, 184);
 				}
 			}
-			g.blit(ICONS, x + slide + 4, y + 149, WearInit.showArmor(minecraft.player) ? 40 : 24, 149, 16, 16, 64, 166);
+			g.blit(ICONS, x + slide + 4, y + 167, WearInit.showArmor(minecraft.player) ? 40 : 24, 167, 16, 16, 64, 184);
 			g.disableScissor();
 		}
-		g.blit(ICONS, x, y, 0, 0, 23, 22, 64, 166);
+		g.blit(ICONS, x, y, 0, 0, 23, 22, 64, 184);
 	}
 
 	@Inject(method = "render", at = @At("TAIL"))
@@ -78,7 +78,7 @@ abstract class InventoryMixin extends EffectRenderingInventoryScreen<InventoryMe
 		if (!wear$inside(x, y) || !menu.getCarried().isEmpty()) return;
 		String key = null;
 		if (y < topPos + 22) key = "title";
-		else if (y >= topPos + 150) key = "armor";
+		else if (y >= topPos + 167) key = "armor";
 		else if (hoveredSlot instanceof WearSlot cell && !cell.hasItem()) key = cell.place.key();
 		if (key != null) g.renderTooltip(font, Component.translatable("gui.slaviki_wear." + key), x, y);
 	}

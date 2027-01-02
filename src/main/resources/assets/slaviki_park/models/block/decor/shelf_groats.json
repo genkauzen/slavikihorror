@@ -1,0 +1,433 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"dark": "slaviki_park:block/decor/dark",
+		"groat_buckwheat": "slaviki_park:block/decor/groat_buckwheat",
+		"groat_millet": "slaviki_park:block/decor/groat_millet",
+		"groat_sugar": "slaviki_park:block/decor/groat_sugar",
+		"wood": "slaviki_park:block/decor/wood",
+		"particle": "slaviki_park:block/decor/wood"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				15
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#wood"
+				},
+				"south": {
+					"texture": "#wood"
+				},
+				"east": {
+					"texture": "#wood"
+				},
+				"west": {
+					"texture": "#wood"
+				},
+				"up": {
+					"texture": "#wood"
+				},
+				"down": {
+					"texture": "#wood"
+				}
+			}
+		},
+		{
+			"from": [
+				0,
+				0,
+				8
+			],
+			"to": [
+				1,
+				16,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#wood"
+				},
+				"south": {
+					"texture": "#wood"
+				},
+				"east": {
+					"texture": "#wood"
+				},
+				"west": {
+					"texture": "#wood"
+				},
+				"up": {
+					"texture": "#wood"
+				},
+				"down": {
+					"texture": "#wood"
+				}
+			}
+		},
+		{
+			"from": [
+				15,
+				0,
+				8
+			],
+			"to": [
+				16,
+				16,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#wood"
+				},
+				"south": {
+					"texture": "#wood"
+				},
+				"east": {
+					"texture": "#wood"
+				},
+				"west": {
+					"texture": "#wood"
+				},
+				"up": {
+					"texture": "#wood"
+				},
+				"down": {
+					"texture": "#wood"
+				}
+			}
+		},
+		{
+			"from": [
+				1,
+				0,
+				8
+			],
+			"to": [
+				15,
+				1.5,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				1,
+				8,
+				8.5
+			],
+			"to": [
+				15,
+				9.5,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				0,
+				15,
+				8.5
+			],
+			"to": [
+				16,
+				16,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				1.5,
+				1.5,
+				9.5
+			],
+			"to": [
+				5.5,
+				7.4,
+				14.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#groat_buckwheat",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#groat_buckwheat"
+				},
+				"east": {
+					"texture": "#groat_buckwheat"
+				},
+				"west": {
+					"texture": "#groat_buckwheat"
+				},
+				"up": {
+					"texture": "#groat_buckwheat"
+				},
+				"down": {
+					"texture": "#groat_buckwheat"
+				}
+			}
+		},
+		{
+			"from": [
+				6,
+				1.5,
+				9.5
+			],
+			"to": [
+				10,
+				7,
+				14.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#groat_millet",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#groat_millet"
+				},
+				"east": {
+					"texture": "#groat_millet"
+				},
+				"west": {
+					"texture": "#groat_millet"
+				},
+				"up": {
+					"texture": "#groat_millet"
+				},
+				"down": {
+					"texture": "#groat_millet"
+				}
+			}
+		},
+		{
+			"from": [
+				10.5,
+				1.5,
+				9.5
+			],
+			"to": [
+				14.5,
+				7.4,
+				14.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#groat_sugar",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#groat_sugar"
+				},
+				"east": {
+					"texture": "#groat_sugar"
+				},
+				"west": {
+					"texture": "#groat_sugar"
+				},
+				"up": {
+					"texture": "#groat_sugar"
+				},
+				"down": {
+					"texture": "#groat_sugar"
+				}
+			}
+		},
+		{
+			"from": [
+				1.5,
+				9.5,
+				9.5
+			],
+			"to": [
+				5.2,
+				14.4,
+				14.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#groat_sugar",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#groat_sugar"
+				},
+				"east": {
+					"texture": "#groat_sugar"
+				},
+				"west": {
+					"texture": "#groat_sugar"
+				},
+				"up": {
+					"texture": "#groat_sugar"
+				},
+				"down": {
+					"texture": "#groat_sugar"
+				}
+			}
+		},
+		{
+			"from": [
+				5.8,
+				9.5,
+				10
+			],
+			"to": [
+				9.8,
+				14.2,
+				14.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#groat_buckwheat",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#groat_buckwheat"
+				},
+				"east": {
+					"texture": "#groat_buckwheat"
+				},
+				"west": {
+					"texture": "#groat_buckwheat"
+				},
+				"up": {
+					"texture": "#groat_buckwheat"
+				},
+				"down": {
+					"texture": "#groat_buckwheat"
+				}
+			}
+		},
+		{
+			"from": [
+				10.6,
+				9.5,
+				9.5
+			],
+			"to": [
+				14.5,
+				14.4,
+				14.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#groat_millet",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#groat_millet"
+				},
+				"east": {
+					"texture": "#groat_millet"
+				},
+				"west": {
+					"texture": "#groat_millet"
+				},
+				"up": {
+					"texture": "#groat_millet"
+				},
+				"down": {
+					"texture": "#groat_millet"
+				}
+			}
+		}
+	]
+}

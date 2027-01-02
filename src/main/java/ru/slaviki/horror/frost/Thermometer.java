@@ -3,6 +3,9 @@ package ru.slaviki.horror.frost;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,6 +19,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -73,9 +77,18 @@ final class Thermometer extends HorizontalDirectionalBlock {
 	@Override
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		boolean warm = HeatSources.warm(level, pos, pos.getCenter());
-		int scale = warm ? 5 : Frosts.deadly(level) ? 4 : Frosts.warning(level) && level.getDayTime() % 24000 >= Exposure.SUNSET ? 3
-				: level.isThundering() ? 2 : level.isNight() || level.isRaining() ? 1 : 0;
+		float temperature = Climate.now(level);
+		int scale = warm ? 5 : temperature <= -25 ? 4 : temperature <= -20 ? 3 : temperature <= -12 ? 2 : temperature <= -5 ? 1 : 0;
 		if (state.getValue(SCALE) != scale) level.setBlock(pos, state.setValue(SCALE, scale), UPDATE_CLIENTS);
 		level.scheduleTick(pos, this, 100);
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (level instanceof ServerLevel server) {
+			player.displayClientMessage(Component.translatable("frost.thermometer.reading", Math.round(Climate.now(server)),
+					Component.translatable("frost.kind." + Climate.next(server).name().toLowerCase(java.util.Locale.ROOT)), Math.round(Climate.nextNight(server))), true);
+		}
+		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 }

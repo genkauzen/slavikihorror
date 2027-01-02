@@ -40,6 +40,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.intruder.Sight;
 import ru.slaviki.horror.story.Towers;
+import ru.slaviki.horror.wear.Wear;
+import ru.slaviki.horror.wear.WearInit;
+import net.minecraft.world.item.ItemStack;
 
 /** Возвращение вместо экрана смерти: сервер сам возрождает, держит на месте и неуязвимым, пока идёт сцена */
 public final class Comeback {
@@ -114,6 +117,7 @@ public final class Comeback {
 			}
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
+			if (!alive && baseRespawn(player)) jacket(player);
 			Dead dead = DEAD.remove(player.getUUID());
 			if (dead != null && !alive) {
 				ROOFLESS.add(player.getUUID());
@@ -139,6 +143,23 @@ public final class Comeback {
 
 	public static boolean playing(ServerPlayer player) {
 		return SCENES.containsKey(player.getUUID());
+	}
+
+	private static boolean baseRespawn(ServerPlayer player) {
+		BlockPos bed = player.getRespawnPosition();
+		if (bed != null) {
+			return player.getRespawnDimension() == player.level().dimension()
+					&& player.level().getBlockState(bed).getBlock() instanceof BedBlock
+					&& Towers.of(player.serverLevel()).near(bed, 16) != null;
+		}
+		return Towers.of(player.serverLevel()).near(player.blockPosition(), 16) != null;
+	}
+
+	static void jacket(ServerPlayer player) {
+		if (Wear.items(player).stream().anyMatch(item -> item.is(WearInit.WARM))) return;
+		var jacket = new ItemStack(WearInit.OLD_JACKET);
+		if (Wear.BODY.get(player).isEmpty()) Wear.BODY.set(player, jacket);
+		else player.getInventory().placeItemBackInInventory(jacket);
 	}
 
 	private static void start(ServerPlayer player, boolean intruder) {
@@ -169,6 +190,7 @@ public final class Comeback {
 		for (BlockPos pos : BlockPos.withinManhattan(tower.at(), 3, 1, 3)) {
 			if (Sight.standable(level, pos) && !level.canSeeSky(pos)) {
 				player.teleportTo(level, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.getYRot(), 0);
+				jacket(player);
 				return;
 			}
 		}

@@ -13,11 +13,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -30,7 +31,7 @@ import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import ru.slaviki.horror.frost.FrostInit;
 import ru.slaviki.horror.home.MugsBlock;
 import ru.slaviki.horror.story.StoryInit;
@@ -42,7 +43,7 @@ import static net.minecraft.core.Direction.*;
 /**
  * Слой обстановки поверх готового чертежа: находит комнаты и ставит вещи только в пустые клетки (p.add).
  * Не занимает клетки сюжета ({@link Reserved}), метки с клеткой вокруг, проход перед дверями и у лестниц;
- * каждую вещь на полу проверяет, не отрезала ли она часть комнаты. Всё зависит только от зерна чертежа. Свет не добавляется.
+ * каждую вещь на полу проверяет, не отрезала ли она часть комнаты. Работает с Handcrafted 4.0.3 и без него.
  */
 public final class Furnish {
 	private enum Theme {
@@ -53,6 +54,12 @@ public final class Furnish {
 	private static final Map<String, Theme> THEMES = new HashMap<>();
 	/** Здесь живут: вещей, которыми пользуются люди, на одну больше, чем коек */
 	private static final Set<String> HOMES = new HashSet<>();
+
+	private static final String[] VILLAGE_COLORS = {"red", "brown", "green", "gray", "orange", "blue"};
+	private static final String[] CITY_COLORS = {"white", "light_gray", "cyan", "blue", "red", "brown"};
+	private static final String[] CITY_TOPS = {"quartz_block", "calcite", "diorite", "smooth_stone"};
+	private static final Block[] VILLAGE_RUGS = {Blocks.RED_CARPET, Blocks.BROWN_CARPET, Blocks.ORANGE_CARPET, Blocks.GRAY_CARPET, Blocks.GREEN_CARPET, Blocks.WHITE_CARPET};
+	private static final Block[] CITY_RUGS = {Blocks.RED_CARPET, Blocks.BROWN_CARPET, Blocks.LIGHT_GRAY_CARPET, Blocks.BLUE_CARPET, Blocks.GREEN_CARPET, Blocks.CYAN_CARPET};
 
 	private static void theme(Theme theme, String... kinds) {
 		for (String kind : kinds) THEMES.put(kind, theme);
@@ -98,6 +105,10 @@ public final class Furnish {
 	private final Plan p;
 	private final RandomSource r;
 	private final Theme theme;
+	private final String kind;
+	private final String villageWood;
+	private final String houseColor;
+	private final int houseStyle;
 	/** Сюда ничего не ставим: сюжет, метки, двери, лестницы, подход к печи */
 	private final Set<Long> keep = new HashSet<>();
 	/** Наши вещи: спиной к ним не прислоняемся */
@@ -106,10 +117,15 @@ public final class Furnish {
 	private int beds, coats, mugs;
 	private boolean odd;
 
-	private Furnish(Plan p, Theme theme) {
+	private Furnish(Plan p, Theme theme, String kind) {
 		this.p = p;
 		this.theme = theme;
+		this.kind = kind;
 		this.r = RandomSource.create(p.random.nextLong());
+		this.villageWood = r.nextBoolean() ? "spruce" : "dark_oak";
+		this.houseColor = (theme == Theme.FLAT || theme == Theme.SCHOOL || theme == Theme.HOSPITAL || theme == Theme.NURSERY)
+				? CITY_COLORS[r.nextInt(CITY_COLORS.length)] : VILLAGE_COLORS[r.nextInt(VILLAGE_COLORS.length)];
+		this.houseStyle = r.nextInt(6);
 	}
 
 	/** Комната: клетки под ногами на одной высоте */
@@ -128,11 +144,13 @@ public final class Furnish {
 		if (theme == null || p.blocks.isEmpty()) {
 			return;
 		}
-		Furnish f = new Furnish(p, theme);
+		Furnish f = new Furnish(p, theme, kind);
 		f.guard(kind);
 		List<Room> rooms = f.rooms();
 		if (HOMES.contains(kind)) {
-			f.beds = (int) p.blocks.values().stream().filter(s -> s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD).count();
+			f.beds = (int) p.blocks.values().stream()
+					.filter(s -> s.hasProperty(BlockStateProperties.BED_PART) && s.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD)
+					.count();
 			f.coats = f.beds == 0 ? 0 : f.beds + 1;
 			f.mugs = f.beds == 0 ? 0 : Math.min(MugsBlock.MOST, f.beds + 1);
 			f.odd = f.r.nextInt(5) == 0;
@@ -140,8 +158,8 @@ public final class Furnish {
 		if (theme == Theme.CLUB) {
 			rooms.sort((a, b) -> b.y - a.y);
 		}
-		for (Room room : rooms) {
-			f.furnish(room);
+		for (int i = 0; i < rooms.size(); i++) {
+			f.furnish(rooms.get(i), i);
 		}
 	}
 
@@ -164,7 +182,6 @@ public final class Furnish {
 			}
 		}
 		p.marks.values().forEach(this::around);
-		// проём без двери: перед ним и за ним пусто
 		for (long at : p.blocks.keySet()) {
 			BlockPos up = BlockPos.of(at);
 			for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) gap(up.getX() + x, up.getY(), up.getZ() + z);
@@ -174,7 +191,7 @@ public final class Furnish {
 			BlockState s = e.getValue();
 			Block block = s.getBlock();
 			if (block instanceof DoorBlock || block instanceof FenceGateBlock) {
-				Direction d = s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+				Direction d = s.getValue(BlockStateProperties.HORIZONTAL_FACING);
 				for (int i = -2; i <= 2; i++) {
 					for (int y = 0; y <= 2; y++) keep(pos.getX() + d.getStepX() * i, pos.getY() + y, pos.getZ() + d.getStepZ() * i);
 				}
@@ -188,6 +205,12 @@ public final class Furnish {
 					BlockPos n = pos.relative(d);
 					keep(n.getX(), n.getY(), n.getZ());
 				}
+			} else if (block == Decor.GAS_STOVE || block == Decor.SINK) {
+				// бережём подход спереди, но оставляем бока под кухонный ряд
+				Direction d = s.getValue(BlockStateProperties.HORIZONTAL_FACING);
+				BlockPos front = pos.relative(d);
+				keep(front.getX(), front.getY(), front.getZ());
+				keep(front.getX(), front.getY() + 1, front.getZ());
 			}
 		});
 	}
@@ -233,12 +256,14 @@ public final class Furnish {
 
 	private boolean open(int x, int y, int z) {
 		BlockState s = at(x, y, z);
-		return s.isAir() || s.getBlock() instanceof CarpetBlock || s.getBlock() instanceof DoorBlock || s.is(StoryInit.BOOTS);
+		return s.isAir() || s.getBlock() instanceof CarpetBlock || s.getBlock() instanceof DoorBlock || s.is(StoryInit.BOOTS)
+				|| s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
 	}
 
 	private boolean walkable(int x, int y, int z) {
 		BlockState head = at(x, y + 1, z);
-		return open(x, y, z) && (head.isAir() || head.getBlock() instanceof DoorBlock) && floor(x, y, z);
+		return open(x, y, z) && (head.isAir() || head.getBlock() instanceof DoorBlock || head.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty())
+				&& floor(x, y, z);
 	}
 
 	/** Стена для луча: то, за чем комната кончается */
@@ -309,15 +334,14 @@ public final class Furnish {
 					if (walkable(x, y, z)) level.add(BlockPos.asLong(x, y, z));
 				}
 			}
-			for (List<BlockPos> part : parts(level, true)) {
-				// чердаки и пустоты без входа не обставляем
+			for (List<BlockPos> part : parts(level)) {
 				if (part.stream().noneMatch(this::entrance)) continue;
 				Set<Long> walk = new HashSet<>();
 				part.forEach(c -> walk.add(c.asLong()));
 				Set<Long> plain = new HashSet<>(walk);
 				plain.removeIf(at -> at(BlockPos.getX(at), BlockPos.getY(at), BlockPos.getZ(at)).getBlock() instanceof DoorBlock);
 				Set<Long> outdoor = porches(minX, maxX, y, minZ, maxZ);
-				for (List<BlockPos> cells : parts(plain, false)) {
+				for (List<BlockPos> cells : parts(plain)) {
 					Room room = new Room();
 					room.y = y;
 					room.walk = walk;
@@ -325,12 +349,13 @@ public final class Furnish {
 						if (!outdoor.contains(c.asLong()) && inside(c.getX(), y, c.getZ())) room.cells.add(c);
 					}
 					if (room.cells.size() < 4) continue;
-					room.budget = Math.max(1, room.cells.size() / 4);
+					room.budget = Math.max(2, room.cells.size() / 3);
 					for (BlockPos c : room.cells) {
 						for (Direction d : Direction.Plane.HORIZONTAL) {
-							Block b = at(c.getX() + d.getStepX(), y, c.getZ() + d.getStepZ()).getBlock();
-							room.bed |= b instanceof BedBlock;
-							room.stove |= b instanceof FurnaceBlock;
+							BlockState ns = at(c.getX() + d.getStepX(), y, c.getZ() + d.getStepZ());
+							Block b = ns.getBlock();
+							room.bed |= b instanceof BedBlock || ns.hasProperty(BlockStateProperties.BED_PART);
+							room.stove |= b instanceof FurnaceBlock || b == Decor.GAS_STOVE || b == Decor.FRIDGE;
 							for (int h = -1; h <= 1; h++) {
 								BlockPos n = c.relative(d).above(h);
 								room.stairs |= at(n.getX(), n.getY(), n.getZ()).getBlock() instanceof StairBlock && flight(n);
@@ -357,7 +382,7 @@ public final class Furnish {
 	}
 
 	/** Связные куски множества клеток одного этажа, в постоянном порядке */
-	private static List<List<BlockPos>> parts(Set<Long> cells, boolean keepSmall) {
+	private static List<List<BlockPos>> parts(Set<Long> cells) {
 		List<Long> order = new ArrayList<>(cells);
 		Collections.sort(order);
 		Set<Long> left = new HashSet<>(cells);
@@ -376,14 +401,24 @@ public final class Furnish {
 		return parts;
 	}
 
-	/** Убрать клетку из прохода, если все её соседи останутся связаны между собой */
-	private boolean take(Room room, BlockPos c) {
+	/** Убрать группу клеток из прохода, если все соседние с ними проходимые клетки останутся связаны */
+	private boolean takeAll(Room room, List<BlockPos> cells) {
+		Set<Long> drop = new HashSet<>();
+		for (BlockPos c : cells) {
+			if (!room.walk.contains(c.asLong())) return false;
+			drop.add(c.asLong());
+		}
 		List<BlockPos> next = new ArrayList<>();
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			if (room.walk.contains(c.relative(d).asLong())) next.add(c.relative(d));
+		Set<Long> nextSet = new HashSet<>();
+		for (BlockPos c : cells) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				BlockPos n = c.relative(d);
+				long nl = n.asLong();
+				if (room.walk.contains(nl) && !drop.contains(nl) && nextSet.add(nl)) next.add(n);
+			}
 		}
 		if (next.isEmpty()) return false;
-		room.walk.remove(c.asLong());
+		room.walk.removeAll(drop);
 		Set<Long> seen = new HashSet<>();
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(next.get(0)));
 		seen.add(next.get(0).asLong());
@@ -392,17 +427,22 @@ public final class Furnish {
 			BlockPos a = queue.poll();
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos b = a.relative(d);
-				if (room.walk.contains(b.asLong()) && seen.add(b.asLong())) {
-					if (next.contains(b)) found++;
+				long bl = b.asLong();
+				if (room.walk.contains(bl) && seen.add(bl)) {
+					if (nextSet.contains(bl)) found++;
 					queue.add(b);
 				}
 			}
 		}
 		if (found < next.size()) {
-			room.walk.add(c.asLong());
+			room.walk.addAll(drop);
 			return false;
 		}
 		return true;
+	}
+
+	private boolean take(Room room, BlockPos c) {
+		return takeAll(room, List.of(c));
 	}
 
 	// ---------- где можно ----------
@@ -419,6 +459,16 @@ public final class Furnish {
 		Block b = s.getBlock();
 		return full(s) && !(b instanceof HalfTransparentBlock) && !(b instanceof FurnaceBlock)
 				&& !(b instanceof BarrelBlock) && !placed.contains(n.asLong()) && !s.is(Blocks.REDSTONE_LAMP);
+	}
+
+	/** Стеклянное окно за спиной на высоте y+1 */
+	private boolean underWindow(BlockPos c, Direction out) {
+		BlockPos wall = c.relative(out.getOpposite());
+		BlockState low = at(wall.getX(), wall.getY(), wall.getZ());
+		BlockState glass = at(wall.getX(), wall.getY() + 1, wall.getZ());
+		Block gb = glass.getBlock();
+		return full(low) && !placed.contains(wall.asLong())
+				&& (gb instanceof HalfTransparentBlock || gb instanceof IronBarsBlock && !glass.is(Blocks.IRON_BARS));
 	}
 
 	/** Клетки у стен этой комнаты в случайном порядке, углы первыми при corner */
@@ -464,14 +514,24 @@ public final class Furnish {
 		return take(room, c);
 	}
 
+	private boolean hasBlock(Room room, Block target) {
+		for (BlockPos c : room.cells) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				if (at(c.getX() + d.getStepX(), room.y, c.getZ() + d.getStepZ()).is(target)) return true;
+			}
+			if (at(c.getX(), room.y, c.getZ()).is(target)) return true;
+		}
+		return false;
+	}
+
 	// ---------- как ставить ----------
 
-	/** Вещь на полу у стены */
 	private boolean floorItem(Room room, Block block, boolean corner) {
 		return floorState(room, block.defaultBlockState(), corner);
 	}
 
 	private boolean floorState(Room room, BlockState state, boolean corner) {
+		if (state == null) return false;
 		for (var e : spots(room, 0, corner)) {
 			BlockState s = turned(state, e.getValue());
 			BlockPos c = e.getKey();
@@ -485,12 +545,13 @@ public final class Furnish {
 	}
 
 	private static BlockState turned(BlockState state, Direction out) {
-		return state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
-				? state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, out) : state;
+		return state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+				? state.setValue(BlockStateProperties.HORIZONTAL_FACING, out) : state;
 	}
 
-	/** В два блока: шкафы, стеллажи, ширмы */
+	/** В два блока вверх: шкафы, стеллажи, ширмы */
 	private boolean tall(Room room, BlockState bottom, BlockState top) {
+		if (bottom == null || top == null) return false;
 		for (var e : spots(room, 1, true)) {
 			BlockPos c = e.getKey();
 			if (backing(c, e.getValue()) && onFloor(room, c, 2)) {
@@ -507,13 +568,408 @@ public final class Furnish {
 		return tall(room, block.defaultBlockState(), block.defaultBlockState());
 	}
 
-	/** Стол у стены (полублок или бочка) и на нём то, что дано */
-	private boolean table(Room room, BlockState top) {
+	/**
+	 * Ряд вдоль стены по направлению {@code out.getClockWise()} длиной от maxLen до minLen.
+	 * Проверяет стену за спиной каждой клетки и связность прохода после установки всего ряда.
+	 */
+	private boolean wallRow(Room room, int minLen, int maxLen, int clearH, boolean corner, RowPlacer placer) {
+		if (room.budget < minLen) return false;
+		Set<Long> cellSet = new HashSet<>();
+		room.cells.forEach(c -> cellSet.add(c.asLong()));
+		for (int len = maxLen; len >= minLen; len--) {
+			if (room.budget < len) continue;
+			for (var e : spots(room, 0, corner)) {
+				BlockPos start = e.getKey();
+				Direction out = e.getValue();
+				Direction side = out.getClockWise();
+				List<BlockPos> run = new ArrayList<>(len);
+				boolean ok = true;
+				for (int i = 0; i < len; i++) {
+					BlockPos c = start.relative(side, i);
+					if (!cellSet.contains(c.asLong()) || !backing(c, out)) {
+						ok = false;
+						break;
+					}
+					for (int h = 0; h < clearH; h++) {
+						if (!free(c.getX(), c.getY() + h, c.getZ())) {
+							ok = false;
+							break;
+						}
+					}
+					if (!ok) break;
+					run.add(c);
+				}
+				if (ok && takeAll(room, run)) {
+					placer.place(run, out);
+					room.budget -= len;
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	@FunctionalInterface
+	private interface RowPlacer {
+		void place(List<BlockPos> run, Direction out);
+	}
+
+	/** Диван Handcrafted (2-3 блока с правильными частями right/middle/left) или откат на ступени */
+	private boolean couch(Room room, String wood, String color, Block fallbackStairs) {
+		return wallRow(room, 2, 3, 2, false, (run, out) -> {
+			for (int i = 0; i < run.size(); i++) {
+				put(run.get(i), ModBlocks.couch(wood, out, color, i, run.size(), fallbackStairs));
+			}
+		});
+	}
+
+	/** Деревенская лавка Handcrafted вдоль стены */
+	private boolean diningBench(Room room, String wood, Block fallbackStairs) {
+		return wallRow(room, 2, 3, 1, false, (run, out) -> {
+			for (int i = 0; i < run.size(); i++) {
+				put(run.get(i), ModBlocks.diningBench(wood, out, i, run.size(), fallbackStairs));
+			}
+		});
+	}
+
+	/** Вокзальная или парковая скамья Handcrafted */
+	private boolean metalBench(Room room, Block fallbackStairs) {
+		return wallRow(room, 2, 3, 1, false, (run, out) -> {
+			for (int i = 0; i < run.size(); i++) {
+				put(run.get(i), ModBlocks.bench(out, i, run.size(), fallbackStairs));
+			}
+		});
+	}
+
+	/** Деревенский буфет: ряд тумб (drawer) внизу, полка с посудой/банками наверху */
+	private boolean buffet(Room room, String wood) {
+		int type = 1 + r.nextInt(4);
+		int shelfType = 1 + r.nextInt(5);
+		return wallRow(room, 2, 2, 2, true, (run, out) -> {
+			for (int i = 0; i < run.size(); i++) {
+				BlockPos c = run.get(i);
+				put(c, ModBlocks.drawer(wood, out, i, run.size(), type, Parts.barrel(out)));
+				BlockPos up = c.above();
+				if (backing(up, out) && free(up.getX(), up.getY(), up.getZ())) {
+					if (i == 0 && ModBlocks.has("handcrafted:" + wood + "_shelf")) {
+						put(up, ModBlocks.shelf(wood, out, 0, 1, shelfType, Decor.JARS.defaultBlockState()));
+					} else {
+						BlockState dish = i == 0
+								? ModBlocks.crockery("wood_crockery_combo", out, turned(Decor.DISHES.defaultBlockState(), out))
+								: ModBlocks.jamJar(out, 1 + r.nextInt(3), turned(Decor.JARS.defaultBlockState(), out));
+						put(up, dish);
+					}
+				}
+			}
+		});
+	}
+
+	/** Советская стенка-сервант (2 в ширину x 2 в высоту, если тесно - 1x2) */
+	private boolean sideboard(Room room) {
+		return wallRow(room, 1, 2, 2, true, (run, out) -> {
+			for (BlockPos c : run) {
+				put(c, turned(two(Decor.SIDEBOARD, 0), out));
+				if (free(c.getX(), c.getY() + 1, c.getZ())) {
+					put(c.above(), turned(two(Decor.SIDEBOARD, 1), out));
+				}
+			}
+		});
+	}
+
+	/** Городской кухонный ряд: counter + раковина/плита внизу, cupboard на стене наверху */
+	private boolean kitchenRow(Room room, String wood, String top) {
+		boolean needSink = !hasBlock(room, Decor.SINK);
+		boolean needStove = !hasBlock(room, Decor.GAS_STOVE) && !hasBlock(room, Blocks.FURNACE);
+		int cType = 1 + r.nextInt(3);
+		int cupType = 1 + r.nextInt(2);
+		return wallRow(room, 2, 3, 2, true, (run, out) -> {
+			for (int i = 0; i < run.size(); i++) {
+				BlockPos c = run.get(i);
+				BlockState low;
+				if (i == 0 && needSink) {
+					low = turned(Decor.SINK.defaultBlockState(), out);
+				} else if (i == run.size() - 1 && needStove) {
+					low = turned(Decor.GAS_STOVE.defaultBlockState(), out);
+				} else {
+					low = ModBlocks.counter(wood, out, top, cType, Blocks.BIRCH_PLANKS.defaultBlockState());
+				}
+				put(c, low);
+				// верхний шкафчик на y+2, если есть стена и не занято потолком
+				BlockPos high = c.above(2);
+				if (backing(high, out) && free(high.getX(), high.getY(), high.getZ())) {
+					if (low.is(Decor.GAS_STOVE)) {
+						put(high, ModBlocks.hood(out, turned(Decor.JARS.defaultBlockState(), out)));
+					} else {
+						put(high, ModBlocks.cupboard(wood, out, cupType, turned(Decor.JARS.defaultBlockState(), out)));
+					}
+				}
+				// посуда на столешнице counter
+				if (!low.is(Decor.SINK) && !low.is(Decor.GAS_STOVE) && free(c.getX(), c.getY() + 1, c.getZ())) {
+					BlockState onTop = i % 2 == 0
+							? ModBlocks.crockery("white_crockery_combo", out, turned(Decor.DISHES.defaultBlockState(), out))
+							: ModBlocks.jamJar(out, 2, turned(Decor.LAMP.defaultBlockState(), out));
+					put(c.above(), onTop);
+				}
+			}
+		});
+	}
+
+	/** Стол Handcrafted со стулом рядом и мелочью сверху */
+	private boolean tableWithChair(Room room, String wood, String clothColor, Block fallbackSlab, Block fallbackStairs, BlockState top) {
+		if (room.budget < 2) return false;
+		Set<Long> cellSet = new HashSet<>();
+		room.cells.forEach(c -> cellSet.add(c.asLong()));
+		for (var e : spots(room, 0, false)) {
+			BlockPos t = e.getKey();
+			Direction out = e.getValue();
+			Direction side = out.getClockWise();
+			BlockPos ch = t.relative(side);
+			if (!cellSet.contains(ch.asLong()) || !free(t.getX(), t.getY(), t.getZ()) || !free(t.getX(), t.getY() + 1, t.getZ())
+					|| !free(ch.getX(), ch.getY(), ch.getZ())) continue;
+			if (takeAll(room, List.of(t, ch))) {
+				put(t, ModBlocks.table(wood, clothColor, fallbackSlab));
+				if (top != null) put(t.above(), turned(top, out));
+				put(ch, ModBlocks.chair(wood, side.getOpposite(), clothColor, fallbackStairs));
+				room.budget -= 2;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Письменный стол со стулом (город и школа) */
+	private boolean deskWithChair(Room room, String wood, String color, BlockState top) {
+		if (room.budget < 1) return false;
 		for (var e : spots(room, 0, false)) {
 			BlockPos c = e.getKey();
+			Direction out = e.getValue();
 			if (onFloor(room, c, 2)) {
-				put(c, r.nextInt(3) == 0 ? Parts.barrel(UP) : Parts.slab(Blocks.SPRUCE_SLAB, true));
-				put(c.above(), turned(top, e.getValue()));
+				put(c, ModBlocks.desk(wood, out, color, Parts.slab(wood.equals("birch") ? Blocks.BIRCH_SLAB : Blocks.SPRUCE_SLAB, true)));
+				if (top != null) put(c.above(), turned(top, out));
+				room.budget--;
+				// если перед столом свободно и не режет проход - ставим стул лицом к столу
+				BlockPos front = c.relative(out);
+				if (room.budget > 0 && room.cells.contains(front) && free(front.getX(), front.getY(), front.getZ()) && take(room, front)) {
+					put(front, ModBlocks.chair(wood, out.getOpposite(), color, wood.equals("birch") ? Blocks.BIRCH_STAIRS : Blocks.SPRUCE_STAIRS));
+					room.budget--;
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Тумбочка (nightstand) у стены с вещью сверху */
+	private boolean nightstand(Room room, String wood, String color, BlockState top) {
+		for (var e : spots(room, 0, true)) {
+			BlockPos c = e.getKey();
+			Direction out = e.getValue();
+			if (onFloor(room, c, 2)) {
+				put(c, ModBlocks.nightstand(wood, out, color, Parts.barrel(UP)));
+				if (top != null) put(c.above(), turned(top, out));
+				room.budget--;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Шкаф 2x1x2 slaviki_home:{wood}_wardrobe в спальне: все 4 части и свободный подход перед дверцами */
+	private boolean wardrobe(Room room, String wood) {
+		if (!ModBlocks.has("slaviki_home:" + wood + "_wardrobe") || room.budget < 2) return false;
+		Set<Long> cellSet = new HashSet<>();
+		room.cells.forEach(c -> cellSet.add(c.asLong()));
+		for (var e : spots(room, 0, true)) {
+			BlockPos a = e.getKey();
+			Direction out = e.getValue();
+			BlockPos b = a.relative(out.getClockWise());
+			if (!cellSet.contains(b.asLong()) || !backing(a, out) || !backing(b, out)
+					|| !backing(a.above(), out) || !backing(b.above(), out)) continue;
+			if (!free(a.getX(), a.getY(), a.getZ()) || !free(a.getX(), a.getY() + 1, a.getZ())
+					|| !free(b.getX(), b.getY(), b.getZ()) || !free(b.getX(), b.getY() + 1, b.getZ())) continue;
+			// перед дверцами должен быть свободный проход, чтобы можно было зайти в шкаф
+			BlockPos fa = a.relative(out), fb = b.relative(out);
+			if (!room.walk.contains(fa.asLong()) || !room.walk.contains(fb.asLong())) continue;
+			if (!takeAll(room, List.of(a, b))) continue;
+			BlockState s00 = ModBlocks.wardrobe(wood, out, 0, 0);
+			BlockState s10 = ModBlocks.wardrobe(wood, out, 1, 0);
+			BlockState s01 = ModBlocks.wardrobe(wood, out, 0, 1);
+			BlockState s11 = ModBlocks.wardrobe(wood, out, 1, 1);
+			if (s00 == null || s10 == null || s01 == null || s11 == null) {
+				room.walk.add(a.asLong());
+				room.walk.add(b.asLong());
+				return false;
+			}
+			put(a, s00);
+			put(b, s10);
+			put(a.above(), s01);
+			put(b.above(), s11);
+			room.budget -= 2;
+			return true;
+		}
+		return false;
+	}
+
+	/** Железный шкафчик 1x1x2 slaviki_hide:locker, если зарегистрирован */
+	private boolean locker(Room room) {
+		if (!ModBlocks.has("slaviki_hide:locker")) return false;
+		for (var e : spots(room, 1, true)) {
+			BlockPos c = e.getKey();
+			Direction out = e.getValue();
+			BlockPos front = c.relative(out);
+			if (!backing(c, out) || !room.walk.contains(front.asLong())) continue;
+			if (onFloor(room, c, 2)) {
+				BlockState low = ModBlocks.locker(out, false);
+				BlockState high = ModBlocks.locker(out, true);
+				if (low != null && high != null) {
+					put(c, low);
+					put(c.above(), high);
+					room.budget--;
+					return true;
+				}
+				room.walk.add(c.asLong());
+			}
+		}
+		return false;
+	}
+
+	/** Стол со скатертью slaviki_hide:cloth_table, если зарегистрирован */
+	private boolean clothTable(Room room, BlockState onTop) {
+		if (!ModBlocks.has("slaviki_hide:cloth_table")) return false;
+		for (var e : spots(room, 0, false)) {
+			BlockPos c = e.getKey();
+			Direction out = e.getValue();
+			if (!room.walk.contains(c.relative(out).asLong())) continue;
+			if (onFloor(room, c, onTop != null ? 2 : 1)) {
+				BlockState tbl = ModBlocks.clothTable(out);
+				if (tbl != null) {
+					put(c, tbl);
+					if (onTop != null) put(c.above(), turned(onTop, out));
+					room.budget--;
+					return true;
+				}
+				room.walk.add(c.asLong());
+			}
+		}
+		return false;
+	}
+
+	/** Большой ящик slaviki_hide:crate, если зарегистрирован */
+	private boolean hideCrate(Room room) {
+		if (!ModBlocks.has("slaviki_hide:crate")) return false;
+		for (var e : spots(room, 0, true)) {
+			BlockPos c = e.getKey();
+			Direction out = e.getValue();
+			if (!room.walk.contains(c.relative(out).asLong())) continue;
+			if (onFloor(room, c, 1)) {
+				BlockState cr = ModBlocks.crate(out);
+				if (cr != null) {
+					put(c, cr);
+					room.budget--;
+					return true;
+				}
+				room.walk.add(c.asLong());
+			}
+		}
+		return false;
+	}
+
+	/** Батарея под окнами этой комнаты (проходу не мешает) */
+	private void radiators(Room room, int limit) {
+		int left = limit;
+		List<BlockPos> cells = new ArrayList<>(room.cells);
+		shuffle(cells);
+		for (BlockPos c : cells) {
+			if (left <= 0) return;
+			if (!free(c.getX(), c.getY(), c.getZ())) continue;
+			for (Direction out : Direction.Plane.HORIZONTAL) {
+				if (underWindow(c, out)) {
+					put(c, turned(Decor.RADIATOR.defaultBlockState(), out));
+					left--;
+					break;
+				}
+			}
+		}
+	}
+
+	/** Половик в свободной части пола: проходу не мешает */
+	private void floorRug(Room room, Block a, Block b) {
+		Set<Long> cellSet = new HashSet<>();
+		room.cells.forEach(c -> cellSet.add(c.asLong()));
+		List<BlockPos> cells = new ArrayList<>(room.cells);
+		shuffle(cells);
+		for (BlockPos c : cells) {
+			// ищем 2x2 свободного пола без ковров и меток
+			boolean ok = true;
+			for (int dx = 0; dx < 2 && ok; dx++) {
+				for (int dz = 0; dz < 2 && ok; dz++) {
+					BlockPos n = c.offset(dx, 0, dz);
+					if (!cellSet.contains(n.asLong()) || !free(n.getX(), n.getY(), n.getZ())) ok = false;
+				}
+			}
+			if (ok) {
+				for (int dx = 0; dx < 2; dx++) {
+					for (int dz = 0; dz < 2; dz++) {
+						put(c.offset(dx, 0, dz), ((dx + dz) % 2 == 0 ? a : b).defaultBlockState());
+					}
+				}
+				return;
+			}
+		}
+	}
+
+	/** Плафон на потолке комнаты: крепится прямо под сплошным перекрытием, проходу не мешает */
+	private void lightRoom(Room room, boolean lit) {
+		if (room.cells.isEmpty()) return;
+		int count = room.cells.size() > 45 ? 2 : 1;
+		// центр комнаты
+		int sx = 0, sz = 0;
+		for (BlockPos c : room.cells) {
+			sx += c.getX();
+			sz += c.getZ();
+		}
+		int cx = sx / room.cells.size(), cz = sz / room.cells.size();
+		List<BlockPos> sorted = new ArrayList<>(room.cells);
+		sorted.sort((a, b) -> Integer.compare(
+				(a.getX() - cx) * (a.getX() - cx) + (a.getZ() - cz) * (a.getZ() - cz),
+				(b.getX() - cx) * (b.getX() - cx) + (b.getZ() - cz) * (b.getZ() - cz)));
+		List<BlockPos> litAt = new ArrayList<>();
+		for (BlockPos c : sorted) {
+			if (litAt.size() >= count) break;
+			boolean far = true;
+			for (BlockPos prev : litAt) {
+				if (prev.distSqr(c) < 16) {
+					far = false;
+					break;
+				}
+			}
+			if (!far) continue;
+			for (int h = 2; h <= 5; h++) {
+				int y = c.getY() + h;
+				if (!at(c.getX(), y + 1, c.getZ()).isAir()) {
+					if (p.ceiling(c.getX(), y + 1, c.getZ()) && free(c.getX(), y, c.getZ())) {
+						put(new BlockPos(c.getX(), y, c.getZ()), Decor.ceilingLamp(lit));
+						litAt.add(c);
+					}
+					break;
+				}
+			}
+		}
+	}
+
+	/** Стол у стены (Handcrafted или откат на полублок/бочку) и на нём предмет */
+	private boolean table(Room room, BlockState top) {
+		String wood = (theme == Theme.FLAT || theme == Theme.SCHOOL || theme == Theme.HOSPITAL || theme == Theme.NURSERY || theme == Theme.COUNCIL) ? "birch" : villageWood;
+		Block slab = wood.equals("birch") ? Blocks.BIRCH_SLAB : Blocks.SPRUCE_SLAB;
+		for (var e : spots(room, 0, false)) {
+			BlockPos c = e.getKey();
+			Direction out = e.getValue();
+			if (onFloor(room, c, 2)) {
+				BlockState base = r.nextInt(3) == 0
+						? ModBlocks.nightstand(wood, out, "none", Parts.barrel(UP))
+						: ModBlocks.table(wood, "none", slab);
+				put(c, base);
+				put(c.above(), turned(top, out));
 				room.budget--;
 				return true;
 			}
@@ -527,6 +983,7 @@ public final class Furnish {
 
 	/** На стене на высоте h от пола; проходу не мешает */
 	private boolean hang(Room room, BlockState state, int h) {
+		if (state == null) return false;
 		for (var e : spots(room, h, false)) {
 			BlockPos c = e.getKey().above(h);
 			if (backing(c, e.getValue()) && free(c.getX(), c.getY(), c.getZ())) {
@@ -549,7 +1006,7 @@ public final class Furnish {
 		return block.defaultBlockState().setValue(Decor.Twin.PIECE, piece);
 	}
 
-	/** Труба под потолком вдоль одной из стен, с коленом в углу */
+	/** Труба под потолком вдоль одной из стен */
 	private void pipes(Room room, int runs) {
 		for (var e : spots(room, 0, true)) {
 			if (runs <= 0) return;
@@ -582,11 +1039,13 @@ public final class Furnish {
 	}
 
 	private void chair(Room room, boolean faceWall) {
+		String wood = (theme == Theme.FLAT || theme == Theme.SCHOOL || theme == Theme.COUNCIL) ? "birch" : villageWood;
+		Block stairs = wood.equals("birch") ? Blocks.BIRCH_STAIRS : Blocks.OAK_STAIRS;
 		for (var e : spots(room, 0, false)) {
 			BlockPos c = e.getKey();
 			if (onFloor(room, c, 1)) {
-				// ступень стоит спинкой в сторону facing; лицом к стене - спинка от неё
-				put(c, Parts.stair(Blocks.OAK_STAIRS, faceWall ? e.getValue() : e.getValue().getOpposite()));
+				Direction dir = faceWall ? e.getValue().getOpposite() : e.getValue();
+				put(c, ModBlocks.chair(wood, dir, "none", stairs));
 				room.budget--;
 				return;
 			}
@@ -595,12 +1054,14 @@ public final class Furnish {
 
 	private void bench(Room room, int n) {
 		for (int i = 0; i < n; i++) {
-			for (var e : spots(room, 0, false)) {
-				BlockPos c = e.getKey();
-				if (onFloor(room, c, 1)) {
-					put(c, Parts.stair(Blocks.SPRUCE_STAIRS, e.getValue().getOpposite()));
-					room.budget--;
-					break;
+			if (!metalBench(room, Blocks.SPRUCE_STAIRS)) {
+				for (var e : spots(room, 0, false)) {
+					BlockPos c = e.getKey();
+					if (onFloor(room, c, 1)) {
+						put(c, ModBlocks.bench(e.getValue(), 0, 1, Blocks.SPRUCE_STAIRS));
+						room.budget--;
+						break;
+					}
 				}
 			}
 		}
@@ -612,25 +1073,25 @@ public final class Furnish {
 		return once.add(what);
 	}
 
-	/** Сколько раз повторять мелочь в этой комнате */
 	private static int fill(Room room, int per) {
 		return Math.max(1, room.cells.size() / per);
 	}
 
-	private void furnish(Room room) {
+	private void furnish(Room room, int roomIndex) {
 		if (beds > 0 && theme == Theme.WAGON) people(room);
+		int variant = Math.floorMod(houseStyle + roomIndex, 6);
 		switch (theme) {
-			case IZBA -> izba(room);
+			case IZBA -> izba(room, variant);
 			case WAGON -> wagon(room);
 			case FISHER -> fisher(room);
 			case BARRACK -> barrack(room);
-			case FLAT -> flat(room);
-			case SHOP -> shop(room);
+			case FLAT -> flat(room, variant);
+			case SHOP -> shop(room, variant);
 			case CLUB -> club(room);
 			case BOILER -> boiler(room);
 			case DISPATCH -> dispatch(room);
 			case GARAGE -> garage(room);
-			case SCHOOL -> school(room);
+			case SCHOOL -> school(room, variant);
 			case NURSERY -> nursery(room);
 			case HOSPITAL -> hospital(room);
 			case CINEMA -> cinema(room);
@@ -679,19 +1140,103 @@ public final class Furnish {
 		}
 	}
 
-	private void izba(Room room) {
-		if (once("carpet")) hang(room, two(Decor.CARPET, r.nextInt(2)), 1);
+	/**
+	 * Деревенская изба: ель и тёмный дуб, 6 вариантов по зерну дома.
+	 * Стол со стульями, лавка, буфет, полки с посудой, сундук, половик, шкаф в спальне, стол со скатертью.
+	 */
+	private void izba(Room room, int variant) {
+		String wood = (variant % 2 == 0) ? villageWood : (villageWood.equals("spruce") ? "dark_oak" : "spruce");
+		Block slab = wood.equals("spruce") ? Blocks.SPRUCE_SLAB : Blocks.DARK_OAK_SLAB;
+		Block stairs = wood.equals("spruce") ? Blocks.SPRUCE_STAIRS : Blocks.DARK_OAK_STAIRS;
+		String cloth = VILLAGE_COLORS[(houseStyle + variant) % VILLAGE_COLORS.length];
+
+		lightRoom(room, true);
+		if (once("carpet")) hang(room, two(Decor.CARPET, variant % 2), 1);
 		if (once("calendar")) hang(room, Decor.CALENDAR, 1);
+
+		// спальня или отдельная комната с кроватью: шкаф slaviki_home:spruce_wardrobe и тумбочка
+		if (room.bed && !room.stove) {
+			wardrobe(room, "spruce");
+			nightstand(room, wood, "none", Decor.LAMP.defaultBlockState());
+			floorItem(room, Blocks.CHEST, true);
+			floorRug(room, VILLAGE_RUGS[variant % VILLAGE_RUGS.length], VILLAGE_RUGS[(variant + 2) % VILLAGE_RUGS.length]);
+			if (variant % 2 == 0) deskWithChair(room, wood, "none", ModBlocks.books(NORTH, 2, variant + 1, Decor.BOOKS.defaultBlockState()));
+			else floorItem(room, Decor.SUITCASE, true);
+			hang(room, poster(variant % 2), 1);
+			return;
+		}
+
+		// в однокомнатной избе шкаф ставим в самой комнате, если есть кровать
+		if (room.bed && once("wardrobe")) wardrobe(room, "spruce");
+
+		// 6 вариантов жилой/кухонной комнаты избы
+		switch (variant) {
+			case 0 -> {
+				// застольная: буфет, стол со скатертью, лавка, половик
+				buffet(room, wood);
+				if (!clothTable(room, Decor.DISHES.defaultBlockState())) {
+					tableWithChair(room, wood, cloth, slab, stairs, Decor.DISHES.defaultBlockState());
+				}
+				diningBench(room, wood, stairs);
+				floorItem(room, Blocks.CHEST, true);
+				floorRug(room, Blocks.RED_CARPET, Blocks.BROWN_CARPET);
+			}
+			case 1 -> {
+				// горница: диван, стол со стулом и радиолой, полка с банками
+				couch(room, wood, cloth, stairs);
+				tableWithChair(room, wood, "none", slab, stairs, once("radio") ? Decor.RADIOLA.defaultBlockState() : Decor.LAMP.defaultBlockState());
+				hang(room, Decor.JARS, 2);
+				floorItem(room, Blocks.CHEST, true);
+				floorRug(room, Blocks.BROWN_CARPET, Blocks.ORANGE_CARPET);
+			}
+			case 2 -> {
+				// мастерская хозяйки: швейная машинка, буфет, лавка, сундук
+				deskWithChair(room, wood, cloth, once("sew") ? Decor.SEWING.defaultBlockState() : Decor.LAMP.defaultBlockState());
+				buffet(room, wood);
+				diningBench(room, wood, stairs);
+				floorItem(room, Blocks.CHEST, true);
+				floorRug(room, Blocks.GREEN_CARPET, Blocks.BROWN_CARPET);
+			}
+			case 3 -> {
+				// суровая изба: лавка, стол со скатертью, полки, дрова и канистра
+				diningBench(room, wood, stairs);
+				if (!clothTable(room, Decor.LAMP.defaultBlockState())) {
+					tableWithChair(room, wood, "none", slab, stairs, Decor.LAMP.defaultBlockState());
+				}
+				tall(room, ModBlocks.drawer(wood, NORTH, 0, 1, 1, Blocks.BARREL.defaultBlockState()),
+						ModBlocks.shelf(wood, NORTH, 0, 1, 2, Blocks.BOOKSHELF.defaultBlockState()));
+				floorItem(room, Decor.CANISTER, true);
+				floorRug(room, Blocks.GRAY_CARPET, Blocks.BROWN_CARPET);
+			}
+			case 4 -> {
+				// читальня: письменный стол, шкафчик-сервант, стол с посудой, радиола
+				deskWithChair(room, wood, "none", ModBlocks.books(NORTH, 3, houseStyle + 5, Decor.BOOKS.defaultBlockState()));
+				buffet(room, wood);
+				tableWithChair(room, wood, cloth, slab, stairs, ModBlocks.crockery("terracotta_crockery_combo", NORTH, Decor.DISHES.defaultBlockState()));
+				if (once("radio")) nightstand(room, wood, "none", Decor.RADIOLA.defaultBlockState());
+				floorRug(room, Blocks.RED_CARPET, Blocks.WHITE_CARPET);
+			}
+			default -> {
+				// семейная изба: буфет, стол со стулом, лавка, сундук, стол со скатертью
+				buffet(room, wood);
+				tableWithChair(room, wood, cloth, slab, stairs, Decor.DISHES.defaultBlockState());
+				diningBench(room, wood, stairs);
+				clothTable(room, Decor.LAMP.defaultBlockState());
+				floorItem(room, Blocks.CHEST, true);
+				floorRug(room, Blocks.ORANGE_CARPET, Blocks.GRAY_CARPET);
+			}
+		}
+
 		if (once("radio")) table(room, Decor.RADIOLA);
-		table(room, r.nextBoolean() ? Decor.DISHES : Decor.LAMP);
-		if (once("sew") && r.nextBoolean()) table(room, Decor.SEWING);
-		floorItem(room, r.nextBoolean() ? Decor.SUITCASE : Decor.CANISTER, true);
+		if (once("sew") && variant % 3 == 0) table(room, Decor.SEWING);
+		if (once("cloth") && variant % 2 == 1) clothTable(room, null);
+
 		for (int i = 0; i < fill(room, 14); i++) {
 			switch (r.nextInt(5)) {
 				case 0 -> hang(room, Decor.JARS, 2);
-				case 1 -> table(room, Decor.BOOKS);
+				case 1 -> table(room, ModBlocks.books(NORTH, 2, i + variant, Decor.BOOKS.defaultBlockState()));
 				case 2 -> hang(room, poster(r.nextInt(2)), 1);
-				case 3 -> tall(room, Blocks.BOOKSHELF);
+				case 3 -> nightstand(room, wood, "none", ModBlocks.jamJar(NORTH, 2, Decor.DISHES.defaultBlockState()));
 				default -> floorItem(room, Decor.MANDARINS, true);
 			}
 		}
@@ -702,16 +1247,20 @@ public final class Furnish {
 	}
 
 	private void wagon(Room room) {
+		lightRoom(room, true);
 		hang(room, Decor.CALENDAR, 1);
 		if (once("stove")) floorItem(room, FrostInit.STOVE, true);
 		if (once("radio")) table(room, Decor.RADIOLA);
-		table(room, Decor.DISHES);
+		tableWithChair(room, "spruce", "none", Blocks.SPRUCE_SLAB, Blocks.SPRUCE_STAIRS, Decor.DISHES.defaultBlockState());
 		floorItem(room, Decor.SUITCASE, true);
 		floorItem(room, Decor.CANISTER, true);
 		for (int i = 0; i < fill(room, 14); i++) hang(room, r.nextBoolean() ? poster(1) : Decor.JARS.defaultBlockState(), 1 + r.nextInt(2));
 	}
 
 	private void fisher(Room room) {
+		lightRoom(room, true);
+		hideCrate(room);
+		diningBench(room, "spruce", Blocks.SPRUCE_STAIRS);
 		floorItem(room, Decor.CANISTER, true);
 		floorItem(room, Blocks.BARREL, true);
 		hang(room, Decor.JARS, 1);
@@ -730,11 +1279,13 @@ public final class Furnish {
 
 	/** Корпус лагеря: кружки и пальто тут расставляет сюжет, своих не добавляем */
 	private void barrack(Room room) {
+		lightRoom(room, true);
+		radiators(room, 2);
 		for (int i = 0; i < fill(room, 12); i++) {
 			switch (r.nextInt(5)) {
 				case 0 -> floorItem(room, Decor.SUITCASE, true);
 				case 1 -> hang(room, poster(r.nextInt(3)), 1);
-				case 2 -> table(room, Decor.BOOKS);
+				case 2 -> nightstand(room, "birch", "none", Decor.BOOKS.defaultBlockState());
 				case 3 -> floorItem(room, Blocks.BARREL, true);
 				default -> hang(room, Decor.CALENDAR, 1);
 			}
@@ -743,72 +1294,203 @@ public final class Furnish {
 		if (once("globe")) table(room, Decor.GLOBE);
 	}
 
-	/** Советская квартира: спальня, кухня или комната со стенкой. Посуду и пальто не трогаем: по ним считают жильцов */
-	private void flat(Room room) {
-		// на лестничной клетке мебель не держат
+	/**
+	 * Советская квартира: берёза и белое, 6 вариантов на тип комнаты по зерну дома.
+	 * Посуду (MugsBlock) и пальто (COAT) не ставим: по ним в Census считают жильцов.
+	 */
+	private void flat(Room room, int variant) {
+		String top = CITY_TOPS[(houseStyle + variant) % CITY_TOPS.length];
+		String color = CITY_COLORS[(houseStyle + variant) % CITY_COLORS.length];
+
+		// лестничная клетка: батарея, свет, плакат, без жилой мебели
 		if (room.stairs && !room.bed && !room.stove) {
-			hang(room, poster(r.nextInt(3)), 1);
+			lightRoom(room, true);
+			radiators(room, 1);
+			hang(room, poster(variant % 3), 1);
 			hang(room, Decor.CALENDAR, 1);
 			floorItem(room, Decor.CANISTER, true);
 			return;
 		}
-		// большая кухня заодно и гостиная
-		if (room.stove && room.cells.size() > 30) {
-			table(room, Decor.TV);
-			tall(room, Blocks.BOOKSHELF);
-			hang(room, two(Decor.CARPET, r.nextInt(2)), 1);
-			hang(room, poster(r.nextInt(3)), 2);
-			table(room, r.nextBoolean() ? Decor.PHONE : Decor.SEWING);
-			floorItem(room, Decor.SUITCASE, true);
+
+		lightRoom(room, true);
+		radiators(room, 2);
+
+		// большая кухня заодно и гостиная (в двухэтажных и панельных домах)
+		if (room.stove && room.cells.size() > 26) {
+			flatLiving(room, variant, color);
 		}
 		if (room.stove) {
-			floorItem(room, Decor.FRIDGE, true);
-			hang(room, Decor.JARS, 2);
-			hang(room, Decor.JARS, 1);
-			hang(room, Decor.CALENDAR, 1);
-			table(room, Decor.RADIOLA);
+			flatKitchen(room, variant, top, color);
+			if (room.bed) wardrobe(room, "birch");
 		} else if (room.bed) {
-			hang(room, two(Decor.CARPET, r.nextInt(2)), 1);
-			table(room, r.nextBoolean() ? Decor.LAMP : Decor.BOOKS);
-			tall(room, Blocks.BOOKSHELF);
-			floorItem(room, Decor.SUITCASE, true);
-			// трюмо: тумба и узкое стекло над ней
-			tall(room, Parts.barrel(UP), Blocks.LIGHT_GRAY_STAINED_GLASS_PANE.defaultBlockState());
+			flatBedroom(room, variant, color);
 		} else {
-			table(room, Decor.TV);
-			tall(room, Blocks.BOOKSHELF);
-			tall(room, Blocks.BOOKSHELF);
-			hang(room, two(Decor.CARPET, r.nextInt(2)), 1);
-			table(room, r.nextBoolean() ? Decor.PHONE : Decor.SEWING);
-			hang(room, Decor.CALENDAR, 1);
-			for (int i = 0; i < fill(room, 20); i++) hang(room, poster(r.nextInt(3)), 2);
+			flatLiving(room, variant, color);
 		}
 	}
 
-	private void shop(Room room) {
-		if (once("register")) table(room, Decor.REGISTER);
-		if (once("scales")) table(room, Decor.SCALES);
-		floorItem(room, Decor.MANDARINS, true);
-		floorItem(room, Decor.MANDARINS, false);
-		for (int i = 0; i < fill(room, 6); i++) {
-			hang(room, Decor.JARS, 1);
-			hang(room, Decor.JARS, 2);
+	private void flatKitchen(Room room, int variant, String top, String color) {
+		kitchenRow(room, "birch", top);
+		floorItem(room, Decor.FRIDGE, true);
+		switch (variant) {
+			case 0 -> {
+				tableWithChair(room, "birch", "white", Blocks.BIRCH_SLAB, Blocks.BIRCH_STAIRS, Decor.RADIOLA.defaultBlockState());
+				hang(room, Decor.WALL_PHONE, 1);
+				hang(room, Decor.JARS, 2);
+			}
+			case 1 -> {
+				diningBench(room, "birch", Blocks.BIRCH_STAIRS);
+				hang(room, Decor.JARS, 1);
+				hang(room, Decor.CALENDAR, 1);
+				nightstand(room, "birch", "white", Decor.LAMP.defaultBlockState());
+			}
+			case 2 -> {
+				tableWithChair(room, "birch", color, Blocks.BIRCH_SLAB, Blocks.BIRCH_STAIRS, Decor.LAMP.defaultBlockState());
+				hang(room, Decor.WALL_PHONE, 1);
+				hang(room, Decor.JARS, 2);
+			}
+			case 3 -> {
+				couch(room, "birch", color, Blocks.BIRCH_STAIRS);
+				hang(room, Decor.JARS, 2);
+				hang(room, Decor.CALENDAR, 1);
+				table(room, Decor.RADIOLA);
+			}
+			case 4 -> {
+				sideboard(room);
+				hang(room, Decor.WALL_PHONE, 1);
+				hang(room, Decor.JARS, 1);
+				floorItem(room, Decor.BOTTLE_CRATE, true);
+			}
+			default -> {
+				tableWithChair(room, "birch", "none", Blocks.BIRCH_SLAB, Blocks.BIRCH_STAIRS, Decor.RADIOLA.defaultBlockState());
+				hang(room, Decor.JARS, 2);
+				hang(room, Decor.CALENDAR, 1);
+				hang(room, poster(variant % 3), 2);
+			}
 		}
-		for (int i = 0; i < fill(room, 20); i++) {
-			tall(room, Blocks.BARREL);
-			floorItem(room, Decor.SUITCASE, true);
+	}
+
+	private void flatBedroom(Room room, int variant, String color) {
+		wardrobe(room, "birch");
+		hang(room, two(Decor.CARPET, variant % 2), 1);
+		switch (variant) {
+			case 0 -> {
+				nightstand(room, "birch", "white", Decor.LAMP.defaultBlockState());
+				deskWithChair(room, "birch", "none", ModBlocks.books(NORTH, 2, variant + 1, Decor.BOOKS.defaultBlockState()));
+				floorRug(room, CITY_RUGS[0], CITY_RUGS[1]);
+			}
+			case 1 -> {
+				nightstand(room, "birch", color, Decor.RADIOLA.defaultBlockState());
+				sideboard(room);
+				floorItem(room, Decor.SUITCASE, true);
+				floorRug(room, CITY_RUGS[2], CITY_RUGS[3]);
+			}
+			case 2 -> {
+				deskWithChair(room, "birch", "white", Decor.SEWING.defaultBlockState());
+				nightstand(room, "birch", "none", Decor.LAMP.defaultBlockState());
+				hang(room, Decor.CALENDAR, 1);
+				floorRug(room, CITY_RUGS[4], CITY_RUGS[2]);
+			}
+			case 3 -> {
+				couch(room, "birch", color, Blocks.BIRCH_STAIRS);
+				nightstand(room, "birch", "white", Decor.BOOKS.defaultBlockState());
+				// трюмо: тумба и зеркало
+				tall(room, ModBlocks.drawer("birch", NORTH, 0, 1, 1, Parts.barrel(UP)), Blocks.LIGHT_GRAY_STAINED_GLASS_PANE.defaultBlockState());
+			}
+			case 4 -> {
+				deskWithChair(room, "birch", color, Decor.LAMP.defaultBlockState());
+				tall(room, ModBlocks.shelf("birch", NORTH, 0, 1, 1, Blocks.BOOKSHELF.defaultBlockState()),
+						ModBlocks.shelf("birch", NORTH, 0, 1, 2, Blocks.BOOKSHELF.defaultBlockState()));
+				floorItem(room, Decor.SUITCASE, true);
+				floorRug(room, CITY_RUGS[1], CITY_RUGS[5]);
+			}
+			default -> {
+				nightstand(room, "birch", "white", Decor.LAMP.defaultBlockState());
+				sideboard(room);
+				hang(room, poster(variant % 3), 2);
+				floorRug(room, CITY_RUGS[3], CITY_RUGS[2]);
+			}
+		}
+	}
+
+	private void flatLiving(Room room, int variant, String color) {
+		sideboard(room);
+		couch(room, "birch", color, Blocks.BIRCH_STAIRS);
+		hang(room, two(Decor.CARPET, variant % 2), 1);
+		switch (variant) {
+			case 0 -> {
+				nightstand(room, "birch", "white", Decor.TV.defaultBlockState());
+				deskWithChair(room, "birch", "none", Decor.PHONE.defaultBlockState());
+				floorRug(room, Blocks.RED_CARPET, Blocks.BROWN_CARPET);
+			}
+			case 1 -> {
+				table(room, Decor.TV);
+				deskWithChair(room, "birch", "white", Decor.LAMP.defaultBlockState());
+				hang(room, Decor.WALL_PHONE, 1);
+				floorRug(room, Blocks.BLUE_CARPET, Blocks.LIGHT_GRAY_CARPET);
+			}
+			case 2 -> {
+				nightstand(room, "birch", color, Decor.RADIOLA.defaultBlockState());
+				deskWithChair(room, "birch", "none", Decor.SEWING.defaultBlockState());
+				hang(room, Decor.CALENDAR, 1);
+				floorRug(room, Blocks.GREEN_CARPET, Blocks.BROWN_CARPET);
+			}
+			case 3 -> {
+				table(room, Decor.TV);
+				tableWithChair(room, "birch", "white", Blocks.BIRCH_SLAB, Blocks.BIRCH_STAIRS, ModBlocks.books(NORTH, 3, houseStyle + 2, Decor.BOOKS.defaultBlockState()));
+				hang(room, Decor.WALL_PHONE, 1);
+				floorRug(room, Blocks.CYAN_CARPET, Blocks.LIGHT_GRAY_CARPET);
+			}
+			case 4 -> {
+				nightstand(room, "birch", "white", Decor.TV.defaultBlockState());
+				deskWithChair(room, "birch", color, Decor.TYPEWRITER.defaultBlockState());
+				floorItem(room, Decor.SUITCASE, true);
+				floorRug(room, Blocks.RED_CARPET, Blocks.ORANGE_CARPET);
+			}
+			default -> {
+				table(room, Decor.TV);
+				deskWithChair(room, "birch", "none", Decor.PHONE.defaultBlockState());
+				hang(room, Decor.CALENDAR, 1);
+				floorRug(room, Blocks.BROWN_CARPET, Blocks.LIGHT_GRAY_CARPET);
+			}
+		}
+		for (int i = 0; i < fill(room, 22); i++) hang(room, poster((variant + i) % 3), 2);
+	}
+
+	/** Магазин: витрины-холодильники, полки с крупами/консервами/хлебом, ящики с бутылками, ценники, ящик-укрытие */
+	private void shop(Room room, int variant) {
+		lightRoom(room, true);
+		radiators(room, 2);
+		hideCrate(room);
+		if (once("register") && !hasBlock(room, Decor.REGISTER)) table(room, Decor.REGISTER);
+		if (once("scales") && !hasBlock(room, Decor.SCALES)) table(room, Decor.SCALES);
+		floorItem(room, Decor.FRIDGE_CASE, false);
+		floorItem(room, Decor.BOTTLE_CRATE, true);
+		floorItem(room, Decor.MANDARINS, true);
+		if (once("wphone")) hang(room, Decor.WALL_PHONE, 1);
+		Block[] shelves = {Decor.SHELF_GROATS, Decor.SHELF_CANS, Decor.SHELF_BREAD, Decor.JARS};
+		for (int i = 0; i < fill(room, 6); i++) {
+			hang(room, shelves[(variant + i) % shelves.length], 1);
+			hang(room, shelves[(variant + i + 1) % shelves.length], 2);
+		}
+		hang(room, Decor.PRICE_TAG, 1);
+		for (int i = 0; i < fill(room, 18); i++) {
+			floorItem(room, i % 2 == 0 ? Decor.BOTTLE_CRATE : Decor.MANDARINS, true);
 		}
 		hang(room, Decor.CALENDAR, 2);
 		hang(room, poster(0), 2);
 	}
 
 	private void club(Room room) {
+		lightRoom(room, true);
+		radiators(room, 2);
 		if (once("piano") && !piano(room)) once.remove("piano");
+		if (once("cloth")) clothTable(room, Decor.LAMP.defaultBlockState());
+		hang(room, Decor.COAT_RACK, 1);
 		if (room.y > 1) {
 			pile(room, Decor.SUITCASE.defaultBlockState(), 1);
 			for (int i = 0; i < 2; i++) tall(room, Blocks.RED_WOOL);
 		}
-		// стенгазета: два плаката рядом
 		hang(room, poster(0), 1);
 		hang(room, poster(0), 1);
 		for (int i = 0; i < fill(room, 20); i++) {
@@ -827,14 +1509,10 @@ public final class Furnish {
 			Direction out = e.getValue();
 			BlockPos b = a.relative(out.getCounterClockWise());
 			if (!room.cells.contains(b) || !backing(b, out)) continue;
+			if (!free(a.getX(), a.getY(), a.getZ()) || !free(b.getX(), b.getY(), b.getZ())) continue;
 			int had = room.budget;
 			room.budget = Math.max(room.budget, 2);
-			if (!onFloor(room, a, 1)) {
-				room.budget = had;
-				continue;
-			}
-			if (!onFloor(room, b, 1)) {
-				room.walk.add(a.asLong());
+			if (!takeAll(room, List.of(a, b))) {
 				room.budget = had;
 				continue;
 			}
@@ -847,10 +1525,13 @@ public final class Furnish {
 	}
 
 	private void boiler(Room room) {
+		lightRoom(room, true);
+		radiators(room, 1);
+		locker(room);
 		pipes(room, 3);
+		if (once("wphone")) hang(room, Decor.WALL_PHONE, 1);
 		for (int i = 0; i < fill(room, 14); i++) hang(room, two(Decor.VALVE, r.nextInt(2)), 1);
 		pile(room, Blocks.COAL_BLOCK.defaultBlockState(), Math.min(4, fill(room, 12)));
-		// лопата: черенок из ограды и каска на бочке
 		tall(room, Blocks.SPRUCE_FENCE.defaultBlockState(), Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE.defaultBlockState());
 		floorItem(room, Decor.CANISTER, true);
 		if (once("cal")) hang(room, Decor.CALENDAR, 1);
@@ -858,25 +1539,32 @@ public final class Furnish {
 	}
 
 	private void dispatch(Room room) {
+		lightRoom(room, true);
+		radiators(room, 1);
+		if (kind.equals("site_dispatch")) locker(room);
+		if (once("wphone")) hang(room, Decor.WALL_PHONE, 1);
 		if (once("phone")) table(room, Decor.PHONE);
 		if (once("type")) table(room, Decor.TYPEWRITER);
 		if (once("map")) hang(room, StoryInit.CHART, 1);
 		if (once("clock")) hang(room, StoryInit.CLOCK, 2);
 		hang(room, Decor.CALENDAR, 1);
 		tall(room, StoryInit.CABINET);
-		table(room, Decor.LAMP);
+		deskWithChair(room, "spruce", "none", Decor.LAMP.defaultBlockState());
 		for (int i = 0; i < fill(room, 14); i++) table(room, Decor.BOOKS);
 		floorItem(room, Decor.CANISTER, true);
 	}
 
 	private void garage(Room room) {
+		lightRoom(room, true);
+		locker(room);
+		hideCrate(room);
+		if (once("wphone")) hang(room, Decor.WALL_PHONE, 1);
 		for (int i = 0; i < fill(room, 18); i++) floorItem(room, Decor.TYRE, true);
 		for (int i = 0; i < fill(room, 24); i++) floorItem(room, Decor.CANISTER, true);
 		floorItem(room, Blocks.SMITHING_TABLE, false);
 		floorItem(room, Blocks.CRAFTING_TABLE, false);
 		floorItem(room, Blocks.ANVIL, true);
 		for (int i = 0; i < fill(room, 24); i++) {
-			// цепь свисает у стены
 			tall(room, Blocks.CHAIN.defaultBlockState(), Blocks.CHAIN.defaultBlockState());
 			hang(room, two(Decor.VALVE, 1), 2);
 		}
@@ -885,21 +1573,33 @@ public final class Furnish {
 		pipes(room, 1);
 	}
 
-	private void school(Room room) {
-		if (once("globe")) table(room, Decor.GLOBE);
+	/** Школа: доска, парты, вешалка, батареи под окнами, шкафчики-укрытия, учительский стол */
+	private void school(Room room, int variant) {
+		lightRoom(room, true);
+		radiators(room, 3);
+		locker(room);
+		hang(room, Decor.COAT_RACK, 1);
+		if (once("wphone")) hang(room, Decor.WALL_PHONE, 1);
+		String wood = kind.equals("city_school") ? "birch" : "spruce";
+		if (once("globe")) deskWithChair(room, wood, "none", Decor.GLOBE.defaultBlockState());
 		for (int i = 0; i < fill(room, 10); i++) {
-			switch (r.nextInt(4)) {
-				case 0 -> hang(room, poster(r.nextInt(3)), 1);
-				case 1 -> table(room, Decor.BOOKS);
-				case 2 -> hang(room, Decor.COAT, 1);
-				default -> floorItem(room, Decor.SUITCASE, true);
+			switch ((variant + i) % 5) {
+				case 0 -> hang(room, poster((variant + i) % 3), 1);
+				case 1 -> table(room, ModBlocks.books(NORTH, 3, variant + i + 1, Decor.BOOKS.defaultBlockState()));
+				case 2 -> hang(room, Decor.COAT_RACK, 1);
+				case 3 -> floorItem(room, Decor.SUITCASE, true);
+				default -> hang(room, Decor.CALENDAR, 1);
 			}
 		}
 		if (once("cal")) hang(room, Decor.CALENDAR, 1);
-		tall(room, Blocks.BOOKSHELF);
+		tall(room, ModBlocks.shelf(wood, NORTH, 0, 1, 1, Blocks.BOOKSHELF.defaultBlockState()),
+				ModBlocks.shelf(wood, NORTH, 0, 1, 2, Blocks.BOOKSHELF.defaultBlockState()));
 	}
 
 	private void nursery(Room room) {
+		lightRoom(room, true);
+		radiators(room, 2);
+		hang(room, Decor.COAT_RACK, 1);
 		hang(room, two(Decor.CARPET, r.nextInt(2)), 1);
 		hang(room, Decor.CALENDAR, 1);
 		for (int i = 0; i < fill(room, 10); i++) {
@@ -915,35 +1615,42 @@ public final class Furnish {
 	}
 
 	private void hospital(Room room) {
+		lightRoom(room, true);
+		radiators(room, 2);
+		if (once("wphone")) hang(room, Decor.WALL_PHONE, 1);
 		for (int i = 0; i < fill(room, 30); i++) {
 			floorItem(room, Decor.DRIP, false);
-			// ширма: решётка с занавеской
 			tall(room, Blocks.WHITE_STAINED_GLASS_PANE);
 		}
 		for (int i = 0; i < fill(room, 36); i++) hang(room, Decor.JARS, 1 + r.nextInt(2));
-		table(room, r.nextBoolean() ? Decor.SCALES : Decor.PHONE);
+		nightstand(room, "birch", "white", r.nextBoolean() ? Decor.SCALES.defaultBlockState() : Decor.PHONE.defaultBlockState());
 		hang(room, Decor.CALENDAR, 1);
 	}
 
 	private void cinema(Room room) {
+		lightRoom(room, true);
+		radiators(room, 2);
 		for (int i = 0; i < fill(room, 10); i++) hang(room, poster(r.nextBoolean() ? 1 : 2), 1 + r.nextInt(2));
 		if (once("bar")) {
+			floorItem(room, Decor.FRIDGE_CASE, false);
 			table(room, Decor.SCALES);
 			table(room, Decor.DISHES);
 			floorItem(room, Decor.MANDARINS, true);
+			floorItem(room, Decor.BOTTLE_CRATE, true);
 			table(room, Decor.REGISTER);
-			hang(room, Decor.JARS, 1);
+			hang(room, Decor.SHELF_CANS, 1);
 		}
 		floorItem(room, Decor.SUITCASE, true);
 	}
 
 	private void council(Room room) {
+		lightRoom(room, true);
+		radiators(room, 2);
 		for (int i = 0; i < fill(room, 36); i++) tall(room, StoryInit.CABINET);
 		for (int i = 0; i < fill(room, 50); i++) {
-			table(room, r.nextBoolean() ? Decor.TYPEWRITER : Decor.PHONE);
+			deskWithChair(room, "birch", "none", r.nextBoolean() ? Decor.TYPEWRITER.defaultBlockState() : Decor.PHONE.defaultBlockState());
 			table(room, Decor.BOOKS);
 		}
-		// портрет без лица
 		hang(room, poster(3), 2);
 		if (once("clock")) hang(room, StoryInit.CLOCK, 2);
 		hang(room, Decor.CALENDAR, 1);
@@ -951,28 +1658,34 @@ public final class Furnish {
 	}
 
 	private void canteen(Room room) {
-		for (int i = 0; i < fill(room, 24); i++) table(room, Decor.DISHES);
-		for (int i = 0; i < fill(room, 28); i++) hang(room, Decor.JARS, 1 + r.nextInt(2));
+		lightRoom(room, true);
+		radiators(room, 2);
+		for (int i = 0; i < fill(room, 24); i++) tableWithChair(room, "birch", "white", Blocks.BIRCH_SLAB, Blocks.BIRCH_STAIRS, Decor.DISHES.defaultBlockState());
+		for (int i = 0; i < fill(room, 28); i++) hang(room, i % 2 == 0 ? Decor.SHELF_BREAD : Decor.JARS, 1 + r.nextInt(2));
 		floorItem(room, Decor.FRIDGE, true);
+		floorItem(room, Decor.FRIDGE_CASE, false);
 		floorItem(room, Decor.MANDARINS, false);
 		table(room, Decor.SCALES);
 		hang(room, Decor.CALENDAR, 1);
 		hang(room, poster(0), 2);
-		for (int i = 0; i < fill(room, 30); i++) chair(room, false);
 	}
 
 	private void station(Room room) {
-		bench(room, Math.min(4, fill(room, 10)));
+		lightRoom(room, true);
+		radiators(room, 2);
+		locker(room);
+		bench(room, Math.min(3, fill(room, 14)));
 		for (int i = 0; i < fill(room, 14); i++) floorItem(room, Decor.SUITCASE, true);
-		// расписание
 		hang(room, StoryInit.CHART, 1);
 		if (once("clock")) hang(room, StoryInit.CLOCK, 2);
 		hang(room, Decor.CALENDAR, 1);
 		for (int i = 0; i < fill(room, 20); i++) hang(room, poster(r.nextInt(3)), 2);
-		if (once("phone")) table(room, Decor.PHONE);
+		if (once("wphone")) hang(room, Decor.WALL_PHONE, 1);
 	}
 
 	private void radio(Room room) {
+		lightRoom(room, true);
+		radiators(room, 1);
 		for (int i = 0; i < fill(room, 12); i++) tall(room, Blocks.NOTE_BLOCK.defaultBlockState(), Blocks.OBSERVER.defaultBlockState());
 		table(room, Decor.RADIOLA);
 		table(room, Decor.RADIOLA);
@@ -984,19 +1697,23 @@ public final class Furnish {
 	}
 
 	private void bunker(Room room) {
+		lightRoom(room, true);
+		hideCrate(room);
 		pipes(room, 3);
 		for (int i = 0; i < fill(room, 14); i++) hang(room, two(Decor.VALVE, r.nextInt(2)), 1);
 		for (int i = 0; i < fill(room, 12); i++) {
-			hang(room, Decor.JARS, 1 + r.nextInt(2));
+			hang(room, i % 2 == 0 ? Decor.SHELF_CANS : Decor.JARS, 1 + r.nextInt(2));
 			floorItem(room, Decor.CANISTER, true);
 		}
-		if (once("phone")) table(room, Decor.PHONE);
+		if (once("wphone")) hang(room, Decor.WALL_PHONE, 1);
 		floorItem(room, Decor.SUITCASE, true);
 		tall(room, Blocks.BARREL);
 		if (once("cal")) hang(room, Decor.CALENDAR, 1);
 	}
 
 	private void sawmill(Room room) {
+		lightRoom(room, true);
+		hideCrate(room);
 		pile(room, Parts.log(Blocks.SPRUCE_LOG, Axis.X), Math.min(6, fill(room, 10)));
 		floorItem(room, Decor.TYRE, true);
 		floorItem(room, Decor.CANISTER, true);
@@ -1009,10 +1726,12 @@ public final class Furnish {
 	}
 
 	private void meteo(Room room) {
+		lightRoom(room, true);
+		radiators(room, 1);
 		if (once("globe")) table(room, Decor.GLOBE);
 		if (once("therm")) hang(room, FrostInit.THERMOMETER, 1);
+		deskWithChair(room, "spruce", "none", Decor.TYPEWRITER.defaultBlockState());
 		table(room, Decor.PHONE);
-		table(room, Decor.TYPEWRITER);
 		table(room, Decor.LAMP);
 		tall(room, Blocks.BOOKSHELF);
 		for (int i = 0; i < fill(room, 14); i++) table(room, Decor.BOOKS);
@@ -1022,9 +1741,11 @@ public final class Furnish {
 	}
 
 	private void office(Room room) {
+		lightRoom(room, true);
+		radiators(room, 1);
 		tall(room, StoryInit.CABINET);
 		tall(room, StoryInit.CABINET);
-		table(room, Decor.TYPEWRITER);
+		deskWithChair(room, "spruce", "none", Decor.TYPEWRITER.defaultBlockState());
 		table(room, Decor.PHONE);
 		table(room, Decor.BOOKS);
 		hang(room, Decor.CALENDAR, 1);
@@ -1033,6 +1754,8 @@ public final class Furnish {
 
 	/** Кружки в бане - часть дела, своих не ставим */
 	private void bath(Room room) {
+		lightRoom(room, true);
+		diningBench(room, "spruce", Blocks.SPRUCE_STAIRS);
 		hang(room, Decor.COAT, 1);
 		hang(room, Decor.COAT, 1);
 		floorItem(room, Blocks.BARREL, true);
@@ -1043,9 +1766,12 @@ public final class Furnish {
 	}
 
 	private void post(Room room) {
+		lightRoom(room, true);
+		radiators(room, 1);
+		hideCrate(room);
 		for (int i = 0; i < fill(room, 10); i++) floorItem(room, Decor.SUITCASE, true);
 		table(room, Decor.SCALES);
-		table(room, Decor.TYPEWRITER);
+		deskWithChair(room, "birch", "none", Decor.TYPEWRITER.defaultBlockState());
 		table(room, Decor.PHONE);
 		hang(room, Decor.CALENDAR, 1);
 		for (int i = 0; i < fill(room, 20); i++) hang(room, poster(r.nextInt(3)), 2);
@@ -1053,13 +1779,15 @@ public final class Furnish {
 	}
 
 	private void chapel(Room room) {
-		for (int i = 0; i < fill(room, 12); i++) table(room, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 1 + r.nextInt(3)));
+		for (int i = 0; i < fill(room, 12); i++) table(room, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 1 + r.nextInt(3)));
 		table(room, Decor.BOOKS);
 		hang(room, Decor.CALENDAR, 1);
 	}
 
 	private void parlor(Room room) {
+		lightRoom(room, true);
 		if (once("piano")) piano(room);
+		couch(room, "dark_oak", "red", Blocks.DARK_OAK_STAIRS);
 		if (once("radio")) table(room, Decor.RADIOLA);
 		for (int i = 0; i < fill(room, 14); i++) {
 			switch (r.nextInt(6)) {
@@ -1076,6 +1804,8 @@ public final class Furnish {
 	}
 
 	private void stable(Room room) {
+		lightRoom(room, true);
+		hideCrate(room);
 		pile(room, Blocks.HAY_BLOCK.defaultBlockState(), Math.min(4, fill(room, 12)));
 		for (int i = 0; i < fill(room, 20); i++) {
 			floorItem(room, Decor.MANDARINS, true);
@@ -1087,6 +1817,7 @@ public final class Furnish {
 	}
 
 	private void rental(Room room) {
+		lightRoom(room, true);
 		for (int i = 0; i < fill(room, 10); i++) {
 			tall(room, Blocks.SPRUCE_FENCE.defaultBlockState(), Blocks.SPRUCE_FENCE.defaultBlockState());
 			floorItem(room, Decor.SUITCASE, true);

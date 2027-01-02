@@ -282,7 +282,7 @@ def plow():
 	for z in (16, -17):
 		box(b, 'steel', -14, 6, z - 1, 14, 8, z + 1)
 	box(b, 'paint', -12, 12, -3, 12, 16, 22)
-	cab(m, 11)
+	cab(m, -11)
 	# сиденья
 	box(b, 'seat', -15, 18, 6, 15, 20, 15, 'stitch')
 	box(b, 'seat', -15, 20, 2, 15, 30, 6, 'stitch')
@@ -345,11 +345,12 @@ def plow():
 def rover():
 	m = Model(); b = m.body
 	box(b, 'dark', -12, 7, -27, 12, 15, 27)
+	box(m.part('rod'), 'steel', -14, 6, 23, 14, 8, 25)
 	box(b, 'dark', -12, 9, 27, 12, 14, 29)
 	mirror(b, 'paint', 11, 13.5, -29, 22, 15, 28, 'tread')
 	mirror(b, 'paint', 12, 11.5, 28, 22, 14, 29.5)
 	mirror(b, 'rubber', 13, 7, -29.6, 21, 13.5, -29, 'flap')
-	cab(m, 8)
+	cab(m, -8)
 	# четыре места
 	box(b, 'seat', -15, 17, 6, 15, 19, 15, 'stitch')
 	box(b, 'seat', -15, 19, 3, 15, 29, 6, 'stitch')
@@ -752,7 +753,31 @@ def paint_atlas(name, m, size, scale, snow=False):
 	return Image.fromarray(img, 'RGBA')
 
 
+def moving_parts(m, name):
+	if name not in ('rover', 'plow'): return
+	glass = m.part('shield')
+	rod = m.part('rod') if name == 'plow' else None
+	doors = [m.part(f'door{i}', ((-1 if i % 2 == 0 else 1) * 16, 0, 21 if i < 2 else -1))
+			for i in range(4 if name == 'rover' else 2)]
+	for c in m.body['cubes'][:]:
+		x, y, z = c['x'] + c['w'] / 2, c['y'], c['z']
+		if c['deco'] == 'screen':
+			part = glass
+		elif abs(x) >= 15 and abs(x) < 18 and (c['deco'] == 'door'
+				or (y, z) in ((28, 2), (28, 11), (24, 3), (19, 18.5), (25, 18.5))
+				or name == 'rover' and z < 0 and 25 <= y <= 37 and c['mat'] in ('glass', 'canvas', 'dark')):
+			part = doors[(2 if z < 0 else 0) + int(x > 0)]
+		elif name == 'plow' and y == 6 and z == 15:
+			part = rod
+		else:
+			continue
+		m.body['cubes'].remove(c)
+		for k, offset in zip('xyz', part['at']): c[k] -= offset
+		part['cubes'].append(c)
+
+
 def geo(name, m, size):
+	moving_parts(m, name)
 	out = [f't {size}']
 	for p in m.parts:
 		out.append('p %s %g %g %g %g %g' % (p['name'], *p['at'], p['rx'], p['radius']))
@@ -924,6 +949,21 @@ def glow():
 	img.save(RES / 'textures/entity/glow.png')
 
 
+def damage(name, m, size, scale):
+	img = Image.new('RGBA', (size * scale, size * scale))
+	d = ImageDraw.Draw(img)
+	for c in m.body['cubes']:
+		if c['deco'] not in ('door', 'hood', 'stripe'): continue
+		for _, u, v, w, h in faces(c):
+			if w * scale < 10 or h * scale < 7: continue
+			x, y = int((u + w * .42) * scale), int((v + h * .45) * scale)
+			d.polygon([(x-3,y-1),(x+1,y-2),(x+4,y),(x+1,y+2),(x-2,y+1)], (28,24,21,131))
+			d.line([(x-4,y-1),(x-1,y-2),(x+1,y-2),(x+3,y-1)], (29,28,28,215))
+			d.line([(x-2,y+1),(x+1,y+2),(x+4,y)], (214,196,164,180))
+			d.line([(x-1,y),(x+2,y-1)], (117,76,50,245))
+	img.save(RES / f'textures/entity/dent_{name}.png')
+
+
 def main():
 	(RES / 'textures/entity').mkdir(parents=True, exist_ok=True)
 	(RES / 'geo').mkdir(parents=True, exist_ok=True)
@@ -931,6 +971,7 @@ def main():
 		m, size, scale = build(name)
 		paint_atlas(name, m, size, scale).save(RES / f'textures/entity/{name}.png')
 		paint_atlas(name, m, size, scale, snow=True).save(RES / f'textures/entity/snow_{name}.png')
+		if name != 'sled': damage(name, m, size, scale)
 		(RES / f'geo/{name}.txt').write_text(geo(name, m, size))
 		print(name, 'развёртка', size, 'x', scale, 'кубов', sum(len(p['cubes']) for p in m.parts))
 	items()

@@ -9,7 +9,9 @@ import net.fabricmc.fabric.api.attachment.v1.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -29,9 +31,18 @@ public final class WearInit implements ModInitializer {
 	static final AttachmentType<Boolean> SHOW = AttachmentRegistry.<Boolean>builder()
 			.persistent(Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())
 			.buildAndRegister(id("show_armor"));
+	public static final TagKey<Item> WARM = TagKey.create(Registries.ITEM, id("warm"));
+	static final DataComponentType<Integer> WORN = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("worn"),
+			DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 48000)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 	private static final List<Clothing> ALL = new ArrayList<>();
 	public static final Clothing WARM_SUIT = add(Wear.BODY, "warm_suit");
 	public static final Clothing SACK = add(Wear.BACK, "sack");
+	public static final Clothing BACKPACK = add(Wear.BACK, "backpack");
+	public static final Clothing RUCKSACK = add(Wear.BACK, "rucksack");
+	public static final Clothing BELT_RIG = add(Wear.BELT, "belt_rig");
+	public static final Clothing OLD_JACKET = add(Wear.BODY, "old_jacket");
+	public static final Clothing OLD_HAT = add(Wear.HAT, "old_hat");
+	public static final Clothing OLD_BOOTS = add(Wear.LEGS, "old_boots");
 
 	public static ResourceLocation id(String path) {
 		return ResourceLocation.fromNamespaceAndPath(ID, path);
@@ -63,11 +74,9 @@ public final class WearInit implements ModInitializer {
 		add(Wear.HANDS, "santa_mittens");
 		add(Wear.HANDS, "mittens");
 		add(Wear.LEGS, "felt_boots");
-		add(Wear.BACK, "backpack");
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(tab -> ALL.forEach(tab::accept));
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(Wear::tick));
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-		});
+		Belt.init();
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
 			String pool;
 			if (key.equals(BuiltInLootTables.IGLOO_CHEST)) pool = "polar";

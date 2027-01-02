@@ -16,6 +16,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.intruder.Intruder;
 import ru.slaviki.horror.night.Cold;
+import ru.slaviki.horror.frost.Climate;
+import ru.slaviki.horror.frost.client.FrostClient;
 
 /** Холод на экране: иней по краям, дрожь и пар изо рта у всех, кто дышит на морозе */
 public final class Rimed {
@@ -45,7 +47,7 @@ public final class Rimed {
 
 	public static void render(GuiGraphics graphics, float partial) {
 		Minecraft mc = Minecraft.getInstance();
-		float alpha = Cold.rime(Mth.lerp(partial, before, now));
+		float alpha = Climate.clientSnapshot() == null ? Cold.rime(Mth.lerp(partial, before, now)) : FrostClient.ice();
 		if (alpha <= .01f || !mc.options.getCameraType().isFirstPerson()) {
 			return;
 		}
@@ -73,7 +75,10 @@ public final class Rimed {
 				continue;
 			}
 			BlockPos head = BlockPos.containing(entity.getEyePosition());
-			if (!mc.level.canSeeSky(head) || !Cold.bitter(mc.level, head)) {
+			boolean cold = Climate.clientSnapshot() != null
+					? FrostClient.coldAir() || entity == mc.player && FrostClient.ice() > .04f
+					: Cold.bitter(mc.level, head);
+			if (!mc.level.canSeeSky(head) || !cold) {
 				continue;
 			}
 			// от первого лица облачко рождается дальше и ниже, чтобы не залепить глаза

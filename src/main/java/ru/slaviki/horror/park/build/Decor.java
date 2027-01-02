@@ -26,6 +26,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -66,11 +68,36 @@ public final class Decor {
 	public static final Block CANISTER = piece("canister", false, new double[]{4, 0, 5, 12, 12, 11});
 	public static final Block DRIP = piece("drip", true, new double[]{4, 0, 4, 12, 16, 12});
 
+	// магазин: витрина-холодильник, полки с товарами, ящик с бутылками, ценники
+	public static final Block FRIDGE_CASE = register("fridge_case", new Piece(metal(), new double[]{0, 0, 1, 16, 16, 15}));
+	public static final Block SHELF_GROATS = piece("shelf_groats", true, new double[]{0, 0, 8, 16, 16, 16});
+	public static final Block SHELF_CANS = piece("shelf_cans", true, new double[]{0, 0, 8, 16, 16, 16});
+	public static final Block SHELF_BREAD = piece("shelf_bread", true, new double[]{0, 0, 8, 16, 16, 16});
+	public static final Block BOTTLE_CRATE = piece("bottle_crate", false, new double[]{1, 0, 2, 15, 11, 14});
+	public static final Block PRICE_TAG = piece("price_tag", true, new double[]{3, 0, 7, 13, 6, 15});
+
+	// советские квартиры и школа
+	public static final Block SIDEBOARD = two("sideboard", new double[]{0, 0, 4, 16, 16, 16});
+	public static final Block WALL_PHONE = piece("wall_phone", true, new double[]{4, 2, 11, 12, 14, 16});
+	public static final Block RADIATOR = register("radiator", new Piece(metal().noCollission().instabreak(), new double[]{1, 1, 11, 15, 11, 16}));
+	public static final Block GAS_STOVE = register("gas_stove", new Piece(metal(), new double[]{1, 0, 1, 15, 16, 15}));
+	public static final Block SINK = register("sink", new Piece(metal(), new double[]{1, 0, 2, 15, 15, 16}));
+	public static final Block SCHOOL_DESK = piece("school_desk", false, new double[]{0, 0, 1, 16, 13, 15});
+	public static final Block CHALKBOARD = two("chalkboard", new double[]{0, 0, 14, 16, 16, 16});
+	public static final Block COAT_RACK = piece("coat_rack", true, new double[]{0, 0, 11, 16, 16, 16});
+	public static final Block CEILING_LAMP = register("ceiling_lamp", new CeilingLamp(BlockBehaviour.Properties.of()
+			.mapColor(MapColor.QUARTZ).strength(.3f).sound(SoundType.GLASS).noOcclusion().noCollission()
+			.pushReaction(PushReaction.DESTROY).lightLevel(s -> s.getValue(CeilingLamp.LIT) ? 12 : 0)));
+
 	private Decor() {
 	}
 
 	public static List<Block> all() {
 		return ALL;
+	}
+
+	public static BlockState ceilingLamp(boolean lit) {
+		return CEILING_LAMP.defaultBlockState().setValue(CeilingLamp.LIT, lit);
 	}
 
 	static void init() {
@@ -79,6 +106,10 @@ public final class Decor {
 
 	private static BlockBehaviour.Properties props() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(.6f).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.DESTROY);
+	}
+
+	private static BlockBehaviour.Properties metal() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(.8f).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.DESTROY);
 	}
 
 	private static BlockBehaviour.Properties wall() {
@@ -183,6 +214,37 @@ public final class Decor {
 		@Override
 		public BlockState getStateForPlacement(BlockPlaceContext context) {
 			return super.getStateForPlacement(context).setValue(ART, context.getLevel().random.nextInt(4));
+		}
+	}
+
+	/** Плафон на потолке: горит тёплым светом (lit=true) или погашен (lit=false) */
+	static class CeilingLamp extends Block {
+		public static final BooleanProperty LIT = BlockStateProperties.LIT;
+		private static final VoxelShape SHAPE = Block.box(4, 12, 4, 12, 16, 12);
+
+		CeilingLamp(Properties properties) {
+			super(properties);
+			registerDefaultState(stateDefinition.any().setValue(LIT, true));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			builder.add(LIT);
+		}
+
+		@Override
+		protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return SHAPE;
+		}
+
+		@Override
+		protected boolean isPathfindable(BlockState state, PathComputationType type) {
+			return true;
+		}
+
+		@Override
+		public BlockState getStateForPlacement(BlockPlaceContext context) {
+			return defaultBlockState().setValue(LIT, true);
 		}
 	}
 }

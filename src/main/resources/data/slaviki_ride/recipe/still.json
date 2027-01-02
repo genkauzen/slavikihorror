@@ -1,0 +1,34 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		{
+			"item": "minecraft:iron_block"
+		},
+		{
+			"item": "minecraft:iron_block"
+		},
+		{
+			"item": "minecraft:copper_ingot"
+		},
+		{
+			"item": "minecraft:copper_ingot"
+		},
+		{
+			"item": "minecraft:copper_ingot"
+		},
+		{
+			"item": "minecraft:copper_ingot"
+		},
+		{
+			"item": "minecraft:furnace"
+		},
+		{
+			"item": "minecraft:bucket"
+		}
+	],
+	"result": {
+		"id": "slaviki_ride:still",
+		"count": 1
+	}
+}

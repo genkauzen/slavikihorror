@@ -33,7 +33,9 @@ public final class RideClient implements ClientModInitializer {
 	private static final KeyMapping BLADE = binding("blade", GLFW.GLFW_KEY_G);
 	private static final KeyMapping HORN = binding("horn", GLFW.GLFW_KEY_R);
 	private static final KeyMapping SAND = binding("sand", GLFW.GLFW_KEY_N);
+	private static final KeyMapping LOCK = binding("lock", GLFW.GLFW_KEY_K);
 	private static final Map<Vehicle, Motor> MOTORS = new HashMap<>();
+	private static final boolean[] seats = new boolean[4];
 	private static boolean held, light, blade, horn, sand;
 	static Vehicle driver, filling;
 
@@ -56,6 +58,12 @@ public final class RideClient implements ClientModInitializer {
 			if (e instanceof Vehicle v) MOTORS.put(v, null);
 		});
 		ClientEntityEvents.ENTITY_UNLOAD.register((e, world) -> MOTORS.remove(e));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (driver != null && mc.player != null && driver.getControllingPassenger() == mc.player) {
+				float lost = driver.takeImpact();
+				if (lost >= 15) ClientPlayNetworking.send(new RideInit.Impact(driver.getId(), lost));
+			}
+		});
 		ClientTickEvents.START_CLIENT_TICK.register(RideClient::tick);
 		HudRenderCallback.EVENT.register((g, dt) -> Dashboard.draw(g));
 	}
@@ -98,6 +106,19 @@ public final class RideClient implements ClientModInitializer {
 			filling = v;
 			if (mc.options.keyUse.isDown()) send(v, Control.POUR);
 		}
+		if (active && !p.isPassenger() && mc.options.keyUse.isDown() && mc.hitResult instanceof EntityHitResult hit
+				&& hit.getEntity() instanceof Vehicle v
+				&& (v.flipped() && p.getMainHandItem().isEmpty() || !v.flipped() && v.broken() && p.getMainHandItem().is(RideInit.ITEMS.get("wire"))))
+			send(v, Control.HOLD);
+		boolean lock = LOCK.consumeClick();
+		if (active && p.getVehicle() instanceof Vehicle v && v.kind != Kind.SLED) {
+			if (lock && v.kind.cab()) send(v, Control.LOCK);
+			for (int i = 0; i < v.kind.seats; i++) {
+				boolean now = down(mc, InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_1 + i), null);
+				if (now && !seats[i]) send(v, Control.SEAT + i);
+				seats[i] = now;
+			}
+		} else java.util.Arrays.fill(seats, false);
 		Vehicle next = p != null && p.getControlledVehicle() instanceof Vehicle v ? v : null;
 		if (next != driver) {
 			held = false;

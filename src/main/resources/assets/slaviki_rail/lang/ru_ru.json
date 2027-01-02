@@ -1,0 +1,21 @@
+{
+	"block.slaviki_rail.car_anchor": "Якорь вагона",
+	"block.slaviki_rail.hull": "Корпус вагона",
+	"entity.slaviki_rail.seat": "Полка вагона",
+	"entity.slaviki_rail.ghost_train": "Поезд",
+	"item.slaviki_rail.loco": "Тепловоз",
+	"item.slaviki_rail.coach": "Плацкартный вагон",
+	"item.slaviki_rail.compartment": "Купейный вагон",
+	"item.slaviki_rail.luggage": "Багажный вагон",
+	"item.slaviki_rail.tank": "Цистерна",
+	"rail.slaviki_rail.headlight_on": "Прожектор включён",
+	"rail.slaviki_rail.headlight_off": "Прожектор выключен",
+	"rail.slaviki_rail.lever": "Контроллер: положение %s",
+	"subtitles.slaviki_rail.horn": "Гудок тепловоза",
+	"subtitles.slaviki_rail.door_swing": "Хлопает дверь вагона",
+	"subtitles.slaviki_rail.door_slide": "Сдвигается дверь вагона",
+	"subtitles.slaviki_rail.creak": "Скрипят рессоры вагона",
+	"subtitles.slaviki_rail.clank": "Лязгает сцепка вагонов",
+	"subtitles.slaviki_rail.lever": "Щёлкает рычаг в кабине",
+	"subtitles.slaviki_rail.switch": "Щёлкает тумблер прожектора"
+}

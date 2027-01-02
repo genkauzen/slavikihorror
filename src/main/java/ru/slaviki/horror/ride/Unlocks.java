@@ -26,6 +26,8 @@ public final class Unlocks extends SavedData {
 		return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Unlocks::new, (tag, lookup) -> {
 			Unlocks data = new Unlocks();
 			data.known.addAll(tag.getAllKeys());
+			if (data.known.contains("plow")) data.known.add("still");
+			if (data.known.contains("buran")) data.known.addAll(java.util.List.of("wire", "lamp", "glass", "ski"));
 			return data;
 		}, null), "slaviki_ride");
 	}
@@ -46,13 +48,22 @@ public final class Unlocks extends SavedData {
 		return other == null ? RideInit.ITEMS.getOrDefault(name, RideInit.ITEMS.get("buran")) : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(other));
 	}
 
+	public static boolean machine(String name) {
+		return switch (name) {
+			case "buran", "plow", "rover", "taiga" -> true;
+			default -> false;
+		};
+	}
+
 	static Stream<String> names() {
-		return Stream.concat(Stream.of("all"), Stream.concat(RideInit.ITEMS.keySet().stream().filter(k -> !k.equals("key")), OTHERS.keySet().stream().sorted()));
+		return Stream.concat(Stream.of("all"), Stream.concat(RideInit.ITEMS.keySet().stream().filter(k -> !k.equals("key") && !k.equals("pump")), OTHERS.keySet().stream().sorted()));
 	}
 
 	/** Имя чертежа, которым закрыт рецепт; null - рецепт открыт всегда */
 	private static String name(net.minecraft.resources.ResourceLocation recipe) {
-		return recipe.getNamespace().equals(RideInit.ID) ? recipe.getPath() : OTHERS.entrySet().stream().filter(e -> e.getValue().equals(recipe.toString())).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
+		if (recipe.getNamespace().equals(RideInit.ID))
+			return machine(recipe.getPath()) || recipe.getPath().equals("pump") ? null : recipe.getPath();
+		return OTHERS.entrySet().stream().filter(e -> e.getValue().equals(recipe.toString())).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
 	}
 
 	public static boolean has(MinecraftServer server, String name) {
@@ -69,7 +80,8 @@ public final class Unlocks extends SavedData {
 		var data = of(server);
 		var group = switch (name) {
 			case "all" -> names().skip(1);
-			case "buran" -> Stream.of("buran", "plug", "hose", "belt", "canister", "sled");
+			case "buran" -> Stream.of("buran", "plug", "hose", "belt", "canister", "sled", "wire", "glass", "ski", "lamp");
+			case "plow" -> Stream.of("plow", "still");
 			default -> Stream.of(name);
 		};
 		var added = group.filter(data.known::add).toList();
@@ -81,6 +93,8 @@ public final class Unlocks extends SavedData {
 			p.awardRecipes(recipes);
 			// один тост на открытие: «all» и «buran» не засыпают экран
 			ServerPlayNetworking.send(p, new RideInit.Blueprint(added.get(0)));
+			if (name.equals("plow") && added.contains("still") && added.contains("plow"))
+				ServerPlayNetworking.send(p, new RideInit.Blueprint("still"));
 		}
 		for (String key : added) OPENED.invoker().opened(server, key);
 		return true;

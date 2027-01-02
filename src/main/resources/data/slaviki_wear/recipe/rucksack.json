@@ -1,0 +1,30 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"IWI",
+		"LCL",
+		"IBI"
+	],
+	"key": {
+		"L": {
+			"item": "minecraft:leather"
+		},
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"W": {
+			"tag": "minecraft:wool"
+		},
+		"C": {
+			"item": "minecraft:chest"
+		},
+		"B": {
+			"item": "minecraft:bowl"
+		}
+	},
+	"result": {
+		"id": "slaviki_wear:rucksack",
+		"count": 1
+	}
+}

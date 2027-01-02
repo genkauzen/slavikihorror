@@ -88,10 +88,26 @@ public class WardrobeBlock extends HorizontalDirectionalBlock implements EntityB
 
 	/** Форма зависит только от состояния: 4 стороны x 2 колонки x 2 этажа x прикрыта, считается один раз */
 	private static final VoxelShape[] SHAPES = new VoxelShape[32];
+	private static final VoxelShape[] OUTLINES = new VoxelShape[32];
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		int key = state.getValue(FACING).get2DDataValue() << 3 | state.getValue(X) << 2 | state.getValue(Y) << 1 | (state.getValue(SHUT) ? 1 : 0);
+		// Полка и штанга доступны прицелу, но не мешают встать внутри.
+		int key = key(state);
+		if (OUTLINES[key] == null) {
+			OUTLINES[key] = Shapes.or(getCollisionShape(state, level, pos, context),
+					cut(state, 2, 26, 2, 30, 27, 15), cut(state, 2, 23, 9, 30, 24, 10));
+		}
+		return OUTLINES[key];
+	}
+
+	private static int key(BlockState state) {
+		return state.getValue(FACING).get2DDataValue() << 3 | state.getValue(X) << 2 | state.getValue(Y) << 1 | (state.getValue(SHUT) ? 1 : 0);
+	}
+
+	@Override
+	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		int key = key(state);
 		VoxelShape shape = SHAPES[key];
 		if (shape == null) {
 			shape = build(state);
@@ -156,6 +172,13 @@ public class WardrobeBlock extends HorizontalDirectionalBlock implements EntityB
 				}
 			}
 		}
+		if (level.getBlockEntity(base) instanceof WardrobeEntity wardrobe) wardrobe.placed();
+	}
+
+	@Override
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+		if (!level.isClientSide && !next.is(this) && level.getBlockEntity(pos) instanceof WardrobeEntity wardrobe) wardrobe.drop();
+		super.onRemove(state, level, pos, next, moving);
 	}
 
 	/** Не хватает соседней части - не живёт и эта */

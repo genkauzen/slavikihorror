@@ -1,0 +1,21 @@
+{
+	"block.slaviki_rail.car_anchor": "Car Anchor",
+	"block.slaviki_rail.hull": "Car Hull",
+	"entity.slaviki_rail.seat": "Train Bunk",
+	"entity.slaviki_rail.ghost_train": "Ghost Train",
+	"item.slaviki_rail.loco": "Diesel Locomotive",
+	"item.slaviki_rail.coach": "Open-Plan Coach",
+	"item.slaviki_rail.compartment": "Compartment Coach",
+	"item.slaviki_rail.luggage": "Luggage Car",
+	"item.slaviki_rail.tank": "Tank Car",
+	"rail.slaviki_rail.headlight_on": "Headlight on",
+	"rail.slaviki_rail.headlight_off": "Headlight off",
+	"rail.slaviki_rail.lever": "Controller notch %s",
+	"subtitles.slaviki_rail.horn": "Locomotive horn blows",
+	"subtitles.slaviki_rail.door_swing": "Train door slams",
+	"subtitles.slaviki_rail.door_slide": "Train door slides",
+	"subtitles.slaviki_rail.creak": "Car springs creak",
+	"subtitles.slaviki_rail.clank": "Couplers clank",
+	"subtitles.slaviki_rail.lever": "Cab lever clicks",
+	"subtitles.slaviki_rail.switch": "Headlight switch clicks"
+}

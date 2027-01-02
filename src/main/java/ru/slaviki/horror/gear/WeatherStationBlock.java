@@ -26,10 +26,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import ru.slaviki.horror.frost.Climate;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import ru.slaviki.horror.story.Forecast;
 
 /** Настенный барометр: стрелка показывает, что будет вечером. Ток не нужен. */
 public class WeatherStationBlock extends BaseEntityBlock {
@@ -47,10 +47,21 @@ public class WeatherStationBlock extends BaseEntityBlock {
 
 	/** Свериться с прогнозом: переставить стрелку и вернуть код терминала (4 - оттепель, на шкале это снег) */
 	public static int refresh(ServerLevel level, BlockPos pos) {
-		int code = Forecast.evening(level.getSeed(), level.getDayTime());
+		Climate.Kind forecast = Climate.next(level);
+		int code = switch (forecast) {
+			case THAW -> 4;
+			case NORMAL -> 1;
+			case COLD -> 0;
+			case DEADLY, STORM -> 2;
+		};
 		BlockState state = level.getBlockState(pos);
 		if (state.getBlock() instanceof WeatherStationBlock) {
-			int sky = code == 4 ? 1 : code;
+			int sky = switch (forecast) {
+				case COLD -> 0;
+				case NORMAL, THAW -> 1;
+				case DEADLY -> 2;
+				case STORM -> 3;
+			};
 			if (state.getValue(SKY) != sky) {
 				level.setBlock(pos, state.setValue(SKY, sky), Block.UPDATE_ALL);
 			}
@@ -81,7 +92,9 @@ public class WeatherStationBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level instanceof ServerLevel server) {
-			player.displayClientMessage(Component.translatable("message.slaviki_gear.weather_station." + refresh(server, pos)), true);
+			refresh(server, pos);
+			player.displayClientMessage(Component.translatable("message.slaviki_gear.weather_station.reading", Math.round(Climate.now(server)),
+					Component.translatable("frost.kind." + Climate.next(server).name().toLowerCase(java.util.Locale.ROOT)), Math.round(Climate.nextNight(server))), true);
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}

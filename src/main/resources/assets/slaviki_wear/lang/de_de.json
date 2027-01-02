@@ -38,5 +38,15 @@
 	"gui.slaviki_wear.back": "Rücken",
 	"gui.slaviki_wear.title": "Kleidung",
 	"gui.slaviki_wear.armor": "Rüstung anzeigen",
-	"gui.slaviki_wear.open": "Rechtsklick auf den angelegten Sack zum Öffnen"
+	"gui.slaviki_wear.open": "Rechtsklick auf den angelegten Sack zum Öffnen",
+	"item.slaviki_wear.rucksack": "Tragerucksack",
+	"item.slaviki_wear.belt_rig": "Ausrüstungsgürtel",
+	"item.slaviki_wear.old_jacket": "Alter wattierter Mantel",
+	"item.slaviki_wear.old_hat": "Alte Ohrenklappenmütze",
+	"item.slaviki_wear.old_boots": "Alte Filzstiefel",
+	"gui.slaviki_wear.belt": "Gürtel",
+	"key.slaviki_wear.bag": "Rucksack öffnen",
+	"key.slaviki_wear.lamp": "Gürtellampe umschalten",
+	"tooltip.slaviki_wear.pockets": "Rechtsklick legt einen Gegenstand ab. Mit leerem Zeiger nimmst du den letzten heraus.",
+	"tooltip.slaviki_wear.change": "Umschalt + Rechtsklick mit dem Funkgerät hängt es ein, mit einer Batterie wechselst du die Zelle."
 }

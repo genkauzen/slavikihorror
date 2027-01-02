@@ -171,6 +171,152 @@ def carpet1(d):  # олени у леса
 
 face('carpet0', (130, 38, 36), carpet0, 7); face('carpet1', (176, 160, 130), carpet1, 7)
 
+# ---------- новые текстуры 2.1: магазин, квартиры и школа ----------
+def glass_alpha(name, base, alpha, frame=None):
+    im = Image.new('RGBA', (16, 16), (base[0], base[1], base[2], alpha))
+    d = ImageDraw.Draw(im)
+    if frame:
+        d.rectangle([0, 0, 15, 15], outline=frame + (255,))
+    for i in range(2, 7):
+        d.point((i, 8 - i), (235, 245, 248, min(255, alpha + 80)))
+    for i in range(9, 13):
+        d.point((i, 16 - i), (230, 242, 246, min(255, alpha + 65)))
+    save(name, im)
+
+
+glass_alpha('clear_glass', (178, 206, 214), 95, (140, 150, 154))
+glass_alpha('vitrine_glass', (186, 206, 212), 90, (92, 54, 34))
+glass_alpha('bottle_green', (62, 118, 72), 205)
+
+mat('veneer', (104, 58, 36), 5, lambda d, im: [d.line([0, y, 15, y], fill=(86, 46, 28, 255)) for y in (2, 7, 13)])
+mat('cheese', (212, 178, 86), 8, lambda d, im: [d.point(p, (186, 146, 62, 255)) for p in ((3, 4), (9, 6), (6, 11), (12, 9))])
+mat('sausage', (164, 88, 76), 7, lambda d, im: [d.point(p, (224, 210, 198, 255)) for p in ((3, 5), (8, 8), (11, 4), (5, 12), (12, 11))])
+mat('butter', (228, 220, 178), 4, lambda d, im: box(d, 0, 6, 15, 9, (92, 122, 156)))
+mat('rye_crust', (88, 56, 36), 9, lambda d, im: [d.point(p, (198, 190, 172, 255)) for p in ((4, 3), (9, 5), (12, 7), (6, 10))])
+mat('baton_crust', (176, 128, 66), 7, lambda d, im: [d.line([x, 3, x + 3, 12], fill=(128, 84, 38, 255)) for x in (2, 6, 10)])
+mat('bottle_milk', (228, 226, 216), 3)
+mat('plafond_off', (200, 204, 196), 4, lambda d, im: d.rectangle([0, 0, 15, 15], outline=(156, 160, 154, 255)))
+mat('plafond_on', (248, 234, 186), 4, lambda d, im: (d.rectangle([0, 0, 15, 15], outline=(218, 196, 134, 255)), box(d, 4, 4, 11, 11, (255, 248, 220))))
+mat('radiator_rib', (194, 200, 192), 6, lambda d, im: [d.line([x, 0, x, 15], fill=(166, 172, 166, 255)) for x in (0, 15)])
+mat('desk_top', (148, 106, 56), 5, lambda d, im: (d.line([1, 2, 14, 2], fill=(104, 72, 36, 255)), box(d, 7, 1, 8, 2, (36, 36, 40)), d.line([0, 9, 15, 9], fill=(128, 88, 44, 255))))
+
+face('fridge_case_front', (214, 218, 212), lambda d: (
+    d.line([0, 0, 15, 0], (140, 148, 152)),
+    box(d, 1, 2, 14, 4, (186, 194, 196)),
+    [d.line([2, y, 13, y], (124, 132, 136)) for y in (8, 10, 12, 14)],
+    d.rectangle([0, 0, 15, 15], outline=(154, 162, 166)),
+), 3)
+
+face('groat_buckwheat', (188, 158, 118), lambda d: (
+    box(d, 2, 5, 13, 12, (226, 218, 196)),
+    box(d, 3, 6, 12, 8, (146, 52, 42)),
+    box(d, 4, 9, 11, 11, (92, 64, 44)),
+    d.line([1, 2, 14, 2], (142, 114, 82)),
+), 5)
+
+face('groat_millet', (196, 174, 126), lambda d: (
+    box(d, 2, 4, 13, 12, (216, 182, 86)),
+    box(d, 2, 4, 13, 6, (66, 106, 74)),
+    d.rectangle([2, 4, 13, 12], outline=(136, 112, 74)),
+), 5)
+
+face('groat_sugar', (216, 212, 200), lambda d: (
+    box(d, 2, 5, 13, 10, (82, 112, 146)),
+    box(d, 4, 7, 11, 8, (226, 224, 214)),
+    d.line([2, 2, 13, 2], (152, 126, 92)),
+), 4)
+
+face('can_blue', (224, 226, 224), lambda d: (
+    box(d, 0, 0, 15, 2, (150, 156, 160)),
+    box(d, 0, 13, 15, 15, (150, 156, 160)),
+    box(d, 0, 3, 15, 5, (64, 106, 158)),
+    box(d, 0, 10, 15, 12, (64, 106, 158)),
+    box(d, 3, 6, 12, 9, (94, 136, 186)),
+), 3)
+
+face('can_red', (168, 56, 46), lambda d: (
+    box(d, 0, 0, 15, 2, (154, 158, 162)),
+    box(d, 0, 13, 15, 15, (154, 158, 162)),
+    box(d, 2, 5, 13, 10, (224, 210, 174)),
+    box(d, 4, 7, 11, 8, (124, 52, 42)),
+), 4)
+
+face('can_green', (74, 118, 68), lambda d: (
+    box(d, 0, 0, 15, 2, (152, 158, 162)),
+    box(d, 0, 13, 15, 15, (152, 158, 162)),
+    box(d, 2, 5, 13, 10, (214, 220, 186)),
+    [d.point((x, 7 + x % 2), (62, 108, 54)) for x in range(4, 12, 2)],
+), 4)
+
+face('price_card', (232, 224, 200), lambda d: (
+    box(d, 0, 0, 15, 3, (164, 48, 42)),
+    d.rectangle([0, 0, 15, 15], outline=(116, 104, 88)),
+    box(d, 2, 6, 4, 11, (48, 44, 42)),
+    d.point((3, 8), (232, 224, 200)), d.point((3, 9), (232, 224, 200)),
+    d.line([6, 9, 8, 9], (48, 44, 42)),
+    box(d, 10, 6, 13, 11, (48, 44, 42)),
+    d.point((11, 8), (232, 224, 200)), d.point((12, 9), (232, 224, 200)),
+    d.line([2, 13, 13, 13], (156, 146, 130)),
+), 2)
+
+face('sideboard_doors', (104, 58, 36), lambda d: (
+    d.rectangle([0, 0, 15, 15], outline=(68, 38, 22)),
+    d.line([8, 1, 8, 14], (58, 32, 18)),
+    d.line([1, 10, 14, 10], (58, 32, 18)),
+    box(d, 6, 4, 6, 7, (192, 158, 86)),
+    box(d, 9, 4, 9, 7, (192, 158, 86)),
+    box(d, 6, 12, 9, 12, (192, 158, 86)),
+), 4)
+
+face('wall_phone_front', (52, 56, 58), lambda d: (
+    d.rectangle([0, 0, 15, 15], outline=(34, 36, 38)),
+    box(d, 3, 2, 12, 4, (132, 138, 140)),
+    d.ellipse([4, 6, 11, 13], fill=(214, 208, 190), outline=(92, 92, 92)),
+    d.ellipse([6, 8, 9, 11], fill=(52, 56, 58)),
+), 3)
+
+face('stove_front', (218, 220, 214), lambda d: (
+    d.line([0, 3, 15, 3], (154, 160, 162)),
+    [box(d, x, 1, x + 1, 2, (46, 46, 50)) for x in (2, 5, 9, 12)],
+    d.rectangle([2, 5, 13, 12], fill=(202, 206, 202), outline=(140, 146, 148)),
+    box(d, 4, 7, 11, 11, (48, 52, 56)),
+    d.line([5, 8, 8, 8], (86, 94, 98)),
+    d.line([2, 14, 13, 14], (154, 160, 162)),
+), 3)
+
+face('stove_top', (214, 218, 212), lambda d: (
+    d.rectangle([0, 0, 15, 15], outline=(162, 166, 164)),
+    [d.ellipse([x, y, x + 4, y + 4], fill=(42, 44, 48), outline=(74, 78, 82)) for x in (2, 9) for y in (2, 9)],
+    [d.point((x + 2, y + 2), (104, 108, 112)) for x in (2, 9) for y in (2, 9)],
+), 3)
+
+face('sink_front', (216, 220, 214), lambda d: (
+    d.rectangle([0, 0, 15, 15], outline=(156, 162, 164)),
+    d.line([8, 1, 8, 14], (148, 154, 156)),
+    box(d, 6, 4, 6, 6, (124, 130, 134)),
+    box(d, 9, 4, 9, 6, (124, 130, 134)),
+), 3)
+
+face('sink_basin', (206, 214, 212), lambda d: (
+    d.rectangle([0, 0, 15, 15], outline=(164, 174, 174)),
+    box(d, 6, 6, 9, 9, (92, 100, 104)),
+    d.point((7, 7), (46, 52, 56)), d.point((8, 8), (46, 52, 56)),
+), 3)
+
+face('chalkboard0', (42, 68, 54), lambda d: (
+    d.rectangle([0, 0, 15, 15], outline=(112, 78, 48)),
+    d.line([2, 3, 8, 3], (196, 206, 198)),
+    d.line([2, 5, 11, 5], (170, 184, 174)),
+    d.line([2, 7, 6, 7], (186, 196, 188)),
+    d.polygon([(10, 12), (13, 12), (12, 8)], outline=(206, 214, 204)),
+), 4)
+
+face('chalkboard1', (42, 68, 54), lambda d: (
+    d.rectangle([0, 0, 15, 15], outline=(112, 78, 48)),
+    [d.line([3, y, 12, y], (64, 92, 76)) for y in (4, 8, 11)],
+    d.line([4, 6, 9, 6], (164, 178, 168)),
+), 5)
+
 
 # ---------- модели. Лицо вещи смотрит на север (-z), стена за спиной: z=16 ----------
 def el(a, b, side, front=None, top=None, uv=None):
@@ -225,6 +371,202 @@ model('cash_register', [el([3, 0, 3], [13, 5, 13], 'brass', 'register_front', to
 model('canister', [el([4, 0, 5], [12, 11, 11], 'olive', 'canister_front'), el([5, 11, 7], [9, 12, 9], 'olive'), el([10, 11, 7], [11.5, 12.5, 9], 'metal')])
 model('drip', [el([4, 0, 7], [12, 1, 9], 'metal'), el([7, 0, 4], [9, 1, 12], 'metal'), el([7.5, 1, 7.5], [8.5, 16, 8.5], 'metal'), el([5, 15, 7.5], [11, 15.6, 8.5], 'metal'), el([4, 9, 7], [7.5, 14, 9], 'glass'), el([5.5, 2, 6.8], [5.9, 9, 7.2], 'white')])
 
+# ---------- новые модели 2.1 ----------
+def shelf_frame():
+    return [
+        el([0, 0, 15], [16, 16, 16], 'wood'),
+        el([0, 0, 8], [1, 16, 15], 'wood'),
+        el([15, 0, 8], [16, 16, 15], 'wood'),
+        el([1, 0, 8], [15, 1.5, 15], 'dark'),
+        el([1, 8, 8.5], [15, 9.5, 15], 'dark'),
+        el([0, 15, 8.5], [16, 16, 15], 'dark'),
+    ]
+
+
+model('fridge_case', [
+    el([0, 0, 1], [16, 8, 15], 'white', 'fridge_case_front', uv=[0, 0, 16, 16]),
+    el([0, 8, 13], [16, 16, 15], 'white'),
+    el([0, 15, 2], [16, 16, 15], 'metal'),
+    el([0, 8, 1], [1, 16, 15], 'metal'),
+    el([15, 8, 1], [16, 16, 15], 'metal'),
+    el([1, 8, 2], [15, 9, 13], 'white'),
+    el([1, 12, 6], [15, 12.6, 13], 'metal'),
+    el([2, 9, 4], [5.5, 11.2, 8], 'butter'),
+    el([6.5, 9, 4.5], [10.5, 11.8, 9], 'cheese'),
+    el([11.2, 9, 4], [14.2, 11, 10], 'sausage'),
+    el([3, 12.6, 7.5], [5, 15, 9.5], 'bottle_milk'),
+    el([6, 12.6, 7.5], [8, 15, 9.5], 'bottle_milk'),
+    el([10, 12.6, 7.5], [12, 15, 9.5], 'bottle_green'),
+    el([1, 8, 1.2], [15, 15, 2], 'clear_glass', 'clear_glass', uv=[0, 0, 16, 16]),
+])
+
+model('shelf_groats', shelf_frame() + [
+    el([1.5, 1.5, 9.5], [5.5, 7.4, 14.2], 'groat_buckwheat', 'groat_buckwheat', uv=[0, 0, 16, 16]),
+    el([6, 1.5, 9.5], [10, 7, 14.2], 'groat_millet', 'groat_millet', uv=[0, 0, 16, 16]),
+    el([10.5, 1.5, 9.5], [14.5, 7.4, 14.2], 'groat_sugar', 'groat_sugar', uv=[0, 0, 16, 16]),
+    el([1.5, 9.5, 9.5], [5.2, 14.4, 14.2], 'groat_sugar', 'groat_sugar', uv=[0, 0, 16, 16]),
+    el([5.8, 9.5, 10], [9.8, 14.2, 14.2], 'groat_buckwheat', 'groat_buckwheat', uv=[0, 0, 16, 16]),
+    el([10.6, 9.5, 9.5], [14.5, 14.4, 14.2], 'groat_millet', 'groat_millet', uv=[0, 0, 16, 16]),
+])
+
+model('shelf_cans', shelf_frame() + [
+    el([1.5, 1.5, 9.5], [4.5, 4.7, 12.5], 'can_blue', 'can_blue', top='metal', uv=[0, 0, 16, 16]),
+    el([5, 1.5, 9.5], [8, 4.7, 12.5], 'can_blue', 'can_blue', top='metal', uv=[0, 0, 16, 16]),
+    el([3.2, 4.7, 9.8], [6.2, 7.8, 12.8], 'can_blue', 'can_blue', top='metal', uv=[0, 0, 16, 16]),
+    el([8.8, 1.5, 9.5], [11.6, 4.5, 12.5], 'can_red', 'can_red', top='metal', uv=[0, 0, 16, 16]),
+    el([11.9, 1.5, 9.5], [14.7, 4.5, 12.5], 'can_red', 'can_red', top='metal', uv=[0, 0, 16, 16]),
+    el([10.2, 4.5, 9.8], [13.2, 7.5, 12.8], 'can_red', 'can_red', top='metal', uv=[0, 0, 16, 16]),
+    el([1.5, 9.5, 9.8], [4.5, 12.7, 12.8], 'can_green', 'can_green', top='metal', uv=[0, 0, 16, 16]),
+    el([5, 9.5, 9.8], [8, 12.7, 12.8], 'can_green', 'can_green', top='metal', uv=[0, 0, 16, 16]),
+    el([8.5, 9.5, 9.8], [11.5, 12.7, 12.8], 'can_red', 'can_red', top='metal', uv=[0, 0, 16, 16]),
+    el([11.8, 9.5, 9.8], [14.7, 12.7, 12.8], 'can_blue', 'can_blue', top='metal', uv=[0, 0, 16, 16]),
+])
+
+model('shelf_bread', shelf_frame() + [
+    el([1.5, 1.5, 9], [6, 5.2, 14.2], 'rye_crust'),
+    el([6.5, 1.5, 9], [10.8, 5, 14.2], 'rye_crust'),
+    el([11.2, 1.5, 9.5], [14.7, 4.8, 14], 'baton_crust'),
+    el([1.5, 9.5, 9.5], [7.2, 12.6, 13.8], 'baton_crust'),
+    el([7.8, 9.5, 9.5], [13.8, 12.6, 13.8], 'baton_crust'),
+    el([4, 12.6, 10.5], [9.5, 14.8, 14], 'rye_crust'),
+])
+
+model('bottle_crate', [
+    el([1, 0, 2], [15, 1.4, 14], 'crate'),
+    el([1, 1.4, 2], [2.2, 7, 3.2], 'crate'), el([13.8, 1.4, 2], [15, 7, 3.2], 'crate'),
+    el([1, 1.4, 12.8], [2.2, 7, 14], 'crate'), el([13.8, 1.4, 12.8], [15, 7, 14], 'crate'),
+    el([1, 2, 2], [15, 3.6, 2.8], 'crate_front'), el([1, 5, 2], [15, 6.6, 2.8], 'crate_front'),
+    el([1, 2, 13.2], [15, 3.6, 14], 'crate'), el([1, 5, 13.2], [15, 6.6, 14], 'crate'),
+    el([1, 2, 2.8], [1.8, 6.6, 13.2], 'crate'), el([14.2, 2, 2.8], [15, 6.6, 13.2], 'crate'),
+] + [
+    part
+    for idx, (bx, bz) in enumerate(((2.8, 3.6), (6.6, 3.6), (10.4, 3.6), (2.8, 9.2), (6.6, 9.2), (10.4, 9.2)))
+    for tex, cap in ((('bottle_milk', 'metal') if idx < 3 else ('bottle_green', 'brass')),)
+    for part in (
+        el([bx, 1.4, bz], [bx + 2.6, 7.6, bz + 2.6], tex),
+        el([bx + 0.6, 7.6, bz + 0.6], [bx + 2, 10.2, bz + 2], tex),
+        el([bx + 0.5, 10.2, bz + 0.5], [bx + 2.1, 11, bz + 2.1], cap),
+    )
+])
+
+model('price_tag', [
+    el([3, 0, 9.5], [13, 1, 13.5], 'wood'),
+    el([3.4, 1, 10.2], [7.6, 5.4, 11], 'paper', 'price_card', uv=[0, 0, 16, 16]),
+    el([8.4, 1, 10.8], [12.6, 5.8, 11.6], 'paper', 'price_card', uv=[0, 0, 16, 16]),
+])
+
+model('sideboard_low', [
+    el([1, 0, 5], [2.4, 2, 6.4], 'dark'), el([13.6, 0, 5], [15, 2, 6.4], 'dark'),
+    el([1, 0, 13.6], [2.4, 2, 15], 'dark'), el([13.6, 0, 13.6], [15, 2, 15], 'dark'),
+    el([0, 2, 4], [16, 16, 16], 'veneer', 'sideboard_doors', uv=[0, 0, 16, 16]),
+])
+
+model('sideboard_top', [
+    el([0, 0, 14.5], [16, 16, 16], 'veneer'),
+    el([0, 0, 4], [16, 1.4, 14.5], 'veneer'),
+    el([0, 14.6, 4], [16, 16, 14.5], 'veneer'),
+    el([0, 1.4, 4], [1.4, 14.6, 14.5], 'veneer'),
+    el([14.6, 1.4, 4], [16, 14.6, 14.5], 'veneer'),
+    el([1.4, 7.6, 5.2], [14.6, 8.6, 14.5], 'veneer'),
+    el([2.4, 8.6, 8.2], [5, 13.2, 10.8], 'glass'),
+    el([6.8, 8.6, 8.5], [11.2, 12.6, 12.8], 'plate'),
+    el([11.8, 8.6, 8.8], [13.8, 11.4, 10.8], 'plate'),
+    el([2.4, 1.4, 8], [7.8, 6.6, 13], 'red', 'books'),
+    el([9.4, 1.4, 8.5], [12.4, 4.6, 11.5], 'plate'),
+    el([1.4, 1.4, 4.2], [14.6, 14.6, 5], 'vitrine_glass', 'vitrine_glass', uv=[0, 0, 16, 16]),
+])
+
+model('wall_phone', [
+    el([4.5, 3, 15], [11.5, 13, 16], 'dark'),
+    el([5.2, 4, 12], [11.2, 12.2, 15], 'black', 'wall_phone_front', uv=[0, 0, 16, 16]),
+    el([4.2, 9.2, 13], [5.2, 10.2, 14], 'metal'),
+    el([3.4, 5.2, 12.4], [4.8, 11.4, 14], 'black'),
+    el([3.2, 10.2, 12.2], [5, 12, 14.2], 'black'),
+    el([3.2, 4.6, 12.2], [5, 6.2, 14.2], 'black'),
+    el([4.4, 2.2, 13.4], [6.8, 4.4, 14.4], 'black'),
+])
+
+model('radiator', [
+    el([1, 2.2, 12.6], [15, 3.4, 14], 'radiator_rib'),
+    el([1, 8.8, 12.6], [15, 10, 14], 'radiator_rib'),
+    el([2.6, 3, 14.8], [3.6, 4.2, 16], 'metal'),
+    el([12.4, 8.2, 14.8], [13.4, 9.4, 16], 'metal'),
+    el([14.8, 8.6, 12.6], [16, 10.2, 14.2], 'brass'),
+] + [el([1.4 + i * 2.2, 1.4, 11.4], [2.9 + i * 2.2, 10.8, 15], 'radiator_rib') for i in range(6)])
+
+model('gas_stove', [
+    el([1, 0, 1.5], [15, 14.6, 15], 'white', 'stove_front', top='stove_top', uv=[0, 0, 16, 16]),
+    el([1, 14.6, 13.8], [15, 16, 15], 'white'),
+    el([4, 9.4, 0.8], [12, 10.4, 1.5], 'metal'),
+    el([2, 14.6, 3], [14, 15.2, 4], 'black'),
+    el([2, 14.6, 10.8], [14, 15.2, 11.8], 'black'),
+    el([3, 14.6, 3], [4, 15.2, 11.8], 'black'),
+    el([12, 14.6, 3], [13, 15.2, 11.8], 'black'),
+])
+
+model('sink', [
+    el([1.5, 0, 3], [14.5, 12, 15.6], 'white', 'sink_front', uv=[0, 0, 16, 16]),
+    el([1, 12, 2], [15, 14.8, 3.4], 'white'),
+    el([1, 12, 13], [15, 14.8, 16], 'white'),
+    el([1, 12, 3.4], [2.4, 14.8, 13], 'white'),
+    el([13.6, 12, 3.4], [15, 14.8, 13], 'white'),
+    el([2.4, 11.8, 3.4], [13.6, 12.6, 13], 'white', top='sink_basin'),
+    el([7.3, 14.8, 13.8], [8.7, 16, 15], 'metal'),
+    el([7.5, 15.3, 11.4], [8.5, 16, 14], 'metal'),
+    el([5.4, 14.8, 13.8], [6.6, 15.6, 14.8], 'brass'),
+    el([9.4, 14.8, 13.8], [10.6, 15.6, 14.8], 'brass'),
+])
+
+model('school_desk', [
+    el([1, 0, 1], [2.4, 1.4, 15], 'dark'),
+    el([13.6, 0, 1], [15, 1.4, 15], 'dark'),
+    el([1, 1.4, 2.2], [2.4, 6.4, 3.6], 'dark'),
+    el([13.6, 1.4, 2.2], [15, 6.4, 3.6], 'dark'),
+    el([0.5, 6.4, 1], [15.5, 7.6, 5.4], 'wood'),
+    el([1, 7.6, 1], [2.2, 10.6, 2], 'dark'),
+    el([13.8, 7.6, 1], [15, 10.6, 2], 'dark'),
+    el([0.5, 8.8, 1], [15.5, 10.6, 1.9], 'wood'),
+    el([1, 1.4, 12], [2.4, 11.4, 13.8], 'dark'),
+    el([13.6, 1.4, 12], [15, 11.4, 13.8], 'dark'),
+    el([2, 4, 13.6], [14, 11.4, 14.6], 'wood'),
+    el([2, 8.4, 8.6], [14, 9.4, 13.6], 'wood'),
+    el([0, 11.4, 7.6], [16, 12.6, 15], 'wood', top='desk_top'),
+    el([0, 12.4, 13], [16, 13.2, 15], 'wood', top='desk_top'),
+])
+
+for idx, extra in ((0, [el([3, 1.4, 13.5], [5.4, 2, 14.2], 'white')]), (1, [el([10, 1.4, 13.4], [13, 2.4, 14.6], 'dark'), el([3, 1.4, 13.6], [5, 2, 14.2], 'white')])):
+    model(f'chalkboard{idx}', [
+        el([0, 1, 14.8], [16, 16, 16], 'wood', f'chalkboard{idx}', uv=[0, 0, 16, 16]),
+        el([0, 0, 13.2], [16, 1.4, 16], 'wood'),
+    ] + extra)
+
+model('coat_rack', [
+    el([0, 12, 14.8], [16, 14, 16], 'wood'),
+    el([0, 14, 11.6], [16, 15, 16], 'wood'),
+    el([1, 12, 12.6], [2, 14, 14.8], 'metal'),
+    el([14, 12, 12.6], [15, 14, 14.8], 'metal'),
+    el([0, 1, 15], [16, 4, 16], 'wood'),
+    el([2.4, 11, 13.6], [3.2, 12.8, 14.8], 'metal'),
+    el([6, 11, 13.6], [6.8, 12.8, 14.8], 'metal'),
+    el([9.6, 11, 13.6], [10.4, 12.8, 14.8], 'metal'),
+    el([13.2, 11, 13.6], [14, 12.8, 14.8], 'metal'),
+    el([1, 3, 12.4], [5.4, 11.4, 14.8], 'blue'),
+    el([8.6, 5.6, 12.8], [12.8, 10.6, 14.8], 'wood', 'case_front'),
+    el([5, 15, 12.2], [9.2, 16, 15.2], 'coat'),
+])
+
+for lit, tex in ((False, 'plafond_off'), (True, 'plafond_on')):
+    dome = el([4, 12.5, 4], [12, 14.8, 12], tex)
+    cap = el([5, 11.8, 5], [11, 12.5, 11], tex)
+    if lit:
+        dome['shade'] = False
+        cap['shade'] = False
+    model('ceiling_lamp_lit' if lit else 'ceiling_lamp', [
+        el([4.5, 14.8, 4.5], [11.5, 16, 11.5], 'brass'),
+        dome,
+        cap,
+    ])
+
 # ---------- blockstates, предметы, добыча, имена ----------
 NAMES = [('tv', 'Телевизор', 'Television', 'Fernseher'), ('radiola', 'Радиола', 'Radiogram', 'Musiktruhe'), ('fridge', 'Холодильник', 'Fridge', 'Kühlschrank'),
          ('dishes', 'Стопка посуды', 'Stack of Dishes', 'Geschirrstapel'), ('jar_shelf', 'Полка с банками', 'Shelf of Jars', 'Regal mit Gläsern'), ('scales', 'Весы', 'Shop Scales', 'Ladenwaage'),
@@ -232,13 +574,23 @@ NAMES = [('tv', 'Телевизор', 'Television', 'Fernseher'), ('radiola', '�
          ('typewriter', 'Пишущая машинка', 'Typewriter', 'Schreibmaschine'), ('book_stack', 'Стопка книг', 'Stack of Books', 'Bücherstapel'), ('coat_hook', 'Пальто на крючке', 'Coat on a Hook', 'Mantel am Haken'),
          ('suitcase', 'Чемодан', 'Suitcase', 'Koffer'), ('tyre', 'Шины', 'Tyres', 'Reifen'), ('valve', 'Вентиль', 'Pipe Valve', 'Ventil'), ('pipe', 'Труба', 'Pipe', 'Rohr'), ('poster', 'Плакат', 'Poster', 'Plakat'),
          ('wall_carpet', 'Ковёр на стену', 'Wall Carpet', 'Wandteppich'), ('calendar', 'Календарь, декабрь 1986', 'Calendar, December 1986', 'Kalender, Dezember 1986'), ('mandarins', 'Ящик мандаринов', 'Crate of Tangerines', 'Mandarinenkiste'),
-         ('sewing_machine', 'Швейная машинка', 'Sewing Machine', 'Nähmaschine'), ('cash_register', 'Касса', 'Cash Register', 'Registrierkasse'), ('canister', 'Канистра', 'Jerrycan', 'Kanister'), ('drip', 'Капельница', 'Drip Stand', 'Infusionsständer')]
-TWIN = {'piano': ('piano_left', 'piano_right'), 'valve': ('valve', 'manometer'), 'pipe': ('pipe', 'pipe_elbow'), 'wall_carpet': ('wall_carpet0', 'wall_carpet1')}
+         ('sewing_machine', 'Швейная машинка', 'Sewing Machine', 'Nähmaschine'), ('cash_register', 'Касса', 'Cash Register', 'Registrierkasse'), ('canister', 'Канистра', 'Jerrycan', 'Kanister'), ('drip', 'Капельница', 'Drip Stand', 'Infusionsständer'),
+         ('fridge_case', 'Витрина-холодильник', 'Display Fridge', 'Kühlvitrine'), ('shelf_groats', 'Полка с крупами', 'Shelf of Groats', 'Regal mit Grütze'), ('shelf_cans', 'Полка с консервами', 'Shelf of Canned Goods', 'Regal mit Konserven'),
+         ('shelf_bread', 'Полка с хлебом', 'Bread Shelf', 'Brotregal'), ('bottle_crate', 'Ящик с бутылками', 'Crate of Bottles', 'Flaschenkiste'), ('price_tag', 'Ценник', 'Price Tag', 'Preisschild'),
+         ('sideboard', 'Стенка-сервант', 'Sideboard Cabinet', 'Wohnwand'), ('wall_phone', 'Настенный телефон', 'Wall Telephone', 'Wandtelefon'), ('radiator', 'Батарея', 'Radiator', 'Heizkörper'),
+         ('gas_stove', 'Газовая плита', 'Gas Stove', 'Gasherd'), ('sink', 'Раковина', 'Sink', 'Waschbecken'), ('school_desk', 'Школьная парта', 'School Desk', 'Schulbank'),
+         ('chalkboard', 'Школьная доска', 'Chalkboard', 'Schultafel'), ('coat_rack', 'Вешалка в классе', 'Classroom Coat Rack', 'Klassengarderobe'), ('ceiling_lamp', 'Плафон', 'Ceiling Lamp', 'Deckenleuchte')]
+TWIN = {'piano': ('piano_left', 'piano_right'), 'valve': ('valve', 'manometer'), 'pipe': ('pipe', 'pipe_elbow'), 'wall_carpet': ('wall_carpet0', 'wall_carpet1'),
+        'sideboard': ('sideboard_low', 'sideboard_top'), 'chalkboard': ('chalkboard0', 'chalkboard1')}
 TURN = dict(north=0, east=90, south=180, west=270)
 for name, *_ in NAMES:
-    kinds = {f'piece={i}': m for i, m in enumerate(TWIN[name])} if name in TWIN else {f'art={i}': f'poster{i}' for i in range(4)} if name == 'poster' else {'': name}
-    w(R / f'blockstates/{name}.json', {"variants": {f'facing={f}' + (',' + k if k else ''): {"model": B + m} | ({"y": y} if y else {}) for f, y in TURN.items() for k, m in kinds.items()}})
-    w(R / f'models/item/{name}.json', {"parent": B + list(kinds.values())[0]})
+    if name == 'ceiling_lamp':
+        w(R / 'blockstates/ceiling_lamp.json', {"variants": {"lit=false": {"model": B + "ceiling_lamp"}, "lit=true": {"model": B + "ceiling_lamp_lit"}}})
+        w(R / 'models/item/ceiling_lamp.json', {"parent": B + "ceiling_lamp_lit"})
+    else:
+        kinds = {f'piece={i}': m for i, m in enumerate(TWIN[name])} if name in TWIN else {f'art={i}': f'poster{i}' for i in range(4)} if name == 'poster' else {'': name}
+        w(R / f'blockstates/{name}.json', {"variants": {f'facing={f}' + (',' + k if k else ''): {"model": B + m} | ({"y": y} if y else {}) for f, y in TURN.items() for k, m in kinds.items()}})
+        w(R / f'models/item/{name}.json', {"parent": B + list(kinds.values())[0]})
     w(ROOT / f'data/slaviki_park/loot_table/blocks/{name}.json', {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"slaviki_park:{name}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 for i, lang in enumerate(('ru_ru', 'en_us', 'de_de')):
     p = R / f'lang/{lang}.json'

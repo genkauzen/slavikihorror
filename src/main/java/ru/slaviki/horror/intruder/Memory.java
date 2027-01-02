@@ -299,7 +299,8 @@ public final class Memory extends SavedData {
 	public Evening evening(ServerLevel level) {
 		long day = Night.day(level.getDayTime());
 		if (day != eveningOf) {
-			evening = Evening.pick(calm(level) ? Math.min(2, phase(level)) : phase(level), evening, level.random);
+			evening = Evening.pick(calm(level) ? Math.min(2, phase(level)) : phase(level), evening, level.random,
+					ru.slaviki.horror.frost.Climate.scale(level));
 			eveningOf = day;
 			setDirty();
 		}

@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import ru.slaviki.horror.frost.Climate;
 import ru.slaviki.horror.frost.FrostInit;
 import ru.slaviki.horror.frost.client.FrostClient;
 
@@ -17,9 +18,12 @@ abstract class VolumeMixin {
 	private float frost$hush(float volume, @Local(argsOnly = true) SoundInstance sound) {
 		var id = sound.getLocation();
 		if (id.equals(FrostInit.HEARTBEAT.getLocation()) || id.equals(FrostInit.SIREN.getLocation())) return volume;
+		boolean snowStep = id.equals(SoundEvents.SNOW_STEP.getLocation()) || id.equals(SoundEvents.POWDER_SNOW_STEP.getLocation());
 		if (FrostClient.still()) {
-			if (id.equals(SoundEvents.SNOW_STEP.getLocation()) || id.equals(SoundEvents.POWDER_SNOW_STEP.getLocation())) volume *= 1.8f;
+			if (snowStep) volume *= 1.8f;
 			if (sound.getSource() == SoundSource.WEATHER || id.getPath().contains("wind")) volume *= .12f;
+		} else if (snowStep && Climate.clientSnapshot() != null && Climate.clientSnapshot().kind() == Climate.Kind.COLD) {
+			volume *= 1.45f;
 		}
 		return volume * (1 - .8f * FrostClient.numb());
 	}

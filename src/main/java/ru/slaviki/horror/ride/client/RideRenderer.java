@@ -20,13 +20,14 @@ import ru.slaviki.horror.ride.Vehicles.Kind;
 public final class RideRenderer extends EntityRenderer<Vehicle> {
 	private static final ResourceLocation GLOW = RideInit.id("textures/entity/glow.png");
 	private static final int UV = OverlayTexture.NO_OVERLAY;
-	private final ResourceLocation texture, snow;
+	private final ResourceLocation texture, snow, dent;
 	private final RideModel model;
 
 	RideRenderer(EntityRendererProvider.Context ctx, ModelLayerLocation layer, Kind kind) {
 		super(ctx);
 		model = new RideModel(ctx.bakeLayer(layer), kind);
 		texture = RideInit.id("textures/entity/" + kind.id + ".png");
+		dent = RideInit.id("textures/entity/dent_" + kind.id + ".png");
 		snow = RideInit.id("textures/entity/snow_" + kind.id + ".png");
 		shadowRadius = kind.cab() ? 1.45f : .8f;
 	}
@@ -53,18 +54,30 @@ public final class RideRenderer extends EntityRenderer<Vehicle> {
 		float age = v.tickCount + partial;
 		model.partial(partial);
 		model.setupAnim(v, 0, 0, age, 0, 0);
-		if (v.towId() >= 0 && v.level().getEntity(v.towId()) instanceof Vehicle tow) {
-			Vec3 end = tow.getPosition(partial).subtract(v.getPosition(partial)).subtract(tow.forward().scale(1.15)).add(0, .6, 0);
+		var tow = v.towId() < 0 ? null : v.level().getEntity(v.towId());
+		if (tow != null) {
+			Vec3 end = tow.getPosition(partial).subtract(v.getPosition(partial)).add(0, .6, 0);
+			if (tow instanceof Vehicle car) end = end.subtract(car.forward().scale(1.15));
 			PumpRenderer.rope(pose, buffers, v.forward().scale(1.28).add(0, .29, 0), end, .025, light);
 		}
 		pose.pushPose();
 		pose.mulPose(Axis.YP.rotationDegrees(-yaw));
 		pose.translate(0, Mth.lerp(partial, v.oLift, v.lift) + v.shake * Mth.sin(age * 4) * .12, 0);
+		if (v.flipped()) {
+			pose.translate(.57, .63, 0);
+			pose.mulPose(Axis.ZP.rotationDegrees(90));
+		}
 		pose.mulPose(Axis.XP.rotation(Mth.lerp(partial, v.oPitch, v.pitch)));
 		pose.mulPose(Axis.ZP.rotation(Mth.lerp(partial, v.oRoll, v.roll) + v.shake * Mth.sin(age * 3) * .08f));
-		if (v.kind != Kind.SLED) model.root.getChild("lights").visible = !v.lights();
+		if (v.kind != Kind.SLED) model.root.getChild("lights").visible = !v.lights() && !v.missing(3);
 		if (v.kind == Kind.PLOW) model.root.getChild("beacon").visible = !v.engine();
 		model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(texture)), light, UV);
+		if (v.dented() && v.kind != Kind.SLED) {
+			pose.pushPose();
+			pose.scale(1.003f, 1.003f, 1.003f);
+			model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(dent)), light, UV);
+			pose.popPose();
+		}
 		if (v.snowy()) {
 			model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(snow, false)), light, UV);
 		}

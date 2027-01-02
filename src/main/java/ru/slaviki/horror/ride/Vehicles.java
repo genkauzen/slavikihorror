@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Vehicles {
 	public enum Kind {
-		BURAN(2, 15, 1.35f, 1.2f), TAIGA(1, 20, 1.25f, 1.2f),
-		PLOW(3, 11, 2.5f, 2.65f), ROVER(4, 9, 2.4f, 2.5f), SLED(1, 0, 1.25f, .85f);
+		BURAN(2, 11, 1.35f, 1.2f), TAIGA(1, 14, 1.25f, 1.2f),
+		PLOW(2, 8, 2.5f, 2.65f), ROVER(4, 7, 2.4f, 2.5f), SLED(1, 0, 1.25f, .85f);
 
 		public final int seats, speed;
 		public final String id;
@@ -63,6 +63,20 @@ public final class Vehicles {
 
 	public static Vehicle spawn(ServerLevel level, Kind kind, Vec3 pos, float yaw, boolean broken, double fuel, boolean withKey) {
 		if (kind == null) return null;
+		if (kind != Kind.SLED && Fleet.of(level).taken(kind)) {
+			// машина этого вида в мире одна: пустую пригоняем, занятую не отбираем, а пропавшую из виду заменяем новой
+			Vehicle old = Fleet.of(level).find(level, kind);
+			if (old != null && old.isVehicle()) return null;
+			if (old != null) {
+				old.teleportTo(pos.x, pos.y, pos.z);
+				old.setYRot(yaw);
+				if (broken) old.setBroken(true);
+				old.setFuel(Math.max(old.fuel(), fuel));
+				if (withKey) old.insert();
+				return old;
+			}
+			Fleet.of(level).forget(kind);
+		}
 		Vehicle v = new Vehicle(kind.type, level, kind);
 		v.moveTo(pos.x, pos.y, pos.z, yaw, 0);
 		if (kind != Kind.SLED) {
@@ -70,7 +84,9 @@ public final class Vehicles {
 			v.setFuel(fuel);
 			if (withKey) v.insert();
 		}
-		return level.addFreshEntity(v) ? v : null;
+		if (!level.addFreshEntity(v) || v.isRemoved()) return null;
+		if (kind != Kind.SLED) Fleet.of(level).register(v);
+		return v;
 	}
 
 	static Item kit(Kind kind) {

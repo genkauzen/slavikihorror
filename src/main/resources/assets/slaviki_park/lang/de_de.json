@@ -51,5 +51,20 @@
 	"block.slaviki_park.sewing_machine": "Nähmaschine",
 	"block.slaviki_park.cash_register": "Registrierkasse",
 	"block.slaviki_park.canister": "Kanister",
-	"block.slaviki_park.drip": "Infusionsständer"
+	"block.slaviki_park.drip": "Infusionsständer",
+	"block.slaviki_park.fridge_case": "Kühlvitrine",
+	"block.slaviki_park.shelf_groats": "Regal mit Grütze",
+	"block.slaviki_park.shelf_cans": "Regal mit Konserven",
+	"block.slaviki_park.shelf_bread": "Brotregal",
+	"block.slaviki_park.bottle_crate": "Flaschenkiste",
+	"block.slaviki_park.price_tag": "Preisschild",
+	"block.slaviki_park.sideboard": "Wohnwand",
+	"block.slaviki_park.wall_phone": "Wandtelefon",
+	"block.slaviki_park.radiator": "Heizkörper",
+	"block.slaviki_park.gas_stove": "Gasherd",
+	"block.slaviki_park.sink": "Waschbecken",
+	"block.slaviki_park.school_desk": "Schulbank",
+	"block.slaviki_park.chalkboard": "Schultafel",
+	"block.slaviki_park.coat_rack": "Klassengarderobe",
+	"block.slaviki_park.ceiling_lamp": "Deckenleuchte"
 }

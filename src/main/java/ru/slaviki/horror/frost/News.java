@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import ru.slaviki.horror.night.Night;
 import ru.slaviki.horror.park.Atlas;
-import ru.slaviki.horror.story.Forecast;
 import ru.slaviki.horror.story.RadioBlock;
 import ru.slaviki.horror.story.TerminalBlock;
 import ru.slaviki.horror.story.Towers;
@@ -73,7 +72,13 @@ public final class News {
 		long day = Night.day(level.getDayTime()), seed = level.getSeed();
 		Component[] sky = new Component[3];
 		for (int i = 0; i < 3; i++) {
-			int code = data.scheduled(level, day + i) ? 5 : Forecast.evening(seed, (day + i - 1) * 24000);
+			int code = switch (Climate.forecast(level, day + i)) {
+				case DEADLY -> 5;
+				case THAW -> 4;
+				case STORM -> 2;
+				case NORMAL -> 1;
+				case COLD -> 0;
+			};
 			sky[i] = Component.translatable("frost.sky." + code);
 		}
 		var random = new SplittableRandom(seed ^ (day * 1777));

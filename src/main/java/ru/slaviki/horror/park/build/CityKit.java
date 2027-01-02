@@ -451,20 +451,31 @@ public final class CityKit implements Kit {
 				if (deep) {
 					box(p, s * 8, y + 1, -7, s * 8, y + 3, -1, BIRCH_PLANKS);
 					p.air(s * 8, y + 1, -3, s * 8, y + 2, -3);
-					p.set(s * 5, y + 1, -7, CAULDRON);
+					p.set(s * 5, y + 1, -7, Parts.facing(Decor.SINK, SOUTH));
 					p.set(s * 6, y + 1, -7, WATER_CAULDRON);
 				}
 				int variant = (id + (deep ? 2 : 0)) % 3;
-				Parts.bed(p, s * (a - 2), y + 1, -6, NORTH, variant == 0 ? RED_BED : variant == 1 ? BLUE_BED : WHITE_BED);
+				String bedColor = variant == 0 ? "red" : variant == 1 ? "blue" : "white";
+				Block bedFallback = variant == 0 ? RED_BED : variant == 1 ? BLUE_BED : WHITE_BED;
+				ModBlocks.placeBed(p, s * (a - 2), y + 1, -6, NORTH, "birch", bedColor, bedFallback);
 				tea(p, s * (a - 4), y + 1, -6);
-				box(p, s * (a - 1), y + 1, -3, s * (a - 1), y + 2, -2, variant == 2 ? BOOKSHELF : BARREL);
-				if (variant == 1) p.set(s * 10, y + 1, -2, Parts.stair(OAK_STAIRS, SOUTH));
+				Direction toRoom = s > 0 ? WEST : EAST;
+				if (variant == 2) {
+					box(p, s * (a - 1), y + 1, -3, s * (a - 1), y + 2, -2, BOOKSHELF);
+				} else {
+					for (int z = -3; z <= -2; z++) {
+						p.set(s * (a - 1), y + 1, z, Parts.facing(Decor.SIDEBOARD, toRoom).setValue(Decor.Twin.PIECE, 0));
+						p.set(s * (a - 1), y + 2, z, Parts.facing(Decor.SIDEBOARD, toRoom).setValue(Decor.Twin.PIECE, 1));
+					}
+				}
+				if (variant == 1) p.set(s * 10, y + 1, -2, ModBlocks.chair("birch", NORTH, "white", OAK_STAIRS));
 				Parts.rug(p, s > 0 ? 5 : -9, 2, s > 0 ? 9 : -5, 5, y + 1,
 						variant == 1 ? GREEN_CARPET : RED_CARPET, BROWN_CARPET, ORANGE_CARPET);
-				p.set(s * (a - 1), y + 1, 1, Parts.furnace(SOUTH));
-				p.set(s * (a - 2), y + 1, 1, CAULDRON);
+				p.set(s * (a - 1), y + 1, 1, Parts.facing(Decor.GAS_STOVE, SOUTH));
+				p.set(s * (a - 2), y + 1, 1, Parts.facing(Decor.SINK, SOUTH));
 				tea(p, s * (a - 2), y + 1, 4);
-				p.set(s * 5, y + 1, 7, variant == 0 ? JUKEBOX : BOOKSHELF);
+				p.set(s * 5, y + 1, 7, variant == 0 ? JUKEBOX.defaultBlockState() : Parts.facing(Decor.SIDEBOARD, NORTH).setValue(Decor.Twin.PIECE, 0));
+				if (variant != 0) p.set(s * 5, y + 2, 7, Parts.facing(Decor.SIDEBOARD, NORTH).setValue(Decor.Twin.PIECE, 1));
 				if (variant == 0) Parts.tree(p, s * 4, y + 1, 7);
 				if (!shut) {
 					p.set(s * 7, y + 1, 7, OAK_PLANKS);
@@ -582,10 +593,10 @@ public final class CityKit implements Kit {
 	}
 
 	// Продавцы оставили гореть витрины. Бирюзовый универмаг с полосатой маркизой.
-	// Игрушки на двух островках, ёлки за стеклом, касса у выхода.
+	// Витрины-холодильники на двух островках, вдоль стен полки с крупами, консервами и хлебом, касса у выхода.
 	private static void store(Plan p, Plan.Ground g) {
 		shell(p, g, 12, 8, 6, PLASTER, WARPED_PLANKS);
-		Block[] toys = {RED_CANDLE, GOLD_BLOCK, BLUE_CANDLE, AMETHYST_CLUSTER, POTTED_SPRUCE_SAPLING};
+		Block[] shelves = {Decor.SHELF_GROATS, Decor.SHELF_CANS, Decor.SHELF_BREAD, Decor.JARS};
 		for (int s : new int[]{-1, 1}) {
 			box(p, s * 3, 1, 8, s * 10, 4, 8, GLASS);
 			for (int x = 3; x <= 10; x++) {
@@ -593,14 +604,26 @@ public final class CityKit implements Kit {
 				Parts.lights(p, s * x, 5, 11, SOUTH);
 			}
 			Parts.tree(p, s * 7, 1, 6);
+			Direction inward = s < 0 ? EAST : WEST;
 			for (int z = -4; z <= 0; z++) {
-				p.set(s * 5, 1, z, OAK_PLANKS);
-				p.set(s * 5, 2, z, toys[z + 4]);
+				if (z == -4 || z == 0) {
+					p.set(s * 5, 1, z, ModBlocks.counter("birch", inward, "quartz_block", 1, BIRCH_PLANKS.defaultBlockState()));
+					p.set(s * 5, 2, z, Parts.facing(z == -4 ? Decor.SCALES : Decor.PRICE_TAG, inward));
+				} else {
+					p.set(s * 5, 1, z, Parts.facing(Decor.FRIDGE_CASE, inward));
+					if (z == -2) p.set(s * 5, 2, z, Parts.facing(Decor.PRICE_TAG, inward));
+				}
 			}
-			box(p, s * 10, 1, -6, s * 10, 2, 2, BOOKSHELF);
+			for (int z = -6; z <= 2; z++) {
+				p.set(s * 11, 1, z, Parts.facing(shelves[Math.floorMod(z, shelves.length)], inward));
+				p.set(s * 11, 2, z, Parts.facing(shelves[Math.floorMod(z + 2, shelves.length)], inward));
+			}
+			p.set(s * 9, 1, -6, Parts.facing(Decor.BOTTLE_CRATE, SOUTH));
 		}
-		tea(p, 3, 1, 4);
-		p.set(4, 1, 4, NOTE_BLOCK);
+		p.set(3, 1, 4, ModBlocks.counter("birch", NORTH, "quartz_block", 1, SMOOTH_QUARTZ.defaultBlockState()));
+		p.set(3, 2, 4, Parts.facing(Decor.SCALES, NORTH));
+		p.set(4, 1, 4, ModBlocks.counter("birch", NORTH, "quartz_block", 2, SMOOTH_QUARTZ.defaultBlockState()));
+		p.set(4, 2, 4, Parts.facing(Decor.REGISTER, NORTH));
 	}
 
 	// Повара накрыли на лишнего и ушли. Охристый зал с парой вытяжек.
@@ -664,13 +687,18 @@ public final class CityKit implements Kit {
 			box(p, -4, y, -9, -4, y + 2, 9, BIRCH_PLANKS);
 			Parts.door(p, -4, y, 6, OAK_DOOR, EAST, false);
 			box(p, -13, y + 1, -9, -7, y + 2, -9, GREEN_CONCRETE);
+			for (int x = -13; x <= -9; x++) {
+				p.set(x, y + 1, -8, Parts.facing(Decor.CHALKBOARD, SOUTH).setValue(Decor.Twin.PIECE, Math.floorMod(x, 2)));
+				p.set(x, y + 2, -8, Parts.facing(Decor.CHALKBOARD, SOUTH).setValue(Decor.Twin.PIECE, Math.floorMod(x + 1, 2)));
+			}
 			for (int z = -4; z <= 5; z += 3) {
 				for (int x : new int[]{-13, -10, -7}) {
-					p.set(x, y, z, Parts.bracket(OAK_STAIRS, NORTH));
-					p.set(x, y, z + 1, Parts.stair(SPRUCE_STAIRS, z == 5 && x == -10 ? NORTH : SOUTH));
+					p.set(x, y, z, Parts.facing(Decor.SCHOOL_DESK, z == 5 && x == -10 ? NORTH : SOUTH));
 				}
 			}
 			tea(p, -7, y, -8);
+			p.set(-5, y, 4, Parts.facing(Decor.COAT_RACK, WEST));
+			p.set(-5, y, 2, Parts.facing(Decor.COAT_RACK, WEST));
 			box(p, -14, y, 9, -8, y + 1, 9, BOOKSHELF);
 		}
 		box(p, 4, 1, -9, 4, 7, 9, WHITE_TERRACOTTA);

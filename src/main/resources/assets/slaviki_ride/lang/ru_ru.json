@@ -58,5 +58,18 @@
 	"subtitles.slaviki_ride.plow_down": "Лязгнул отвал",
 	"subtitles.slaviki_ride.plow_scrape": "Отвал сгребает снег",
 	"subtitles.slaviki_ride.beacon": "Тикает маячок",
-	"ride.blueprint": "Найден чертёж"
+	"ride.blueprint": "Найден чертёж",
+	"item.slaviki_ride.lamp": "Фара",
+	"item.slaviki_ride.glass": "Стекло",
+	"item.slaviki_ride.ski": "Лыжа или тяга",
+	"item.slaviki_ride.wire": "Проволока для ремонта",
+	"key.slaviki_ride.lock": "Запереть или отпереть двери",
+	"subtitles.slaviki_ride.handle": "Дёрнули запертую ручку",
+	"block.slaviki_ride.still": "Перегонный аппарат",
+	"ride.still": "Уголь %s/32 · Вода %s · Бак %s л · Канистра %s",
+	"ride.yours": "Машина ваша",
+	"ride.in_lock": "Ключ в замке",
+	"ride.wire": "Держи ПКМ на капоте 3 секунды",
+	"ride.lift": "Держи ПКМ пустой рукой, чтобы поднять",
+	"ride.gauge": "%s л"
 }

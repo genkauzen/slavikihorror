@@ -51,5 +51,20 @@
 	"block.slaviki_park.sewing_machine": "Швейная машинка",
 	"block.slaviki_park.cash_register": "Касса",
 	"block.slaviki_park.canister": "Канистра",
-	"block.slaviki_park.drip": "Капельница"
+	"block.slaviki_park.drip": "Капельница",
+	"block.slaviki_park.fridge_case": "Витрина-холодильник",
+	"block.slaviki_park.shelf_groats": "Полка с крупами",
+	"block.slaviki_park.shelf_cans": "Полка с консервами",
+	"block.slaviki_park.shelf_bread": "Полка с хлебом",
+	"block.slaviki_park.bottle_crate": "Ящик с бутылками",
+	"block.slaviki_park.price_tag": "Ценник",
+	"block.slaviki_park.sideboard": "Стенка-сервант",
+	"block.slaviki_park.wall_phone": "Настенный телефон",
+	"block.slaviki_park.radiator": "Батарея",
+	"block.slaviki_park.gas_stove": "Газовая плита",
+	"block.slaviki_park.sink": "Раковина",
+	"block.slaviki_park.school_desk": "Школьная парта",
+	"block.slaviki_park.chalkboard": "Школьная доска",
+	"block.slaviki_park.coat_rack": "Вешалка в классе",
+	"block.slaviki_park.ceiling_lamp": "Плафон"
 }

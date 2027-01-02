@@ -64,6 +64,8 @@ public final class Radios {
 	/** Все рации под рукой: вторая рука, основная, остальной хотбар */
 	public static List<ItemStack> belt(Player player) {
 		List<ItemStack> out = new ArrayList<>();
+		ItemStack worn = ru.slaviki.horror.wear.Belt.radio(player);
+		add(out, worn);
 		Inventory inventory = player.getInventory();
 		add(out, player.getOffhandItem());
 		add(out, inventory.getSelected());

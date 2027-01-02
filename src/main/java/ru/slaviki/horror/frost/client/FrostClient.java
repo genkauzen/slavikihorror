@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import ru.slaviki.horror.frost.FrostInit;
+import ru.slaviki.horror.frost.Climate;
 import ru.slaviki.horror.frost.Frosts;
 import ru.slaviki.horror.frost.News;
 import ru.slaviki.horror.frost.mixin.client.DeviceAccess;
@@ -24,13 +25,26 @@ import ru.slaviki.horror.frost.mixin.client.DeviceAccess;
 public final class FrostClient implements ClientModInitializer {
 	private static final ResourceLocation STRIP = FrostInit.id("textures/gui/alert.png");
 	private static final ResourceLocation NOTE = FrostInit.id("textures/gui/note.png");
-	private static final Frosts.Pulse EMPTY = new Frosts.Pulse(-1, 0, false, false);
+	private static final Frosts.Pulse EMPTY = new Frosts.Pulse(-1, 0, false, false, false, false);
 	private static Frosts.Pulse pulse = EMPTY;
 	private static float seconds;
-	private static int alert;
+	private static int alert, daily, kindFlash;
+	private static long hudDay = Long.MIN_VALUE;
+	private static Climate.Kind hudKind;
 
 	@Override
 	public void onInitializeClient() {
+		ClientPlayNetworking.registerGlobalReceiver(Climate.Snapshot.TYPE, (snapshot, context) -> {
+			Minecraft mc = context.client();
+			long day = mc.level == null ? Long.MIN_VALUE : ru.slaviki.horror.night.Night.day(mc.level.getDayTime());
+			Climate.clientSnapshot(snapshot, day);
+			if (hudKind != null && hudKind != snapshot.kind()) kindFlash = 80;
+			hudKind = snapshot.kind();
+			if (day != Long.MIN_VALUE && day != hudDay) {
+				hudDay = day;
+				daily = 80;
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(Frosts.Pulse.TYPE, (next, context) -> {
 			if (next.warning() && !pulse.warning()) alert = 120;
 			if (!next.warning()) alert = 0;
@@ -41,7 +55,10 @@ public final class FrostClient implements ClientModInitializer {
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
 			pulse = EMPTY;
-			seconds = alert = 0;
+			seconds = alert = daily = kindFlash = 0;
+			hudDay = Long.MIN_VALUE;
+			hudKind = null;
+			Climate.clearClient();
 			Frosts.clientPeak(false);
 			Pillars.clear();
 		});
@@ -66,14 +83,24 @@ public final class FrostClient implements ClientModInitializer {
 	public static boolean warns() { return alert > 0; }
 	public static boolean peak() { return pulse.peak(); }
 	public static boolean still() { return pulse.dusk() || pulse.peak(); }
+	public static boolean coldAir() { return Climate.clientSnapshot() != null && Climate.clientSnapshot().temperature() <= -5; }
 	public static float ice() { return Mth.clamp(seconds / 95, 0, 1); }
-	public static float shiver() { return Mth.clamp((seconds - 59) / 30, 0, 1); }
+	public static float shiver() { return Mth.clamp((seconds - 30) / 50, 0, 1); }
 	public static float numb() { return Mth.clamp(seconds - 119, 0, 1); }
 
 	private static void tick(Minecraft mc) {
 		if (mc.level == null || mc.player == null || mc.isPaused()) return;
 		seconds = Mth.lerp(.16f, seconds, pulse.seconds());
 		if (alert > 0) alert--;
+		if (daily > 0) daily--;
+		if (kindFlash > 0) kindFlash--;
+		if (Climate.clientSnapshot() != null && pulse.phase() >= 0) {
+			long day = ru.slaviki.horror.night.Night.day(mc.level.getDayTime());
+			if (day != hudDay) {
+				hudDay = day;
+				daily = 80;
+			}
+		}
 		long time = mc.level.getGameTime();
 		if (numb() > 0 && time % 26 == 0) mc.player.playSound(FrostInit.HEARTBEAT, .85f * numb(), .88f);
 		if (!still() && !pulse.dawn()) {
@@ -103,6 +130,25 @@ public final class FrostClient implements ClientModInitializer {
 			gui.drawString(mc.font, Component.translatable("frost.alert"), x + 35, y + 9, 0xfff7f2dd, false);
 			gui.drawString(mc.font, eta, x + 35, y + 21, 0xffbbd9e8, false);
 			gui.setColor(1, 1, 1, 1);
+		}
+		Climate.Snapshot climate = Climate.clientSnapshot();
+		if (climate != null && pulse.phase() >= 0 && (pulse.underdressed() || kindFlash > 0)) {
+			int x = 8, y = h - 22;
+			gui.fill(x + 2, y, x + 9, y + 16, 0xffd9e4e8);
+			gui.fill(x + 4, y + 2, x + 7, y + 12, 0xff52626b);
+			gui.fill(x + 2, y + 11, x + 9, y + 18, 0xffd9e4e8);
+			gui.fill(x + 4, y + 13, x + 7, y + 17, 0xffbd3f38);
+			gui.drawString(mc.font, Component.translatable("frost.hud.temperature", Math.round(climate.temperature())), x + 14, y + 5, 0xffe6f0f1, true);
+			if (climate.storm()) gui.drawString(mc.font, Component.translatable("frost.hud.storm"), x + 14, y - 10, 0xffe6f0f1, true);
+		}
+		if (daily > 0 && climate != null && pulse.phase() >= 0) {
+			int tonight = pulse.warning() || climate.kind() == Climate.Kind.DEADLY ? -25 : Math.round(Climate.nighttime(climate.kind()));
+			Component note = Component.translatable(tonight < -5 ? "frost.daily" : "frost.daily.mild", tonight);
+			int x = (w - mc.font.width(note)) / 2, y = alert > 0 ? 50 : 10;
+			float fade = Math.min(1f, Math.min(daily, 81 - daily) / 10f);
+			int bg = Math.max(8, (int) (fade * 204)), fg = Math.max(8, (int) (fade * 255));
+			gui.fill(x - 8, y - 4, x + mc.font.width(note) + 8, y + 16, bg << 24 | 0x12202a);
+			gui.drawString(mc.font, note, x, y, fg << 24 | 0xf0f5f5, false);
 		}
 		RenderSystem.disableBlend();
 	}

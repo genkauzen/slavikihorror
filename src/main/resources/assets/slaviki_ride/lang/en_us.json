@@ -58,5 +58,18 @@
 	"subtitles.slaviki_ride.plow_down": "Plow clanks",
 	"subtitles.slaviki_ride.plow_scrape": "Plow scrapes snow",
 	"subtitles.slaviki_ride.beacon": "Beacon relay ticks",
-	"ride.blueprint": "Blueprint found"
+	"ride.blueprint": "Blueprint found",
+	"item.slaviki_ride.lamp": "Headlamp",
+	"item.slaviki_ride.glass": "Glass",
+	"item.slaviki_ride.ski": "Ski or traction link",
+	"item.slaviki_ride.wire": "Repair wire",
+	"key.slaviki_ride.lock": "Lock or unlock doors",
+	"subtitles.slaviki_ride.handle": "A locked handle rattles",
+	"block.slaviki_ride.still": "Fuel still",
+	"ride.still": "Coal %s/32 · Water %s · Tank %s L · Can %s",
+	"ride.yours": "Vehicle claimed",
+	"ride.in_lock": "Key in the ignition",
+	"ride.wire": "Hold Use on the hood for 3 seconds",
+	"ride.lift": "Hold Use with an empty hand to lift",
+	"ride.gauge": "%s L"
 }

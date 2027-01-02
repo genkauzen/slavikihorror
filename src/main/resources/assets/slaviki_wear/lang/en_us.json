@@ -38,5 +38,15 @@
 	"gui.slaviki_wear.back": "Back",
 	"gui.slaviki_wear.title": "Clothing",
 	"gui.slaviki_wear.armor": "Show armor",
-	"gui.slaviki_wear.open": "Right-click the equipped sack to open it"
+	"gui.slaviki_wear.open": "Right-click the equipped sack to open it",
+	"item.slaviki_wear.rucksack": "Trail rucksack",
+	"item.slaviki_wear.belt_rig": "Utility belt",
+	"item.slaviki_wear.old_jacket": "Old padded coat",
+	"item.slaviki_wear.old_hat": "Old earflap hat",
+	"item.slaviki_wear.old_boots": "Old felt boots",
+	"gui.slaviki_wear.belt": "Belt",
+	"key.slaviki_wear.bag": "Open backpack",
+	"key.slaviki_wear.lamp": "Toggle belt flashlight",
+	"tooltip.slaviki_wear.pockets": "Right-click to stow an item. Right-click with an empty cursor to take the last one.",
+	"tooltip.slaviki_wear.change": "Shift-right-click with a radio to clip it on, or with a battery to replace its cell."
 }

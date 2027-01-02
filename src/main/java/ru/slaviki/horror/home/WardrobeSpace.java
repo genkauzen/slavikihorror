@@ -62,6 +62,11 @@ public final class WardrobeSpace {
 		return p.x > HINGE && p.x < 2 - HINGE && p.z > -.2 && p.z < 15 / 16.0 && p.y > -.05 && p.y < CEILING / 16;
 	}
 
+	/** Внутри вещью пользуются напрямую; двери берутся пустой рукой или с Shift. */
+	public static boolean doorInput(boolean inside, boolean emptyHands, boolean shift) {
+		return !inside || emptyHands || shift;
+	}
+
 	/** Куда смотрит свободный край от петли, в своих координатах (x, z) */
 	private static Vec3 along(int side, float open) {
 		double a = Math.toRadians(open * WIDE);

@@ -35,8 +35,18 @@
 	"gui.slaviki_wear.body": "Тело",
 	"gui.slaviki_wear.hands": "Руки",
 	"gui.slaviki_wear.legs": "Ноги",
-	"gui.slaviki_wear.back": "Спина",
+	"gui.slaviki_wear.back": "Рюкзак",
 	"gui.slaviki_wear.title": "Одежда",
 	"gui.slaviki_wear.armor": "Показывать броню",
-	"gui.slaviki_wear.open": "ПКМ по надетому мешку, чтобы открыть"
+	"gui.slaviki_wear.open": "ПКМ по надетому мешку, чтобы открыть",
+	"item.slaviki_wear.rucksack": "Походный рюкзак",
+	"item.slaviki_wear.belt_rig": "Разгрузочный пояс",
+	"item.slaviki_wear.old_jacket": "Чужой ватник",
+	"item.slaviki_wear.old_hat": "Чужая ушанка",
+	"item.slaviki_wear.old_boots": "Чужие валенки",
+	"gui.slaviki_wear.belt": "Пояс",
+	"key.slaviki_wear.bag": "Открыть рюкзак",
+	"key.slaviki_wear.lamp": "Фонарик на поясе",
+	"tooltip.slaviki_wear.pockets": "ПКМ по поясу кладёт вещь. Пустой курсор достаёт последнюю.",
+	"tooltip.slaviki_wear.change": "Shift+ПКМ с рацией вешает её на пояс, с батарейкой меняет питание."
 }

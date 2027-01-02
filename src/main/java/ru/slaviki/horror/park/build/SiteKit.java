@@ -270,6 +270,8 @@ public final class SiteKit implements Kit {
 				// правая колонка живая, в ней полный бак; левую чинят ночью
 				p.set(x, 1, 6, ru.slaviki.horror.ride.Pumps.BLOCK);
 				p.air(x, 2, 6, x, 3, 6);
+				for (int i = 0; i < 4; i++)
+					p.set(x + 2 + i % 2, i / 2, 6, ru.slaviki.horror.ride.Still.part(SOUTH, i));
 			}
 			p.mark(s < 0 ? "pump0" : "pump1", x, s < 0 ? 2 : 1, 6);
 			fill(p, x, 6, 5, x, 6, 7, SEA_LANTERN);
@@ -768,7 +770,10 @@ public final class SiteKit implements Kit {
 		steps(p, (x, z) -> z == -8 ? 0 : g.at(x, z), 0, 1, -8, NORTH, 1, STONE_BRICK_STAIRS, STONE_BRICKS);
 		steps(p, (x, z) -> z == 8 ? 0 : g.at(x, z), 0, 1, 8, SOUTH, 1, STONE_BRICK_STAIRS, STONE_BRICKS);
 		for (int s : SIDES) {
-			for (int z : new int[]{-3, 2}) p.fill(s * 3, 1, z, s * 8, 1, z, stair(SPRUCE_STAIRS, z < 0 ? NORTH : SOUTH));
+			for (int z : new int[]{-3, 2}) {
+				int minX = Math.min(s * 3, s * 8), maxX = Math.max(s * 3, s * 8);
+				ModBlocks.placeBenchRowX(p, minX, maxX, 1, z, z < 0 ? SOUTH : NORTH, SPRUCE_STAIRS);
+			}
 			fill(p, s * 3, 1, 7, s * 3, 8, 7, CALCITE);
 			tree(p, s * 9, 1, 5);
 		}
@@ -806,46 +811,34 @@ public final class SiteKit implements Kit {
 		}
 	}
 
-	// Проводница пересчитала пассажиров и сошла. Зелёные вагоны под серыми сводами.
-	// План: тамбур справа, проход со стороны перрона, полки в первых двух вагонах.
+	// Проводница пересчитала пассажиров и сошла. Настоящие вагоны моделями на путях станции.
+	// План: один вагон нужного типа (ось на рельсе z), для купейного — метки купе.
 	private static void coach(Plan p, int x, int n) {
-		fill(p, x, 1, 5, x + 7, 1, 9, DARK_PRISMARINE);
-		for (int z : new int[]{5, 9}) {
-			fill(p, x, 2, z, x + 7, 4, z, GREEN_TERRACOTTA);
-			fill(p, x + 1, 3, z, x + 6, 3, z, LIGHT_BLUE_STAINED_GLASS);
-			fill(p, x, 5, z, x + 7, 5, z, SMOOTH_STONE_SLAB);
-			for (int i : new int[]{1, 6}) p.set(x + i, 0, z, BLACK_CONCRETE);
+		ru.slaviki.horror.rail.CarKind kind = switch (n) {
+			case 0 -> ru.slaviki.horror.rail.CarKind.LOCO;
+			case 1, 2 -> ru.slaviki.horror.rail.CarKind.COACH;
+			case 3 -> ru.slaviki.horror.rail.CarKind.COMPARTMENT;
+			case 4 -> ru.slaviki.horror.rail.CarKind.LUGGAGE;
+			default -> ru.slaviki.horror.rail.CarKind.TANK;
+		};
+		int z = kind == ru.slaviki.horror.rail.CarKind.TANK ? 0 : 7;
+		ru.slaviki.horror.rail.Rail.plan(p, x, 0, z, kind, WEST);
+		if (kind == ru.slaviki.horror.rail.CarKind.COMPARTMENT) {
+			// центры четырёх купе внутри купейного вагона (coupe1 — для побочного дела Полустанок)
+			p.mark("coupe0", x - 4, 2, z);
+			p.mark("coupe1", x - 1, 2, z);
+			p.mark("coupe2", x + 2, 2, z);
+			p.mark("coupe3", x + 5, 2, z);
 		}
-		fill(p, x, 2, 6, x, 4, 8, GREEN_TERRACOTTA);
-		fill(p, x + 7, 2, 6, x + 7, 4, 8, GREEN_TERRACOTTA);
-		fill(p, x, 5, 6, x + 7, 5, 8, SMOOTH_STONE);
-		fill(p, x, 6, 6, x + 7, 6, 8, SNOW);
-		door(p, x + 6, 2, 9, DARK_OAK_DOOR, SOUTH, true);
-		p.set(x + 6, 4, 9, SHROOMLIGHT);
-		if (n < 2) {
-			for (int i = 0; i < 3; i++) {
-				int a = x + 1 + 2 * i;
-				fill(p, a, 2, 6, a, 2, 7, RED_NETHER_BRICK_SLAB);
-				fill(p, a, 4, 6, a, 4, 7, SPRUCE_SLAB);
-				p.set(a + 1, 2, 6, barrel(SOUTH));
-				p.set(a + 1, 3, 6, i == 2 ? CANDLE : FLOWER_POT);
-				p.mark("coupe"+(n * 3 + i), a, 2, 7);
-			}
-		} else {
-			desk(p, x + 1, 2, 6);
-			p.set(x + 5, 2, 6, n == 2 ? SMOKER : JUKEBOX);
-			p.set(x + 5, 3, 6, LANTERN);
-		}
-		p.set(x - 1, 1, 7, log(CHAIN, Axis.X));
 	}
 
-	// Машинист ушёл искать стрелочника. Нос тепловоза полосатый, над мотором спаренный выхлоп.
-	// План: локомотив на западе, четыре вагона на южном пути, вдоль дверей крытая платформа.
+	// Машинист ушёл искать стрелочника. Тепловоз, два плацкарта, купейный и багажный на южном пути, цистерна на втором.
+	// План: состав на южном пути вплотную к крытой платформе, метки wagon и start на своих местах.
 	private static void train(Plan p, Plan.Ground g) {
 		rails(p);
-		base(p, -22, 10, 22, 16, STONE_BRICKS);
-		fill(p, -22, 0, 10, 22, 1, 15, STONE_BRICKS);
-		fill(p, -22, 1, 10, 22, 1, 10, YELLOW_TERRACOTTA);
+		base(p, -22, 9, 22, 16, STONE_BRICKS);
+		fill(p, -22, 0, 9, 22, 1, 15, STONE_BRICKS);
+		fill(p, -22, 1, 9, 22, 1, 9, YELLOW_TERRACOTTA);
 		p.fill(-22, 0, 16, 22, 0, 16, stair(STONE_BRICK_STAIRS, NORTH));
 		for (int x = -20; x <= 20; x += 8) {
 			fill(p, x, 2, 14, x, 6, 14, IRON_BARS);
@@ -854,19 +847,15 @@ public final class SiteKit implements Kit {
 		}
 		fill(p, -22, 7, 11, 22, 7, 16, DARK_PRISMARINE);
 		fill(p, -22, 8, 11, 22, 8, 16, SNOW);
-		for (int i = 0; i < 4; i++) coach(p, -13 + i * 9, i);
+		// южный путь (z = 7): loco (-31..-20), 2 coach (-19..-4, -3..12), compartment (13..28), luggage (29..42)
+		coach(p, -26, 0);
+		coach(p, -12, 1);
+		coach(p, 4, 2);
+		coach(p, 20, 3);
+		coach(p, 35, 4);
+		// второй путь (z = 0): цистерна (-5..6)
+		coach(p, 0, 5);
 		p.mark("wagon", -7, 2, 10);
-		fill(p, -22, 1, 5, -15, 3, 9, CYAN_TERRACOTTA);
-		fill(p, -22, 2, 5, -15, 2, 9, RED_CONCRETE);
-		fill(p, -22, 3, 5, -20, 4, 9, LIGHT_BLUE_STAINED_GLASS);
-		fill(p, -22, 5, 5, -20, 5, 9, DEEPSLATE_TILES);
-		fill(p, -22, 6, 5, -20, 6, 9, SNOW);
-		for (int z : new int[]{5, 9}) {
-			for (int x : new int[]{-21, -20, -17, -16}) p.set(x, 0, z, BLACK_CONCRETE);
-			fill(p, -19, 3, z, -16, 3, z, IRON_TRAPDOOR);
-		}
-		for (int x : new int[]{-18, -16}) fill(p, x, 4, 7, x, 5, 7, COBBLESTONE_WALL);
-		lamp(p, 0, -22, 2, 7);
 		p.mark("start", 0, 0, 17);
 	}
 

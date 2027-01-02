@@ -12,15 +12,24 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.home.HomeNet;
+import ru.slaviki.horror.home.Wardrobes;
+import ru.slaviki.horror.home.WardrobeSpace;
+import net.minecraft.client.Minecraft;
 import ru.slaviki.horror.home.client.HomeClient;
 
 /** Под кроватью человека видно, но еле-еле: прижат к полу под каркасом и в тени */
 @Mixin(PlayerRenderer.class)
 public abstract class PlayerRendererHomeMixin {
 	@Inject(method = "render(Lnet/minecraft/client/player/AbstractClientPlayer;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
-			at = @At("HEAD"))
+			at = @At("HEAD"), cancellable = true)
 	private void slavikiHome$flatten(AbstractClientPlayer player, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light,
 			CallbackInfo ci) {
+		var wardrobe = Wardrobes.around(player);
+		if (wardrobe != null && wardrobe.hides() && !WardrobeSpace.inside(wardrobe.getBlockPos(), wardrobe.facing(),
+				Minecraft.getInstance().gameRenderer.getMainCamera().getPosition())) {
+			ci.cancel();
+			return;
+		}
 		if (HomeClient.hidden(player.getUUID())) {
 			pose.pushPose();
 			// рисуем ровно под кроватью: сетевая позиция ещё едет сюда от того места, где человек стоял

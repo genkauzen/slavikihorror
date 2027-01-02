@@ -1,0 +1,177 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"dark": "slaviki_park:block/decor/dark",
+		"sideboard_doors": "slaviki_park:block/decor/sideboard_doors",
+		"veneer": "slaviki_park:block/decor/veneer",
+		"particle": "slaviki_park:block/decor/dark"
+	},
+	"elements": [
+		{
+			"from": [
+				1,
+				0,
+				5
+			],
+			"to": [
+				2.4,
+				2,
+				6.4
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				13.6,
+				0,
+				5
+			],
+			"to": [
+				15,
+				2,
+				6.4
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				1,
+				0,
+				13.6
+			],
+			"to": [
+				2.4,
+				2,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				13.6,
+				0,
+				13.6
+			],
+			"to": [
+				15,
+				2,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#dark"
+				},
+				"south": {
+					"texture": "#dark"
+				},
+				"east": {
+					"texture": "#dark"
+				},
+				"west": {
+					"texture": "#dark"
+				},
+				"up": {
+					"texture": "#dark"
+				},
+				"down": {
+					"texture": "#dark"
+				}
+			}
+		},
+		{
+			"from": [
+				0,
+				2,
+				4
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#sideboard_doors",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#veneer"
+				},
+				"east": {
+					"texture": "#veneer"
+				},
+				"west": {
+					"texture": "#veneer"
+				},
+				"up": {
+					"texture": "#veneer"
+				},
+				"down": {
+					"texture": "#veneer"
+				}
+			}
+		}
+	]
+}

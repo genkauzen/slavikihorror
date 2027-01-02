@@ -1,0 +1,27 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"S S",
+		"LGL",
+		"LIL"
+	],
+	"key": {
+		"L": {
+			"item": "minecraft:leather"
+		},
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"S": {
+			"item": "minecraft:string"
+		},
+		"G": {
+			"item": "minecraft:gold_ingot"
+		}
+	},
+	"result": {
+		"id": "slaviki_wear:belt_rig",
+		"count": 1
+	}
+}

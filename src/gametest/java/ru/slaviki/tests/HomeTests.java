@@ -134,6 +134,15 @@ public class HomeTests implements FabricGameTest {
 
 	// ---------- 1. шкаф ----------
 
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void wardrobeItemUseKeepsRightClick(GameTestHelper test) {
+		test.assertTrue(!WardrobeSpace.doorInput(true, false, false), "вещь в руке перехватывает дверца");
+		test.assertTrue(WardrobeSpace.doorInput(true, true, false), "пустая рука не управляет дверью");
+		test.assertTrue(WardrobeSpace.doorInput(true, false, true), "Shift+ПКМ не управляет дверью");
+		test.assertTrue(WardrobeSpace.doorInput(false, false, false), "снаружи пропало управление дверьми");
+		test.succeed();
+	}
+
 	/** Заходят ногами: закрытая дверца не пускает, открытая пускает; прикрыл рукой - спрятан */
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
 	public void wardrobeWalkInAndPullShut(GameTestHelper test) {

@@ -1,0 +1,84 @@
+{
+	"horn": {
+		"subtitle": "subtitles.slaviki_rail.horn",
+		"sounds": [
+			{
+				"name": "slaviki_two:train_horn",
+				"type": "event",
+				"volume": 1.0,
+				"pitch": 0.85
+			}
+		]
+	},
+	"door_swing": {
+		"subtitle": "subtitles.slaviki_rail.door_swing",
+		"sounds": [
+			{
+				"name": "slaviki_ride:door",
+				"volume": 0.85,
+				"pitch": 0.78
+			}
+		]
+	},
+	"door_slide": {
+		"subtitle": "subtitles.slaviki_rail.door_slide",
+		"sounds": [
+			{
+				"name": "slaviki_ride:plow_scrape",
+				"volume": 0.45,
+				"pitch": 1.35
+			}
+		]
+	},
+	"creak": {
+		"subtitle": "subtitles.slaviki_rail.creak",
+		"sounds": [
+			{
+				"name": "slaviki_home:hinge1",
+				"volume": 0.5,
+				"pitch": 0.62
+			},
+			{
+				"name": "slaviki_home:hinge2",
+				"volume": 0.5,
+				"pitch": 0.62
+			}
+		]
+	},
+	"clank": {
+		"subtitle": "subtitles.slaviki_rail.clank",
+		"sounds": [
+			{
+				"name": "slaviki_two:switch_rail",
+				"volume": 0.85,
+				"pitch": 0.72
+			},
+			{
+				"name": "slaviki_ride:plow_down",
+				"volume": 0.7,
+				"pitch": 0.8
+			}
+		]
+	},
+	"lever": {
+		"subtitle": "subtitles.slaviki_rail.lever",
+		"sounds": [
+			{
+				"name": "slaviki_two:lever",
+				"type": "event",
+				"volume": 0.85,
+				"pitch": 0.9
+			}
+		]
+	},
+	"switch": {
+		"subtitle": "subtitles.slaviki_rail.switch",
+		"sounds": [
+			{
+				"name": "slaviki_ride:ignition",
+				"volume": 0.75,
+				"pitch": 1.15
+			}
+		]
+	}
+}

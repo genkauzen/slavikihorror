@@ -17,9 +17,9 @@ import ru.slaviki.horror.story.RadioBlock;
 import ru.slaviki.horror.voice.RadioNet;
 import ru.slaviki.horror.voice.Radios;
 
-/** Держишь B - говоришь в рацию. Без своей рации у станции B включает и выключает её эфир. G в голосовом чате открывает группы, V - настройки, поэтому B. */
+/** Держишь Y - говоришь в рацию. Без своей рации у станции Y включает и выключает её эфир. G в голосовом чате открывает группы, V - настройки. */
 public final class RadioKey {
-	private static final KeyMapping KEY = new KeyMapping("key.slaviki_radio.talk", GLFW.GLFW_KEY_B, KeyMapping.CATEGORY_MULTIPLAYER);
+	private static final KeyMapping KEY = new KeyMapping("key.slaviki_radio.talk", GLFW.GLFW_KEY_Y, KeyMapping.CATEGORY_MULTIPLAYER);
 	private static volatile boolean held;
 	private static LocalPlayer known;
 	private static boolean sent, pressed;

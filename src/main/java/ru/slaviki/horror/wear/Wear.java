@@ -21,12 +21,12 @@ import ru.slaviki.horror.gear.Battery;
 import ru.slaviki.horror.gear.HeadCamItem;
 
 public enum Wear {
-	HAT, FACE, DEVICE, BODY, HANDS, LEGS, BACK;
+	HAT, FACE, DEVICE, BODY, HANDS, LEGS, BACK, BELT;
 
 	public static final int FIRST = 46;
 	private static final List<ItemStack> EMPTY = Collections.nCopies(values().length, ItemStack.EMPTY);
 	private static final AttachmentType<List<ItemStack>> ITEMS = AttachmentRegistry.<List<ItemStack>>builder()
-			.persistent(ItemStack.OPTIONAL_CODEC.listOf(7, 7)).copyOnDeath()
+			.persistent(ItemStack.OPTIONAL_CODEC.listOf().xmap(Wear::slots, Wear::slots)).copyOnDeath()
 			.syncWith(ItemStack.OPTIONAL_LIST_STREAM_CODEC, AttachmentSyncPredicate.all())
 			.buildAndRegister(WearInit.id("items"));
 
@@ -35,7 +35,14 @@ public enum Wear {
 	}
 
 	public static List<ItemStack> items(Player player) {
-		return ((AttachmentTarget) player).getAttachedOrElse(ITEMS, EMPTY);
+		return slots(((AttachmentTarget) player).getAttachedOrElse(ITEMS, EMPTY));
+	}
+
+	static List<ItemStack> slots(List<ItemStack> items) {
+		if (items.size() == EMPTY.size()) return items;
+		var result = new ArrayList<ItemStack>(EMPTY);
+		for (int i = 0; i < Math.min(items.size(), values().length); i++) result.set(i, items.get(i));
+		return List.copyOf(result);
 	}
 
 	public ItemStack get(Player player) {
@@ -46,6 +53,10 @@ public enum Wear {
 		var next = new ArrayList<>(items(player));
 		next.set(ordinal(), stack.isEmpty() ? ItemStack.EMPTY : stack);
 		((AttachmentTarget) player).setAttached(ITEMS, List.copyOf(next));
+	}
+
+	static void replace(Player player, List<ItemStack> next) {
+		((AttachmentTarget) player).setAttached(ITEMS, slots(List.copyOf(next)));
 	}
 
 	public static Wear slot(ItemStack stack) {
@@ -85,6 +96,8 @@ public enum Wear {
 	}
 
 	static void tick(ServerPlayer player) {
+		Belt.tick(player);
+		Clothing.age(player);
 		ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
 		if (helmet.getItem() instanceof HeadCamItem) {
 			player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);

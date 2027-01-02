@@ -22,6 +22,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import ru.slaviki.horror.gear.HeadCamItem;
+import ru.slaviki.horror.gear.Flashlight;
+import ru.slaviki.horror.gear.Battery;
+import ru.slaviki.horror.voice.Radios;
 import ru.slaviki.horror.gear.client.TapeBody;
 import ru.slaviki.horror.night.Cold;
 import ru.slaviki.horror.wear.*;
@@ -38,6 +41,10 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 
 	private static List<Piece> model(ItemStack stack) {
 		String name = stack.getItem() instanceof Clothing item ? item.name : stack.getItem() instanceof HeadCamItem ? "camera" : "";
+		return pattern(name);
+	}
+
+	private static List<Piece> pattern(String name) {
 		return MODELS.computeIfAbsent(name, key -> new Pattern().sew(key));
 	}
 
@@ -48,6 +55,28 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 		var m = getParentModel();
 		for (ItemStack stack : Wear.items(player)) {
 			if (stack.isEmpty()) continue;
+			if (stack.is(WearInit.BELT_RIG)) {
+				var radio = Belt.get(stack, 0);
+				if (radio.is(Radios.RADIO)) {
+					extra("radio", m.body, pose, buffers, light, player);
+					boolean live = radio.getOrDefault(Radios.LIVE, false);
+					if (Radios.works(radio) && (!live || player.tickCount % 8 < 4))
+						extra(live ? "live" : "on", m.body, pose, buffers, light, player);
+				}
+				var tool = Belt.get(stack, 1);
+				if (!tool.isEmpty()) extra(tool.is(Flashlight.ITEM) ? Flashlight.on(tool) ? "lit" : "lamp" : "whistle", m.body, pose, buffers, light, player);
+				var spare = Belt.get(stack, 2);
+				if (!spare.isEmpty()) extra(Battery.isBattery(spare) ? "battery" : spare.has(net.minecraft.core.component.DataComponents.FOOD)
+						? "food" : "thermos", m.body, pose, buffers, light, player);
+			}
+			if (Clothing.patched(stack)) {
+				if (stack.is(WearInit.OLD_BOOTS)) {
+					extra("boot_patch", m.leftLeg, pose, buffers, light, player);
+					extra("boot_patch_r", m.rightLeg, pose, buffers, light, player);
+				}
+				if (stack.is(WearInit.OLD_HAT) && !TapeBody.drawing()) extra("hat_patch", m.head, pose, buffers, light, player);
+				if (stack.is(WearInit.OLD_JACKET)) extra("coat_patch", m.body, pose, buffers, light, player);
+			}
 			for (Piece part : model(stack)) {
 				ModelPart bone = switch (part.bone) {
 					case LEFT -> m.leftArm;
@@ -61,6 +90,10 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 				draw(pose, buffers, light, player, part, bone, age, Mth.sin(step * .67f) * speed);
 			}
 		}
+	}
+
+	private static void extra(String name, ModelPart bone, PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
+		if (bone.visible) for (var part : pattern(name)) draw(pose, buffers, light, player, part, bone, 0, 0);
 	}
 
 	public static void hand(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, ModelPart arm, boolean left) {
@@ -184,7 +217,7 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 					for (int s : new int[]{-1,1}) box(SNOW, s*2,-2.7f,-5.8f, 3,1.5f,1);
 				}
 				case "aviators", "ski_mask", "wolf_mask", "hare_mask" -> face(name);
-				case "santa_coat", "snow_coat", "sheepskin", "warm_suit" -> coat(name);
+				case "santa_coat", "snow_coat", "sheepskin", "warm_suit", "old_jacket" -> coat(name);
 				case "santa_mittens", "mittens" -> {
 					for (int s : new int[]{-1,1}) {
 						bone = s < 0 ? Bone.RIGHT : Bone.LEFT;
@@ -198,7 +231,7 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 					bone = Bone.BODY;
 					if (name.equals("mittens")) box(RED, 0,1,2.7f, 12,.4f,.4f);
 				}
-				case "felt_boots" -> {
+				case "felt_boots", "old_boots" -> {
 					for (int s : new int[]{-1,1}) {
 						bone = s < 0 ? Bone.LEG_R : Bone.LEG_L;
 						box(0x998776, s*.25f,5,0, 4.8f,7,5);
@@ -207,7 +240,42 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 						box(DARK, s*.25f,11.6f,-.75f, 5,.7f,6.6f);
 					}
 				}
-				case "backpack", "sack" -> bag(name.equals("sack"));
+				case "backpack", "rucksack", "sack" -> bag(name.equals("sack"), name.equals("rucksack"));
+				case "old_hat" -> {
+					box(0x59493f, 0,-9.5f,0, 9.6f,4.5f,9.6f);
+					box(0x83766a, 0,-8.5f,-5, 8,3,1.5f);
+					for (int s : new int[]{-1,1}) box(0x59493f, s*4,-7,0, 1,2,6);
+				}
+				case "belt_rig" -> {
+					bone = Bone.BODY;
+					box(LEATHER, 0,8,0, 10,1.5f,6);
+					box(GOLD, 0,8,-3.2f, 1.6f,1.5f,.5f);
+				}
+				case "radio" -> {
+					box(DARK, 3.4f,6.4f,-3.5f, 2.5f,4.5f,1.6f);
+					box(DARK, 4,3.8f,-3.5f, .45f,3,.5f);
+					for (int i = 0; i < 3; i++) box(GREY,3.4f,8+i*.55f,-4.34f,1.7f,.2f,.14f);
+				}
+				case "on", "live" -> box(name.equals("on") ? 0xff83ef83 : 0xffff532f, 2.9f,6.8f,-4.36f,.7f,.65f,.22f);
+				case "lamp", "lit" -> {
+					box(DARK,-3.5f,6,-3.6f,1.4f,4.5f,1.4f);
+					box(GREY,-3.5f,6,-3.6f,2,1.5f,2);
+					box(name.equals("lit") ? 0xffffedb1 : 0x8fb1b6,-3.5f,5.7f,-3.6f,1.6f,.3f,1.6f);
+				}
+				case "whistle" -> box(GOLD,-3.5f,8,-3.6f,1.5f,1.8f,1);
+				case "food" -> box(0x926443,-1.7f,8,-3.5f,1.6f,2.6f,1.2f);
+				case "battery" -> box(GOLD,-1.7f,8,-3.5f,.9f,2,.9f);
+				case "thermos" -> {
+					box(PINE,-1.7f,7,-3.5f,1.4f,4,1.5f);
+					box(GREY,-1.7f,6,-3.5f,1.4f,1,1.5f);
+				}
+				case "boot_patch" -> box(LEATHER,0,7,-2.6f,2,1.7f,.35f);
+				case "boot_patch_r" -> box(LEATHER,-.4f,8.2f,-2.6f,1.8f,1.5f,.35f);
+				case "hat_patch" -> box(LEATHER,2,-8,-5.8f,2,1.8f,.35f);
+				case "coat_patch" -> {
+					box(PINE,-2.6f,4,-2.8f,2.5f,2.6f,.35f);
+					for (int i = 0; i < 3; i++) box(FUR,-3.5f+i,4.1f,-3,.28f,.5f,.1f);
+				}
 				case "garland" -> {
 					bone = Bone.BODY;
 					box(PINE, 0,0,0, 9,.5f,5.6f);
@@ -282,6 +350,7 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 				case "santa_coat" -> RED;
 				case "snow_coat" -> BLUE;
 				case "sheepskin" -> 0x925d3f;
+				case "old_jacket" -> 0x75634e;
 				default -> 0xcf6b39;
 			};
 			int trim = suit ? 0x3b5058 : name.equals("sheepskin") ? FUR : SNOW;
@@ -303,7 +372,7 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 			}
 		}
 
-		private void bag(boolean sack) {
+		private void bag(boolean sack, boolean rucksack) {
 			bone = Bone.BODY;
 			for (int s : new int[]{-1,1}) {
 				box(LEATHER, s*3,0,-2.8f, 1,10,.6f);
@@ -318,10 +387,22 @@ public final class WearLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 				box(SNOW, 0,5,8.7f, 1,5,.5f);
 				box(SNOW, 0,7,8.7f, 5,1,.5f);
 			} else {
-				box(PINE, 0,0,5.1f, 8,11,5);
+				int pack = rucksack ? 0x65715d : PINE;
+				box(pack, 0,0,5.1f, rucksack ? 9 : 8,11,5);
 				box(0x76855f, 0,0,6, 8.5f,3,5);
 				box(LEATHER, 0,5,8, 6,4,2);
-				box(FUR, 0,-2,5, 11,3,3);
+				if (rucksack) {
+					for (int s : new int[]{-1,1}) {
+						box(GREY, s*3.8f,-1,7.6f,.7f,12,.7f);
+						box(LEATHER,s*3,-3,5.6f,1,3.5f,4.5f);
+					}
+					box(0x827565, 0,-2.8f,5.6f, 11,3,4);
+					box(GREY, 0,6,9.5f, 4,3,3);
+					box(0xbec0b6,0,5.6f,9.5f,4.4f,.55f,3.3f);
+					box(DARK,0,5,9.5f,1.4f,.65f,.7f);
+					box(0x514b43, 0,8,7.6f, 7,2.5f,1.8f);
+					box(0xa17c4e, 0,8,8.6f, 1,2,.3f);
+				} else box(FUR, 0,-2,5, 11,3,3);
 				for (int s : new int[]{-1,1}) box(LEATHER, s*3,-2.2f,5, 1,3.4f,3.4f);
 			}
 		}

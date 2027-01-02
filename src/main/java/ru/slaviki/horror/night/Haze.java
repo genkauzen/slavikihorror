@@ -20,8 +20,9 @@ public final class Haze {
 
 	private static final int LASTS = 6000, TURNS = 1400;
 	private static final Air MIST = new Air(1.3f, .11f, .1f, .5f), FROST = new Air(.38f, .03f, 1, .25f), DRIFT = new Air(.62f, .08f, .25f, 3.4f),
+			DEADLY_DRIFT = new Air(.85f, .18f, .45f, 5.2f),
 			SNOWFALL = new Air(1.75f, 1, 0, 1.1f), BLIZZARD = new Air(2.6f, 1, 0, 9),
-			THUNDER = new Air(1.9f, 1, 0, 2), DRIZZLE = new Air(1.5f, 0, 0, .8f), LULL = new Air(.22f, 0, .5f, .05f), CRUST = new Air(.45f, 0, 1, .3f),
+			THUNDER = new Air(1.9f, 1, 0, 2), DRIZZLE = new Air(2.15f, .42f, 0, .8f), LULL = new Air(.22f, 0, .5f, .05f), CRUST = new Air(.45f, 0, 1, .3f),
 			FOG = new Air(2.95f, .04f, .15f, .18f);
 
 	private Haze() {
@@ -61,7 +62,12 @@ public final class Haze {
 
 	/** Воздух в этом мире прямо сейчас, на обеих сторонах */
 	public static Air now(net.minecraft.world.level.Level level, float partial) {
-		return at(level.getDayTime(), partial, level.getRainLevel(partial), level.getThunderLevel(partial), Weather.was(), Weather.now(), Weather.settled(level.getGameTime(), partial));
+		if (ru.slaviki.horror.frost.Climate.storm(level)) return BLIZZARD;
+		if ((!level.isClientSide && ru.slaviki.horror.park.Atlas.on() || level.isClientSide && ru.slaviki.horror.frost.Climate.clientSnapshot() != null)
+				&& ru.slaviki.horror.frost.Climate.kind(level) == ru.slaviki.horror.frost.Climate.Kind.DEADLY) {
+			return DEADLY_DRIFT;
+		}
+		return at(level.getDayTime(), partial, level.getRainLevel(partial), Storm.force(level, partial), Weather.was(), Weather.now(), Weather.settled(level.getGameTime(), partial));
 	}
 
 	private static Air special(Air plain, Weather.Kind kind, float rain, float storm, long dayTime, float partial) {

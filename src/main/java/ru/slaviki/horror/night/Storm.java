@@ -21,6 +21,11 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.block.state.BlockState;
+import ru.slaviki.horror.frost.Climate;
+import ru.slaviki.horror.park.Atlas;
+import ru.slaviki.horror.park.Land;
 
 /**
  * Погода по дням вместо случайной: через день ясно, часто идёт снег, раз в несколько дней к вечеру приходит шторм.
@@ -39,6 +44,7 @@ public final class Storm {
 	/** Сколько слоёв снега наметает: за снегопад и за метель. Следы видны на любом */
 	private static final int FALLEN = 2, DRIFTED = 4;
 	private static Sky last;
+	private static boolean lastBlizzard;
 
 	private Storm() {
 	}
@@ -47,6 +53,7 @@ public final class Storm {
 		PayloadTypeRegistry.playS2C().register(Turn.TYPE, Turn.CODEC);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			last = null;
+			lastBlizzard = false;
 			forced = null;
 			soon = -1;
 			strikeAt = 0;
@@ -56,19 +63,39 @@ public final class Storm {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> tell(handler.player, server.overworld()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ServerLevel level = server.overworld();
+			boolean blizzard = Atlas.on() && Climate.storm(level);
+			if (blizzard && level.getGameTime() % 5 == 0) accumulate(level);
 			special(level);
 			if (level.getGameTime() % 20 != 3 || !level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)) {
 				return;
 			}
-			Sky now = at(level.getSeed(), level.getDayTime());
+			Sky now = sky(level, blizzard);
 			// только на смене: команда /weather и сон внутри одного окна остаются в силе
-			if (now != last) {
+			if (now != last || blizzard != lastBlizzard) {
 				last = now;
+				lastBlizzard = blizzard;
 				boolean wet = now != Sky.CLEAR;
 				level.getGameRules().getRule(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT).set(now == Sky.STORM ? DRIFTED : FALLEN, level.getServer());
-				level.setWeatherParameters(wet ? 0 : 1_000_000, wet ? 1_000_000 : 0, wet, now == Sky.STORM);
+				level.setWeatherParameters(wet ? 0 : 1_000_000, wet ? 1_000_000 : 0, wet, now == Sky.STORM && !blizzard);
 			}
 		});
+	}
+
+	private static Sky sky(ServerLevel level, boolean blizzard) {
+		if (!Atlas.on()) return at(level.getSeed(), level.getDayTime());
+		if (blizzard) return Sky.RAIN;
+		return switch (Climate.kind(level)) {
+			case THAW, STORM -> Sky.RAIN;
+			case COLD, DEADLY -> Sky.CLEAR;
+			case NORMAL -> Math.floorMod(level.getDayTime() + (level.getSeed() & 4095L), 4800L) < 2800L ? Sky.RAIN : Sky.CLEAR;
+		};
+	}
+
+	/** Немедленно пересчитать небо и особую погоду после команды */
+	public static void sync(ServerLevel level) {
+		forced = null;
+		last = null;
+		soon = -1;
 	}
 
 	/** Клиенту: какая сейчас особая погода, какая придёт и через сколько тиков */
@@ -93,9 +120,18 @@ public final class Storm {
 		level.setWeatherParameters(wet ? 0 : 1_000_000, wet ? 1_000_000 : 0, wet, storm);
 	}
 
-	private static Weather.Kind kind(long seed, long dayTime) {
+	private static Weather.Kind kind(ServerLevel level, long dayTime) {
+		long seed = level.getSeed();
 		if (forced != null && dayTime < forcedTo) {
 			return forced;
+		}
+		if (Atlas.on()) {
+			if (Climate.storm(level)) return Weather.Kind.PLAIN;
+			return switch (Climate.kind(level)) {
+				case THAW -> Weather.Kind.THAW;
+				case COLD -> Weather.Kind.CRUST;
+				case NORMAL, DEADLY, STORM -> Weather.Kind.PLAIN;
+			};
 		}
 		Weather.Kind kind = Weather.at(seed, dayTime, day -> {
 			Front front = front(seed, day);
@@ -127,11 +163,11 @@ public final class Storm {
 				forced = null;      // показ кончился: погода снова по календарю
 				last = null;
 			}
-			Weather.Kind kind = kind(seed, time), next = kind;
+			Weather.Kind kind = kind(level, time), next = kind;
 			int left = 0;
 			while (left < Weather.OMEN && next == kind) {
 				left += 200;
-				next = kind(seed, time + left);
+				next = kind(level, time + left);
 			}
 			// предупреждает один раз на смену: клиент сам досчитает
 			int mark = kind.ordinal() * 16 + (next == kind ? 15 : next.ordinal());
@@ -214,9 +250,45 @@ public final class Storm {
 		}
 	}
 
+	private static void accumulate(ServerLevel level) {
+		if (level.players().isEmpty()) return;
+		for (int i = 0; i < 40; i++) {
+			ServerPlayer player = level.players().get(level.random.nextInt(level.players().size()));
+			if (player.isSpectator()) continue;
+			int x = player.getBlockX() + level.random.nextInt(65) - 32;
+			int z = player.getBlockZ() + level.random.nextInt(65) - 32;
+			BlockPos column = new BlockPos(x, level.getMinBuildHeight(), z);
+			if (!Atlas.live(level, column) || Atlas.way(x, z) == null) continue;
+			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+			BlockPos snow = top, support = top.below();
+			BlockState existing = level.getBlockState(snow);
+			if (existing.is(Blocks.SNOW)) {
+				support = snow.below();
+			} else if (level.getBlockState(support).is(Blocks.SNOW)) {
+				snow = support;
+				support = snow.below();
+				existing = level.getBlockState(snow);
+			}
+			if (!existing.is(Blocks.SNOW) && !existing.isAir()) continue;
+			if (!level.canSeeSky(snow)) continue;
+			int layers = existing.is(Blocks.SNOW) ? existing.getValue(SnowLayerBlock.LAYERS) : 0;
+			String namespace = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(support).getBlock()).getNamespace();
+			boolean story = level.getBlockEntity(snow) != null || level.getBlockEntity(support) != null || namespace.startsWith("slaviki");
+			if (!snowSpot(x, z, true, true, story, layers)) continue;
+			if (layers == 0 && !level.getBlockState(support).isFaceSturdy(level, support, net.minecraft.core.Direction.UP)) continue;
+			BlockState next = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Math.min(5, layers + 1));
+			level.setBlock(snow, next, 3);
+		}
+	}
+
+	public static boolean snowSpot(int x, int z, boolean road, boolean sky, boolean story, int layers) {
+		boolean base = x >= Land.X0 && x <= Land.X1 && z >= Land.Z0 && z <= Land.Z1;
+		return road && sky && !story && !base && layers < 5;
+	}
+
 	/** Сила шторма от 0 до 1, на обеих сторонах */
 	public static float force(Level level, float partial) {
-		return level.getThunderLevel(partial);
+		return Math.max(level.getThunderLevel(partial), Climate.storm(level) ? 1 : 0);
 	}
 
 	public static Sky at(long seed, long dayTime) {

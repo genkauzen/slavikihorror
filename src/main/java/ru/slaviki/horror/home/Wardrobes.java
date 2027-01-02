@@ -40,6 +40,13 @@ public final class Wardrobes {
 	}
 
 	static void init() {
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			var state = level.getBlockState(hit.getBlockPos());
+			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.getBlock() instanceof WardrobeBlock
+					&& level.getBlockEntity(WardrobeBlock.controller(hit.getBlockPos(), state)) instanceof WardrobeEntity wardrobe
+					&& wardrobe.storage(player, hit)) return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+			return net.minecraft.world.InteractionResult.PASS;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Wardrobes::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HIDDEN.clear();
@@ -80,6 +87,11 @@ public final class Wardrobes {
 			return null;
 		}
 		return WardrobeSpace.inside(wardrobe.getBlockPos(), wardrobe.facing(), player.position()) ? wardrobe : null;
+	}
+
+	public static boolean held(ServerPlayer player) {
+		var wardrobe = around(player);
+		return wardrobe != null && wardrobe.held(player);
 	}
 
 	private static void tick(MinecraftServer server) {

@@ -7,6 +7,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -70,11 +72,30 @@ public class WardrobeRenderer implements BlockEntityRenderer<WardrobeEntity> {
 			float x0 = side == 0 ? 0 : -WIDTH;
 			if (clear > 0) {
 				// сквозь дверцу - только одна грань, внутренняя: слои не накладываются
-				face(pose.last(), out, Direction.SOUTH, x0, BOTTOM, OUT, x0 + WIDTH, TOP, IN, 28, 0, 56, 60, alpha, lit);
+				float gap = clear * 1.6f;
+				face(pose.last(), out, Direction.SOUTH, x0 + (side == 1 ? gap : 0), BOTTOM, OUT,
+						x0 + WIDTH - (side == 0 ? gap : 0), TOP, IN, 28, 0, 56, 60, alpha, lit);
 			} else {
 				leaf(pose.last(), out, x0, side == 0 ? WIDTH - 2.5f : 1.5f, lit);
 			}
 			pose.popPose();
+		}
+		if (clear == 0 && (wardrobe.open(0, partial) > .01f || wardrobe.open(1, partial) > .01f)) {
+			for (Direction side : Direction.values()) {
+				face(pose.last(), out, side, 2, 26, 2, 30, 27, 15, 0, 20, 28, 23, 255, lit);
+				face(pose.last(), out, side, 2, 23, 9, 30, 24, 10, 60, 0, 64, 4, 255, lit);
+			}
+			for (int i = 0; i < 4; i++) {
+				var stack = wardrobe.hanging(i);
+				if (stack.isEmpty()) continue;
+				pose.pushPose();
+				pose.translate((5.5 + i * 7) / 16, 19.5 / 16, .58);
+				pose.mulPose(Axis.YP.rotationDegrees(180));
+				pose.scale(.45f, .5f, .45f);
+				Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, lit,
+						OverlayTexture.NO_OVERLAY, pose, buffers, wardrobe.getLevel(), i);
+				pose.popPose();
+			}
 		}
 		pose.popPose();
 	}

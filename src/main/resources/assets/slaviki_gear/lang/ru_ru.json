@@ -223,5 +223,6 @@
 	"screen.slaviki_gear.spot.roof": "Площадка",
 	"screen.slaviki_gear.spot.room": "Комната",
 	"screen.slaviki_gear.spot.forest": "Лес",
-	"screen.slaviki_gear.spot.yard": "Двор"
+	"screen.slaviki_gear.spot.yard": "Двор",
+	"message.slaviki_gear.weather_station.reading": "Сейчас %s °C. Следующий день: %s, ночью %s °C."
 }
