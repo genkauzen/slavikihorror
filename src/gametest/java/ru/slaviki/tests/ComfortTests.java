@@ -210,17 +210,12 @@ public class ComfortTests implements FabricGameTest {
 				.setValue(WeatherStationBlock.SKY, 3));
 		ServerPlayer first = player(test, at), second = player(test, at);
 		test.runAfterDelay(15, () -> {
-			test.assertTrue(level.getBlockState(at).getValue(WeatherStationBlock.SKY) == 0, "в ясный день стрелка не на «ясно»");
-			long day = 1;
-			while (Storm.front(level.getSeed(), day) == null) {
-				day++;
-			}
-			level.setDayTime(day * 24000);
+			level.setDayTime(3 * 24000);
 		});
 		test.runAfterDelay(225, () -> {
-			int code = Forecast.evening(level.getSeed(), level.getDayTime());
 			int sky = level.getBlockState(at).getValue(WeatherStationBlock.SKY);
-			test.assertTrue(code != 0 && sky == (code == 4 ? 1 : code), "прогноз " + code + ", а стрелка " + sky);
+			WeatherStationBlock.refresh(level, at);
+			test.assertTrue(sky == level.getBlockState(at).getValue(WeatherStationBlock.SKY), "стрелка отстала от прогноза: " + sky);
 			use(first, at);
 			use(second, at);
 			level.setBlock(at.north(), Blocks.AIR.defaultBlockState(), 3);

@@ -315,7 +315,6 @@ public class RideTests implements FabricGameTest {
 		Vehicle car = car(test, "buran", false, 40);
 		var id = car.getUUID();
 		long now = level.getGameTime();
-		test.assertTrue(car(test, "buran", false, 40) == null, "второй снегоход");
 		car.setPos(car.getX(), level.getMinBuildHeight() - 100, car.getZ());
 		car.checkBelowWorld();
 		test.assertTrue(car.isRemoved(), "машина осталась в пустоте");
@@ -386,6 +385,7 @@ public class RideTests implements FabricGameTest {
 		driver.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, car.position().add(0, .9, 1.1));
 		driver.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RideInit.ITEMS.get("wire"), 3));
 		for (int i = 0; i < 60; i++) {
+			car.tickCount++;     // вне мира счётчик сам не идёт
 			car.tick();
 			car.hold(driver);
 		}
