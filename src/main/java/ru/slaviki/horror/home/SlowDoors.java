@@ -43,7 +43,7 @@ public final class SlowDoors {
 
 	/** Щель закрывается: чуть слышно, если дверь за это время никто не тронул */
 	public static void shut(ServerLevel level, BlockPos low) {
-		if (level.isLoaded(low) && mayMove(level, low)) {
+		if (ru.slaviki.horror.park.Atlas.live(level, low) && mayMove(level, low)) {
 			level.playSound(null, low, HomeInit.CREAK, SoundSource.BLOCKS, .26f, .92f);
 		}
 	}

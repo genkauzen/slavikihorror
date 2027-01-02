@@ -205,7 +205,7 @@ public final class Duty {
 			int k = his ? i : i - real.size();
 			BlockPos at = line.get(k);
 			ServerPlayer near = here.stream().filter(p -> flat(p, at) < NEAR).findFirst().orElse(null);
-			if (near == null || !level.isLoaded(at)) {
+			if (near == null || !ru.slaviki.horror.park.Atlas.live(level, at)) {
 				continue;
 			}
 			if (standing.add(i)) {
@@ -245,7 +245,7 @@ public final class Duty {
 		for (int i = 0; i < 24; i++) {
 			int spread = i / 5;
 			BlockPos column = at.offset(level.random.nextInt(spread * 2 + 1) - spread, 0, level.random.nextInt(spread * 2 + 1) - spread);
-			if (!level.isLoaded(column)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, column)) {
 				continue;
 			}
 			BlockPos feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -331,7 +331,7 @@ public final class Duty {
 		// ночью один гаснет: идти и зажечь снова или остаться дома, решают сами
 		if (!doused && time > 15000 && time < 21000 && level.random.nextInt(60) == 0) {
 			for (BlockPos fire : fires) {
-				if (level.isLoaded(fire) && burns(level, fire) && here.stream().allMatch(p -> flat(p, fire) > 12)) {
+				if (ru.slaviki.horror.park.Atlas.live(level, fire) && burns(level, fire) && here.stream().allMatch(p -> flat(p, fire) > 12)) {
 					doused = true;
 					story.setDirty();
 					level.setBlock(fire, level.getBlockState(fire).setValue(CampfireBlock.LIT, false), 3);

@@ -291,7 +291,7 @@ public class MonitorEntity extends BlockEntity {
 		if (!cam.works(now) || cam.pos.dimension() != level.dimension()) {
 			return null;
 		}
-		if (level.isLoaded(cam.pos.pos()) && !(level.getBlockEntity(cam.pos.pos()) instanceof TripodEntity)) {
+		if (ru.slaviki.horror.park.Atlas.live(level, cam.pos.pos()) && !(level.getBlockEntity(cam.pos.pos()) instanceof TripodEntity)) {
 			GearState.of(level.getServer()).removeCamera(cam.pos);
 			return null;
 		}

@@ -393,7 +393,7 @@ public final class Chapter extends SavedData {
 
 	/** Лампа красного камня или уличный фонарь; соседей не трогаем, иначе лампа без сигнала погаснет */
 	public static void set(ServerLevel level, BlockPos pos, boolean lit) {
-		if (!level.isLoaded(pos)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, pos)) {
 			return;
 		}
 		var state = level.getBlockState(pos);

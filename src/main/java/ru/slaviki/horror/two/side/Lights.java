@@ -70,7 +70,7 @@ final class Lights extends Side {
 			return NbtUtils.readBlockPos(s.data(), key).orElseThrow();
 		}
 		BlockPos at = road().get(i);
-		if (s.level.isLoaded(at)) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, at)) {
 			for (int y = -4; y <= 12; y++) {
 				if (s.level.getBlockState(at.above(y)).is(ParkInit.LAMP)) {
 					s.data().put(key, NbtUtils.writeBlockPos(at.above(y)));
@@ -115,7 +115,7 @@ final class Lights extends Side {
 		if (step.equals("fix")) {
 			for (int i = s.get("fixed"); i < lamps(); i++) {
 				BlockPos lamp = lamp(s, i);
-				if (s.level.isLoaded(lamp) && s.level.getBlockState(lamp).is(ParkInit.LAMP) && !s.data().getBoolean("off" + i)) {
+				if (ru.slaviki.horror.park.Atlas.live(s.level, lamp) && s.level.getBlockState(lamp).is(ParkInit.LAMP) && !s.data().getBoolean("off" + i)) {
 					Chapter.set(s.level, lamp, false);
 					s.data().putBoolean("off" + i, true);
 				}

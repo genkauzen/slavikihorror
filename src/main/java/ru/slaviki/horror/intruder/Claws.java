@@ -104,7 +104,7 @@ final class Claws {
 	static int near(ServerLevel level, BlockPos at, int radius) {
 		int count = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-radius, -4, -radius), at.offset(radius, 4, radius))) {
-			if (level.isLoaded(pos) && level.getBlockState(pos).is(HomeInit.CLAWS)) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && level.getBlockState(pos).is(HomeInit.CLAWS)) {
 				count++;
 			}
 		}

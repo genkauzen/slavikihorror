@@ -137,7 +137,7 @@ public final class Finale {
 
 	private void end(ServerLevel level, Story story, BlockPos tomb, boolean won) {
 		active = false;
-		if (level.isLoaded(tomb)) {
+		if (ru.slaviki.horror.park.Atlas.live(level, tomb)) {
 			candles(level, tomb).forEach(pos -> light(level, pos, won));
 		}
 		if (won) {
@@ -154,7 +154,7 @@ public final class Finale {
 
 	/** Гасит свечи по одной: сколько горит, столько осталось ночи */
 	private void clock(ServerLevel level, BlockPos tomb) {
-		if (!level.isLoaded(tomb)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, tomb)) {
 			return;
 		}
 		List<BlockPos> all = candles(level, tomb);
@@ -175,7 +175,7 @@ public final class Finale {
 	private static List<BlockPos> candles(ServerLevel level, BlockPos tomb) {
 		List<BlockPos> all = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(tomb.offset(-5, -1, -5), tomb.offset(5, 3, 5))) {
-			if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof CandleBlock) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && level.getBlockState(pos).getBlock() instanceof CandleBlock) {
 				all.add(pos.immutable());
 			}
 		}

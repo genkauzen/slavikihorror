@@ -40,7 +40,7 @@ public final class DriftAct extends Act {
 			return 0;
 		}
 		Roadbook book = Roadbook.of(s.level());
-		return book.drift != null && s.level().isLoaded(book.drift) && s.level().getBlockState(book.drift).is(Props.SNOW_FIGURE) ? 0 : 1.2;
+		return book.drift != null && ru.slaviki.horror.park.Atlas.live(s.level(), book.drift) && s.level().getBlockState(book.drift).is(Props.SNOW_FIGURE) ? 0 : 1.2;
 	}
 
 	static DriftAct plan(Stage s) {
@@ -111,7 +111,7 @@ public final class DriftAct extends Act {
 				return;
 			}
 			Roadbook book = Roadbook.of(level);
-			if (book.drift != null && level.isLoaded(book.drift)) {
+			if (book.drift != null && ru.slaviki.horror.park.Atlas.live(level, book.drift)) {
 				DriftBlock.melt(level, book.drift);      // прошлый так никто и не нашёл: замело
 			}
 			DriftBlock.lay(level, head, facing);

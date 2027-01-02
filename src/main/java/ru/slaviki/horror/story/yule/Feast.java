@@ -171,7 +171,7 @@ public final class Feast extends SavedData {
 		void tick(ServerLevel level) {
 			if (dimTree != null) {
 				dimLeft = Math.max(0, dimLeft - 20);
-				if (dimLeft <= 0 || Feast.hour(level) >= DAWN || level.isLoaded(dimTree) && !(level.getBlockState(dimTree).getBlock() instanceof TreeBlock)) {
+				if (dimLeft <= 0 || Feast.hour(level) >= DAWN || ru.slaviki.horror.park.Atlas.live(level, dimTree) && !(level.getBlockState(dimTree).getBlock() instanceof TreeBlock)) {
 					restore(level);
 				} else {
 					feast.setDirty();
@@ -209,7 +209,7 @@ public final class Feast extends SavedData {
 				House house = director == null ? null : director.home(player);
 				Vec3 center = house != null ? house.bounds.getCenter() : player.position();
 				for (BlockPos pos : SnowmanBlock.near(level, center, 40)) {
-					if (feast.frosty.leads(pos) || house != null && house.contains(pos) || !level.isLoaded(pos)) {
+					if (feast.frosty.leads(pos) || house != null && house.contains(pos) || !ru.slaviki.horror.park.Atlas.live(level, pos)) {
 						continue;
 					}
 					BlockState state = level.getBlockState(pos);
@@ -248,7 +248,7 @@ public final class Feast extends SavedData {
 					continue;
 				}
 				BlockPos low = TreeBlock.near(level, player.blockPosition(), 48);
-				if (low == null || !level.isLoaded(low) || !level.isLoaded(low.above())) {
+				if (low == null || !ru.slaviki.horror.park.Atlas.live(level, low) || !ru.slaviki.horror.park.Atlas.live(level, low.above())) {
 					continue;
 				}
 				BlockState state = level.getBlockState(low);
@@ -277,12 +277,12 @@ public final class Feast extends SavedData {
 		}
 
 		public void restore(ServerLevel level) {
-			if (dimTree == null || !level.isLoaded(dimTree)) {
+			if (dimTree == null || !ru.slaviki.horror.park.Atlas.live(level, dimTree)) {
 				return;
 			}
 			List<BlockPos> changed = new ArrayList<>(2);
 			for (BlockPos at : new BlockPos[]{dimTree, dimTree.above()}) {
-				if (!level.isLoaded(at)) {
+				if (!ru.slaviki.horror.park.Atlas.live(level, at)) {
 					continue;
 				}
 				BlockState half = level.getBlockState(at);

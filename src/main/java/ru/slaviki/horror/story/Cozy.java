@@ -96,7 +96,7 @@ public final class Cozy extends SavedData {
 	private void read(ServerLevel level, long day, boolean morning) {
 		for (Towers.Tower tower : Towers.of(level).all()) {
 			for (BlockPos pos : tower.radios) {
-				if (!level.isLoaded(pos) || !RadioBlock.hears(level.getBlockState(pos))) {
+				if (!ru.slaviki.horror.park.Atlas.live(level, pos) || !RadioBlock.hears(level.getBlockState(pos))) {
 					continue;
 				}
 				List<ServerPlayer> hear = level.players().stream().filter(p -> p.distanceToSqr(pos.getCenter()) < 12 * 12).toList();
@@ -159,7 +159,7 @@ public final class Cozy extends SavedData {
 				continue;
 			}
 			for (BlockPos pos : tower.radios) {
-				if (level.isLoaded(pos) && RadioBlock.hears(level.getBlockState(pos))) {
+				if (ru.slaviki.horror.park.Atlas.live(level, pos) && RadioBlock.hears(level.getBlockState(pos))) {
 					level.playSound(null, pos, dawn ? Radios.KEY_UP : Radios.KEY_DOWN, SoundSource.BLOCKS, .22f, dawn ? 1.05f : .95f);
 					level.playSound(null, pos, Things.STATIC, SoundSource.BLOCKS, .18f, .95f + level.random.nextFloat() * .1f);
 					heard = true;
@@ -188,7 +188,7 @@ public final class Cozy extends SavedData {
 		}
 		towers.write(level, nearest, "", (dawn ? "#shift_open " : "#shift_end ") + living);
 		BlockPos terminal = nearest.terminals.iterator().next();
-		if (level.isLoaded(terminal)) {
+		if (ru.slaviki.horror.park.Atlas.live(level, terminal)) {
 			level.playSound(null, terminal, StoryInit.TAPE, SoundSource.BLOCKS, .6f, 1);
 		}
 		lastShiftBeatDay = day;

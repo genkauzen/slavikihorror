@@ -331,7 +331,7 @@ public final class Board {
 		}
 		switch (s.outing) {
 			case CAMP_PIT -> {
-				if (s.at == null || !level.isLoaded(s.at)) {
+				if (s.at == null || !ru.slaviki.horror.park.Atlas.live(level, s.at)) {
 					return;
 				}
 				PlacePiece piece = Sites.piece(level, s.at, Sites.CAMP);
@@ -344,7 +344,7 @@ public final class Board {
 				}
 			}
 			case CAMP_FIRE -> {
-				if (s.at == null || !level.isLoaded(s.at) || time < 13000) {
+				if (s.at == null || !ru.slaviki.horror.park.Atlas.live(level, s.at) || time < 13000) {
 					return;
 				}
 				PlacePiece piece = Sites.piece(level, s.at, Sites.CAMP);
@@ -371,7 +371,7 @@ public final class Board {
 				}
 			}
 			case HUT_NIGHT -> {
-				if (s.at == null || !level.isLoaded(s.at) || time < 13000) {
+				if (s.at == null || !ru.slaviki.horror.park.Atlas.live(level, s.at) || time < 13000) {
 					return;
 				}
 				PlacePiece piece = Sites.piece(level, s.at, Sites.HUT);
@@ -397,7 +397,7 @@ public final class Board {
 				}
 			}
 			case VILLAGE_PLATES -> {
-				if (s.at == null || !level.isLoaded(s.at)) {
+				if (s.at == null || !ru.slaviki.horror.park.Atlas.live(level, s.at)) {
 					return;
 				}
 				PlacePiece piece = Sites.piece(level, s.at, Sites.VILLAGE);
@@ -425,7 +425,7 @@ public final class Board {
 				}
 			}
 			case VILLAGE_LAMP -> {
-				if (s.at == null || !level.isLoaded(s.at)) {
+				if (s.at == null || !ru.slaviki.horror.park.Atlas.live(level, s.at)) {
 					return;
 				}
 				PlacePiece piece = Sites.piece(level, s.at, Sites.VILLAGE);
@@ -443,7 +443,7 @@ public final class Board {
 				}
 			}
 			case CRYPT_CANDLES -> {
-				if (s.at == null || !level.isLoaded(s.at)) {
+				if (s.at == null || !ru.slaviki.horror.park.Atlas.live(level, s.at)) {
 					return;
 				}
 				PlacePiece piece = Sites.piece(level, s.at, Sites.CRYPT);
@@ -465,7 +465,7 @@ public final class Board {
 				}
 			}
 			case CASTLE_LAMPS -> {
-				if (s.at == null || !level.isLoaded(s.at)) {
+				if (s.at == null || !ru.slaviki.horror.park.Atlas.live(level, s.at)) {
 					return;
 				}
 				BlockPos tomb = story.tomb() != null ? story.tomb() : s.at;
@@ -485,7 +485,7 @@ public final class Board {
 				if (s.at == null) {
 					return;
 				}
-				if (!s.placed && level.isLoaded(s.at)) {
+				if (!s.placed && ru.slaviki.horror.park.Atlas.live(level, s.at)) {
 					BlockPos feet = Duty.ground(level, s.at);
 					if (feet != null) {
 						s.at = feet;
@@ -514,7 +514,7 @@ public final class Board {
 				if (s.at == null) {
 					return;
 				}
-				if (!s.placed && level.isLoaded(s.at)) {
+				if (!s.placed && ru.slaviki.horror.park.Atlas.live(level, s.at)) {
 					BlockPos feet = Duty.ground(level, s.at);
 					if (feet != null) {
 						s.at = feet;
@@ -523,7 +523,7 @@ public final class Board {
 						story.setDirty();
 					}
 				}
-				if (s.placed && level.isLoaded(s.at)) {
+				if (s.placed && ru.slaviki.horror.park.Atlas.live(level, s.at)) {
 					if (!level.getBlockState(s.at).is(StoryInit.DEAD_RADIO)) {
 						String name = here.getFirst().getScoreboardName();
 						pending.add(new Pending(level.getGameTime() + 100, "dead_air_after", s.at, name));
@@ -534,7 +534,7 @@ public final class Board {
 				}
 			}
 			case MONITOR -> {
-				if (s.at == null || !level.isLoaded(s.at) || time < 13000) {
+				if (s.at == null || !ru.slaviki.horror.park.Atlas.live(level, s.at) || time < 13000) {
 					return;
 				}
 				if (!(level.getBlockEntity(s.at) instanceof MonitorEntity mon)) {
@@ -556,7 +556,7 @@ public final class Board {
 			}
 			case RINK_LIGHTS -> {
 				// гирлянды могли зажечь ещё до вылазки или по одной, рукой
-				if (s.at != null && level.isLoaded(s.at) && Park.lit(level, Sites.piece(level, s.at, Sites.RINK))) {
+				if (s.at != null && ru.slaviki.horror.park.Atlas.live(level, s.at) && Park.lit(level, Sites.piece(level, s.at, Sites.RINK))) {
 					finish(level, story, s);
 				}
 			}

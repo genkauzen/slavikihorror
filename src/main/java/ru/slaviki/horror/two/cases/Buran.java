@@ -291,12 +291,40 @@ public final class Buran extends Mission {
 			all.put("ice", Spots.local(BASE, SCRAP, -3, 0, -13));
 			all.put("gas", Spots.local(BASE, SCRAP, 2, 0, -13));
 		}
+		spares(s, step, all);
 		return all;
+	}
+
+	/** Выданное пропало вместе с другом или сгорело: в цехе находится запасное, ключ висит на том же крючке, канистра стоит там же */
+	private static void spares(Scene s, String step, Map<String, BlockPos> all) {
+		Entity car = Links.ready() && List.of("trail", "keys", "fix", "start").contains(step) ? car(s) : null;
+		if (car == null) {
+			return;
+		}
+		for (String part : PARTS) {
+			if ((!step.equals("trail") || s.here().getBoolean(part)) && Links.lacks(car, part) && !s.held(Links.item(part))) {
+				all.put("spare_" + part, Spots.mark(BASE, SHOP, part));
+			}
+		}
+		if (s.data().getBoolean("taken") && !Links.inserted(car) && !s.held(Links.key(car))) {
+			all.put("spare_key", keys());
+		}
+		if (s.data().getBoolean("can") && Links.fuel(car) < 3 && s.level.getServer().getPlayerList().getPlayers().stream().noneMatch(p -> p.getInventory().contains(one -> one.is(Links.item("canister").getItem())))) {
+			all.put("gas", Spots.local(BASE, SCRAP, 2, 0, -13));
+		}
 	}
 
 	@Override
 	protected boolean use(Scene s, String step, ServerPlayer player, String spot, BlockPos pos) {
 		boolean tap = s.tap(player, id + spot);
+		if (spot.startsWith("spare_")) {
+			if (tap) {
+				s.give(player, spot.equals("spare_key") ? Links.key(car(s)) : Links.item(spot.substring(6)));
+				s.sound(pos, SoundEvents.CHAIN_PLACE, .8f, 1.3f);
+				s.tell(player, spot.equals("spare_key") ? "buran.spare_key" : "buran.spare");
+			}
+			return true;
+		}
 		switch (spot) {
 			case "car" -> {
 				if (step.equals("fix")) {

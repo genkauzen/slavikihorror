@@ -1829,7 +1829,7 @@ public abstract class Act {
 
 	protected Vec3 ground(Vec3 at) {
 		BlockPos pos = BlockPos.containing(at);
-		if (!level.isLoaded(pos)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, pos)) {
 			return null;
 		}
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);

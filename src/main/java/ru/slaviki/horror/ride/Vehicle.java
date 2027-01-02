@@ -366,6 +366,14 @@ public final class Vehicle extends Entity {
 		return hit.dot(forward()) < -.08 && hit.y > .2;
 	}
 
+	/** Не хватает ли этой детали: plug, hose, belt */
+	public boolean lacks(String part) {
+		for (int i = 0; i < 3; i++) {
+			if (RideInit.PARTS[i].equals(part)) return missing(i);
+		}
+		return false;
+	}
+
 	private boolean repair(Player p, ItemStack held, double front) {
 		for (int i = 0; i < 3; i++) {
 			if (!held.is(RideInit.ITEMS.get(RideInit.PARTS[i]))) continue;

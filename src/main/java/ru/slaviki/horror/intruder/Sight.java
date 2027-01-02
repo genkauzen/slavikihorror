@@ -47,7 +47,7 @@ public final class Sight {
 			// взгляд не должен загружать, а тем более создавать землю между далёкими людьми
 			long here = net.minecraft.world.level.ChunkPos.asLong(pos);
 			if (here != chunk[0] && world instanceof net.minecraft.server.level.ServerLevel server) {
-				if (!server.isLoaded(pos)) {
+				if (!ru.slaviki.horror.park.Atlas.live(server, pos)) {
 					return false;
 				}
 				chunk[0] = here;
@@ -91,7 +91,7 @@ public final class Sight {
 		return BlockGetter.traverseBlocks(from, to, level, (world, pos) -> {
 			long here = net.minecraft.world.level.ChunkPos.asLong(pos);
 			if (here != chunk[0] && world instanceof ServerLevel server) {
-				if (!server.isLoaded(pos)) {
+				if (!ru.slaviki.horror.park.Atlas.live(server, pos)) {
 					return count[0];
 				}
 				chunk[0] = here;

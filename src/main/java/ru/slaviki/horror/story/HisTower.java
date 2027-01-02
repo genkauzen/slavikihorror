@@ -62,7 +62,7 @@ public final class HisTower {
 
 	/** Вышка, на которой стоит точка; null - обычное место */
 	public static Place place(ServerLevel level, BlockPos pos) {
-		if (!level.isLoaded(pos)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, pos)) {
 			return null;
 		}
 		PlacePiece piece = Sites.piece(level, pos, Sites.HIS);
@@ -120,7 +120,7 @@ public final class HisTower {
 		long today = Night.day(level.getDayTime());
 		for (var entry : List.copyOf(state.day.entrySet())) {
 			BlockPos room = BlockPos.of(entry.getKey());
-			Place place = entry.getValue() != today && level.isLoaded(room) ? place(level, room) : null;
+			Place place = entry.getValue() != today && ru.slaviki.horror.park.Atlas.live(level, room) ? place(level, room) : null;
 			if (place != null) {
 				state.day.remove(entry.getKey());
 				state.setDirty();
@@ -202,7 +202,7 @@ public final class HisTower {
 		});
 		Collections.sort(lamps);
 		for (BlockPos pos : lamps) {
-			BlockState state = level.isLoaded(pos) ? level.getBlockState(pos) : null;
+			BlockState state = ru.slaviki.horror.park.Atlas.live(level, pos) ? level.getBlockState(pos) : null;
 			if (state != null && state.is(place.piece.plan().get(pos.getX() - place.piece.origin.getX(), pos.getY() - place.piece.origin.getY(), pos.getZ() - place.piece.origin.getZ()).getBlock())
 					&& state.getValue(BlockStateProperties.LIT) != on) {
 				level.setBlock(pos, state.setValue(BlockStateProperties.LIT, on), 3);

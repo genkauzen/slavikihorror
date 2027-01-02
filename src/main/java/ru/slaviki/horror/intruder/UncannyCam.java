@@ -281,7 +281,7 @@ public final class UncannyCam {
 			double angle = level.random.nextDouble() * Math.PI * 2;
 			double dist = minRadius + level.random.nextDouble() * (maxRadius - minRadius);
 			BlockPos column = BlockPos.containing(camPos.getX() + .5 + Math.cos(angle) * dist, camPos.getY(), camPos.getZ() + .5 + Math.sin(angle) * dist);
-			if (!level.isLoaded(column)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, column)) {
 				continue;
 			}
 			BlockPos feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -317,7 +317,7 @@ public final class UncannyCam {
 			for (int dz = -14; dz <= 14; dz++) {
 				for (int dx = -14; dx <= 14; dx++) {
 					cursor.setWithOffset(camPos, dx, dy, dz);
-					if (!level.isLoaded(cursor)) {
+					if (!ru.slaviki.horror.park.Atlas.live(level, cursor)) {
 						continue;
 					}
 					BlockState state = level.getBlockState(cursor);
@@ -343,12 +343,12 @@ public final class UncannyCam {
 		if (doorPos != null) {
 			return Vec3.atBottomCenterOf(doorPos);
 		}
-		BlockPos feet = level.isLoaded(camPos) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camPos) : camPos;
+		BlockPos feet = ru.slaviki.horror.park.Atlas.live(level, camPos) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camPos) : camPos;
 		return Vec3.atBottomCenterOf(feet);
 	}
 
 	private static Vec3 cameraLens(ServerLevel level, BlockPos camPos, ServerPlayer viewer) {
-		if (level.isLoaded(camPos) && level.getBlockEntity(camPos) instanceof TripodEntity tripod) {
+		if (ru.slaviki.horror.park.Atlas.live(level, camPos) && level.getBlockEntity(camPos) instanceof TripodEntity tripod) {
 			return tripod.lens();
 		}
 		if (viewer != null && Watch.camera(viewer) == null && viewer.blockPosition().distSqr(camPos) <= 16) {

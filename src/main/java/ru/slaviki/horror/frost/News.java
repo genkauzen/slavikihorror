@@ -62,7 +62,7 @@ public final class News {
 	public static boolean open(ServerPlayer player, BlockPos pos) {
 		var level = player.serverLevel();
 		if (!Atlas.on() || level.dimension() != Level.OVERWORLD || !player.isAlive() || player.isSpectator()
-				|| !player.canInteractWithBlock(pos, 1) || !level.isLoaded(pos) || !ServerPlayNetworking.canSend(player, Edition.TYPE)) return false;
+				|| !player.canInteractWithBlock(pos, 1) || !ru.slaviki.horror.park.Atlas.live(level, pos) || !ServerPlayNetworking.canSend(player, Edition.TYPE)) return false;
 		var state = level.getBlockState(pos);
 		if (state.getBlock() instanceof TerminalBlock) {
 			var tower = Towers.of(level).byDevice(pos);

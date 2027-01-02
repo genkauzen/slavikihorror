@@ -72,7 +72,7 @@ public final class KeyAct extends Act {
 		double top = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(from).offset((int) -REACH, -4, (int) -REACH), BlockPos.containing(from).offset((int) REACH, 6, (int) REACH))) {
 			double far = pos.getCenter().distanceTo(from);
-			if (far < 5 || far > REACH || !s.level().isLoaded(pos)) {
+			if (far < 5 || far > REACH || !ru.slaviki.horror.park.Atlas.live(s.level(), pos)) {
 				continue;
 			}
 			BlockState state = s.level().getBlockState(pos);

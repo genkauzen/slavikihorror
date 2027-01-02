@@ -152,7 +152,7 @@ final class Breach {
 	/** Сколько тиков убирать этот блок. 0 - не мешает, NEVER - не возьмёт */
 	static int toll(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		if (state.getFluidState().is(FluidTags.LAVA) || !level.isLoaded(pos)) {
+		if (state.getFluidState().is(FluidTags.LAVA) || !ru.slaviki.horror.park.Atlas.live(level, pos)) {
 			return NEVER;
 		}
 		if (opens(state)) {

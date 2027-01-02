@@ -44,7 +44,7 @@ public final class ClosetAct extends Act {
 			return null;
 		}
 		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.getMinPosition()), BlockPos.containing(box.getMaxPosition()))) {
-			if (s.level().isLoaded(pos) && s.level().getBlockState(pos).getBlock() instanceof WardrobeBlock && s.level().getBlockEntity(pos) instanceof WardrobeEntity wardrobe
+			if (ru.slaviki.horror.park.Atlas.live(s.level(), pos) && s.level().getBlockState(pos).getBlock() instanceof WardrobeBlock && s.level().getBlockEntity(pos) instanceof WardrobeEntity wardrobe
 					&& wardrobe.hides() && !Hiding.occupied(s.level(), pos)) {
 				return wardrobe;
 			}

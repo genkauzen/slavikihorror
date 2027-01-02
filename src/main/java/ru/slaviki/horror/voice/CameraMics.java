@@ -46,7 +46,7 @@ public final class CameraMics {
 		for (ServerPlayer player : all) {
 			this.bodies.put(player.getUUID(), player);
 			BlockPos pos = Watch.camera(player);
-			if (pos != null && player.level().isLoaded(pos) && player.level().getBlockEntity(pos) instanceof TripodEntity camera) {
+			if (pos != null && ru.slaviki.horror.park.Atlas.live(player.level(), pos) && player.level().getBlockEntity(pos) instanceof TripodEntity camera) {
 				Map<ServerPlayer, Vec3> beside = new HashMap<>();
 
 				for (ServerPlayer near : all) {

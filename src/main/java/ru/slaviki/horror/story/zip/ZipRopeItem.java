@@ -38,7 +38,7 @@ public class ZipRopeItem extends Item {
 		ItemStack stack = context.getItemInHand();
 		BlockPos here = ZipPostBlock.top(state, context.getClickedPos()), first = stack.get(StoryInit.ZIP_FROM);
 		// начало могли сломать, или оно осталось в другом измерении: тогда это снова первое нажатие
-		if (first == null || first.equals(here) || !level.isLoaded(first) || !(level.getBlockEntity(first) instanceof ZipPost)) {
+		if (first == null || first.equals(here) || !ru.slaviki.horror.park.Atlas.live(level, first) || !(level.getBlockEntity(first) instanceof ZipPost)) {
 			stack.set(StoryInit.ZIP_FROM, here);
 			level.playSound(null, here, SoundEvents.LEASH_KNOT_PLACE, SoundSource.BLOCKS, 1, 1);
 			say(player, "first");

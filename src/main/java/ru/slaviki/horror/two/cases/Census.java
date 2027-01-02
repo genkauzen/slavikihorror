@@ -328,7 +328,7 @@ public final class Census extends Mission {
 
 	private static void handle(Scene s, int i, boolean down) {
 		BlockPos pos = power("breaker" + i);
-		if (s.level.isLoaded(pos)) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, pos)) {
 			BlockState state = s.level.getBlockState(pos);
 			if (state.getBlock() instanceof LeverBlock) {
 				s.level.setBlock(pos, state.setValue(LeverBlock.POWERED, down), Block.UPDATE_CLIENTS);
@@ -542,7 +542,7 @@ public final class Census extends Mission {
 	private static void lift(Scene s) {
 		for (int z = -4; z <= 5; z++) {
 			BlockPos pos = Spots.local(CITY, "city_gate", -3, 1, z);
-			if (s.level.isLoaded(pos) && (s.level.getBlockState(pos).is(Blocks.RED_CONCRETE) || s.level.getBlockState(pos).is(Blocks.WHITE_CONCRETE))) {
+			if (ru.slaviki.horror.park.Atlas.live(s.level, pos) && (s.level.getBlockState(pos).is(Blocks.RED_CONCRETE) || s.level.getBlockState(pos).is(Blocks.WHITE_CONCRETE))) {
 				s.level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 			}
 		}
@@ -618,12 +618,12 @@ public final class Census extends Mission {
 	@Override
 	protected void clean(Scene s) {
 		for (Flat flat : flats(s)) {
-			if (s.level.isLoaded(flat.door())) {
+			if (ru.slaviki.horror.park.Atlas.live(s.level, flat.door())) {
 				Props.remove(s.level, "home." + flat.key(), flat.thing("brush"), 20);
 			}
 		}
 		BlockPos glass = alive(s).at(8, 2, 10);
-		if (s.level.isLoaded(glass) && s.level.getBlockState(glass).is(Blocks.LIGHT)) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, glass) && s.level.getBlockState(glass).is(Blocks.LIGHT)) {
 			s.level.removeBlock(glass, false);
 		}
 	}

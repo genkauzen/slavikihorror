@@ -567,7 +567,7 @@ public final class Air {
 	public void toggle(ServerPlayer player, BlockPos station) {
 		if (player.isAlive()
 			&& !player.isSpectator()
-			&& player.level().isLoaded(station)
+			&& ru.slaviki.horror.park.Atlas.live(player.level(), station)
 			&& player.canInteractWithBlock(station, 2.0)
 			&& RadioBlock.hears(player.level().getBlockState(station))) {
 			Air.Session on = this.at(player.level(), station);
@@ -617,7 +617,7 @@ public final class Air {
 			? Radios.working(player) != null
 			: --session.left > 0
 				&& cabin(player, session.desk)
-				&& player.level().isLoaded(session.desk)
+				&& ru.slaviki.horror.park.Atlas.live(player.level(), session.desk)
 				&& RadioBlock.hears(player.level().getBlockState(session.desk));
 	}
 
@@ -736,7 +736,7 @@ public final class Air {
 		List<BlockPos> found = new ArrayList<>();
 		for (Towers.Tower tower : Towers.of(level).all()) {
 			for (BlockPos pos : tower.radios) {
-				if (level.isLoaded(pos) && RadioBlock.hears(level.getBlockState(pos)) && pos.getCenter().distanceToSqr(eye) <= maxSq) {
+				if (ru.slaviki.horror.park.Atlas.live(level, pos) && RadioBlock.hears(level.getBlockState(pos)) && pos.getCenter().distanceToSqr(eye) <= maxSq) {
 					found.add(pos.immutable());
 				}
 			}
@@ -854,7 +854,7 @@ public final class Air {
 		for (Towers.Tower tower : Towers.of(level).all()) {
 			for (BlockPos pos : tower.radios) {
 				// станция в одной кабине с говорящим повторила бы его же голос ему в микрофон
-				if (!pos.equals(session.desk) && level.isLoaded(pos) && RadioBlock.hears(level.getBlockState(pos))
+				if (!pos.equals(session.desk) && ru.slaviki.horror.park.Atlas.live(level, pos) && RadioBlock.hears(level.getBlockState(pos))
 						&& !(session.world == level && cabin(session.talker, pos))) {
 					Set<UUID> near = new HashSet<>();
 

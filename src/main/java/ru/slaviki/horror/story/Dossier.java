@@ -39,7 +39,7 @@ public final class Dossier {
 	/** Раз в секунду на человека. true - место новое. */
 	boolean look(ServerLevel level, BlockPos pos) {
 		boolean fresh = false;
-		if (level.isLoaded(pos)) {
+		if (ru.slaviki.horror.park.Atlas.live(level, pos)) {
 			for (String set : SETS) {
 				PlacePiece piece = Sites.piece(level, pos, set);
 				fresh |= piece != null && KINDS.contains(piece.kind) && add(new Place(piece.kind, piece.origin.getX(), piece.origin.getZ()));

@@ -185,7 +185,7 @@ public final class Train extends Mission {
 	/** Рукоять в мире показывает то же, что записано в деле */
 	private static void show(Scene s, int i) {
 		BlockPos pos = lever(i);
-		if (s.level.isLoaded(pos)) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, pos)) {
 			BlockState state = s.level.getBlockState(pos);
 			boolean down = (s.get("levers") >> i & 1) != 0;
 			if (state.getBlock() instanceof LeverBlock && state.getValue(LeverBlock.POWERED) != down) {
@@ -349,7 +349,7 @@ public final class Train extends Mission {
 
 	/** Железная заслонка южного пути */
 	private static void open(Scene s) {
-		if (!s.level.isLoaded(gate())) {
+		if (!ru.slaviki.horror.park.Atlas.live(s.level, gate())) {
 			return;
 		}
 		boolean shut = false;

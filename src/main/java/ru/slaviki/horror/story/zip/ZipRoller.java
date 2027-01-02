@@ -166,7 +166,7 @@ public final class ZipRoller extends Entity {
 	private boolean whole(ServerLevel level) {
 		BlockPos from = entityData.get(FROM), to = entityData.get(TO);
 		return ZipPost.stands(level, from) && ZipPost.stands(level, to)
-				&& (!level.isLoaded(from) || level.getBlockEntity(from) instanceof ZipPost post && to.equals(post.to()));
+				&& (!ru.slaviki.horror.park.Atlas.live(level, from) || level.getBlockEntity(from) instanceof ZipPost post && to.equals(post.to()));
 	}
 
 	// ---------- седок ----------

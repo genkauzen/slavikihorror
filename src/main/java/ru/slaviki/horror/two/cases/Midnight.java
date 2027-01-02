@@ -109,7 +109,7 @@ public final class Midnight extends Mission {
 
 	/** Зажечь без щелчка: их сразу много */
 	private static void quiet(Scene s, BlockPos pos, boolean lit) {
-		if (s.level.isLoaded(pos)) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, pos)) {
 			BlockState state = s.level.getBlockState(pos);
 			if (state.is(StoryInit.GARLAND) && state.getValue(ru.slaviki.horror.story.yule.GarlandBlock.LIT) != lit) {
 				s.level.setBlock(pos, state.setValue(ru.slaviki.horror.story.yule.GarlandBlock.LIT, lit), Block.UPDATE_CLIENTS);
@@ -350,7 +350,7 @@ public final class Midnight extends Mission {
 			quiet(s, garland(i), power && lit(s, i));
 		}
 		BlockPos pos = breaker();
-		if (s.level.isLoaded(pos) && s.level.getBlockState(pos).getBlock() instanceof LeverBlock) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, pos) && s.level.getBlockState(pos).getBlock() instanceof LeverBlock) {
 			s.level.setBlock(pos, s.level.getBlockState(pos).setValue(LeverBlock.POWERED, power), Block.UPDATE_CLIENTS);
 		}
 	}
@@ -419,7 +419,7 @@ public final class Midnight extends Mission {
 		Props.remove(s.level, "semyon", tree(-20, 0, 0), 10);
 		for (int i = 0; i < 2; i++) {
 			BlockPos at = tree(-20, 0, i * 2 - 1);
-			if (s.level.isLoaded(at)) {
+			if (ru.slaviki.horror.park.Atlas.live(s.level, at)) {
 				BlockPos light = s.ground(at.getX(), at.getZ()).above();
 				if (s.level.getBlockState(light).is(Blocks.LIGHT)) {
 					s.level.removeBlock(light, false);
@@ -785,7 +785,7 @@ public final class Midnight extends Mission {
 		News.topic("two.news.end." + name);
 		if (name.equals("keeper")) {
 			s.chapter.haven(CITY, true);
-			if (s.level.isLoaded(post())) {
+			if (ru.slaviki.horror.park.Atlas.live(s.level, post())) {
 				Dummy.remove(s.level, "keeper", post(), 6);
 				Dummy.put(s.level, "keeper", post().getBottomCenter(), 90, false);
 			}

@@ -406,7 +406,7 @@ public final class Yule extends SavedData {
 		Vec3 from = around.get(random.nextInt(around.size()));
 		double angle = random.nextDouble() * Math.PI * 2, far = 12 + random.nextDouble() * 16;
 		int x = Mth.floor(from.x + Math.cos(angle) * far), z = Mth.floor(from.z + Math.sin(angle) * far);
-		if (!level.isLoaded(new BlockPos(x, 64, z))) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, new BlockPos(x, 64, z))) {
 			return;
 		}
 		ItemStack stack = new ItemStack(Items.FIREWORK_ROCKET);

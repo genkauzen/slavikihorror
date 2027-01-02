@@ -50,7 +50,7 @@ public record CamSpot(String kind, String site, int height) {
 		for (int i = 0; i < PROBES; i++) {
 			double angle = Math.PI * 2 * i / PROBES;
 			BlockPos at = pos.offset((int) Math.round(Math.cos(angle) * RING), 0, (int) Math.round(Math.sin(angle) * RING));
-			if (level.isLoaded(at)) {
+			if (ru.slaviki.horror.park.Atlas.live(level, at)) {
 				ground[count++] = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
 			}
 		}
@@ -141,7 +141,7 @@ public record CamSpot(String kind, String site, int height) {
 
 	/** Генератор и рацию ставят и в обычном доме: вышкой зовём только то, что правда стоит высоко */
 	private static boolean tall(ServerLevel level, BlockPos cabin) {
-		return level.isLoaded(cabin) && height(level, cabin) >= 2 * STOREY;
+		return ru.slaviki.horror.park.Atlas.live(level, cabin) && height(level, cabin) >= 2 * STOREY;
 	}
 
 	/** Камеры, чьи места пора назвать заново: список на планшете обновится сам */

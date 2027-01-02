@@ -109,7 +109,7 @@ final class Smash {
 
 	/** null - камеры там нет или к ней не подступиться */
 	static Smash at(ServerLevel level, Intruder me, BlockPos pos) {
-		if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof TripodEntity tripod) || tripod.headless()
+		if (!ru.slaviki.horror.park.Atlas.live(level, pos) || !(level.getBlockEntity(pos) instanceof TripodEntity tripod) || tripod.headless()
 				|| ru.slaviki.horror.two.Chapter.safe(level, pos)) {
 			return null;
 		}
@@ -217,7 +217,7 @@ final class Smash {
 
 	/** Почему камеру ещё можно спасти. null - ничто не мешает */
 	private String trouble() {
-		return !level.isLoaded(camera) ? "участок с ней выгружен"
+		return !ru.slaviki.horror.park.Atlas.live(level, camera) ? "участок с ней выгружен"
 				: level.getBlockEntity(camera) != tripod ? "её убрали"
 				: !tripod.works() ? "в ней села батарейка"
 				: Sight.nearest(level, me.position()) < 3 ? "подошли вплотную"
@@ -381,7 +381,7 @@ final class Smash {
 
 	/** Ноги того самого штатива. null - их уже сломали или участок выгружен */
 	private TripodEntity legs() {
-		return level.isLoaded(camera) && level.getBlockEntity(camera) instanceof TripodEntity left && left.headless() ? left : null;
+		return ru.slaviki.horror.park.Atlas.live(level, camera) && level.getBlockEntity(camera) instanceof TripodEntity left && left.headless() ? left : null;
 	}
 
 	/**
@@ -396,7 +396,7 @@ final class Smash {
 			holds = false;
 			if (legs() != null) {
 				Alarms.eaten(level, legs());
-			} else if (!level.isLoaded(camera)) {
+			} else if (!ru.slaviki.horror.park.Atlas.live(level, camera)) {
 				GearState.of(level.getServer()).removeCamera(GlobalPos.of(level.dimension(), camera));      // штатив доведёт своё, когда загрузится
 			}
 		}

@@ -51,7 +51,7 @@ public final class Terminal {
 		alarmAt = now;
 		for (Towers.Tower tower : Towers.of(level).net(from)) {
 			BlockPos at = tower.at();
-			if (level.isLoaded(at)) {
+			if (ru.slaviki.horror.park.Atlas.live(level, at)) {
 				level.playSound(null, at, net.minecraft.sounds.SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 4, 1.3f);
 				level.playSound(null, at, net.minecraft.sounds.SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 3, 1.3f);
 				ru.slaviki.horror.api.Noise.make(level, at.getCenter(), by, 48);
@@ -63,7 +63,7 @@ public final class Terminal {
 	/** Вышка этого терминала, если до него можно дотянуться; иначе null */
 	private static Towers.Tower reach(ServerPlayer player, BlockPos pos) {
 		ServerLevel level = player.serverLevel();
-		if (!level.isLoaded(pos) || !(level.getBlockState(pos).getBlock() instanceof TerminalBlock) || !player.canInteractWithBlock(pos, 2) || !player.isAlive()) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, pos) || !(level.getBlockState(pos).getBlock() instanceof TerminalBlock) || !player.canInteractWithBlock(pos, 2) || !player.isAlive()) {
 			return null;
 		}
 		return Towers.of(level).byDevice(pos);

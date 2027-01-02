@@ -51,7 +51,7 @@ public class LightStringItem extends Item {
 			player.displayClientMessage(Component.translatable("message.slaviki_fest.string_far", MAX), true);
 			return InteractionResult.CONSUME;
 		}
-		if (!level.isLoaded(first) || !level.getBlockState(first).canBeReplaced()) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, first) || !level.getBlockState(first).canBeReplaced()) {
 			forget(stack);
 			player.displayClientMessage(Component.translatable("message.slaviki_fest.string_lost"), true);
 			return InteractionResult.CONSUME;

@@ -79,7 +79,7 @@ public final class Frosty {
 			}
 			return;
 		}
-		if (!level.isLoaded(at)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, at)) {
 			return;
 		}
 		BlockState state = level.getBlockState(at);
@@ -193,7 +193,7 @@ public final class Frosty {
 
 	/** Встанет ли здесь, ничего не сломав */
 	private static boolean free(ServerLevel level, BlockPos to, BlockPos from) {
-		return to.equals(from) || level.isLoaded(to) && Feast.empty(level, to) && Feast.empty(level, to.above()) && Block.canSupportCenter(level, to.below(), Direction.UP)
+		return to.equals(from) || ru.slaviki.horror.park.Atlas.live(level, to) && Feast.empty(level, to) && Feast.empty(level, to.above()) && Block.canSupportCenter(level, to.below(), Direction.UP)
 				&& !(level.getBlockState(to.below()).getBlock() instanceof SnowLayerBlock) && level.getEntities(null, new AABB(to).expandTowards(0, 1, 0)).isEmpty();
 	}
 
@@ -240,7 +240,7 @@ public final class Frosty {
 
 	/** Под утро он снова там, где его слепили, а от окна к нему ведут босые следы */
 	private void back(ServerLevel level, BlockState state) {
-		if (!level.isLoaded(home) || watched(level, home)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, home) || watched(level, home)) {
 			return;
 		}
 		if (free(level, home, at)) {

@@ -176,6 +176,14 @@ public final class Atlas {
 		return found;
 	}
 
+	/**
+	 * Готов ли кусок мира прямо сейчас. Обычный isLoaded отвечает «да» и про кусок, который ещё создаётся,
+	 * и следующий же вопрос о блоке останавливает сервер до конца генерации: на новой карте это секунды.
+	 */
+	public static boolean live(net.minecraft.world.level.Level level, BlockPos pos) {
+		return level instanceof ServerLevel server ? !level.isOutsideBuildHeight(pos) && server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null : level.isLoaded(pos);
+	}
+
 	/** Дорога от точки до места по карте, редкие точки через 8-16 блоков; пусто - дороги нет */
 	public static List<BlockPos> route(BlockPos from, Place to) {
 		if (!on) {

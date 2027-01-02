@@ -251,7 +251,7 @@ public final class Roll extends Mission {
 	/** Иней: прозрачное стекло становится белым и обратно */
 	private static void frost(Scene s, int pane, boolean on) {
 		BlockPos mid = Spots.mark(CAMP, THIRD, "pane" + pane);
-		if (!s.level.isLoaded(mid)) {
+		if (!ru.slaviki.horror.park.Atlas.live(s.level, mid)) {
 			return;
 		}
 		Block from = on ? Blocks.GLASS_PANE : Blocks.WHITE_STAINED_GLASS_PANE, to = on ? Blocks.WHITE_STAINED_GLASS_PANE : Blocks.GLASS_PANE;
@@ -332,7 +332,7 @@ public final class Roll extends Mission {
 	}
 
 	private static void cup(Scene s, int i, int hot) {
-		if (s.level.isLoaded(mug(i)) && s.level.getBlockState(mug(i)).getBlock() instanceof MugsBlock) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, mug(i)) && s.level.getBlockState(mug(i)).getBlock() instanceof MugsBlock) {
 			s.level.setBlock(mug(i), MugsBlock.of(1, hot), Block.UPDATE_CLIENTS);
 		}
 	}

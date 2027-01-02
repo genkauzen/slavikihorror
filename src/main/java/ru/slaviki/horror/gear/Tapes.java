@@ -418,7 +418,7 @@ public final class Tapes {
 		WALLS.removeIf(playing -> ++playing.age > FORGET);
 		for (Playing playing : WALLS) {
 			// голос из стены зовёт не хуже живого: это приманка для того, кто догадается
-			if (playing.sounds > 0 && playing.sounds-- > 0 && playing.age % NOISE_EVERY == 1 && playing.level.isLoaded(playing.wall)) {
+			if (playing.sounds > 0 && playing.sounds-- > 0 && playing.age % NOISE_EVERY == 1 && ru.slaviki.horror.park.Atlas.live(playing.level, playing.wall)) {
 				Noise.make(playing.level, playing.wall.getCenter(), null, LOUD);
 			}
 		}

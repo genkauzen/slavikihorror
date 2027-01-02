@@ -232,7 +232,7 @@ public final class Cases extends SavedData {
 		// На одном столе помещается шесть. Большая компания может придвинуть ещё столы.
 		int mugs = 0;
 		for (BlockPos place : BlockPos.betweenClosed(at.offset(-3, 0, -3), at.offset(3, 0, 3))) {
-			if (level.isLoaded(place) && level.getBlockState(place.below()).is(StoryInit.TABLE)
+			if (ru.slaviki.horror.park.Atlas.live(level, place) && level.getBlockState(place.below()).is(StoryInit.TABLE)
 					&& level.getBlockState(place).getBlock() instanceof MugsBlock) {
 				mugs += level.getBlockState(place).getValue(MugsBlock.COUNT);
 			}
@@ -301,11 +301,11 @@ public final class Cases extends SavedData {
 			case DOROHOV -> {
 				if (broken == null) {
 					broken = duty.breakLine(level, this);
-				} else if (level.isLoaded(broken) && !(level.getBlockState(broken).getBlock() instanceof WaymarkBlock)) {
+				} else if (ru.slaviki.horror.park.Atlas.live(level, broken) && !(level.getBlockState(broken).getBlock() instanceof WaymarkBlock)) {
 					Towers.of(level).splice(level, broken);
 					finish(true);
 				} else if (Towers.of(level).all().stream().noneMatch(t -> broken.equals(t.severedAt))) {
-					if (level.isLoaded(broken)) {
+					if (ru.slaviki.horror.park.Atlas.live(level, broken)) {
 						Trails.cut(level, broken, false);
 					}
 					finish(true);

@@ -484,7 +484,7 @@ public final class GearNet {
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.Aim.TYPE, (p, context) -> Watch.aim(context.player(), p.yaw, p.step));
 		ServerPlayNetworking.registerGlobalReceiver(GearNet.GiveName.TYPE, (p, context) -> {
 			ServerLevel level = context.player().serverLevel();
-			if (level.isLoaded(p.pos) && level.getBlockEntity(p.pos) instanceof MarkerEntity marker) {
+			if (ru.slaviki.horror.park.Atlas.live(level, p.pos) && level.getBlockEntity(p.pos) instanceof MarkerEntity marker) {
 				marker.sign(context.player(), p.name);
 			}
 		});

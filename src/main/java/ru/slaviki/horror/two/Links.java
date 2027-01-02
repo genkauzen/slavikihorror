@@ -46,6 +46,14 @@ public final class Links {
 		return car instanceof Vehicle vehicle && vehicle.engine();
 	}
 
+	public static boolean lacks(Entity car, String part) {
+		return car instanceof Vehicle vehicle && vehicle.lacks(part);
+	}
+
+	public static boolean inserted(Entity car) {
+		return car instanceof Vehicle vehicle && vehicle.inserted();
+	}
+
 	public static boolean broken(Entity car) {
 		return car instanceof Vehicle vehicle && vehicle.broken();
 	}

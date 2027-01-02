@@ -154,6 +154,23 @@ public final class Scene {
 		return Holds.on(player, key);
 	}
 
+	/**
+	 * Есть ли вещь у кого-то из тех, кто сейчас в игре, или лежит ли она на земле рядом с людьми. Друг ушёл домой с ключом,
+	 * деталь сгорела в лаве - дело не должно встать, поэтому выданное один раз можно найти ещё раз.
+	 */
+	public boolean held(ItemStack wanted) {
+		if (wanted.isEmpty()) {
+			return true;
+		}
+		for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+			if (player.getInventory().contains(one -> ItemStack.isSameItemSameComponents(one, wanted)) || ItemStack.isSameItemSameComponents(player.containerMenu.getCarried(), wanted)
+					|| !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(48), one -> ItemStack.isSameItemSameComponents(one.getItem(), wanted)).isEmpty()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public void give(ServerPlayer player, ItemStack stack) {
 		if (!stack.isEmpty() && !player.addItem(stack)) {
 			player.drop(stack, false);
@@ -267,7 +284,7 @@ public final class Scene {
 		Vec3 a = from.getBottomCenter(), b = to.getBottomCenter();
 		Vec3 way = b.subtract(a).multiply(1, 0, 1).normalize();
 		Vec3 off = new Vec3(way.z, 0, -way.x).scale(side);
-		if (level.isLoaded(from) && level.isLoaded(to)) {
+		if (ru.slaviki.horror.park.Atlas.live(level, from) && ru.slaviki.horror.park.Atlas.live(level, to)) {
 			Tracks.of(level).lay(level, a.add(off), b.add(off), shape, shape == Tracks.Shape.BARE ? Tracks.HIS : shape == Tracks.Shape.DRAG ? .6 : Tracks.HUMAN);
 		}
 	}
@@ -278,7 +295,7 @@ public final class Scene {
 	}
 
 	public boolean loaded(BlockPos pos) {
-		return level.isLoaded(pos) && level.isPositionEntityTicking(pos);
+		return ru.slaviki.horror.park.Atlas.live(level, pos) && level.isPositionEntityTicking(pos);
 	}
 
 	// ---------- он ----------

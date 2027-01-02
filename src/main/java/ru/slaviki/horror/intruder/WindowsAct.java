@@ -106,7 +106,7 @@ public final class WindowsAct extends Act {
 			if (found.size() >= LAMPS) {
 				break;
 			}
-			if (level.isLoaded(pos) && lamp(level.getBlockState(pos))) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && lamp(level.getBlockState(pos))) {
 				found.add(pos.immutable());
 			}
 		}
@@ -127,7 +127,7 @@ public final class WindowsAct extends Act {
 		BlockPos free = null;
 		double best = Double.MAX_VALUE;
 		for (BlockPos pos : BlockPos.betweenClosed(box.minX() + 1, box.minY(), box.minZ() + 1, box.maxX() - 1, box.maxY() - 1, box.maxZ() - 1)) {
-			if (!level.isLoaded(pos) || !level.getBlockState(pos.above()).isAir()) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, pos) || !level.getBlockState(pos.above()).isAir()) {
 				continue;
 			}
 			if (level.getBlockState(pos).is(StoryInit.TABLE)) {

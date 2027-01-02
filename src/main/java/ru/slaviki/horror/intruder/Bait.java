@@ -43,11 +43,11 @@ final class Bait {
 	}
 
 	static boolean isContainer(ServerLevel level, BlockPos pos) {
-		return level.isLoaded(pos) && isContainer(level.getBlockState(pos)) && level.getBlockEntity(pos) instanceof Container;
+		return ru.slaviki.horror.park.Atlas.live(level, pos) && isContainer(level.getBlockState(pos)) && level.getBlockEntity(pos) instanceof Container;
 	}
 
 	static void lid(ServerLevel level, BlockPos pos, boolean open) {
-		if (!level.isLoaded(pos)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, pos)) {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);

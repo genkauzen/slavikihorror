@@ -54,7 +54,7 @@ public final class ZipPost extends BlockEntity {
 
 	/** Стоит ли на этом месте верхняя половина опоры. Незагруженное считается целым. */
 	static boolean stands(Level level, BlockPos top) {
-		if (!level.isLoaded(top)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, top)) {
 			return true;
 		}
 		BlockState state = level.getBlockState(top);

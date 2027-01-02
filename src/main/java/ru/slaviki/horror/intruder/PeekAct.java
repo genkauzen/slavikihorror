@@ -59,7 +59,7 @@ public final class PeekAct extends Act {
 			double angle = level.random.nextDouble() * Math.PI * 2;
 			double distance = 9 + level.random.nextDouble() * 8;
 			BlockPos column = BlockPos.containing(player.x + Math.cos(angle) * distance, player.y, player.z + Math.sin(angle) * distance);
-			if (!level.isLoaded(column)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, column)) {
 				continue;
 			}
 			BlockPos base = trunkBase(level, column);

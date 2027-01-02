@@ -111,7 +111,7 @@ public final class Knocks {
 	}
 
 	private void knock(ServerLevel level) {
-		if (sack == null || !level.isLoaded(door)) {
+		if (sack == null || !ru.slaviki.horror.park.Atlas.live(level, door)) {
 			beat = -1;
 			return;
 		}
@@ -129,7 +129,7 @@ public final class Knocks {
 
 	/** Под утро мешка уже нет, а нетронутое лежит на его месте обычным свёртком */
 	private void leave(ServerLevel level) {
-		if (!level.isLoaded(sack)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, sack)) {
 			return;
 		}
 		BlockState state = level.getBlockState(sack);

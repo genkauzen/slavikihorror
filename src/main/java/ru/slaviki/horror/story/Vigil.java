@@ -228,7 +228,7 @@ public final class Vigil extends SavedData {
 	/** Вышка со связью, где собрались все, кто поблизости; далеко ушедшие не в счёт, но одного из группы мало. null - не собрались */
 	private static Towers.Tower gathered(ServerLevel level, List<ServerPlayer> all) {
 		for (Towers.Tower tower : Towers.of(level).all()) {
-			if (tower.terminals.isEmpty() || !tower.talks() || !level.isLoaded(tower.at())) {
+			if (tower.terminals.isEmpty() || !tower.talks() || !ru.slaviki.horror.park.Atlas.live(level, tower.at())) {
 				continue;
 			}
 			int in = Towers.inside(level, tower).size();
@@ -447,12 +447,12 @@ public final class Vigil extends SavedData {
 
 	/** Включённый терминал, рядом с которым кто-то есть */
 	private static Towers.Tower desk(ServerLevel level) {
-		return Towers.of(level).all().stream().filter(t -> !t.terminals.isEmpty() && t.talks() && level.isLoaded(t.at()) && Sight.nearest(level, t.at().getCenter()) < 32).findFirst().orElse(null);
+		return Towers.of(level).all().stream().filter(t -> !t.terminals.isEmpty() && t.talks() && ru.slaviki.horror.park.Atlas.live(level, t.at()) && Sight.nearest(level, t.at().getCenter()) < 32).findFirst().orElse(null);
 	}
 
 	private static void print(ServerLevel level, Towers.Tower tower, long time, String line) {
 		Towers.of(level).write(level, tower, time, "", line);
-		if (level.isLoaded(tower.at())) {
+		if (ru.slaviki.horror.park.Atlas.live(level, tower.at())) {
 			level.playSound(null, tower.at(), StoryInit.TAPE, SoundSource.BLOCKS, 1, 1);
 		}
 	}

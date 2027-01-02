@@ -61,7 +61,7 @@ public final class Recorder extends SavedData {
 	/** Что чувствует самописец. null - ничего, что стоило бы записи */
 	static String word(ServerLevel level, Towers.Tower tower, Intruder body) {
 		BlockPos at = tower.terminals.isEmpty() ? null : tower.at();
-		if (at == null || !level.isLoaded(at)) {
+		if (at == null || !ru.slaviki.horror.park.Atlas.live(level, at)) {
 			return null;
 		}
 
@@ -133,7 +133,7 @@ public final class Recorder extends SavedData {
 			for (Mark mark : own.subList(Math.max(0, own.size() - LINES), own.size())) {
 				towers.write(level, tower, mark.time, "", "#" + mark.word + " " + clock(mark.time));
 			}
-			if (level.isLoaded(tower.at())) {
+			if (ru.slaviki.horror.park.Atlas.live(level, tower.at())) {
 				level.playSound(null, tower.at(), StoryInit.TAPE, SoundSource.BLOCKS, 1, 1);
 			}
 		}

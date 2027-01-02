@@ -200,7 +200,7 @@ public final class Watch {
 	/** Кнопки управления настенным монитором: ночь (N), динамик (M), питание экрана (P) */
 	public static void monitorAction(ServerPlayer player, int action) {
 		Session session = session(player);
-		if (session == null || session.monitorPos == null || !session.level.isLoaded(session.monitorPos)
+		if (session == null || session.monitorPos == null || !ru.slaviki.horror.park.Atlas.live(session.level, session.monitorPos)
 				|| !(session.level.getBlockEntity(session.monitorPos) instanceof MonitorEntity monitor)) {
 			return;
 		}
@@ -281,7 +281,7 @@ public final class Watch {
 		session.cam = cam;
 		session.turns = false;
 		session.told = false;
-		if (session.monitorPos != null && session.level.isLoaded(session.monitorPos) && session.level.getBlockEntity(session.monitorPos) instanceof MonitorEntity monitor) {
+		if (session.monitorPos != null && ru.slaviki.horror.park.Atlas.live(session.level, session.monitorPos) && session.level.getBlockEntity(session.monitorPos) instanceof MonitorEntity monitor) {
 			monitor.select(session.level, index);
 		}
 		// сначала клиент узнаёт, где камера, и готовит место под её чанки, потом идут сами чанки
@@ -337,7 +337,7 @@ public final class Watch {
 			GearNet.send(player, new GearNet.WatchStart(session.index, session.cam.pos.pos(), session.cam.yaw, session.cam.pitch));
 			return;
 		}
-		if (session == null || session.cam == null || !Float.isFinite(yaw) || !session.level.isLoaded(session.cam.pos.pos())
+		if (session == null || session.cam == null || !Float.isFinite(yaw) || !ru.slaviki.horror.park.Atlas.live(session.level, session.cam.pos.pos())
 				|| !(session.level.getBlockEntity(session.cam.pos.pos()) instanceof TripodEntity camera) || !camera.works() || camera.gripped() || camera.headless()) {
 			return;
 		}
@@ -423,7 +423,7 @@ public final class Watch {
 			if (session.monitorPos != null) {
 				boolean ok = player.isAlive() && !player.hasDisconnected() && player.level() == session.level
 						&& player.blockPosition().distSqr(session.monitorPos) <= 10 * 10
-						&& session.level.isLoaded(session.monitorPos)
+						&& ru.slaviki.horror.park.Atlas.live(session.level, session.monitorPos)
 						&& session.level.getBlockEntity(session.monitorPos) instanceof MonitorEntity monitor
 						&& java.util.Objects.equals(session.tablet, monitor.tabletId())
 						&& !player.isSleeping();
@@ -626,7 +626,7 @@ public final class Watch {
 		BlockPos pos = session.cam.pos.pos();
 		GearState.Tablet tablet = GearState.of(session.player.server).tablet(session.tablet, now(session.player));
 		boolean lost = !tablet.cams.contains(session.cam) || !session.cam.works(now(session.player)) || session.player.level() != session.level;
-		if (!lost && session.level.isLoaded(pos) && !(session.level.getBlockEntity(pos) instanceof TripodEntity)) {
+		if (!lost && ru.slaviki.horror.park.Atlas.live(session.level, pos) && !(session.level.getBlockEntity(pos) instanceof TripodEntity)) {
 			GearState.of(session.player.server).removeCamera(session.cam.pos);     // блок пропал мимо обычной поломки
 			lost = true;
 		}
@@ -687,7 +687,7 @@ public final class Watch {
 		List<GearNet.FriendInfo> friends = Navigator.around(player).stream().map(f -> new GearNet.FriendInfo(f.name(), f.x(), f.z())).toList();
 		boolean isMonitor = session.monitorPos != null;
 		boolean soundOn = false, nightMode = false, monitorOn = false;
-		if (isMonitor && session.level.isLoaded(session.monitorPos) && session.level.getBlockEntity(session.monitorPos) instanceof MonitorEntity monitor) {
+		if (isMonitor && ru.slaviki.horror.park.Atlas.live(session.level, session.monitorPos) && session.level.getBlockEntity(session.monitorPos) instanceof MonitorEntity monitor) {
 			soundOn = monitor.isSoundOn();
 			nightMode = monitor.isNightMode();
 			monitorOn = monitor.isOn();

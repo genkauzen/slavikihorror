@@ -333,7 +333,7 @@ public final class Towers extends SavedData {
 		if (tower == null || tower.generator == null) {
 			return message("no_generator");
 		}
-		if (level.isLoaded(tower.generator)) {
+		if (ru.slaviki.horror.park.Atlas.live(level, tower.generator)) {
 			List<Item> missing = Generator.missing(level.getBlockState(tower.generator));
 			if (!missing.isEmpty()) {
 				return Generator.needs(missing);
@@ -380,7 +380,7 @@ public final class Towers extends SavedData {
 				found = true;
 			}
 		}
-		if (level.isLoaded(post)) {
+		if (ru.slaviki.horror.park.Atlas.live(level, post)) {
 			ru.slaviki.horror.story.trail.Trails.cut(level, post, false);
 		}
 		return found;
@@ -423,7 +423,7 @@ public final class Towers extends SavedData {
 	private void power(ServerLevel level, Tower tower, SoundEvent sound) {
 		tower.flicker = 3;
 		for (BlockPos pos : tower.boxes) {
-			if (level.isLoaded(pos)) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos)) {
 				level.playSound(null, pos, sound, SoundSource.BLOCKS, 1, 1);
 			}
 		}
@@ -472,7 +472,7 @@ public final class Towers extends SavedData {
 			}
 		}
 		for (Tower tower : towers.values()) {
-			if (tower.engine() && level.isLoaded(tower.generator)) {
+			if (tower.engine() && ru.slaviki.horror.park.Atlas.live(level, tower.generator)) {
 				if (time % 40 == 0) {
 					// громкость 1.5 даёт слышимость 24 блока
 					level.playSound(null, tower.generator, StoryInit.HUM, SoundSource.BLOCKS, 1.5f, .9f + level.random.nextFloat() * .1f);
@@ -482,7 +482,7 @@ public final class Towers extends SavedData {
 				}
 			}
 			// в бурю мачта стонет сама, поэтому стон ещё не значит, что на вышке кто-то есть
-			if (time % 200 == 0 && level.isThundering() && level.random.nextInt(5) == 0 && tower.generator != null && level.isLoaded(tower.generator)) {
+			if (time % 200 == 0 && level.isThundering() && level.random.nextInt(5) == 0 && tower.generator != null && ru.slaviki.horror.park.Atlas.live(level, tower.generator)) {
 				level.playSound(null, tower.generator, StoryInit.MAST, SoundSource.BLOCKS, 1.5f, .85f + level.random.nextFloat() * .15f);
 			}
 			if (time % 200 == 0) {
@@ -498,7 +498,7 @@ public final class Towers extends SavedData {
 	/** Гроза и гость рядом со щитком изредка выбивают предохранитель */
 	private void surge(ServerLevel level, Tower tower) {
 		for (BlockPos pos : tower.boxes) {
-			if (level.isLoaded(pos) && (level.isThundering() && level.random.nextInt(30) == 0
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && (level.isThundering() && level.random.nextInt(30) == 0
 					|| Threats.interference(level, pos.getCenter()) > .75f && level.random.nextInt(6) == 0)) {
 				blow(level, tower);
 				return;
@@ -602,7 +602,7 @@ public final class Towers extends SavedData {
 				lit(level, tower.boxes, on);
 				tower.shown = on;
 			}
-			if (!level.isLoaded(centre)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, centre)) {
 				tower.shown = null;
 				return;
 			}
@@ -614,7 +614,7 @@ public final class Towers extends SavedData {
 		tower.settle = tower.flicker > 0;
 		boolean glow = on != dip;
 		for (BlockPos pos : tower.lamps) {
-			if (!level.isLoaded(pos)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, pos)) {
 				continue;
 			}
 			BlockState state = level.getBlockState(pos);
@@ -628,13 +628,13 @@ public final class Towers extends SavedData {
 	/** Генератор, щиток и тумблеры показывают своё состояние */
 	private void devices(ServerLevel level, Tower tower) {
 		BlockPos at = tower.generator;
-		if (at != null && level.isLoaded(at) && level.getBlockState(at).getBlock() instanceof GeneratorBlock) {
+		if (at != null && ru.slaviki.horror.park.Atlas.live(level, at) && level.getBlockState(at).getBlock() instanceof GeneratorBlock) {
 			BlockState state = level.getBlockState(at);
 			update(level, at, state, state.setValue(DeviceBlock.LIT, tower.engine())
 					.setValue(GeneratorBlock.FUEL, Math.min(4, Mth.positiveCeilDiv(tower.fuel * 4, FULL))));
 		}
 		for (BlockPos pos : tower.boxes) {
-			if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof FuseBoxBlock) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && level.getBlockState(pos).getBlock() instanceof FuseBoxBlock) {
 				BlockState state = level.getBlockState(pos);
 				update(level, pos, state, state.setValue(FuseBoxBlock.ON, tower.breaker).setValue(FuseBoxBlock.BLOWN, tower.blown));
 			}
@@ -649,7 +649,7 @@ public final class Towers extends SavedData {
 		tower.strings.clear();
 		tower.lamps.stream().filter(lamp -> strung(level.getBlockState(lamp))).forEach(tower.strings::add);
 		for (BlockPos sw : tower.switches) {
-			if (level.isLoaded(sw) && level.getBlockState(sw).getBlock() instanceof LightSwitchBlock && !level.getBlockState(sw).getValue(LightSwitchBlock.ON)) {
+			if (ru.slaviki.horror.park.Atlas.live(level, sw) && level.getBlockState(sw).getBlock() instanceof LightSwitchBlock && !level.getBlockState(sw).getValue(LightSwitchBlock.ON)) {
 				tower.lamps.stream().filter(lamp -> !before.contains(lamp) && covers(sw, lamp) && !tower.strings.contains(lamp)).forEach(tower.dark::add);
 			}
 		}
@@ -658,7 +658,7 @@ public final class Towers extends SavedData {
 	/** Положение тумблеров: вниз, если вся комната погашена */
 	private static void switches(ServerLevel level, Tower tower) {
 		for (BlockPos sw : tower.switches) {
-			if (!level.isLoaded(sw) || !(level.getBlockState(sw).getBlock() instanceof LightSwitchBlock)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, sw) || !(level.getBlockState(sw).getBlock() instanceof LightSwitchBlock)) {
 				continue;
 			}
 			List<BlockPos> room = tower.lamps.stream().filter(lamp -> covers(sw, lamp) && !tower.strings.contains(lamp)).toList();
@@ -677,7 +677,7 @@ public final class Towers extends SavedData {
 
 	private static void lit(ServerLevel level, Set<BlockPos> all, boolean on) {
 		for (BlockPos pos : all) {
-			if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof DeviceBlock) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && level.getBlockState(pos).getBlock() instanceof DeviceBlock) {
 				BlockState state = level.getBlockState(pos);
 				update(level, pos, state, state.setValue(DeviceBlock.LIT, on));
 			}
@@ -713,7 +713,7 @@ public final class Towers extends SavedData {
 	private static float windows(ServerLevel level, Tower tower) {
 		int all = 0, open = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(tower.at().offset(-7, 0, -7), tower.at().offset(7, 3, 7))) {
-			if (!level.isLoaded(pos)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, pos)) {
 				continue;
 			}
 			BlockState state = level.getBlockState(pos);
@@ -733,7 +733,7 @@ public final class Towers extends SavedData {
 				continue;
 			}
 			float bright = .3f + .7f * tower.windows;
-			boolean uneasy = level.isLoaded(tower.at()) && Threats.interference(level, tower.at().getCenter()) > .2f;
+			boolean uneasy = ru.slaviki.horror.park.Atlas.live(level, tower.at()) && Threats.interference(level, tower.at().getCenter()) > .2f;
 			lights.put(tower.at(), uneasy ? -bright : bright);
 		}
 		return lights;
@@ -757,7 +757,7 @@ public final class Towers extends SavedData {
 
 	private static void bulbs(ServerLevel level, Iterable<BlockPos> area, Set<BlockPos> into) {
 		for (BlockPos pos : area) {
-			if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof CopperBulbBlock) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && level.getBlockState(pos).getBlock() instanceof CopperBulbBlock) {
 				into.add(pos.immutable());
 			}
 		}

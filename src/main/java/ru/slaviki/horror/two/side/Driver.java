@@ -78,7 +78,7 @@ final class Driver extends Side {
 	}
 
 	private static void lay(Scene s, Tracks tracks, BlockPos a, BlockPos b, Tracks.Shape shape, double stride) {
-		if (s.level.isLoaded(a) && s.level.isLoaded(b)) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, a) && ru.slaviki.horror.park.Atlas.live(s.level, b)) {
 			tracks.lay(s.level, a.getBottomCenter(), b.getBottomCenter(), shape, stride);
 		}
 	}

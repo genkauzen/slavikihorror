@@ -104,7 +104,7 @@ final class Letters extends Side {
 		}
 		s.here().putBoolean("got." + spot, true);
 		var globe = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("slaviki_fest:snow_globe")).defaultBlockState();
-		if (s.level.isLoaded(pos) && s.level.getBlockState(pos).canBeReplaced()) {
+		if (ru.slaviki.horror.park.Atlas.live(s.level, pos) && s.level.getBlockState(pos).canBeReplaced()) {
 			s.level.setBlockAndUpdate(pos, globe);
 		}
 		s.sound(pos, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.1f);

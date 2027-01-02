@@ -459,11 +459,11 @@ public final class Shift {
 			}
 			for (ServerPlayer player : here) {
 				double far = Math.hypot(player.getX() - message.cache.getX(), player.getZ() - message.cache.getZ());
-				if (!message.placed && far < 72 && level.isLoaded(message.cache)) {
+				if (!message.placed && far < 72 && ru.slaviki.horror.park.Atlas.live(level, message.cache)) {
 					place(level, message);
 					story.setDirty();
 				}
-				if (message.placed && !message.opened && level.isLoaded(message.cache)) {
+				if (message.placed && !message.opened && ru.slaviki.horror.park.Atlas.live(level, message.cache)) {
 					if (!(level.getBlockEntity(message.cache) instanceof RandomizableContainerBlockEntity box) || box.getLootTable() == null) {
 						message.opened = true;
 						story.setDirty();
@@ -483,7 +483,7 @@ public final class Shift {
 		for (int i = 0; i < 40 && best == null; i++) {
 			int spread = Math.min(12, i / 2);
 			BlockPos at = message.cache.offset(spread == 0 ? 0 : level.random.nextInt(spread * 2 + 1) - spread, 0, spread == 0 ? 0 : level.random.nextInt(spread * 2 + 1) - spread);
-			if (!level.isLoaded(at)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, at)) {
 				continue;
 			}
 			BlockPos feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);

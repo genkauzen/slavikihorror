@@ -65,7 +65,7 @@ public final class LureAct extends Act {
 			for (int dz = -1; dz <= 1; dz++) {
 				for (int dy = 0; dy <= 3; dy++) {
 					BlockPos pos = feet.offset(dx, dy, dz);
-					if (level.isLoaded(pos) && isLeaf(level.getBlockState(pos))) {
+					if (ru.slaviki.horror.park.Atlas.live(level, pos) && isLeaf(level.getBlockState(pos))) {
 						count++;
 					}
 				}
@@ -85,7 +85,7 @@ public final class LureAct extends Act {
 		for (int dx = -3; dx <= 3; dx += 3) {
 			for (int dz = -3; dz <= 3; dz += 3) {
 				BlockPos probe = pos.offset(dx, -1, dz);
-				if (level.isLoaded(probe) && !level.canSeeSky(probe) && level.getBlockState(probe).isAir()) {
+				if (ru.slaviki.horror.park.Atlas.live(level, probe) && !level.canSeeSky(probe) && level.getBlockState(probe).isAir()) {
 					return true;
 				}
 			}

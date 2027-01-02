@@ -23,7 +23,7 @@ public record Ledge(Vec3 foot, Vec3 grip, Vec3 top, Direction in) {
 		BlockPos ground = null;
 		for (int i = 0; i <= distance; i++) {
 			BlockPos column = from.relative(in, i);
-			if (!level.isLoaded(column)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, column)) {
 				return null;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

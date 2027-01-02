@@ -134,7 +134,7 @@ public final class Tablets {
 			}
 			var pos = tablet.cams.get(i).pos;
 			var level = player.server.getLevel(pos.dimension());
-			if (level != null && level.isLoaded(pos.pos()) && level.getBlockEntity(pos.pos()) instanceof TripodEntity camera) {
+			if (level != null && ru.slaviki.horror.park.Atlas.live(level, pos.pos()) && level.getBlockEntity(pos.pos()) instanceof TripodEntity camera) {
 				camera.link(tablet.id, i + 1);
 			}
 		}

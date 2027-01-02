@@ -106,7 +106,7 @@ public final class House {
 	public float glow(ServerLevel level) {
 		for (long at : inside) {
 			BlockPos pos = BlockPos.of(at);
-			if (level.isLoaded(pos) && level.getBrightness(LightLayer.BLOCK, pos) > 6) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && level.getBrightness(LightLayer.BLOCK, pos) > 6) {
 				return openings.stream().anyMatch(one -> one.kind() == Kind.WINDOW && !one.shut(level)) ? 1 : .6f;
 			}
 		}

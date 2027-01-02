@@ -50,7 +50,7 @@ final class WatchGround {
 			double angle = level.random.nextDouble() * Math.PI * 2;
 			int radius = 61 + level.random.nextInt(49);
 			BlockPos column = cabin.offset((int) Math.round(Math.cos(angle) * radius), 0, (int) Math.round(Math.sin(angle) * radius));
-			if (!level.isLoaded(column)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, column)) {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -81,7 +81,7 @@ final class WatchGround {
 		for (Direction side : Direction.Plane.HORIZONTAL) {
 			for (int i = 1; i <= 10; i++) {
 				BlockPos pos = cabin.relative(side, i);
-				if (level.isLoaded(pos) && level.getBlockState(pos).is(BlockTags.WOODEN_TRAPDOORS)
+				if (ru.slaviki.horror.park.Atlas.live(level, pos) && level.getBlockState(pos).is(BlockTags.WOODEN_TRAPDOORS)
 						&& Sight.clear(level, pos.relative(side.getOpposite()).getCenter().add(0, 1.1, 0), at.getCenter().add(0, .35, 0))) {
 					return true;
 				}
@@ -91,7 +91,7 @@ final class WatchGround {
 	}
 
 	boolean sees(ServerLevel level, ServerPlayer player) {
-		return level.isLoaded(fire) && level.getBlockState(fire).is(Blocks.CAMPFIRE) && level.getBlockState(fire).getValue(CampfireBlock.LIT)
+		return ru.slaviki.horror.park.Atlas.live(level, fire) && level.getBlockState(fire).is(Blocks.CAMPFIRE) && level.getBlockState(fire).getValue(CampfireBlock.LIT)
 				&& Sight.looks(player, fire.getCenter().add(0, .35, 0), .85);
 	}
 
@@ -115,7 +115,7 @@ final class WatchGround {
 	boolean tidy(ServerLevel level) {
 		return pending.removeIf(job -> {
 			BlockPos at = job.at();
-			if (!level.isLoaded(at)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, at)) {
 				return false;
 			}
 			if (job.score() >= 0) {
@@ -133,7 +133,7 @@ final class WatchGround {
 	static boolean barrel(ServerLevel level, BlockPos foot, int done) {
 		for (int radius = 1; radius <= 8; radius++) {
 			for (BlockPos pos : BlockPos.betweenClosed(foot.offset(-radius, -2, -radius), foot.offset(radius, 2, radius))) {
-				if (Math.max(Math.abs(pos.getX() - foot.getX()), Math.abs(pos.getZ() - foot.getZ())) != radius || !level.isLoaded(pos)) {
+				if (Math.max(Math.abs(pos.getX() - foot.getX()), Math.abs(pos.getZ() - foot.getZ())) != radius || !ru.slaviki.horror.park.Atlas.live(level, pos)) {
 					continue;
 				}
 				var state = level.getBlockState(pos);
@@ -168,7 +168,7 @@ final class WatchGround {
 	static BlockPos rail(ServerLevel level, BlockPos cabin) {
 		BlockPos mast = null;
 		for (BlockPos p : BlockPos.betweenClosed(cabin.offset(-11, 4, -11), cabin.offset(11, 10, 11))) {
-			if (level.isLoaded(p) && level.getBlockState(p).is(Blocks.LIGHTNING_ROD) && level.getBlockState(p.below()).is(Blocks.IRON_BARS)) {
+			if (ru.slaviki.horror.park.Atlas.live(level, p) && level.getBlockState(p).is(Blocks.LIGHTNING_ROD) && level.getBlockState(p.below()).is(Blocks.IRON_BARS)) {
 				mast = p.immutable();
 				break;
 			}
@@ -176,7 +176,7 @@ final class WatchGround {
 		BlockPos center = mast == null ? cabin : new BlockPos(mast.getX(), cabin.getY(), mast.getZ());
 		int range = mast == null ? 10 : 4;
 		return BlockPos.betweenClosedStream(center.offset(-range, 0, -range), center.offset(range, 0, range))
-				.filter(p -> level.isLoaded(p) && level.getBlockState(p).is(BlockTags.WOODEN_TRAPDOORS))
+				.filter(p -> ru.slaviki.horror.park.Atlas.live(level, p) && level.getBlockState(p).is(BlockTags.WOODEN_TRAPDOORS))
 				.map(BlockPos::immutable).min(Comparator.comparingDouble(center::distSqr)).orElse(null);
 	}
 

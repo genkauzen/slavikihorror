@@ -86,7 +86,7 @@ public final class Status {
 	/** Ответ игроку; пусто, если до блока не дотянуться */
 	public static List<Component> ask(ServerPlayer player, BlockPos pos) {
 		ServerLevel level = player.serverLevel();
-		return player.canInteractWithBlock(pos, 2) && level.isLoaded(pos) ? of(level, pos) : List.of();
+		return player.canInteractWithBlock(pos, 2) && ru.slaviki.horror.park.Atlas.live(level, pos) ? of(level, pos) : List.of();
 	}
 
 	private static List<Component> of(ServerLevel level, BlockPos pos) {

@@ -107,7 +107,7 @@ public final class Presents {
 
 	/** Сутки не трогали: бирки больше нет, свёрток как все */
 	private void spare(ServerLevel level) {
-		if (!level.isLoaded(extra)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, extra)) {
 			return;
 		}
 		if (!level.getBlockState(extra).is(StoryInit.GIFT)) {
@@ -131,7 +131,7 @@ public final class Presents {
 		}
 		if (dark.isEmpty() && going.isEmpty()) {
 			for (BlockPos at : BlockPos.withinManhattan(pos, REACH, 10, REACH)) {
-				if (going.size() < MOST && level.isLoaded(at) && lit(level.getBlockState(at))) {
+				if (going.size() < MOST && ru.slaviki.horror.park.Atlas.live(level, at) && lit(level.getBlockState(at))) {
 					going.add(at.immutable());
 				}
 			}
@@ -161,7 +161,7 @@ public final class Presents {
 	private void lights(ServerLevel level) {
 		if (!going.isEmpty() && level.getGameTime() % EVERY == 0) {
 			BlockPos at = going.removeFirst();
-			if (level.isLoaded(at) && lit(level.getBlockState(at))) {
+			if (ru.slaviki.horror.park.Atlas.live(level, at) && lit(level.getBlockState(at))) {
 				set(level, at, false);
 				dark.add(at);
 				level.playSound(null, at, StoryInit.LIGHT_SWITCH_CLICK, SoundSource.BLOCKS, .4f, 1.7f);

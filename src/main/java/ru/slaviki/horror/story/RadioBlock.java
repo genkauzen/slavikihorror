@@ -67,7 +67,7 @@ public class RadioBlock extends DeviceBlock {
 	public static BlockPos near(Level level, Vec3 at) {
 		BlockPos best = null;
 		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(at).offset(-3, -2, -3), BlockPos.containing(at).offset(3, 2, 3))) {
-			if (level.isLoaded(pos) && hears(level.getBlockState(pos)) && (best == null || pos.distToCenterSqr(at) < best.distToCenterSqr(at))) {
+			if (ru.slaviki.horror.park.Atlas.live(level, pos) && hears(level.getBlockState(pos)) && (best == null || pos.distToCenterSqr(at) < best.distToCenterSqr(at))) {
 				best = pos.immutable();
 			}
 		}

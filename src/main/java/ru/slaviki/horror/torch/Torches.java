@@ -53,7 +53,7 @@ public final class Torches {
 
 	/** Ближайший горящий факел, null - нет */
 	public static BlockPos near(ServerLevel level, BlockPos center, int radius) {
-		return BlockPos.findClosestMatch(center, radius, 5, pos -> level.isLoaded(pos) && unlit(level.getBlockState(pos)) != null).orElse(null);
+		return BlockPos.findClosestMatch(center, radius, 5, pos -> ru.slaviki.horror.park.Atlas.live(level, pos) && unlit(level.getBlockState(pos)) != null).orElse(null);
 	}
 
 	/** Погасить без дождя. false - здесь нечего гасить. */

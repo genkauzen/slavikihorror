@@ -138,7 +138,7 @@ public final class HomeNet {
 		PayloadTypeRegistry.playC2S().register(Door.TYPE, Door.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Door.TYPE, (payload, context) -> {
 			var player = context.player();
-			if (payload.side() >= 0 && payload.side() < 2 && player.level().isLoaded(payload.pos())
+			if (payload.side() >= 0 && payload.side() < 2 && ru.slaviki.horror.park.Atlas.live(player.level(), payload.pos())
 					&& player.level().getBlockEntity(payload.pos()) instanceof WardrobeEntity wardrobe) {
 				if (payload.click()) {
 					wardrobe.click(player, payload.side());

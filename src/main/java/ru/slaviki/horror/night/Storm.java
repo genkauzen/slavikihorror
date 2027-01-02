@@ -199,7 +199,7 @@ public final class Storm {
 			for (int i = 0; i < 3; i++) {
 				int x = player.getBlockX() + level.random.nextInt(97) - 48, z = player.getBlockZ() + level.random.nextInt(97) - 48;
 				BlockPos at = new BlockPos(x, player.getBlockY(), z);
-				if (!level.isLoaded(at)) {
+				if (!ru.slaviki.horror.park.Atlas.live(level, at)) {
 					continue;
 				}
 				at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);

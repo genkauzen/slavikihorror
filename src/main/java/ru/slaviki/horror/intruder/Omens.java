@@ -257,7 +257,7 @@ final class Omens {
 
 	/** Друг вызывает по станции: голос его, а на терминале все вышки пустые. Ответ - посмотреть на экран или окликнуть друга */
 	private static boolean callStation(Stage s) {
-		BlockPos station = Towers.of(s.level()).all().stream().flatMap(t -> t.radios.stream()).filter(p -> p.distSqr(s.target().blockPosition()) < 9 * 9 && s.level().isLoaded(p) && RadioBlock.hears(s.level().getBlockState(p)))
+		BlockPos station = Towers.of(s.level()).all().stream().flatMap(t -> t.radios.stream()).filter(p -> p.distSqr(s.target().blockPosition()) < 9 * 9 && ru.slaviki.horror.park.Atlas.live(s.level(), p) && RadioBlock.hears(s.level().getBlockState(p)))
 				.findFirst().orElse(null);
 		if (station == null) {
 			return false;

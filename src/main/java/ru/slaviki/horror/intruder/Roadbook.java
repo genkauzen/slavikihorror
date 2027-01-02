@@ -325,7 +325,7 @@ public final class Roadbook extends SavedData {
 	/** Лежит ли ещё хоть одно дерево поперёк дороги. Старые и разобранные забывает */
 	boolean blocked(ServerLevel level) {
 		long day = Night.day(level.getDayTime());
-		if (trees.removeIf(tree -> day - tree.day > TREE_LIVES || level.isLoaded(tree.blocks.getFirst()) && tree.blocks.stream().noneMatch(pos -> Props.trunk(level.getBlockState(pos))))) {
+		if (trees.removeIf(tree -> day - tree.day > TREE_LIVES || ru.slaviki.horror.park.Atlas.live(level, tree.blocks.getFirst()) && tree.blocks.stream().noneMatch(pos -> Props.trunk(level.getBlockState(pos))))) {
 			setDirty();
 		}
 		return !trees.isEmpty();

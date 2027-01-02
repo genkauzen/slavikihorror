@@ -677,7 +677,7 @@ public final class Story extends SavedData {
 
 	/** Плита показывает то, что на ней на самом деле лежит. Если она не загружена, поправится при загрузке. */
 	void sweep(ServerLevel level) {
-		if (tomb == null || !level.isLoaded(tomb)) {
+		if (tomb == null || !ru.slaviki.horror.park.Atlas.live(level, tomb)) {
 			return;
 		}
 		BlockState state = level.getBlockState(tomb);

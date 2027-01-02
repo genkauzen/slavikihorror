@@ -147,7 +147,7 @@ public final class Places {
 		ServerPlayer near = here.stream().min(Comparator.comparingDouble(p -> flat(p, at))).orElseThrow();
 		double far = flat(near, at);
 		if (!built) {
-			if (far >= BUILDS || !level.isLoaded(at)) {
+			if (far >= BUILDS || !ru.slaviki.horror.park.Atlas.live(level, at)) {
 				return null;
 			}
 			Vec3 feet = Vec3.atBottomCenterOf(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at));
@@ -162,7 +162,7 @@ public final class Places {
 			}
 			return null;
 		}
-		if (!level.isLoaded(at)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, at)) {
 			return null;
 		}
 		return near;

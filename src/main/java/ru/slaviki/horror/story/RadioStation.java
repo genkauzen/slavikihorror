@@ -47,7 +47,7 @@ public final class RadioStation {
 	/** Станция под рукой у живого человека; иначе null */
 	private static BlockState reach(ServerPlayer player, BlockPos pos) {
 		ServerLevel level = player.serverLevel();
-		if (!player.isAlive() || player.isSpectator() || !level.isLoaded(pos) || !player.canInteractWithBlock(pos, 2)) {
+		if (!player.isAlive() || player.isSpectator() || !ru.slaviki.horror.park.Atlas.live(level, pos) || !player.canInteractWithBlock(pos, 2)) {
 			return null;
 		}
 		BlockState state = level.getBlockState(pos);
@@ -132,7 +132,7 @@ public final class RadioStation {
 			if (echo.level().getGameTime() < echo.time()) {
 				return false;
 			}
-			if (echo.level().isLoaded(echo.pos()) && RadioBlock.hears(echo.level().getBlockState(echo.pos()))) {
+			if (ru.slaviki.horror.park.Atlas.live(echo.level(), echo.pos()) && RadioBlock.hears(echo.level().getBlockState(echo.pos()))) {
 				echo.level().playSound(null, echo.pos(), echo.sound(), SoundSource.BLOCKS, echo.volume(), echo.pitch());
 			}
 			return true;
@@ -166,7 +166,7 @@ public final class RadioStation {
 
 	/** Стрелка на самом блоке, треск помех и пустой эфир */
 	private static void live(ServerLevel level, BlockPos pos, long time) {
-		if (!level.isLoaded(pos) || !(level.getBlockState(pos).getBlock() instanceof RadioBlock)) {
+		if (!ru.slaviki.horror.park.Atlas.live(level, pos) || !(level.getBlockState(pos).getBlock() instanceof RadioBlock)) {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);
@@ -243,7 +243,7 @@ public final class RadioStation {
 		t.putInt("Way", Sites.way(own.at(), tower.at()));
 		t.putInt("Far", (int) Math.round(Math.hypot(tower.at().getX() - own.at().getX(), tower.at().getZ() - own.at().getZ())));
 		String state = alive ? "empty" : "dead";
-		if (alive && level.isLoaded(tower.at())) {
+		if (alive && ru.slaviki.horror.park.Atlas.live(level, tower.at())) {
 			List<BlockState> radios = tower.radios.stream().filter(level::isLoaded).map(level::getBlockState).filter(RadioBlock::hears).toList();
 			List<String> people = Towers.inside(level, tower);
 			if (radios.isEmpty()) {

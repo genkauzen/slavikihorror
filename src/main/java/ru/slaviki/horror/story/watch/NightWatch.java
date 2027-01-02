@@ -202,7 +202,7 @@ public final class NightWatch extends SavedData {
 			lastHere = now;
 			setDirty();
 		}
-		if (ice > 0 && level.isLoaded(rail)) {
+		if (ice > 0 && ru.slaviki.horror.park.Atlas.live(level, rail)) {
 			level.sendParticles(ParticleTypes.SNOWFLAKE, rail.getX() + .5, rail.getY() + 1.3, rail.getZ() + .5, 12, .2, .25, .2, .02);
 		}
 		if (event != null && now >= until) {

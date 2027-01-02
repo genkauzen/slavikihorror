@@ -124,6 +124,15 @@ public final class Convoy extends Mission {
 
 	@Override
 	protected void tick(Scene s, String step) {
+		if (s.data().contains("lights") && (s.now > s.data().getLong("lit") + 60 || s.now < s.data().getLong("lit"))) {
+			for (long at : s.data().getLongArray("lights")) {
+				BlockPos one = BlockPos.of(at);
+				if (ru.slaviki.horror.park.Atlas.live(s.level, one) && s.level.getBlockState(one).is(Blocks.LIGHT)) {
+					s.level.removeBlock(one, false);
+				}
+			}
+			s.data().remove("lights");
+		}
 		if (!step.equals("plow")) {
 			fog(s);
 		}
@@ -335,7 +344,9 @@ public final class Convoy extends Mission {
 		Map<String, BlockPos> all = new LinkedHashMap<>();
 		switch (step) {
 			case "plow" -> {
-				if (!s.here().getBoolean("key")) {
+				Entity car = Links.ready() ? car(s) : null;
+				// ключ ушёл вместе с другом или сгорел: под козырьком кабины есть второй
+				if (!s.here().getBoolean("key") || car != null && !Links.inserted(car) && !s.held(Links.key(car))) {
 					all.put("plow", plow());
 				}
 			}
@@ -446,6 +457,9 @@ public final class Convoy extends Mission {
 		BlockPos far = BlockPos.containing(pos.getCenter().add(out.scale(3)).add(new Vec3(out.z, 0, -out.x).scale(-9)));
 		BlockPos top = s.ground(far.getX(), far.getZ());
 		List<BlockPos> lights = List.of(pos.above(3), top.above(3), BlockPos.containing(pos.getCenter().lerp(top.getCenter(), .5)).above(3));
+		// невидимый свет записан в память дела: если выйти в эти две секунды, его уберут при входе
+		s.data().putLong("lit", s.now);
+		s.data().putLongArray("lights", lights.stream().mapToLong(BlockPos::asLong).toArray());
 		lights.stream().filter(one -> s.level.getBlockState(one).isAir()).forEach(one -> s.level.setBlockAndUpdate(one, Blocks.LIGHT.defaultBlockState()));
 		Dummy.put(s.level, "flash", top.getBottomCenter(), Buran.yaw(top, pos), false);
 		s.sound(pos, StoryInit.LIGHT_SWITCH_CLICK, 1, .8f);

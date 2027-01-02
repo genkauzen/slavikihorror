@@ -136,7 +136,7 @@ final class DoorTease {
 	static boolean canTap(ServerLevel level, Intruder me, BlockPos pane) {
 		Vec3 glass = pane.getCenter();
 		Vec3 hand = me.position().add(0, 1.5, 0);
-		if (!me.isAlive() || me.level() != level || !level.isLoaded(pane) || !Frost.glass(level.getBlockState(pane))
+		if (!me.isAlive() || me.level() != level || !ru.slaviki.horror.park.Atlas.live(level, pane) || !Frost.glass(level.getBlockState(pane))
 				|| hand.distanceTo(glass) > ARM || !hidden(level, me)) {
 			return false;
 		}

@@ -64,7 +64,7 @@ public final class InspectAct extends Act {
 		double top = 0;
 		int far = (int) MAX;
 		for (BlockPos at : BlockPos.betweenClosed(s.target().blockPosition().offset(-far, -12, -far), s.target().blockPosition().offset(far, 6, far))) {
-			if (!s.level().isLoaded(at) || !curious(s.level().getBlockState(at)) || s.house() != null && s.house().contains(at)) {
+			if (!ru.slaviki.horror.park.Atlas.live(s.level(), at) || !curious(s.level().getBlockState(at)) || s.house() != null && s.house().contains(at)) {
 				continue;
 			}
 			for (Direction side : Direction.Plane.HORIZONTAL) {

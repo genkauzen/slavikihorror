@@ -33,7 +33,7 @@ enum Snare {
 	static int douse(ServerLevel level, BlockPos at, int radius) {
 		int out = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-radius, -3, -radius), at.offset(radius, 4, radius))) {
-			if (!level.isLoaded(pos)) {
+			if (!ru.slaviki.horror.park.Atlas.live(level, pos)) {
 				continue;
 			}
 			BlockState state = level.getBlockState(pos);

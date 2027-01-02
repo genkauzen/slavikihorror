@@ -134,7 +134,7 @@ public final class Sites {
 
 	/** Стоит ли точка внутри постройки этого вида */
 	public static boolean inside(ServerLevel level, BlockPos pos, String kind) {
-		return level.isLoaded(pos) && start(level, pos, kind).isValid();
+		return ru.slaviki.horror.park.Atlas.live(level, pos) && start(level, pos, kind).isValid();
 	}
 
 	/** Сторона света: 0 - север, дальше по часовой через 45 градусов */

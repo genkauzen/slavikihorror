@@ -77,7 +77,7 @@ abstract class Side extends Mission {
 			return NbtUtils.readBlockPos(data, key).orElseThrow();
 		}
 		BlockPos guess = new BlockPos(x, 72, z);
-		if (!s.level.isLoaded(guess)) {
+		if (!ru.slaviki.horror.park.Atlas.live(s.level, guess)) {
 			return guess;
 		}
 		BlockPos pos = s.ground(x, z);

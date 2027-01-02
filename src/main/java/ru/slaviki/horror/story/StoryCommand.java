@@ -120,7 +120,7 @@ final class StoryCommand {
 		int count = 0;
 		for (Towers.Tower tower : towers.all()) {
 			BlockPos at = tower.generator;
-			if (at == null || !level.isLoaded(at) || at.distToCenterSqr(source.getPosition()) > 200 * 200) {
+			if (at == null || !ru.slaviki.horror.park.Atlas.live(level, at) || at.distToCenterSqr(source.getPosition()) > 200 * 200) {
 				continue;
 			}
 			level.setBlock(at, level.getBlockState(at).setValue(GeneratorBlock.COIL, true).setValue(GeneratorBlock.LAMP, true).setValue(GeneratorBlock.FUSE, true), 3);
