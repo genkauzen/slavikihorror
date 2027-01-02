@@ -24,6 +24,11 @@ public class Survey implements ModInitializer {
 			return;
 		}
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			String park = System.getProperty("slaviki.park", "");
+			if (park.startsWith("aerial:")) {
+				Aerial.start(server.overworld(), Integer.parseInt(park.substring(7)));
+				return;
+			}
 			try {
 				look(server.overworld());
 			} catch (Throwable e) {
