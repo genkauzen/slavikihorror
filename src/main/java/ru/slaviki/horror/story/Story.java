@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.tags.ItemTags;
 import ru.slaviki.horror.night.Night;
+import ru.slaviki.horror.story.cases.Cases;
 
 /** История мира: акт, дела, поручение дня, записки, три вещи и финал. Одна на всех игроков, лежит в Верхнем мире. */
 public final class Story extends SavedData {
@@ -95,7 +96,11 @@ public final class Story extends SavedData {
 	}
 
 	public static Story of(MinecraftServer server) {
-		return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Story::new, Story::load, null), "slaviki_story");
+		Story story = server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Story::new, Story::load, null), "slaviki_story");
+		if (story.shift.cases == null) {
+			story.shift.cases = Cases.of(server);
+		}
+		return story;
 	}
 
 	/** Текущий акт, 1-4. После победы остаётся 4, см. {@link #won}. */
@@ -247,6 +252,7 @@ public final class Story extends SavedData {
 		shift.tick(level, this);
 		duty.tick(level, this);
 		board.tick(level, this);
+		Cases.of(server).tick(level);
 		Vigil.of(server).tick(level, this);
 		pay(server);
 		advance(level);
@@ -872,6 +878,12 @@ public final class Story extends SavedData {
 		tag.putIntArray("Air", shift.air());
 		tag.putIntArray("CrewBlamed", shift.blamed());
 		tag.putIntArray("CrewRight", shift.right());
+		Cases cases = Cases.of(level.getServer());
+		for (int who = 0; who <= Shift.KLIMOV; who++) {
+			if (cases.returned(who)) {
+				tag.putBoolean("Returned" + who, true);
+			}
+		}
 		tag.putInt("HereX", here.getX());
 		tag.putInt("HereZ", here.getZ());
 		tag.put("Places", dossier.view(level, this, here));

@@ -73,7 +73,15 @@ public class SearchlightBlock extends BaseEntityBlock {
 
 	/** Попадает ли точка в чей-нибудь включённый луч: конус, дальность и стены */
 	public static boolean lit(ServerLevel level, Vec3 at) {
+		return lit(level, at, null);
+	}
+
+	/** Для парной работы напарник должен стоять у того прожектора, который светит на цель. */
+	public static boolean lit(ServerLevel level, Vec3 at, Player operator) {
 		for (BlockPos pos : Things.BEAMS.at(level)) {
+			if (operator != null && !operator.canInteractWithBlock(pos, 2)) {
+				continue;
+			}
 			BlockState state = level.getBlockState(pos);
 			if (!(state.getBlock() instanceof SearchlightBlock) || !state.getValue(PluggedEntity.LIT)) {
 				continue;

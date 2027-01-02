@@ -30,6 +30,9 @@ import ru.slaviki.horror.api.Noise;
 import ru.slaviki.horror.api.Threats;
 import ru.slaviki.horror.home.ShutterBlock;
 import ru.slaviki.horror.story.build.PlacePiece;
+import ru.slaviki.horror.story.watch.NightWatch;
+import ru.slaviki.horror.story.cases.Cases;
+import ru.slaviki.horror.story.cases.Gift;
 
 /**
  * Сеть вышек. Хранится в мире, а не в блоках: соседняя вышка может быть не загружена, но терминал её показывает.
@@ -61,6 +64,7 @@ public final class Towers extends SavedData {
 
 	public static final class Tower {
 		public int id;
+		private NightWatch watch;
 		/** null - генератора нет, вышка мертва */
 		public BlockPos generator;
 		public final Set<BlockPos> terminals = new LinkedHashSet<>();
@@ -112,7 +116,7 @@ public final class Towers extends SavedData {
 
 		/** Рация и терминал работают: от тока или от своего резерва */
 		public boolean talks() {
-			return alive() || reserve > 0;
+			return (alive() || reserve > 0) && (watch == null || !watch.iced(id));
 		}
 
 		/** Резерв в минутах, с округлением вверх */
@@ -142,11 +146,17 @@ public final class Towers extends SavedData {
 
 	private final Map<Integer, Tower> towers = new TreeMap<>();
 	private int nextId;
+	private NightWatch watch;
 	private long lastDayTime = -1;
 	private StoryNet.Lights sent;
 
 	public static Towers of(ServerLevel level) {
-		return level.getDataStorage().computeIfAbsent(new Factory<>(Towers::new, Towers::load, null), "slaviki_story_towers");
+		Towers data = level.getDataStorage().computeIfAbsent(new Factory<>(Towers::new, Towers::load, null), "slaviki_story_towers");
+		if (data.watch == null && level.dimension() == Level.OVERWORLD) {
+			data.watch = NightWatch.of(level.getServer());
+			data.towers.values().forEach(t -> t.watch = data.watch);
+		}
+		return data;
 	}
 
 	/** Рации той же живой сети, кроме самой этой. Пусто, если нет ни тока, ни резерва. Работает и для незагруженных вышек. */
@@ -231,6 +241,7 @@ public final class Towers extends SavedData {
 					.min(Comparator.comparingDouble(t -> away(t, pos))).orElse(null);
 			if (tower == null) {
 				tower = new Tower();
+				tower.watch = watch;
 				tower.id = nextId++;
 				towers.put(tower.id, tower);
 			}
@@ -313,6 +324,9 @@ public final class Towers extends SavedData {
 
 	/** Почему у этой вышки нет тока; null - ток есть */
 	public static Component why(ServerLevel level, Tower tower) {
+		if (tower != null && tower.watch != null && tower.watch.iced(tower.id)) {
+			return Component.translatable("watch.slaviki_story.ice.step");
+		}
 		if (tower != null && tower.alive()) {
 			return null;
 		}
@@ -377,7 +391,7 @@ public final class Towers extends SavedData {
 		long time = Math.floorMod(level.getDayTime(), 24000L);
 		if (level.getGameTime() % 40 == 9 && (time > 23000 || time < 11000)) {
 			for (Tower tower : List.copyOf(towers.values())) {
-				if (tower.severed > 0) {
+				if (tower.severed > 0 && (level != level.getServer().overworld() || !Cases.of(level.getServer()).line(tower.severedAt))) {
 					splice(level, tower.severedAt);
 				}
 			}
@@ -492,16 +506,26 @@ public final class Towers extends SavedData {
 		}
 	}
 
+	static int capacity(ServerLevel level) {
+		return Cases.of(level.getServer()).has(Gift.RESERVE) ? RESERVE * 2 : RESERVE;
+	}
+
+	private static boolean lightsOn(ServerLevel level, Tower tower) {
+		return tower.alive() || !tower.engine() && tower.breaker && !tower.blown && tower.severed == 0
+				&& tower.reserve > 0 && capacity(level) > RESERVE;
+	}
+
 	/** Прошло ticks игрового времени */
 	public void burn(ServerLevel level, int ticks) {
 		if (ticks <= 0) {
 			return;
 		}
+		int capacity = capacity(level);
 		for (Tower tower : towers.values()) {
 			// уголь мог кончиться посреди проспанной ночи: дальше рация жила уже на резерве
 			int worked = tower.engine() ? Math.min(ticks, tower.fuel) : 0;
 			int fed = tower.alive() ? worked : 0;
-			int reserve = Math.max(0, Math.min(RESERVE, tower.reserve + fed / RESERVE_FILL) - (ticks - fed));
+			int reserve = Math.max(0, Math.min(capacity, tower.reserve + fed * (capacity / RESERVE) / RESERVE_FILL) - (ticks - fed));
 			if (reserve != tower.reserve) {
 				tower.reserve = reserve;
 				setDirty();
@@ -524,7 +548,7 @@ public final class Towers extends SavedData {
 		show(level, tower);
 	}
 
-	void stop(ServerLevel level, Tower tower) {
+	public void stop(ServerLevel level, Tower tower) {
 		tower.running = false;
 		setDirty();
 		show(level, tower);
@@ -559,7 +583,7 @@ public final class Towers extends SavedData {
 	void show(ServerLevel level, Tower tower) {
 		prune(level, tower);
 		devices(level, tower);
-		boolean on = tower.alive();
+		boolean on = lightsOn(level, tower);
 		boolean talks = tower.talks();
 		if (tower.shown == null || tower.talking != talks) {
 			lit(level, tower.terminals, talks);
@@ -705,7 +729,7 @@ public final class Towers extends SavedData {
 	public Map<BlockPos, Float> lights(ServerLevel level) {
 		Map<BlockPos, Float> lights = new java.util.HashMap<>();
 		for (Tower tower : towers.values()) {
-			if (!tower.alive() || !tower.station() || tower.lamps != null && !tower.lamps.isEmpty() && tower.dark.containsAll(tower.lamps)) {
+			if (!lightsOn(level, tower) || !tower.station() || tower.lamps != null && !tower.lamps.isEmpty() && tower.dark.containsAll(tower.lamps)) {
 				continue;
 			}
 			float bright = .3f + .7f * tower.windows;
@@ -826,7 +850,7 @@ public final class Towers extends SavedData {
 			tower.running = t.getBoolean("Running");
 			tower.fuel = t.getInt("Fuel");
 			// мир до версии 1.0: где генератор уже работал, резерв успел бы накопиться
-			tower.reserve = t.contains("Reserve") ? Math.clamp(t.getInt("Reserve"), 0, RESERVE) : tower.running && tower.fuel > 0 ? RESERVE : 0;
+			tower.reserve = t.contains("Reserve") ? Math.clamp(t.getInt("Reserve"), 0, RESERVE * 2) : tower.running && tower.fuel > 0 ? RESERVE : 0;
 			tower.pruned = t.getBoolean("Pruned");
 			for (Tag line : t.getList("Tape", Tag.TAG_COMPOUND)) {
 				CompoundTag l = (CompoundTag) line;

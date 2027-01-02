@@ -11,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import ru.slaviki.horror.story.cases.Cases;
 
 /**
  * Одно главное и одно рядом. Главное - {@link Lead}, рядом - ровно одно побочное дело из тех, что идут.
@@ -42,12 +43,21 @@ final class Goals {
 
 	/** null - побочных дел сейчас нет */
 	static CompoundTag side(ServerLevel level, Story story, ServerPlayer reader) {
+		CompoundTag watch = ru.slaviki.horror.story.watch.NightWatch.of(level.getServer()).goal(level, reader);
+		if (watch != null) {
+			return watch;
+		}
+		CompoundTag current = Cases.of(level.getServer()).goal(level, reader);
+		if (current != null) {
+			current.putString("Kind", "case");
+			return here(level, reader, current);
+		}
 		UUID who = reader == null ? NOBODY : reader.getUUID();
 		BlockPos here = reader == null || reader.level() != level ? level.getSharedSpawnPos() : reader.blockPosition();
 		List<Choice> choices = new ArrayList<>();
 		Errand errand = story.errand();
-		if (errand != null && !story.errandDone()) {
-			choices.add(new Choice("e:" + errand.name() + ":" + story.errandDay(), errand.duty ? 0 : 3, 0, null));
+		if (errand != null && errand.duty && !story.errandDone()) {
+			choices.add(new Choice("e:" + errand.name() + ":" + story.errandDay(), 0, 0, null));
 		}
 		Board board = story.board();
 		if (board.doneToday(Story.day(level)) < Board.CAP) {
@@ -127,7 +137,7 @@ final class Goals {
 			done += story.placed(relic) ? 1 : 0;
 		}
 		tag.putInt("Done", done);
-		tag.putInt("SideDone", story.board().doneToday(Story.day(level)) + (story.errandDone() ? 1 : 0));
+		tag.putInt("SideDone", story.board().doneToday(Story.day(level)) + (story.errand() != null && story.errand().duty && story.errandDone() ? 1 : 0) + Cases.of(level.getServer()).count());
 		return tag;
 	}
 

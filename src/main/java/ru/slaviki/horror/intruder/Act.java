@@ -14,6 +14,7 @@ import ru.slaviki.horror.home.Sleep;
 import ru.slaviki.horror.home.WardrobeBlock;
 import ru.slaviki.horror.intruder.path.Guide;
 import ru.slaviki.horror.intruder.path.Search;
+import ru.slaviki.horror.story.cases.Cases;
 
 /** Один трюк от выхода из темноты до ухода в неё. У каждого есть отмена: вспугнули, подошли, цель пропала. */
 public abstract class Act {
@@ -234,7 +235,11 @@ public abstract class Act {
 			leapAway(true);
 			return;
 		}
-		grab(player, Fate.pick(memory.person(player).pardoned));
+		Fate fate = Fate.pick(memory.person(player).pardoned);
+		if (fate == Fate.KILL && Cases.of(level.getServer()).spare()) {
+			fate = Fate.WOUND;
+		}
+		grab(player, fate);
 	}
 
 	/** За спиной у человека обрыв глубже трёх блоков */

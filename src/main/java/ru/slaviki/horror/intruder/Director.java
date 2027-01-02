@@ -854,7 +854,7 @@ public final class Director {
 	}
 
 	/** Не занят, не изгнан, и прежняя смена его не держит: сюжет может начать своё */
-	boolean free() {
+	public boolean free() {
 		return body() == null && level.getGameTime() >= heldUntil && !Memory.of(level).gone(level) && !Finale.active(level);
 	}
 

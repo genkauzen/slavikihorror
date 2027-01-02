@@ -132,7 +132,7 @@ public final class JournalArt {
 		Object[] args = goal.contains("Arg") ? new Object[]{goal.getInt("Arg")} : new Object[0];
 		int have = goal.getInt("Have"), want = goal.getInt("Goal");
 		String name = c.tr(key, args), step = c.tr(key + ".step", args);
-		String progress = goal.getBoolean("Timer") ? have > 0 ? tr("left", want - have) : "" : want > 1 ? tr("progress", have, want) : "";
+		String progress = goal.getBoolean("Timer") ? have > 0 || "watch".equals(goal.getString("Kind")) ? tr("left", want - have) : "" : want > 1 ? tr("progress", have, want) : "";
 		String sub = goal.getBoolean("HalfBoth") ? xz(goal.getInt("X"), goal.getInt("Z"))
 				: goal.contains("Half") ? tr("half." + goal.getString("Half"), goal.getInt("Val"))
 				: goal.getBoolean("NearEar") ? tr("near.ear") : "";
@@ -344,6 +344,11 @@ public final class JournalArt {
 			int left = who < 3 ? LEFT : RIGHT, top = who < 3 ? 40 + who * 61 : 25 + (who - 3) * 61;
 			p.picture("face_" + who, left - 6, top, 44, 54);
 			int x = left + 40, row = p.write(tr("crew." + who), x, top + 6, WIDE - 40, INK);
+			if (view.getBoolean("Returned" + who)) {
+				row = p.write(tr("crew.back." + who), x, row, WIDE - 40, GREEN);
+				p.write(tr("crew.gift." + who), x, row, WIDE - 40, FADED);
+				continue;
+			}
 			if (roster || who == 4) {
 				row = p.write(tr("crew." + who + ".habit"), x, row, WIDE - 40, who == 4 ? RED : FADED);
 			} else {

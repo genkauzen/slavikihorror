@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import ru.slaviki.horror.story.cases.Cases;
 
 /** Записка. Пока лежит в сундуке - просто сложенный лист; какая это записка, решается в руках у нашедшего, чтобы шли по порядку. */
 public class NoteItem extends Item {
@@ -40,7 +41,9 @@ public class NoteItem extends Item {
 			if (!stack.has(StoryInit.NOTE_ID)) {
 				resolve(server, reader, stack);
 			}
-			StoryNet.send(reader, new StoryNet.OpenNote(stack.getOrDefault(StoryInit.NOTE_ID, 0)));
+			int id = stack.getOrDefault(StoryInit.NOTE_ID, 0);
+			Cases.of(server.getServer()).note(reader, id);
+			StoryNet.send(reader, new StoryNet.OpenNote(id));
 		}
 		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
 	}

@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import ru.slaviki.horror.story.cases.Cases;
 
 /** Одно главное и одно рядом */
 public class GoalsTests implements FabricGameTest {
@@ -48,6 +49,23 @@ public class GoalsTests implements FabricGameTest {
 		return side == null ? "" : side.getString("Id");
 	}
 
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_case_priority")
+	public void caseBeforeDutyAndBoard(GameTestHelper test) {
+		var level = test.getLevel();
+		Cases old = Cases.of(level.getServer());
+		try {
+			Cases cases = new Cases();
+			level.getDataStorage().set("slaviki_cases", cases);
+			cases.clue(level, BlockPos.ZERO);
+			Story story = story(test, Errand.FIRES, false, slot(Outing.WELL_LIGHT, BlockPos.ZERO, true), null);
+			CompoundTag side = Goals.side(level, story, null);
+			test.assertTrue(side != null && "case".equals(side.getString("Kind")) && "skier".equals(side.getString("Id")), "Дело смены потерялось");
+		} finally {
+			level.getDataStorage().set("slaviki_cases", old);
+		}
+		test.succeed();
+	}
+
 	@SuppressWarnings("removal")
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void sideFollowsOrder(GameTestHelper test) {
@@ -59,7 +77,7 @@ public class GoalsTests implements FabricGameTest {
 		check(test, side(test, story(test, Errand.COAL, false, far, near), player), "two_halves", "вылазка важнее хлопот");
 		CompoundTag came = slot(Outing.WELL_LIGHT, here.offset(300, 0, 0), true);
 		check(test, side(test, story(test, Errand.COAL, false, came, near), player), "well_light", "начатая важнее ближней");
-		check(test, side(test, story(test, Errand.COAL, false, null, null), player), "coal", "хлопоты последними");
+		check(test, side(test, story(test, Errand.COAL, false, null, null), player), "", "хлопоты не показываем");
 		test.assertTrue(Goals.side(test.getLevel(), story(test, Errand.COAL, true, null, null), player) == null, "всё сделано, а дело осталось");
 		test.getLevel().getServer().getPlayerList().remove(player);
 		test.succeed();
@@ -84,13 +102,13 @@ public class GoalsTests implements FabricGameTest {
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void goalSentOnJoinAndOnChange(GameTestHelper test) {
 		ServerPlayer player = test.makeMockServerPlayerInLevel();
-		Story story = story(test, Errand.COAL, false, null, null);
+		Story story = story(test, Errand.SKIER, false, null, null);
 		CompoundTag first = Goals.fresh(test.getLevel(), story, player);
-		test.assertTrue(first != null && first.contains("Main") && first.getCompound("Side").getString("Id").equals("coal"), "при входе цель не ушла: " + first);
+		test.assertTrue(first != null && first.contains("Main") && first.getCompound("Side").getString("Id").equals("skier"), "при входе цель не ушла: " + first);
 		test.assertTrue(Goals.fresh(test.getLevel(), story, player) == null, "без перемен послано второй раз");
-		story.set(Errand.FISH, 2);
+		story.set(Errand.FIRES, 2);
 		CompoundTag next = Goals.fresh(test.getLevel(), story, player);
-		test.assertTrue(next != null && next.getCompound("Side").getString("Id").equals("fish"), "смена дела не ушла: " + next);
+		test.assertTrue(next != null && next.getCompound("Side").getString("Id").equals("fires"), "смена дела не ушла: " + next);
 		test.getLevel().getServer().getPlayerList().remove(player);
 		test.succeed();
 	}
@@ -103,6 +121,9 @@ public class GoalsTests implements FabricGameTest {
 		}
 		for (Outing outing : Outing.values()) {
 			keys.add("outing.slaviki_story." + outing.id());
+		}
+		for (String id : new String[]{"skier", "relay", "weather", "power", "line", "supper", "grave", "book", "night", "visit"}) {
+			keys.add("case.slaviki_story." + id);
 		}
 		// у Lead нет enum: все имена, что он отдаёт
 		for (String lead : new String[]{"last_hold", "after_line", "after_echo", "after_wait", "after_post", "after_book", "after_end", "last_wait", "start_tower", "start_power", "start_note", "start_map",

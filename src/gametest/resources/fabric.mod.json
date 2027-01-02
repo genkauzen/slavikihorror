@@ -57,6 +57,8 @@
 			"ru.slaviki.tests.ParkTests",
 			"ru.slaviki.horror.story.HisTowerTests",
 			"ru.slaviki.horror.story.GoalsTests",
+			"ru.slaviki.horror.story.watch.WatchTests",
+			"ru.slaviki.horror.story.cases.CasesTests",
 			"ru.slaviki.horror.story.zip.ZipTests",
 			"ru.slaviki.tests.StoryTests",
 			"ru.slaviki.tests.CaseTests",

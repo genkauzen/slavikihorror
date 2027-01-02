@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class StoryNet {
 	public static final int REFRESH = 0;
 	public static final int WRITE = 1;
+	public static final int WATCH = 2, ADMIT = 3, REFUSE = 4, COUNT = 5;
 
 	private StoryNet() {
 	}
