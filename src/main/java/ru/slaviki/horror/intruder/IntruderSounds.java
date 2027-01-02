@@ -50,6 +50,9 @@ public final class IntruderSounds {
 
 	/** Поёт под дверью в маске зайца: один куплет, мужской голос вполголоса */
 	public static final SoundEvent CAROL = sound("intruder.carol", 32);
+	public static final SoundEvent SEAT = sound("intruder.seat", 32);
+	public static final SoundEvent SIPHON = sound("intruder.siphon", 32);
+	public static final SoundEvent KNUCKLES = sound("intruder.knuckles", 32);
 
 	private IntruderSounds() {
 	}

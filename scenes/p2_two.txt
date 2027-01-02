@@ -1,0 +1,30 @@
+# Вторая глава: плашка дела, строка, журнал, карта парка
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud on
+view first
+gamemode creative @s
+time set 1009000
+execute as @s run tp @s -430 90 655 0 15
+wait 500
+two start
+wait 30
+window p2_t1
+wait 60
+window p2_t2
+wait 120
+window p2_t3
+item replace entity @s weapon.mainhand with slaviki_story:journal
+wait 10
+key use on
+key use off
+wait 30
+screenkey 54
+wait 20
+window p2_t4
+screenkey 262
+wait 20
+window p2_t5
+close
+two status

@@ -439,5 +439,18 @@
 	"leaf.slaviki_two.heat1": "Boiler house log",
 	"leaf.slaviki_two.heat1.text": "30 December. Pressure six and a half, every street lit. At 22:00 someone knocked, asking to get warm. I asked how many. They whispered a long while. I didn't open. At 22:40 somebody whistled outside, short, the way I whistle for my dog. I've had no dog since summer. I'll go and look. If I come back and ask you to open, ask me her name. Ye.",
 	"leaf.slaviki_two.heat2": "Boiler house, last page",
-	"leaf.slaviki_two.heat2.text": "From here the handwriting changes, round and neat. \"31 December. Pressure six. 1 January. Pressure six. 2 January. Pressure six\". And so on to the end of the book, a line a day, forty years in a row, though the boiler was cold all that time. The last entry is from today: \"Pressure six. Thank you for lighting it. Her name was Dymka\"."
+	"leaf.slaviki_two.heat2.text": "From here the handwriting changes, round and neat. \"31 December. Pressure six. 1 January. Pressure six. 2 January. Pressure six\". And so on to the end of the book, a line a day, forty years in a row, though the boiler was cold all that time. The last entry is from today: \"Pressure six. Thank you for lighting it. Her name was Dymka\".",
+	"subtitles.slaviki_two.bell_far": "Distant bell",
+	"subtitles.slaviki_two.board_open": "Paper rustles",
+	"subtitles.slaviki_two.cassette_in": "Cassette goes in",
+	"subtitles.slaviki_two.cassette_out": "Cassette comes out",
+	"subtitles.slaviki_two.crank_dish": "Winch creaks",
+	"subtitles.slaviki_two.flare": "Flare burns",
+	"subtitles.slaviki_two.gauge_tick": "Gauge ticks",
+	"subtitles.slaviki_two.numbers_static": "Radio static",
+	"subtitles.slaviki_two.projector": "Projector whirs",
+	"subtitles.slaviki_two.speaker_click": "Loudspeaker clicks",
+	"subtitles.slaviki_two.step_done": "Soft chime",
+	"subtitles.slaviki_two.switch_rail": "Rail switch clanks",
+	"subtitles.slaviki_two.train_far": "Distant train"
 }

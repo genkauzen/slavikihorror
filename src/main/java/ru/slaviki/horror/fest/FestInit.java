@@ -101,6 +101,7 @@ public final class FestInit implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		FestSounds.init();
 		CreativeModeTab tab = FabricItemGroup.builder().title(Component.translatable("itemGroup.slaviki_fest"))
 				.icon(() -> new ItemStack(SAPLING))
 				.displayItems((params, out) -> TAB.forEach(out::accept)).build();

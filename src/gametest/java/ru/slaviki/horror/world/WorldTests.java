@@ -27,8 +27,8 @@ public class WorldTests implements FabricGameTest {
 		Upgrade.age(server);
 		test.assertTrue(Upgrade.version(server) == 0, "мир не притворился старым");
 		test.assertTrue(Upgrade.check(server), "старый мир не обновился");
-		test.assertTrue(Upgrade.version(server) == Upgrade.NOW && Upgrade.NOW == 6, "нет отметки версии");
-		test.assertTrue(Upgrade.BACKUP.equals("до-обновления-1.5"), "неверная папка копии");
+		test.assertTrue(Upgrade.version(server) == Upgrade.NOW && Upgrade.NOW == 7, "нет отметки версии");
+		test.assertTrue(Upgrade.BACKUP.equals("до-обновления-2.0"), "неверная папка копии");
 		test.assertTrue(!Upgrade.check(server), "обновился второй раз");
 		OldLand.rescan(server);
 		OldLand.rescan(server);

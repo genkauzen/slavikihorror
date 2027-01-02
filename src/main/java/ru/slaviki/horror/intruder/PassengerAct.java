@@ -1,7 +1,6 @@
 package ru.slaviki.horror.intruder;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -172,7 +171,7 @@ public final class PassengerAct extends Act {
 		Vec3 left = Wheels.door(level, car, -1), right = Wheels.door(level, car, 1);
 		Vec3 to = left == null ? right : right == null || near == null ? left : near.position().distanceTo(left) > near.position().distanceTo(right) ? left : right;
 		stand(to);
-		level.playSound(null, me.blockPosition(), SoundEvents.SNOW_STEP, net.minecraft.sounds.SoundSource.HOSTILE, 1, .7f);
+		level.playSound(null, me.blockPosition(), IntruderSounds.SEAT, net.minecraft.sounds.SoundSource.HOSTILE, .8f, 1);
 		boolean hunts = Memory.of(level).phase(level) >= 3 && Memory.of(level).evening(level) == Evening.HUNT && !Memory.of(level).peaceful(level);
 		if (hunts && fear > .4f && near != null && near.distanceTo(me) < 16) {
 			prey = near;

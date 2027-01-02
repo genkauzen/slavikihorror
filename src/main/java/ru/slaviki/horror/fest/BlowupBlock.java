@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -31,7 +30,7 @@ public class BlowupBlock extends FigureBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!level.isClientSide) {
-			level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 1, .6f + level.random.nextFloat() * .3f);
+			level.playSound(null, pos, FestSounds.BLOWUP_SQUEAK, SoundSource.BLOCKS, 1, .6f + level.random.nextFloat() * .3f);
 			((ServerLevel) level).sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + .5, pos.getY() + 1.2, pos.getZ() + .5, 12, .3, .4, .3, .02);
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);

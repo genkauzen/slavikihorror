@@ -560,6 +560,11 @@ public class Scenes implements ClientModInitializer {
 			}
 			case "paper" -> ru.slaviki.horror.story.client.StudioPaper.step(mc, p);
 			case "swing" -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+			case "screenkey" -> {       // screenkey <код GLFW>: нажать клавишу в открытом окне
+				if (mc.screen != null) {
+					mc.screen.keyPressed(Integer.parseInt(arg), 0, 0);
+				}
+			}
 			case "inventory" -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
 			case "key" -> {
 				// key forward|sprint|sneak|jump|use|left|right|back on|off, key ride:start|blade|horn on|off

@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -86,7 +85,7 @@ public class FirBlock extends BaseEntityBlock {
 		}
 		if (!level.isClientSide && level.getBlockEntity(pos) instanceof FirEntity fir && fir.hang(color, state.getValue(STAGE))) {
 			stack.consume(1, player);
-			level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, .8f, .9f + color * .05f);
+			level.playSound(null, pos, FestSounds.BAUBLE, SoundSource.BLOCKS, .8f, .9f + color * .05f);
 		}
 		return ItemInteractionResult.sidedSuccess(level.isClientSide);
 	}
@@ -106,7 +105,7 @@ public class FirBlock extends BaseEntityBlock {
 			}
 		} else if (stage < 3) {
 			level.setBlockAndUpdate(pos, state.setValue(STAGE, stage + 1));
-			level.playSound(null, pos, SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.BLOCKS, 1, .7f + stage * .2f);
+			level.playSound(null, pos, FestSounds.FIR_GROW, SoundSource.BLOCKS, 1, .7f + stage * .2f);
 			((ServerLevel) level).sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + .5, pos.getY() + .6 + stage * .6, pos.getZ() + .5, 30, .5, .6, .5, .01);
 		}
 		return InteractionResult.CONSUME;

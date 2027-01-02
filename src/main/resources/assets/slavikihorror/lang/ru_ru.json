@@ -135,5 +135,8 @@
 	"hud.slavikihorror.carol.2": "За стеной поют: «…кто не даст хлеба, тому зимы без неба…»",
 	"hud.slavikihorror.carol.3": "За стеной поют: «…сколько в доме вас, столько нас».",
 	"hud.slavikihorror.carol.ask": "Он протягивает ладонь и ждёт угощения.",
-	"subtitles.slavikihorror.intruder.carol": "Кто-то поёт"
+	"subtitles.slavikihorror.intruder.carol": "Кто-то поёт",
+	"subtitles.slavikihorror.intruder.knuckles": "Костяшки по стеклу",
+	"subtitles.slavikihorror.intruder.seat": "Кто-то сел рядом",
+	"subtitles.slavikihorror.intruder.siphon": "Льётся бензин"
 }

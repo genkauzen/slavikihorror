@@ -218,7 +218,7 @@ public final class KeyAct extends Act {
 				spots++;
 			}
 		}
-		sound(SoundEvents.BOTTLE_EMPTY, door, .8f, .6f);
+		sound(IntruderSounds.SIPHON, door, .9f, 1);
 		scared(.25f);
 		ends("слил бензин");
 		leave(Intruder.CREEP);

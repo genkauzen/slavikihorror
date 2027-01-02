@@ -40,9 +40,13 @@ public final class Upgrade extends SavedData {
 	}), new Step(5, "1.4.0", Upgrade::fifth), new Step(6, "1.5.0", server -> {
 		// перекладывать нечего: привычки, прощение и имена камер пишутся рядом с прежним, без них берутся обычные значения.
 		// Новых мест нет, вентилятор появляется только в ещё не созданных вышках. Шаг нужен ради копии: 1.4 нового не поймёт
+	}), new Step(7, "2.0.0", server -> {
+		// Перекладывать нечего: глава, техника, одежда и мороз пишутся в новые данные. Карта парка включается только отметкой
+		// data/slaviki_park.on (см. park.ParkWorld и tools/chapter2.py): без переноса старый мир остаётся при своей земле.
+		// Шаг нужен ради копии: 1.5 новых вещей и блоков не поймёт
 	}));
 	/** Папка с копией данных перед обновлением до этой версии */
-	static final String BACKUP = "до-обновления-1.5";
+	static final String BACKUP = "до-обновления-2.0";
 	public static final int NOW = STEPS.getLast().version;
 
 	private int version;
@@ -128,7 +132,7 @@ public final class Upgrade extends SavedData {
 		if (Files.isDirectory(to)) {
 			return;
 		}
-		Path staging = Files.createTempDirectory(world, ".backup-1.5-");
+		Path staging = Files.createTempDirectory(world, ".backup-2.0-");
 		if (!Files.notExists(world.resolve("level.dat"))) {
 			Files.copy(world.resolve("level.dat"), staging.resolve("level.dat"));
 		}

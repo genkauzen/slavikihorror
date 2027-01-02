@@ -2,46 +2,39 @@
 	"siren": {
 		"subtitle": "subtitles.slaviki_frost.siren",
 		"sounds": [
-			{
-				"type": "event",
-				"name": "minecraft:event.raid.horn"
-			}
+			"slaviki_frost:siren"
 		]
 	},
 	"ice_ring": {
 		"subtitle": "subtitles.slaviki_frost.ice_ring",
 		"sounds": [
-			{
-				"type": "event",
-				"name": "minecraft:block.amethyst_block.chime"
-			}
+			"slaviki_frost:ice_ring"
 		]
 	},
 	"wood_crack": {
 		"subtitle": "subtitles.slaviki_frost.wood_crack",
 		"sounds": [
-			{
-				"type": "event",
-				"name": "minecraft:block.wood.break"
-			}
+			"slaviki_frost:wood_crack_1",
+			"slaviki_frost:wood_crack_2",
+			"slaviki_frost:wood_crack_3"
 		]
 	},
 	"heartbeat": {
 		"subtitle": "subtitles.slaviki_frost.heartbeat",
 		"sounds": [
-			{
-				"type": "event",
-				"name": "minecraft:entity.warden.heartbeat"
-			}
+			"slaviki_frost:heartbeat"
 		]
 	},
 	"teletype": {
 		"subtitle": "subtitles.slaviki_frost.teletype",
 		"sounds": [
-			{
-				"type": "event",
-				"name": "minecraft:block.copper_bulb.turn_on"
-			}
+			"slaviki_frost:teletype"
+		]
+	},
+	"stove": {
+		"subtitle": "subtitles.slaviki_frost.stove",
+		"sounds": [
+			"slaviki_frost:stove"
 		]
 	}
 }

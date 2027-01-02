@@ -3,7 +3,6 @@ package ru.slaviki.horror.fest;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -79,7 +78,7 @@ public class LightHookBlock extends BaseEntityBlock {
 				level.setBlockAndUpdate(end, at.setValue(LIT, mode != 4));
 			}
 		}
-		level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, .4f, 1.6f);
+		level.playSound(null, pos, FestSounds.STRING_SWITCH, SoundSource.BLOCKS, .6f, 1);
 		player.displayClientMessage(Component.translatable("message.slaviki_fest.mode" + mode), true);
 		return InteractionResult.CONSUME;
 	}

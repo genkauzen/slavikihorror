@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -67,7 +66,9 @@ public class GlobeBlock extends Block {
 	}
 
 	private void play(ServerLevel level, BlockPos pos, BlockState state, int note) {
-		level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.RECORDS, .35f, (float) Math.pow(2, (TUNE[note] - 12) / 12.0));
+		if (note == 0) {
+			level.playSound(null, pos, FestSounds.GLOBE_MELODY, SoundSource.RECORDS, .7f, 1);
+		}
 		level.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + .5, pos.getY() + .55, pos.getZ() + .5, 3, .12, .1, .12, 0);
 		level.setBlockAndUpdate(pos, state.setValue(NOTE, note + 1 > 15 ? 0 : note + 1));
 		level.scheduleTick(pos, this, note % 3 == 2 ? 12 : 6);

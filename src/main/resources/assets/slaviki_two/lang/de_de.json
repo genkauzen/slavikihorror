@@ -439,5 +439,18 @@
 	"leaf.slaviki_two.heat1": "Heizhaus, Schichtbuch",
 	"leaf.slaviki_two.heat1.text": "30. Dezember. Druck sechseinhalb, alle Straßen hell. Um 22:00 klopfte es, man wollte sich aufwärmen. Ich fragte, wie viele. Sie flüsterten lange. Ich machte nicht auf. Um 22:40 pfiff draußen jemand, kurz, wie ich nach meinem Hund pfeife. Seit dem Sommer habe ich keinen Hund. Ich sehe nach. Komme ich zurück und will herein, fragt, wie sie hieß. J.",
 	"leaf.slaviki_two.heat2": "Heizhaus, letzte Seite",
-	"leaf.slaviki_two.heat2.text": "Ab hier ist die Schrift anders, rund und ordentlich. „31. Dezember. Druck sechs. 1. Januar. Druck sechs. 2. Januar. Druck sechs“. So geht es bis zum Heftende, eine Zeile am Tag, vierzig Jahre lang, obwohl der Kessel die ganze Zeit kalt war. Der letzte Eintrag ist von heute: „Druck sechs. Danke fürs Einheizen. Sie hieß Dymka“."
+	"leaf.slaviki_two.heat2.text": "Ab hier ist die Schrift anders, rund und ordentlich. „31. Dezember. Druck sechs. 1. Januar. Druck sechs. 2. Januar. Druck sechs“. So geht es bis zum Heftende, eine Zeile am Tag, vierzig Jahre lang, obwohl der Kessel die ganze Zeit kalt war. Der letzte Eintrag ist von heute: „Druck sechs. Danke fürs Einheizen. Sie hieß Dymka“.",
+	"subtitles.slaviki_two.bell_far": "Ferne Glocke",
+	"subtitles.slaviki_two.board_open": "Papier raschelt",
+	"subtitles.slaviki_two.cassette_in": "Kassette eingelegt",
+	"subtitles.slaviki_two.cassette_out": "Kassette entnommen",
+	"subtitles.slaviki_two.crank_dish": "Winde knarrt",
+	"subtitles.slaviki_two.flare": "Fackel brennt",
+	"subtitles.slaviki_two.gauge_tick": "Manometer tickt",
+	"subtitles.slaviki_two.numbers_static": "Funkrauschen",
+	"subtitles.slaviki_two.projector": "Projektor rattert",
+	"subtitles.slaviki_two.speaker_click": "Lautsprecher klickt",
+	"subtitles.slaviki_two.step_done": "Leiser Klang",
+	"subtitles.slaviki_two.switch_rail": "Weiche klirrt",
+	"subtitles.slaviki_two.train_far": "Ferner Zug"
 }

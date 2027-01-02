@@ -135,5 +135,8 @@
 	"hud.slavikihorror.carol.2": "Singing behind the wall: \"...who gives no bread, gets winters with no sky...\"",
 	"hud.slavikihorror.carol.3": "Singing behind the wall: \"...as many of you inside, as many of us.\"",
 	"hud.slavikihorror.carol.ask": "He holds out his palm and waits for a treat.",
-	"subtitles.slavikihorror.intruder.carol": "Someone sings"
+	"subtitles.slavikihorror.intruder.carol": "Someone sings",
+	"subtitles.slavikihorror.intruder.knuckles": "Knuckles on glass",
+	"subtitles.slavikihorror.intruder.seat": "Someone sits down",
+	"subtitles.slavikihorror.intruder.siphon": "Fuel drips"
 }

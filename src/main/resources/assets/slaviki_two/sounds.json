@@ -2,12 +2,7 @@
 	"chime": {
 		"subtitle": "subtitles.slaviki_two.chime",
 		"sounds": [
-			{
-				"name": "minecraft:block.amethyst_block.chime",
-				"type": "event",
-				"volume": 0.5,
-				"pitch": 1.2
-			}
+			"slaviki_two:step_done"
 		]
 	},
 	"plaque": {
@@ -46,12 +41,7 @@
 	"dish": {
 		"subtitle": "subtitles.slaviki_two.dish",
 		"sounds": [
-			{
-				"name": "minecraft:block.grindstone.use",
-				"type": "event",
-				"volume": 0.35,
-				"pitch": 0.6
-			}
+			"slaviki_two:crank_dish"
 		]
 	},
 	"wipers": {
@@ -90,34 +80,19 @@
 	"car_door": {
 		"subtitle": "subtitles.slaviki_two.car_door",
 		"sounds": [
-			{
-				"name": "minecraft:block.iron_trapdoor.close",
-				"type": "event",
-				"volume": 1,
-				"pitch": 0.7
-			}
+			"slaviki_ride:door"
 		]
 	},
 	"valve": {
 		"subtitle": "subtitles.slaviki_two.valve",
 		"sounds": [
-			{
-				"name": "minecraft:block.iron_trapdoor.open",
-				"type": "event",
-				"volume": 0.5,
-				"pitch": 0.6
-			}
+			"slaviki_two:valve"
 		]
 	},
 	"steam": {
 		"subtitle": "subtitles.slaviki_two.steam",
 		"sounds": [
-			{
-				"name": "minecraft:block.fire.extinguish",
-				"type": "event",
-				"volume": 0.8,
-				"pitch": 0.8
-			}
+			"slaviki_two:steam"
 		]
 	},
 	"whistle": {
@@ -173,6 +148,84 @@
 				"volume": 0.8,
 				"pitch": 1.7
 			}
+		]
+	},
+	"gauge_tick": {
+		"subtitle": "subtitles.slaviki_two.gauge_tick",
+		"sounds": [
+			"slaviki_two:gauge_tick"
+		]
+	},
+	"switch_rail": {
+		"subtitle": "subtitles.slaviki_two.switch_rail",
+		"sounds": [
+			"slaviki_two:switch_rail"
+		]
+	},
+	"crank_dish": {
+		"subtitle": "subtitles.slaviki_two.crank_dish",
+		"sounds": [
+			"slaviki_two:crank_dish"
+		]
+	},
+	"cassette_in": {
+		"subtitle": "subtitles.slaviki_two.cassette_in",
+		"sounds": [
+			"slaviki_two:cassette_in"
+		]
+	},
+	"cassette_out": {
+		"subtitle": "subtitles.slaviki_two.cassette_out",
+		"sounds": [
+			"slaviki_two:cassette_out"
+		]
+	},
+	"numbers_static": {
+		"subtitle": "subtitles.slaviki_two.numbers_static",
+		"sounds": [
+			"slaviki_two:numbers_static"
+		]
+	},
+	"flare": {
+		"subtitle": "subtitles.slaviki_two.flare",
+		"sounds": [
+			"slaviki_two:flare"
+		]
+	},
+	"bell_far": {
+		"subtitle": "subtitles.slaviki_two.bell_far",
+		"sounds": [
+			"slaviki_two:bell_far"
+		]
+	},
+	"step_done": {
+		"subtitle": "subtitles.slaviki_two.step_done",
+		"sounds": [
+			"slaviki_two:step_done"
+		]
+	},
+	"board_open": {
+		"subtitle": "subtitles.slaviki_two.board_open",
+		"sounds": [
+			"slaviki_two:board_open"
+		]
+	},
+	"train_far": {
+		"subtitle": "subtitles.slaviki_two.train_far",
+		"sounds": [
+			"slaviki_two:train_far"
+		]
+	},
+	"projector": {
+		"subtitle": "subtitles.slaviki_two.projector",
+		"sounds": [
+			"slaviki_two:projector"
+		]
+	},
+	"speaker_click": {
+		"subtitle": "subtitles.slaviki_two.speaker_click",
+		"sounds": [
+			"slaviki_two:speaker_click"
 		]
 	}
 }

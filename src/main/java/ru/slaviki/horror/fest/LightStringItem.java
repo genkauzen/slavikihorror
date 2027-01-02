@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -45,7 +44,7 @@ public class LightStringItem extends Item {
 		if (first == null || player.isShiftKeyDown()) {
 			remember(stack, pos);
 			player.displayClientMessage(Component.translatable("message.slaviki_fest.string_first"), true);
-			level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, .6f, 1.4f);
+			level.playSound(null, pos, FestSounds.STRING_HANG, SoundSource.BLOCKS, .6f, 1.4f);
 			return InteractionResult.CONSUME;
 		}
 		if (first.equals(pos) || first.distSqr(pos) > MAX * MAX) {
@@ -65,7 +64,7 @@ public class LightStringItem extends Item {
 			b.link(first, false);
 		}
 		forget(stack);
-		level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, .7f, 1.1f);
+		level.playSound(null, pos, FestSounds.STRING_HANG, SoundSource.BLOCKS, .7f, 1.1f);
 		stack.consume(1, player);
 		return InteractionResult.CONSUME;
 	}

@@ -1,0 +1,52 @@
+{
+	"globe_melody": {
+		"subtitle": "subtitles.slaviki_fest.globe_melody",
+		"sounds": [
+			"slaviki_fest:globe_melody"
+		]
+	},
+	"bird_flush": {
+		"subtitle": "subtitles.slaviki_fest.bird_flush",
+		"sounds": [
+			"slaviki_fest:bird_flush"
+		]
+	},
+	"bird_chirp": {
+		"subtitle": "subtitles.slaviki_fest.bird_chirp",
+		"sounds": [
+			"slaviki_fest:bird_chirp_1",
+			"slaviki_fest:bird_chirp_2",
+			"slaviki_fest:bird_chirp_3"
+		]
+	},
+	"bauble": {
+		"subtitle": "subtitles.slaviki_fest.bauble",
+		"sounds": [
+			"slaviki_fest:bauble"
+		]
+	},
+	"fir_grow": {
+		"subtitle": "subtitles.slaviki_fest.fir_grow",
+		"sounds": [
+			"slaviki_fest:fir_grow"
+		]
+	},
+	"string_hang": {
+		"subtitle": "subtitles.slaviki_fest.string_hang",
+		"sounds": [
+			"slaviki_fest:string_hang"
+		]
+	},
+	"string_switch": {
+		"subtitle": "subtitles.slaviki_fest.string_switch",
+		"sounds": [
+			"slaviki_fest:string_switch"
+		]
+	},
+	"blowup_squeak": {
+		"subtitle": "subtitles.slaviki_fest.blowup_squeak",
+		"sounds": [
+			"slaviki_fest:blowup_squeak"
+		]
+	}
+}

@@ -132,7 +132,16 @@
 	},
 	"intruder.knock.wood": {
 		"subtitle": "subtitles.slavikihorror.intruder.knock",
-		"sounds": [{"name": "slavikihorror:intruder/knock_wood1", "volume": 0.62}, {"name": "slavikihorror:intruder/knock_wood2", "volume": 0.62}]
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/knock_wood1",
+				"volume": 0.62
+			},
+			{
+				"name": "slavikihorror:intruder/knock_wood2",
+				"volume": 0.62
+			}
+		]
 	},
 	"intruder.knock.iron": {
 		"subtitle": "subtitles.slavikihorror.intruder.knock",
@@ -201,17 +210,29 @@
 				"name": "slavikihorror:intruder/screamer2",
 				"volume": 1
 			},
-			{"name": "slavikihorror:intruder/jaw_close"},
-			{"name": "slavikihorror:intruder/jaw_low"}
+			{
+				"name": "slavikihorror:intruder/jaw_close"
+			},
+			{
+				"name": "slavikihorror:intruder/jaw_low"
+			}
 		]
 	},
 	"intruder.tape_scream": {
 		"subtitle": "subtitles.slavikihorror.intruder.grab",
 		"sounds": [
-			{"name": "slavikihorror:intruder/tape_break"},
-			{"name": "slavikihorror:intruder/tape_drag"},
-			{"name": "slavikihorror:intruder/tape_skip"},
-			{"name": "slavikihorror:intruder/tape_slow"}
+			{
+				"name": "slavikihorror:intruder/tape_break"
+			},
+			{
+				"name": "slavikihorror:intruder/tape_drag"
+			},
+			{
+				"name": "slavikihorror:intruder/tape_skip"
+			},
+			{
+				"name": "slavikihorror:intruder/tape_slow"
+			}
 		]
 	},
 	"intruder.lunge": {
@@ -250,15 +271,126 @@
 			}
 		]
 	},
-	"intruder.catch": {"subtitle": "subtitles.slavikihorror.intruder.catch", "sounds": [{"name": "slavikihorror:intruder/catch"}]},
-	"intruder.bite": {"subtitle": "subtitles.slavikihorror.intruder.bite", "sounds": [{"name": "slavikihorror:intruder/bite_1", "attenuation_distance": 28}, {"name": "slavikihorror:intruder/bite_2", "attenuation_distance": 28}]},
-	"intruder.rip": {"subtitle": "subtitles.slavikihorror.intruder.rip", "sounds": [{"name": "slavikihorror:intruder/rip_1", "attenuation_distance": 28}, {"name": "slavikihorror:intruder/rip_2", "attenuation_distance": 28}]},
-	"fan.loop": {"subtitle": "subtitles.slavikihorror.fan", "sounds": [{"name": "slavikihorror:fan_loop", "attenuation_distance": 9}]},
-	"intruder.chew": {"subtitle": "subtitles.slavikihorror.intruder.bite", "sounds": [{"name": "slavikihorror:intruder/chew", "attenuation_distance": 28}]},
-	"intruder.devour": {"subtitle": "subtitles.slavikihorror.intruder.bite", "sounds": [{"name": "slavikihorror:intruder/devour", "attenuation_distance": 28}]},
-	"sleigh": {"subtitle": "subtitles.slavikihorror.sleigh", "sounds": [{"name": "slavikihorror:sleigh", "stream": true}]},
+	"intruder.catch": {
+		"subtitle": "subtitles.slavikihorror.intruder.catch",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/catch"
+			}
+		]
+	},
+	"intruder.bite": {
+		"subtitle": "subtitles.slavikihorror.intruder.bite",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/bite_1",
+				"attenuation_distance": 28
+			},
+			{
+				"name": "slavikihorror:intruder/bite_2",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"intruder.rip": {
+		"subtitle": "subtitles.slavikihorror.intruder.rip",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/rip_1",
+				"attenuation_distance": 28
+			},
+			{
+				"name": "slavikihorror:intruder/rip_2",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"fan.loop": {
+		"subtitle": "subtitles.slavikihorror.fan",
+		"sounds": [
+			{
+				"name": "slavikihorror:fan_loop",
+				"attenuation_distance": 9
+			}
+		]
+	},
+	"intruder.chew": {
+		"subtitle": "subtitles.slavikihorror.intruder.bite",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/chew",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"intruder.devour": {
+		"subtitle": "subtitles.slavikihorror.intruder.bite",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/devour",
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"sleigh": {
+		"subtitle": "subtitles.slavikihorror.sleigh",
+		"sounds": [
+			{
+				"name": "slavikihorror:sleigh",
+				"stream": true
+			}
+		]
+	},
 	"intruder.carol": {
 		"subtitle": "subtitles.slavikihorror.intruder.carol",
-		"sounds": []
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/carol_1",
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:intruder/carol_2",
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:intruder/carol_3",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"intruder.knuckles": {
+		"subtitle": "subtitles.slavikihorror.intruder.knuckles",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/knuckles_1",
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:intruder/knuckles_2",
+				"attenuation_distance": 24
+			},
+			{
+				"name": "slavikihorror:intruder/knuckles_3",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"intruder.seat": {
+		"subtitle": "subtitles.slavikihorror.intruder.seat",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/seat",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"intruder.siphon": {
+		"subtitle": "subtitles.slavikihorror.intruder.siphon",
+		"sounds": [
+			{
+				"name": "slavikihorror:intruder/siphon",
+				"attenuation_distance": 24
+			}
+		]
 	}
 }
