@@ -12,6 +12,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import ru.slaviki.horror.frost.client.FrostClient;
 import ru.slaviki.horror.two.TwoInit;
 import ru.slaviki.horror.two.TwoNet;
 
@@ -31,13 +32,17 @@ final class Plaque {
 		}
 	}
 
+	static boolean up() {
+		return !QUEUE.isEmpty();
+	}
+
 	static void clear() {
 		QUEUE.clear();
 		age = 0;
 	}
 
 	static void tick(Minecraft mc) {
-		if (QUEUE.isEmpty() || mc.screen != null || mc.isPaused()) {
+		if (QUEUE.isEmpty() || mc.screen != null || mc.isPaused() || FrostClient.warns()) {
 			return;
 		}
 		if (age == 0) {
@@ -70,7 +75,7 @@ final class Plaque {
 
 	static void render(GuiGraphics gui, float partial) {
 		Minecraft mc = Minecraft.getInstance();
-		if (QUEUE.isEmpty() || age == 0 || mc.options.hideGui || mc.screen != null) {
+		if (QUEUE.isEmpty() || age == 0 || mc.options.hideGui || mc.screen != null || FrostClient.warns()) {
 			return;
 		}
 		TwoNet.Banner banner = QUEUE.peek();

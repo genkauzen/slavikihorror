@@ -62,6 +62,8 @@ public final class FrostClient implements ClientModInitializer {
 		});
 	}
 
+	/** Предупреждение о морозе стоит сверху по центру: остальные плашки ждут */
+	public static boolean warns() { return alert > 0; }
 	public static boolean peak() { return pulse.peak(); }
 	public static boolean still() { return pulse.dusk() || pulse.peak(); }
 	public static float ice() { return Mth.clamp(seconds / 95, 0, 1); }

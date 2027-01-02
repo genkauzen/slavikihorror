@@ -25,6 +25,11 @@ public final class TwoClient implements ClientModInitializer {
 	private static List<BlockPos> hot = List.of();
 	private static int listen;
 
+	/** Сверху плашка дела или мороза: строка цели пережидает её */
+	public static boolean plaque() {
+		return Plaque.up() || ru.slaviki.horror.frost.client.FrostClient.warns();
+	}
+
 	@Override
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(TwoNet.Hot.TYPE, (payload, context) -> hot = payload.all());

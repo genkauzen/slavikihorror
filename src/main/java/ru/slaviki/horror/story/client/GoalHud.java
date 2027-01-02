@@ -32,6 +32,7 @@ import ru.slaviki.horror.gear.client.CameraView;
 import ru.slaviki.horror.home.client.HomeClient;
 import ru.slaviki.horror.story.StoryNet;
 import ru.slaviki.horror.two.client.HudPlace;
+import ru.slaviki.horror.two.client.TwoClient;
 import ru.slaviki.horror.two.client.Way;
 
 /**
@@ -93,7 +94,7 @@ final class GoalHud {
 				how = HOW;
 			}
 			journal = open;
-			if (mc.screen != null || mc.isPaused() || mc.player == null) {
+			if (mc.screen != null || mc.isPaused() || mc.player == null || TwoClient.plaque()) {
 				return;
 			}
 			if (strike > 0) {
@@ -176,6 +177,19 @@ final class GoalHud {
 		return font.substrByWidth(text, Math.max(0, wide - font.width("..."))).getString().stripTrailing() + "...";
 	}
 
+	/** Текст не больше чем в most строк; что не поместилось, кончается многоточием */
+	private static List<String> rows(Font font, Component text, int wide, int most) {
+		List<String> rows = new ArrayList<>();
+		for (FormattedText row : font.getSplitter().splitLines(text, wide, net.minecraft.network.chat.Style.EMPTY)) {
+			rows.add(row.getString());
+		}
+		if (rows.size() > most) {
+			rows = new ArrayList<>(rows.subList(0, most));
+			rows.set(most - 1, cut(font, Component.literal(rows.get(most - 1) + "..."), wide));
+		}
+		return rows;
+	}
+
 	/** Насколько строка сдвинута вправо: 0 - слева сверху, иначе стоит по центру */
 	private static int shift;
 
@@ -194,7 +208,7 @@ final class GoalHud {
 
 	private static void render(GuiGraphics gui, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mode == Mode.HIDE || hidden(mc)) {
+		if (mode == Mode.HIDE || hidden(mc) || TwoClient.plaque()) {
 			return;
 		}
 		Font font = mc.font;
@@ -220,27 +234,27 @@ final class GoalHud {
 			steps = Component.translatable("journal.slaviki_story.far", Math.max(5, (int) Math.round(far / 5) * 5)).getString();
 		}
 		int tail = way ? ARROW + font.width(steps) + 4 : 0;
-		String name = cut(font, title(shown), wide - tail);
-		middle(gui, font.width(name) + 6 + tail);
-		line(gui, font, TOP, name, 0xFF000000 | BONE, tail);
-		if (way) {
-			int x = shift + 11 + font.width(name) + ARROW / 2 + 2;
-			arrow(gui, mc, x, TOP + 5, delta, aim);
-			gui.drawString(font, steps, x + ARROW / 2 + 1, TOP + 2, 0xFF000000 | BONE, false);
+		// длинная цель переходит на вторую строку, стрелка стоит за последним словом
+		List<String> names = rows(font, title(shown), wide - tail, 2);
+		int top = TOP;
+		for (int i = 0; i < names.size(); i++) {
+			boolean last = i == names.size() - 1;
+			String name = names.get(i);
+			middle(gui, font.width(name) + 6 + (last ? tail : 0));
+			line(gui, font, top, name, 0xFF000000 | BONE, last ? tail : 0);
+			if (way && last) {
+				int x = shift + 11 + font.width(name) + ARROW / 2 + 2;
+				arrow(gui, mc, x, top + 5, delta, aim);
+				gui.drawString(font, steps, x + ARROW / 2 + 1, top + 2, 0xFF000000 | BONE, false);
+			}
+			top += last ? 0 : 11;
 		}
 		float alpha = Mth.clamp(how / 20f, 0, 1);
 		if ((int) (alpha * 255) < 8) {     // почти прозрачный текст игра рисует сплошным
 			return;
 		}
-		List<String> rows = new ArrayList<>();
-		for (FormattedText row : font.getSplitter().splitLines(step(shown), wide, net.minecraft.network.chat.Style.EMPTY)) {
-			rows.add(row.getString());
-		}
-		if (rows.size() > ROWS) {
-			rows = new ArrayList<>(rows.subList(0, ROWS));
-			rows.set(ROWS - 1, cut(font, Component.literal(rows.get(ROWS - 1) + "..."), wide));
-		}
-		int y = TOP + 13, most = rows.stream().mapToInt(font::width).max().orElse(0);
+		List<String> rows = rows(font, step(shown), wide, ROWS);
+		int y = top + 13, most = rows.stream().mapToInt(font::width).max().orElse(0);
 		middle(gui, most + 6);
 		gui.fill(shift + 8, y - 2, shift + 14 + most, y + rows.size() * ROW, (int) (alpha * 0x90) << 24 | 0x100D0D);
 		for (String row : rows) {

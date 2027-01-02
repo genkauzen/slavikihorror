@@ -1,0 +1,46 @@
+# По-русски: строка цели, приборы снегохода, мороз, одежда
+close
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud on
+view first
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+gamerule doDaylightCycle false
+weather clear
+time set 1009000
+two start
+two goto train call
+execute as @s run tp @s 420 79 620 -90 5
+wait 40
+window p2_u0
+wait 130
+window p2_u1
+wait 500
+execute positioned 423 79 620 rotated -90 0 run ride spawn buran
+wait 20
+ride @s mount @e[type=slaviki_ride:buran,limit=1,sort=nearest]
+wait 60
+window p2_u2
+key ride:start on
+wait 45
+key ride:start off
+wait 20
+key forward on
+wait 50
+window p2_u3
+key forward off
+ride @s dismount
+time set 1000000
+park frost
+time set 1006100
+wait 50
+window p2_u4
+time set 1018000
+wait 260
+window p2_u5
+inventory
+wait 20
+window p2_u6
+close

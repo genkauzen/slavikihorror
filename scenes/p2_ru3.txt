@@ -1,0 +1,24 @@
+# По-русски: мороз без наложений, сводка станции, одежда
+close
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud on
+view first
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+gamerule doDaylightCycle false
+weather clear
+time set 1000000
+two start
+two goto train call
+execute as @s run tp @s 420 79 620 -90 5
+wait 60
+window p2_x0
+wait 400
+park frost
+time set 1006100
+wait 50
+window p2_x1
+wait 100
+window p2_x2

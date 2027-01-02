@@ -1,0 +1,53 @@
+# По-русски: вопросы дел с рисунками, приборы, мороз, одежда
+close
+gamerule sendCommandFeedback true
+intruder off
+cam off
+hud on
+view first
+gamemode creative @s
+gamerule doDaylightCycle false
+weather clear
+time set 1009000
+two start
+two goto census gate
+park go zaryansk
+wait 500
+two use pass
+wait 40
+window p2_q1
+close
+two goto census door
+wait 100
+two use
+two use live
+wait 40
+window p2_q2
+close
+two goto voice choice
+two use
+two use mic
+wait 300
+two use mic
+wait 40
+window p2_q3
+close
+two use tape
+wait 40
+window p2_q4
+close
+two goto midnight book
+wait 60
+two use
+two use book
+wait 40
+window p2_q5
+close
+two goto train lamp
+two use
+two use lamp
+wait 300
+two use lamp
+wait 40
+window p2_q6
+close

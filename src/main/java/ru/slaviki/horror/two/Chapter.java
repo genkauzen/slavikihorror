@@ -749,6 +749,22 @@ public final class Chapter extends SavedData {
 		return status();
 	}
 
+	/** Отладка: что сейчас можно тронуть; spot не пуст - подойти и тронуть */
+	String poke(ServerPlayer player, String spot) {
+		ServerLevel level = player.server.overworld();
+		StringBuilder all = new StringBuilder();
+		for (Run run : runs()) {
+			guard(level, run, s -> run.mission.spots(s, run.step()).forEach((name, pos) -> {
+				if (name.equals(spot)) {
+					player.teleportTo(level, pos.getX() + .5, pos.getY(), pos.getZ() + 1.5, 180, 20);
+					run.mission.use(s, run.step(), player, name, pos);
+				}
+				all.append(name).append(' ').append(pos.toShortString()).append("; ");
+			}));
+		}
+		return all.isEmpty() ? "трогать нечего" : all.toString();
+	}
+
 	void reset(ServerLevel level) {
 		for (Run run : runs()) {
 			guard(level, run, run.mission::clean);

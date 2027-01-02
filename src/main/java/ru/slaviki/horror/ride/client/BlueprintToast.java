@@ -22,7 +22,13 @@ final class BlueprintToast implements Toast {
 		g.blitSprite(BACK, 0, 0, width(), height());
 		g.renderFakeItem(item, 8, 8);
 		g.drawString(font, Component.translatable("ride.blueprint"), 30, 7, 0xff500050, false);
-		g.drawString(font, font.plainSubstrByWidth(item.getHoverName().getString(), width() - 34), 30, 18, 0xff000000, false);
+		// длинное название пишется мельче, а не обрывается
+		float fit = Math.min(1, (width() - 36f) / Math.max(1, font.width(item.getHoverName())));
+		g.pose().pushPose();
+		g.pose().translate(30, 18 + (1 - fit) * 4, 0);
+		g.pose().scale(fit, fit, 1);
+		g.drawString(font, item.getHoverName(), 0, 0, 0xff000000, false);
+		g.pose().popPose();
 		return time < 5000 * toasts.getNotificationDisplayTimeMultiplier() ? Visibility.SHOW : Visibility.HIDE;
 	}
 }

@@ -42,6 +42,9 @@ final class TwoCommand {
 						Leaf.ALL.forEach(leaf -> Chapter.of(context.getSource().getServer()).leaf(context.getSource().getPlayer(), leaf.id()));
 						return say(context.getSource(), "листов: " + Leaf.ALL.size());
 					}))
+					.then(literal("use").executes(context -> say(context.getSource(), Chapter.of(context.getSource().getServer()).poke(context.getSource().getPlayerOrException(), "")))
+							.then(argument("spot", StringArgumentType.word()).executes(context -> say(context.getSource(), Chapter.of(context.getSource().getServer())
+									.poke(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "spot"))))))
 					.then(literal("goto").then(argument("case", StringArgumentType.word())
 							.suggests((context, builder) -> SharedSuggestionProvider.suggest(Missions.all().stream().map(mission -> mission.id), builder))
 							.executes(context -> jump(context.getSource(), StringArgumentType.getString(context, "case"), ""))
