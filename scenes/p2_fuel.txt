@@ -1,0 +1,14 @@
+# Заправка на автобазе: колонка, пистолет, струя; сводка станции
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud on
+view first
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+gamerule doDaylightCycle false
+weather clear
+time set 1009500
+park go autobase
+wait 900
+window p2_g1

@@ -1,0 +1,22 @@
+# Взять пистолет у колонки, заправить снегоход
+hud on
+gamemode survival @s
+time set 1009500
+kill @e[type=slaviki_ride:buran]
+execute positioned -460 80 675.5 rotated 90 0 run ride spawn buran
+wait 10
+item replace entity @s weapon.offhand with minecraft:air
+item replace entity @s weapon.mainhand with minecraft:air
+tp @s -461.9 80 673.6 facing -463.4 79.05 672.5
+wait 30
+window p2_g1
+key use on
+key use off
+wait 20
+tp @s -459.2 80 673.2 facing -459.3 78.95 675.5
+wait 20
+window p2_g2
+key use on
+wait 50
+window p2_g3
+key use off
