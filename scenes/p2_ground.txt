@@ -8,27 +8,27 @@ gamemode spectator @s
 gamerule doDaylightCycle false
 weather clear
 time set 4000
-execute as @s run tp @s 404 82 618 -92 2
-wait 200
+execute as @s run tp @s 424 84 618 -92 4
+wait 420
 shot p2_k1
-execute as @s run tp @s 500 92 660 140 18
-wait 60
+execute as @s run tp @s 510 96 668 145 18
+wait 100
 shot p2_k2
-execute as @s run tp @s 1400 90 770 -20 -4
-wait 260
+execute as @s run tp @s 1230 92 772 -95 2
+wait 400
 shot p2_z1
-execute as @s run tp @s 1365 110 690 -40 22
+execute as @s run tp @s 1180 82 768 -95 2
 wait 60
 shot p2_z2
-execute as @s run tp @s 640 80 716 -105 10
-wait 220
+execute as @s run tp @s 640 90 760 -140 14
+wait 300
 shot p2_m1
-execute as @s run tp @s -470 92 700 -140 16
-wait 260
-shot p2_a1
-execute as @s run tp @s -1480 122 -380 -130 14
-wait 260
+execute as @s run tp @s -1420 122 -350 180 14
+wait 400
 shot p2_r1
-execute as @s run tp @s -1230 104 1160 -130 14
-wait 260
-shot p2_s1
+time set 13300
+wait 100
+shot p2_r2
+execute as @s run tp @s 424 82 618 -92 2
+wait 300
+shot p2_k3

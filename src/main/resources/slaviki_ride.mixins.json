@@ -2,8 +2,8 @@
 	"required": true,
 	"package": "ru.slaviki.horror.ride.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": [],
-	"client": [],
+	"mixins": ["BlueprintMixin", "CraftingMixin", "CrafterMixin", "MovementMixin", "SnowMixin"],
+	"client": ["client.HandsMixin", "client.BeamMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}

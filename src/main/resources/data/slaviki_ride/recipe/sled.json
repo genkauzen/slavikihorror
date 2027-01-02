@@ -1,0 +1,27 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": true,
+	"pattern": [
+		"whw",
+		"isi"
+	],
+	"key": {
+		"h": {
+			"item": "minecraft:chest"
+		},
+		"i": {
+			"item": "minecraft:iron_ingot"
+		},
+		"s": {
+			"item": "minecraft:stick"
+		},
+		"w": {
+			"item": "minecraft:spruce_planks"
+		}
+	},
+	"result": {
+		"id": "slaviki_ride:sled",
+		"count": 1
+	}
+}

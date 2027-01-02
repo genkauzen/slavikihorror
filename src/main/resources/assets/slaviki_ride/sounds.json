@@ -1,0 +1,152 @@
+{
+	"key_in": {
+		"subtitle": "subtitles.slaviki_ride.key_in",
+		"sounds": [
+			{
+				"name": "minecraft:block.chain.place",
+				"type": "event",
+				"pitch": 1.4
+			}
+		]
+	},
+	"ignition": {
+		"subtitle": "subtitles.slaviki_ride.ignition",
+		"sounds": [
+			{
+				"name": "minecraft:block.lever.click",
+				"type": "event",
+				"pitch": 1.1
+			}
+		]
+	},
+	"crank": {
+		"subtitle": "subtitles.slaviki_ride.crank",
+		"sounds": [
+			{
+				"name": "minecraft:block.grindstone.use",
+				"type": "event",
+				"pitch": 0.7
+			}
+		]
+	},
+	"catch": {
+		"subtitle": "subtitles.slaviki_ride.catch",
+		"sounds": [
+			{
+				"name": "minecraft:block.piston.extend",
+				"type": "event",
+				"pitch": 0.8
+			}
+		]
+	},
+	"idle": {
+		"subtitle": "subtitles.slaviki_ride.idle",
+		"sounds": [
+			{
+				"name": "minecraft:block.beacon.ambient",
+				"type": "event",
+				"pitch": 0.68
+			}
+		]
+	},
+	"drive": {
+		"subtitle": "subtitles.slaviki_ride.drive",
+		"sounds": [
+			{
+				"name": "minecraft:entity.minecart.riding",
+				"type": "event",
+				"pitch": 0.72
+			}
+		]
+	},
+	"stop": {
+		"subtitle": "subtitles.slaviki_ride.stop",
+		"sounds": [
+			{
+				"name": "minecraft:block.piston.contract",
+				"type": "event",
+				"pitch": 0.65
+			}
+		]
+	},
+	"horn": {
+		"subtitle": "subtitles.slaviki_ride.horn",
+		"sounds": [
+			{
+				"name": "minecraft:item.goat_horn.sound.0",
+				"type": "event",
+				"pitch": 1.45
+			}
+		]
+	},
+	"door": {
+		"subtitle": "subtitles.slaviki_ride.door",
+		"sounds": [
+			{
+				"name": "minecraft:block.iron_door.close",
+				"type": "event",
+				"pitch": 0.85
+			}
+		]
+	},
+	"pump_take": {
+		"subtitle": "subtitles.slaviki_ride.pump_take",
+		"sounds": [
+			{
+				"name": "minecraft:block.tripwire.attach",
+				"type": "event",
+				"pitch": 0.9
+			}
+		]
+	},
+	"pump_flow": {
+		"subtitle": "subtitles.slaviki_ride.pump_flow",
+		"sounds": [
+			{
+				"name": "minecraft:item.bucket.empty",
+				"type": "event",
+				"pitch": 0.82
+			}
+		]
+	},
+	"cap": {
+		"subtitle": "subtitles.slaviki_ride.cap",
+		"sounds": [
+			{
+				"name": "minecraft:block.copper_bulb.place",
+				"type": "event",
+				"pitch": 1.32
+			}
+		]
+	},
+	"plow_down": {
+		"subtitle": "subtitles.slaviki_ride.plow_down",
+		"sounds": [
+			{
+				"name": "minecraft:block.anvil.land",
+				"type": "event",
+				"pitch": 0.76
+			}
+		]
+	},
+	"plow_scrape": {
+		"subtitle": "subtitles.slaviki_ride.plow_scrape",
+		"sounds": [
+			{
+				"name": "minecraft:block.snow.break",
+				"type": "event",
+				"pitch": 0.65
+			}
+		]
+	},
+	"beacon": {
+		"subtitle": "subtitles.slaviki_ride.beacon",
+		"sounds": [
+			{
+				"name": "minecraft:block.tripwire.click_on",
+				"type": "event",
+				"pitch": 0.7
+			}
+		]
+	}
+}

@@ -1,0 +1,34 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": true,
+	"pattern": [
+		"wgw",
+		"IhI",
+		"BpB"
+	],
+	"key": {
+		"B": {
+			"item": "slaviki_ride:belt"
+		},
+		"I": {
+			"item": "minecraft:iron_block"
+		},
+		"g": {
+			"item": "minecraft:glass_pane"
+		},
+		"h": {
+			"item": "minecraft:chest"
+		},
+		"p": {
+			"item": "minecraft:piston"
+		},
+		"w": {
+			"item": "minecraft:spruce_planks"
+		}
+	},
+	"result": {
+		"id": "slaviki_ride:rover",
+		"count": 1
+	}
+}

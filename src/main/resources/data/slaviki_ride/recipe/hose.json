@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": true,
+	"pattern": [
+		"lil",
+		" b "
+	],
+	"key": {
+		"b": {
+			"item": "minecraft:black_wool"
+		},
+		"i": {
+			"item": "minecraft:iron_ingot"
+		},
+		"l": {
+			"item": "minecraft:leather"
+		}
+	},
+	"result": {
+		"id": "slaviki_ride:hose",
+		"count": 1
+	}
+}

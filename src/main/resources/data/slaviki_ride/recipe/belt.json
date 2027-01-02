@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": true,
+	"pattern": [
+		"lll",
+		"i i",
+		"lll"
+	],
+	"key": {
+		"i": {
+			"item": "minecraft:iron_ingot"
+		},
+		"l": {
+			"item": "minecraft:leather"
+		}
+	},
+	"result": {
+		"id": "slaviki_ride:belt",
+		"count": 1
+	}
+}

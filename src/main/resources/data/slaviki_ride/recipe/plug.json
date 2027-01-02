@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"show_notification": true,
+	"pattern": [
+		" n ",
+		" q ",
+		" c "
+	],
+	"key": {
+		"c": {
+			"item": "minecraft:copper_ingot"
+		},
+		"n": {
+			"item": "minecraft:iron_nugget"
+		},
+		"q": {
+			"item": "minecraft:quartz"
+		}
+	},
+	"result": {
+		"id": "slaviki_ride:plug",
+		"count": 1
+	}
+}
