@@ -52,6 +52,7 @@ public final class TwoInit implements ModInitializer {
 		Missions.add(new Bearing());
 		Missions.add(new Convoy());
 		Missions.add(new Heat());
+		ru.slaviki.horror.two.side.TwoSides.init();
 		TwoNet.init();
 		TwoCommand.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> tab.accept(FINDER));

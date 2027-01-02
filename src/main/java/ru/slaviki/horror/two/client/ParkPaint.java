@@ -89,7 +89,7 @@ final class ParkPaint {
 				float open = Mth.clamp(seen(seen, x, z) * 1.5f - .15f, 0, 1);
 				// редкая карандашная штриховка вместо тумана
 				boolean stroke = Math.floorMod(px + py, 9) == 0 && (px * 7 + py * 3 & 15) > 3;
-				image.setPixelRGBA(px, py, abgr((int) ((1 - open) * 236), stroke ? 0xC2AF84 : 0xD6C49A));
+				image.setPixelRGBA(px, py, abgr((int) ((1 - open) * 158), stroke ? 0xC2AF84 : 0xD6C49A));
 			}
 		}
 		for (Roads.Road road : roads.join()) {
@@ -103,6 +103,10 @@ final class ParkPaint {
 					double x = Mth.lerp(k / (double) steps, a.x(), b.x()), z = Mth.lerp(k / (double) steps, a.z(), b.z());
 					gone += length / steps;
 					if (seen(seen, x, z) < .5f) {
+						// куда ещё не дошли - бледный карандаш: видно, что дорога там есть, но не что на ней
+						if (road.way() == Atlas.Way.HIGHWAY || road.way() == Atlas.Way.DIRT && gone % 40 < 24) {
+							ink(image, (int) (u(x) * SIZE), (int) (v(z) * SIZE), 0x6B5A40, 110);
+						}
 						continue;
 					}
 					dot(image, road.way(), (int) (u(x) * SIZE), (int) (v(z) * SIZE), gone);

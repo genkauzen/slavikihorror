@@ -210,9 +210,11 @@ public class TwoTests implements FabricGameTest {
 	public void everyTextIsTranslated(GameTestHelper test) throws java.io.IOException {
 		for (String lang : List.of("ru_ru", "en_us", "de_de")) {
 			Map<String, String> all = new HashMap<>();
-			try (var in = TwoTests.class.getResourceAsStream("/assets/slaviki_two/lang/" + lang + ".json")) {
-				JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-				json.entrySet().forEach(entry -> all.put(entry.getKey(), entry.getValue().getAsString()));
+			for (String space : List.of("slaviki_two", "slaviki_side")) {
+				try (var in = TwoTests.class.getResourceAsStream("/assets/" + space + "/lang/" + lang + ".json")) {
+					JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+					json.entrySet().forEach(entry -> all.put(entry.getKey(), entry.getValue().getAsString()));
+				}
 			}
 			for (Mission mission : Missions.all()) {
 				if (mission.id.startsWith("test_")) {
