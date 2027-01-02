@@ -9,6 +9,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.ItemStack;
 import ru.slaviki.horror.park.Place;
 import ru.slaviki.horror.two.Scene;
 import ru.slaviki.horror.two.Spots;
@@ -42,19 +44,47 @@ final class Costume extends Side {
 			}
 			case "beard" -> all.put("clock", local("ked_teacher", -2, 1, -2));
 			case "hat" -> all.put("table", local("ked_veranda", 3, 1, 0));
-			default -> all.put("stage", square().offset(0, 1, 3));
+			// у самой земли: без наряженной ёлки в воздухе нажимать не по чему
+			default -> all.put("stage", square().offset(0, 0, 3));
 		}
 		return all;
 	}
 
 	@Override
 	protected void tick(Scene s, String step) {
+		if (step.equals("coat") && s.every(10)) {
+			posts(s);
+		}
 		if (step.equals("coat") && s.every(30)) {
 			// гирлянда подсказывает: мигает тем, что трогать
 			BlockPos bulb = local("ked_tailor", ORDER[s.get("done")] * 2, 1, 8);
 			puff(s, ParticleTypes.END_ROD, bulb.above(), 6, .15);
 			s.sound(bulb, SoundEvents.NOTE_BLOCK_CHIME.value(), .6f, 1 + ORDER[s.get("done")] * .25f);
 		}
+	}
+
+	/** Три лампы гирлянды на столбиках: в чертеже двора на их местах пусто */
+	private void posts(Scene s) {
+		for (int i = 0; i < 3; i++) {
+			BlockPos lamp = local("ked_tailor", i * 2, 1, 8);
+			if (s.loaded(lamp) && s.level.getBlockState(lamp).isAir()) {
+				s.level.setBlockAndUpdate(lamp.below(), Blocks.SPRUCE_FENCE.defaultBlockState());
+				s.level.setBlockAndUpdate(lamp, Blocks.REDSTONE_LAMP.defaultBlockState());
+			}
+		}
+	}
+
+	/** Части костюма не крафтятся: чего нет ни у кого в игре (друг ушёл в шубе, борода сгорела), находится у сцены */
+	private static boolean spares(Scene s, ServerPlayer player) {
+		boolean found = false;
+		for (String name : new String[]{"santa_hat", "santa_coat", "beard"}) {
+			ItemStack wanted = item("slaviki_wear:" + name, 1);
+			if (!s.held(wanted) && s.level.getServer().getPlayerList().getPlayers().stream().noneMatch(p -> Wear.items(p).stream().anyMatch(stack -> stack.is(wanted.getItem())))) {
+				s.give(player, wanted);
+				found = true;
+			}
+		}
+		return found;
 	}
 
 	private static int hour(Scene s) {
@@ -95,7 +125,7 @@ final class Costume extends Side {
 				if (dressed(player)) {
 					finale(s, pos);
 				} else {
-					s.tell(player, "costume.naked");
+					s.tell(player, spares(s, player) ? "costume.spare" : "costume.naked");
 				}
 			}
 		}

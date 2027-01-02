@@ -246,6 +246,10 @@ public final class Buran extends Mission {
 			s.radio(160, "semyon", "buran.two");
 			s.radio(260, "semyon", "buran.two2");
 		}
+		// тулуп у ворот своё отстоял; убрать, пока двор ещё загружен
+		if (car != null && Scene.flat(car, sled()) > 45 && s.once("gatefree")) {
+			Dummy.remove(s.level, "gate", shop(-7, 0, 14), 6);
+		}
 		boolean away = Links.ready() ? car != null && car.isVehicle() && Scene.flat(car, new BlockPos(BASE.x, 64, BASE.z)) > BASE.radius + 130
 				: !s.crew.isEmpty() && s.near(BASE, 50).isEmpty();
 		if (away) {
@@ -297,7 +301,7 @@ public final class Buran extends Mission {
 
 	/** Выданное пропало вместе с другом или сгорело: в цехе находится запасное, ключ висит на том же крючке, канистра стоит там же */
 	private static void spares(Scene s, String step, Map<String, BlockPos> all) {
-		Entity car = Links.ready() && List.of("trail", "keys", "fix", "start").contains(step) ? car(s) : null;
+		Entity car = Links.ready() && List.of("trail", "keys", "fix", "start", "leave").contains(step) ? car(s) : null;
 		if (car == null) {
 			return;
 		}

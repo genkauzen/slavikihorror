@@ -423,7 +423,9 @@ public final class Census extends Mission {
 		}
 		if (spot.equals("pass")) {
 			s.sound(pos, StoryInit.SWITCH, 1, .8f);
-			s.ask(player, "gate", 3, pos);
+			// закрыли бумагу с вопросом про людей - спросят то же самое, а не первое
+			boolean heads = s.here().getBoolean("checks");
+			s.ask(player, heads ? "heads" : "gate", heads ? 6 : 3, pos);
 			return true;
 		}
 		if (spot.equals("book")) {

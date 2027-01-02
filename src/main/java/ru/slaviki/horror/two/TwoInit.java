@@ -101,7 +101,9 @@ public final class TwoInit implements ModInitializer {
 	/** Тулуп нельзя ни раздеть, ни сломать: любое касание - это касание точки, на которой он сидит */
 	private static InteractionResult touch(Player player, InteractionHand hand, Entity entity) {
 		if (!entity.getTags().contains(Dummy.TAG)) {
-			return InteractionResult.PASS;
+			// машина стоит прямо на точке дела и закрывает её собой: нажатие по машине - это нажатие по точке
+			return hand == InteractionHand.MAIN_HAND && Links.car(entity) && player instanceof ServerPlayer user
+					&& Chapter.of(user.server).use(user, entity.blockPosition(), Chapter.REACH) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		}
 		if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer user) {
 			if (!Chapter.of(user.server).use(user, entity.blockPosition().above(), 2.5) && entity.getTags().contains(Dummy.TAG + ".keeper")) {

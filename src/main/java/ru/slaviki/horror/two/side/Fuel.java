@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.Blocks;
 import ru.slaviki.horror.park.Place;
 import ru.slaviki.horror.story.Shift;
 import ru.slaviki.horror.track.Tracks.Shape;
@@ -80,8 +81,21 @@ final class Fuel extends Side {
 		return true;
 	}
 
+	/** Цистерна за островками: в чертеже этой клетки ничего нет, а по пустоте ПКМ не нажать */
+	private void cistern(Scene s) {
+		if (!s.every(10) || !s.loaded(tank()) || !s.level.getBlockState(tank()).isAir()) {
+			return;
+		}
+		for (int x = -1; x <= 1; x++) {
+			for (int y = 0; y <= 1; y++) {
+				s.level.setBlockAndUpdate(local("site_fuel", x, y, 11), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState());
+			}
+		}
+	}
+
 	@Override
 	protected void tick(Scene s, String step) {
+		cistern(s);
 		if (!step.equals("pour") || !s.every(5)) {
 			return;
 		}

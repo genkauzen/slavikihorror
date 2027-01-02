@@ -451,4 +451,42 @@ public class CaseTests implements FabricGameTest {
 			test.succeed();
 		});
 	}
+
+	/** Выделенный сервер: все вышли посреди конца, время ушло дальше последней отметки - дело всё равно закрывается */
+	@GameTest(template = EMPTY_STRUCTURE, batch = BATCH)
+	public void finaleSurvivesSkippedTicks(GameTestHelper test) {
+		walk(test, "midnight", w -> {
+			w.chapter.move(w.scene(), w.run.mission.steps.indexOf("end"));
+			w.run.data.putInt("end", 0);
+			w.tick(1);
+			w.time(3000);
+			w.tick(1);
+			w.closed();
+		});
+	}
+
+	/** Вентили докрутили после назначенной ночи: мороз переносится, а не засчитывается провалом */
+	@GameTest(template = EMPTY_STRUCTURE, batch = BATCH)
+	public void heatReordersPassedNight(GameTestHelper test) {
+		walk(test, "heat", w -> {
+			w.clock(1000);
+			w.chapter.move(w.scene(), w.run.mission.steps.indexOf("night"));
+			w.run.data.putLong("night", w.scene().day() - 1);
+			w.tick(2);
+			test.assertTrue(w.run.data.getLong("night") >= w.scene().day(), "Ночь осталась в прошлом: " + w.chapter.status());
+			w.at("night");
+		});
+	}
+
+	/** Части костюма пропали вместе с вышедшим другом: находятся у сцены */
+	@GameTest(template = EMPTY_STRUCTURE, batch = BATCH)
+	public void costumeSpares(GameTestHelper test) {
+		walk(test, "costume", w -> {
+			w.chapter.move(w.scene(), w.run.mission.steps.indexOf("dress"));
+			w.hold("stage", 24);
+			for (String name : new String[]{"santa_hat", "santa_coat", "beard"}) {
+				test.assertTrue(w.player.getInventory().contains(one -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(one.getItem()).getPath().equals(name)), "Нет запасного: " + name);
+			}
+		});
+	}
 }

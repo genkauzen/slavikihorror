@@ -105,6 +105,11 @@ final class Fir extends Side {
 		if (step.equals("haul")) {
 			haul(s);
 		}
+		// ёлка на площади ставится, когда площадь загружена: иначе вешать было бы не на что
+		if (step.equals("dress") && s.loaded(square()) && s.once("plant")) {
+			plant(s, square(), 8);
+			s.sound(square(), TwoInit.HOUSE, 1.5f, .8f);
+		}
 	}
 
 	private void haul(Scene s) {
@@ -177,14 +182,6 @@ final class Fir extends Side {
 		puff(s, ParticleTypes.END_ROD, pos.above(2), 10, .6);
 		if (s.add("hung") >= DECOR) {
 			s.next();
-		}
-	}
-
-	@Override
-	protected void enter(Scene s, String step) {
-		if (step.equals("dress") && s.loaded(square())) {
-			plant(s, square(), 8);
-			s.sound(square(), TwoInit.HOUSE, 1.5f, .8f);
 		}
 	}
 

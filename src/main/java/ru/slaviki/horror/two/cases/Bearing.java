@@ -143,7 +143,8 @@ public final class Bearing extends Mission {
 			return;
 		}
 		int angle = s.get("angle"), want = truth(n), lure = want + LURE[n];
-		if (n == 1 && s.every(20) && s.now - s.here().getLong("turned") > 30 && off(angle, lure) > 1 && !s.near(FIELD, 0).isEmpty()) {
+		if (n == 1 && s.every(20) && s.now - s.here().getLong("turned") > 30 && off(angle, lure) > 1 && s.near(FIELD, 0).size() > 1) {
+			// одному стопор вместо вторых рук: от рукояти до пульта полсотни блоков
 			// рукоять сама ползёт туда, где голос
 			angle = Math.floorMod(angle + (Mth.wrapDegrees((float) (lure - angle)) > 0 ? 1 : -1), 360);
 			s.here().putInt("angle", angle);

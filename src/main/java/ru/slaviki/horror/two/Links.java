@@ -42,6 +42,10 @@ public final class Links {
 				.min(Comparator.comparingDouble(car -> car.distanceToSqr(pos.getCenter()))).orElse(null);
 	}
 
+	public static boolean car(Entity entity) {
+		return entity instanceof Vehicle;
+	}
+
 	public static boolean engine(Entity car) {
 		return car instanceof Vehicle vehicle && vehicle.engine();
 	}

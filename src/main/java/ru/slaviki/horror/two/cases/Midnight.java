@@ -574,7 +574,8 @@ public final class Midnight extends Mission {
 			s.radio(0, "vera", "midnight.keeper.vera2");
 		} else if (t == 760) {
 			s.radio(0, "vera", "midnight.keeper.vera3");
-		} else if (t == 900) {
+		} else if (t >= 900) {
+			// не «ровно»: на выделенном сервере время идёт и без людей
 			close(s);
 		}
 	}
@@ -616,7 +617,7 @@ public final class Midnight extends Mission {
 		} else if (t == 740) {
 			s.radio(0, "vera", "midnight.voice.vera");      // обрывается на полуслове: её голос он тоже уносит
 			s.sound(tree(-60, 10, 0), TwoInit.TRAIN_HORN, 6, .9f);
-		} else if (t == 880) {
+		} else if (t >= 880) {
 			close(s);
 		}
 	}
@@ -637,7 +638,7 @@ public final class Midnight extends Mission {
 			s.crew.stream().findAny().ifPresent(p -> Dummy.face(s.level, "crowd", mid(), 40, p.getEyePosition()));
 		} else if (t == 470) {
 			s.radio(0, "kolya", "midnight.cross.boy");
-		} else if (t == 600) {
+		} else if (t >= 600) {
 			s.gust(mid(), 70);
 			clear(s);
 			show(s, false);

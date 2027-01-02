@@ -110,7 +110,14 @@ public final class Heat extends Mission {
 				s.radio(210, "vera", "heat.warn3");
 			}
 			case "valves" -> s.here().putInt("open", 0);
-			case "night" -> s.radio(40, "vera", "heat.night");
+			case "night" -> {
+				// вентили докрутили под конец назначенной ночи или после неё: пересидеть уже не успеть, мороз придёт снова
+				long night = s.data().getLong("night");
+				if (s.day() > night || s.day() == night && s.clock() > 19000) {
+					order(s);
+				}
+				s.radio(40, "vera", "heat.night");
+			}
 			case "dawn" -> {
 				s.radio(20, "peak", "heat.dawn1");
 				s.radio(120, "vera", "heat.dawn2");
