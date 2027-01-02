@@ -368,6 +368,33 @@ public class HomeTests implements FabricGameTest {
 		});
 	}
 
+	/** Шкала показывает место: шум друга в той же комнате засчитан, за стеной нет */
+	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_din", timeoutTicks = 200, skyAccess = true)
+	public void friendNoiseCounts(GameTestHelper test) {
+		floor(test);
+		BlockPos at = new BlockPos(3, 2, 5);
+		wardrobe(test, at);
+		ServerPlayer player = player(test, at.north()), friend = player(test, new BlockPos(3, 2, 1));
+		stand(test, player, at, 1, .55);
+		test.runAfterDelay(3, () -> {
+			Hiding.Spot spot = Hiding.of(player);
+			test.assertTrue(spot != null, "не спрятан");
+			Noise.make(test.getLevel(), friend.getEyePosition(), friend, 24);
+			var open = ru.slaviki.horror.home.DinTestAccess.measure(player, spot);
+			test.assertTrue(open.loud() > 8 && open.friend().equals(friend.getGameProfile().getName()), "друг рядом шумит, а шкала молчит: " + open);
+			for (int x = 0; x < 7; x++) {
+				for (int y = 2; y < 6; y++) {
+					test.setBlock(new BlockPos(x, y, 3), net.minecraft.world.level.block.Blocks.STONE);
+				}
+			}
+			var wall = ru.slaviki.horror.home.DinTestAccess.measure(player, spot);
+			test.assertTrue(wall.friend().isEmpty(), "друг за стеной, а засчитан: " + wall);
+			leave(test, player);
+			leave(test, friend);
+			test.succeed();
+		});
+	}
+
 	/** Сидит тихо, и никто не видел, как он залез: не вытащат, сколько бы он ни стоял рядом */
 	@GameTest(template = EMPTY_STRUCTURE, batch = "slaviki_wardrobe_silent", timeoutTicks = 700, skyAccess = true)
 	public void silenceIsSafe(GameTestHelper test) {

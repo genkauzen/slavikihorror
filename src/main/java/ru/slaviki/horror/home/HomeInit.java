@@ -112,6 +112,7 @@ public class HomeInit implements ModInitializer {
 		Tea.init();
 		Sit.init();
 		HomeHiding.init();
+		Din.init();
 		Wardrobes.init();
 		Comeback.init();
 		net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> DeathTrack.registerCommands(dispatcher));

@@ -26,7 +26,9 @@ public class HomeClient implements ClientModInitializer {
 	public static final float FLAT = .4f;
 	/** Свой шум в блоках (меньше нуля - шкалы нет) и расстояние до него (в проде всегда 0) */
 	static float loud = -1;
-	static float danger;
+	static float danger, risk;
+	static int why;
+	static String friend = "";
 	static float displayLoud;
 	static float peakLoud;
 	private static int peakHold;
@@ -48,6 +50,9 @@ public class HomeClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(HomeNet.Meter.TYPE, (payload, context) -> {
 			loud = payload.loud();
 			danger = payload.danger();
+			risk = payload.risk();
+			why = payload.why();
+			friend = payload.friend();
 			if (loud < 0) {
 				displayLoud = 0;
 				peakLoud = 0;

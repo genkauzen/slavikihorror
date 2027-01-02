@@ -441,7 +441,7 @@ public final class Senses implements GameEventListener {
 	}
 
 	/** На сколько блоков слышно. Приседающий игрок шагов не издаёт, это делает сама игра. */
-	private static double loudness(Holder<GameEvent> event) {
+	public static double loudness(Holder<GameEvent> event) {
 		if (event.is(GameEvent.EXPLODE.key())) {
 			return RADIUS;
 		}

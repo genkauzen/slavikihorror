@@ -15,7 +15,7 @@ public final class Overlays {
 	private Overlays() {
 	}
 
-	/** Акустическая шкала своего шума (0..40) над хотбаром, пока спрятан в шкафу */
+	/** Шкала шума укрытия (0..40) над хотбаром, пока спрятан */
 	public static void meter(GuiGraphics g) {
 		Minecraft mc = Minecraft.getInstance();
 		if (HomeClient.loud < 0 || mc.options.hideGui) {
@@ -25,7 +25,7 @@ public final class Overlays {
 		int x0 = cx - BAR_W / 2;
 		int y = g.guiHeight() - 62;
 
-		g.drawCenteredString(mc.font, Component.translatable("hud.slaviki_home.noise"), cx, y - 11, 0xC8CCB896);
+		g.drawCenteredString(mc.font, HomeClient.friend.isEmpty() ? Component.translatable("hud.slaviki_home.noise") : Component.translatable("hud.slaviki_home.noise.friend", HomeClient.friend), cx, y - 11, HomeClient.friend.isEmpty() ? 0xC8CCB896 : 0xFFD89038);
 		g.fill(x0 - 3, y - 2, x0 + BAR_W + 3, y + BAR_H + 2, 0x90100D0D);
 		g.fill(x0 - 3, y - 2, x0 + BAR_W + 3, y - 1, 0x38CCB896);
 		g.fill(x0 - 3, y + BAR_H + 1, x0 + BAR_W + 3, y + BAR_H + 2, 0x38CCB896);
@@ -37,9 +37,14 @@ public final class Overlays {
 		if (HomeClient.displayLoud > 0.4f && lit == 0) {
 			lit = 1;
 		}
+		// тусклые деления: насколько громким это место может стать
+		int maybe = Math.round(Mth.clamp(HomeClient.risk / 40f, 0f, 1f) * SEGMENTS);
+		if (HomeClient.why > 0 && maybe > lit) {
+			g.drawCenteredString(mc.font, Component.translatable("hud.slaviki_home.noise.risk" + HomeClient.why), cx, y - 21, 0x90CCB896);
+		}
 		for (int i = 0; i < SEGMENTS; i++) {
 			int sx = x0 + i * (SEG_W + SEG_GAP);
-			int color = i < lit ? tone((i + 0.5f) / SEGMENTS) : 0x2ECCB896;
+			int color = i < lit ? tone((i + 0.5f) / SEGMENTS) : i < maybe ? tone((i + 0.5f) / SEGMENTS) & 0xFFFFFF | 0x58000000 : 0x2ECCB896;
 			g.fill(sx, y, sx + SEG_W, y + BAR_H, color);
 		}
 		if (HomeClient.peakLoud > 0.6f) {

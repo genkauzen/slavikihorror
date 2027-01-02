@@ -13,7 +13,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -24,10 +23,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.api.Hiding;
-import ru.slaviki.horror.api.Noise;
 import ru.slaviki.horror.intruder.Intruder;
 
 /** Прячется тот, кто физически стоит в шкафу с прикрытыми дверцами. Плюс шкала шума для проверки. */
@@ -36,8 +33,6 @@ public final class Wardrobes {
 	public static final float MUFFLE = .65f;
 
 	private static final Map<UUID, ServerPlayer> HIDDEN = new HashMap<>();
-	/** Свой шум спрятанного, в блоках */
-	private static final Map<UUID, Double> LOUD = new HashMap<>();
 	/** Кто сам выключил шкалу шума командой /slaviki noise off */
 	private static final Set<UUID> METER_OFF = new HashSet<>();
 
@@ -48,12 +43,6 @@ public final class Wardrobes {
 		ServerTickEvents.END_SERVER_TICK.register(Wardrobes::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HIDDEN.clear();
-			LOUD.clear();
-		});
-		Noise.listen((level, at, source, loudness) -> {
-			if (source != null && HIDDEN.containsKey(source.getUUID())) {
-				LOUD.merge(source.getUUID(), loudness * MUFFLE, Math::max);
-			}
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(literal("slaviki")
 				.then(literal("noise")
@@ -66,7 +55,6 @@ public final class Wardrobes {
 			METER_OFF.remove(player.getUUID());
 		} else {
 			METER_OFF.add(player.getUUID());
-			HomeNet.send(player, new HomeNet.Meter(-1, 0));
 		}
 		player.sendSystemMessage(Component.literal("[Шкала шума] " + (on ? "включена" : "выключена")));
 		return 1;
@@ -79,7 +67,7 @@ public final class Wardrobes {
 
 	/** Свой шум спрятанного сейчас, в блоках */
 	public static double loudness(Player player) {
-		return LOUD.getOrDefault(player.getUUID(), 0.0);
+		return Din.raw(player) * MUFFLE;
 	}
 
 	/** Шкаф, внутри которого стоит игрок, или null */
@@ -101,7 +89,6 @@ public final class Wardrobes {
 			ServerPlayer player = entry.getValue();
 			if (server.getPlayerList().getPlayer(entry.getKey()) != player) {
 				Hiding.leave(player);       // вышел из игры или возродился
-				LOUD.remove(entry.getKey());
 				it.remove();
 			}
 		}
@@ -111,13 +98,6 @@ public final class Wardrobes {
 				hide(player, wardrobe);
 			} else if (HIDDEN.remove(player.getUUID()) != null) {
 				Hiding.leave(player);
-				LOUD.remove(player.getUUID());
-				HomeNet.send(player, new HomeNet.Meter(-1, 0));
-			}
-		}
-		if (server.getTickCount() % 2 == 0) {
-			for (ServerPlayer player : HIDDEN.values()) {
-				measure(player);
 			}
 		}
 	}
@@ -149,42 +129,12 @@ public final class Wardrobes {
 	/** Intruder вытаскивает: дверцы рывком настежь, человека наружу */
 	private static void expel(ServerPlayer player, BlockPos base) {
 		HIDDEN.remove(player.getUUID());
-		LOUD.remove(player.getUUID());
-		HomeNet.send(player, new HomeNet.Meter(-1, 0));
 		ServerLevel level = player.serverLevel();
 		if (level.getBlockEntity(base) instanceof WardrobeEntity wardrobe) {
 			Vec3 front = front(level, player, base, wardrobe.facing());
 			wardrobe.burst();
 			player.connection.teleport(front.x, front.y, front.z, wardrobe.facing().toYRot(), 0);
 		}
-	}
-
-	private static void measure(ServerPlayer player) {
-		// шаги: пригнувшись не слышно
-		if (!player.isShiftKeyDown() && player.getKnownMovement().horizontalDistanceSqr() > .001) {
-			LOUD.merge(player.getUUID(), 13.0 * MUFFLE, Math::max);
-		}
-		double loud = loudness(player);
-		if (metered(player)) {
-			// близость Intruder никогда не отправляется в обычной игре (анти-чит)
-			float near = FabricLoader.getInstance().isDevelopmentEnvironment() ? (float) danger(player) : 0f;
-			HomeNet.send(player, new HomeNet.Meter((float) loud, near));
-		}
-		if (loud > .5) {
-			LOUD.put(player.getUUID(), loud * .85);
-		} else {
-			LOUD.remove(player.getUUID());
-		}
-	}
-
-	/** Громче этого услышит: расстояние до него. Бесконечность нет - 0, отметки нет */
-	private static double danger(ServerPlayer player) {
-		double best = 0;
-		for (Intruder intruder : player.serverLevel().getEntitiesOfClass(Intruder.class, new AABB(player.blockPosition()).inflate(48))) {
-			double distance = intruder.distanceTo(player);
-			best = best == 0 ? distance : Math.min(best, distance);
-		}
-		return best;
 	}
 
 	/** Кто сейчас спрятан в шкафах */

@@ -73,11 +73,11 @@ public final class HomeNet {
 		}
 	}
 
-	/** Шкала шума: loud - свой шум в блоках (меньше нуля - убрать), danger - расстояние до него (0 - нет) */
-	public record Meter(float loud, float danger) implements CustomPacketPayload {
+	/** Шкала шума места в блоках: loud - сейчас (меньше нуля - убрать), risk - сколько может стать и why - чем (Din.Risk), friend - кто из друзей шумит, danger - расстояние до него (0 - нет) */
+	public record Meter(float loud, float risk, float danger, int why, String friend) implements CustomPacketPayload {
 		public static final Type<Meter> TYPE = HomeNet.type("meter");
 		public static final StreamCodec<ByteBuf, Meter> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Meter::loud,
-				ByteBufCodecs.FLOAT, Meter::danger, Meter::new);
+				ByteBufCodecs.FLOAT, Meter::risk, ByteBufCodecs.FLOAT, Meter::danger, ByteBufCodecs.VAR_INT, Meter::why, ByteBufCodecs.STRING_UTF8, Meter::friend, Meter::new);
 
 		@Override
 		public Type<Meter> type() {
