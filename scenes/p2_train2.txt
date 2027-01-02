@@ -1,0 +1,12 @@
+hud off
+gamemode spectator @s
+time set 1022000
+execute as @s run tp @s -1168 95 1098 20 16
+wait 40
+two goto train train
+wait 150
+window p2_z1
+wait 50
+window p2_z2
+wait 50
+window p2_z3

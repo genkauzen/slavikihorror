@@ -24,6 +24,12 @@ public final class ParkWorld {
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STARTING.register(ParkWorld::open);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			if (Atlas.on()) {
+				var state = server.overworld().getChunkSource().getGeneratorState();
+				net.minecraft.Util.backgroundExecutor().execute(() -> ru.slaviki.horror.story.build.Nooks.warm(state, new net.minecraft.core.BlockPos(-32, 0, 160), 3200));
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Atlas.on(false));
 	}
 

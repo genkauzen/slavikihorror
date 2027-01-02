@@ -1,0 +1,53 @@
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud off
+view first
+gamemode spectator @s
+gamerule doDaylightCycle false
+weather clear
+time set 1009500
+execute as @s run tp @s -1168 97 1092 20 18
+wait 700
+shot p2_c1
+time set 1019500
+two goto train train
+wait 190
+shot p2_c2
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+hud on
+time set 1008500
+execute as @s run tp @s 412 80 620 -90 4
+wait 500
+execute positioned 418 80 620 rotated -90 0 run ride spawn plow
+wait 20
+ride @s mount @e[type=slaviki_ride:plow,limit=1,sort=nearest]
+wait 20
+key ride:start on
+wait 8
+key ride:start off
+wait 20
+key ride:start on
+wait 50
+key ride:start off
+key ride:blade on
+wait 6
+key ride:blade off
+key forward on
+wait 70
+window p2_c3
+view back
+wait 30
+window p2_c4
+key forward off
+view first
+wait 20
+ride @s dismount
+execute as @s run tp @s 455 79 622 200 0
+park frost
+time set 1022000
+wait 200
+window p2_c5
+wait 1700
+window p2_c6

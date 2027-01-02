@@ -110,7 +110,7 @@ public class Hitch implements ClientModInitializer {
 					StringBuilder line = new StringBuilder();
 					int count = 0;
 					for (StackTraceElement at : ticker.getStackTrace()) {
-						if (count++ < 6 || at.getClassName().startsWith("ru.slaviki")) {
+						if (count++ < 16 || at.getClassName().startsWith("ru.slaviki")) {
 							line.append(at.getClassName().replaceAll(".*\\.", "")).append('.').append(at.getMethodName()).append(':').append(at.getLineNumber()).append(" < ");
 						}
 					}

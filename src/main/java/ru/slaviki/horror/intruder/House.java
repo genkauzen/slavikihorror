@@ -170,7 +170,7 @@ public final class House {
 
 		private void visit(BlockPos pos, Direction dir) {
 			if (inside.contains(pos.asLong()) || Math.abs(pos.getX() - start.getX()) > SIDE || Math.abs(pos.getZ() - start.getZ()) > SIDE
-					|| Math.abs(pos.getY() - start.getY()) > UP || !level.isLoaded(pos)) {
+					|| Math.abs(pos.getY() - start.getY()) > UP || level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
 				return;
 			}
 			BlockState state = level.getBlockState(pos);

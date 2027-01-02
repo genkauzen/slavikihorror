@@ -1,0 +1,19 @@
+# Поезд с перрона и схема стрелок; ячейки одежды; мороз ночью
+hud on
+view first
+gamemode creative @s
+time set 1022000
+execute as @s run tp @s -1180 86 1112 0 6
+wait 300
+two goto train train
+wait 160
+window p2_z1
+wait 60
+window p2_z2
+wait 60
+window p2_z3
+gamemode survival @s
+inventory
+wait 30
+window p2_z4
+close

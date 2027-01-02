@@ -86,6 +86,20 @@ public final class Nooks extends RandomSpreadStructurePlacement {
 		}
 	}
 
+	/** Посчитать места вокруг точки заранее, в стороне от тика: иначе первая доска поручений ждала бы их секундами */
+	public static void warm(ChunkGeneratorStructureState state, BlockPos middle, int reach) {
+		for (Holder<StructureSet> set : state.possibleStructureSets()) {
+			if (set.value().placement() instanceof Nooks nooks) {
+				int cells = reach / (nooks.spacing() * 16) + 1;
+				for (int i = -cells; i <= cells; i++) {
+					for (int j = -cells; j <= cells; j++) {
+						nooks.chosen(state, (middle.getX() >> 4) + i * nooks.spacing(), (middle.getZ() >> 4) + j * nooks.spacing());
+					}
+				}
+			}
+		}
+	}
+
 	/** Для /locate: клетка отдаёт то место, которое в ней выбрано на самом деле */
 	@Override
 	public ChunkPos getPotentialStructureChunk(long seed, int x, int z) {

@@ -5,6 +5,7 @@
 	"mixins": [
 		"BiomeMixin",
 		"HolderHolderMixin",
+		"LakeMixin",
 		"PlacementMixin",
 		"RandomStateMixin",
 		"TreeMixin"
