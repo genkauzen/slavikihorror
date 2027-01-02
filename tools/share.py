@@ -11,6 +11,7 @@ SOURCE = pathlib.Path.home() / props['pack_dir']      # только запис�
 VER = props['version']
 # файлы без записи в CurseForge, у которых там есть страница: проект, файл
 KNOWN = {
+    'handcrafted-fabric-1.21.1-4.0.3.jar': (538214, 6330032),
     'SereneSeasons-fabric-1.21.1-10.1.0.3.jar': (291874, 6182595),
     'GlitchCore-fabric-1.21.1-2.1.0.2.jar': (955399, 8109791),
     'e4steam-fabric-quilt-mc1.19-1.21.11-v0.3.8.jar': (1633302, 9836784),
