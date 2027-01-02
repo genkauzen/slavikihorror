@@ -49,7 +49,7 @@ public final class Biomes {
 
 	/** null - решает игра: вне парка и глубоко под землёй */
 	public static Holder<Biome> pick(MultiNoiseBiomeSource from, int x, int y, int z) {
-		if (NATURAL.get() || !Land.inside(x, z) || Land.weight(x, z) < .5) {
+		if (NATURAL.get() || !Land.inside(x, z) || !Land.climate(x, z)) {
 			return null;
 		}
 		Holder<Biome>[] set = of(from);

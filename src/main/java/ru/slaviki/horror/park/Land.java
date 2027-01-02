@@ -198,6 +198,27 @@ public final class Land {
 		double patch = noise(x, z, 210, 21) * .62 + noise(x, z, 74, 22) * .38;
 		double open = smooth(-.3, .55, patch);
 		double high = wild(x, z);
-		return open * open * (1 - smooth(132, 160, high)) * .55 + .015;
+		double wood = open * open * (1 - smooth(132, 160, high)) * .55 + .015;
+		// у базы стоит нетронутая чаща: от неё лес редеет языками, а не обрывается стеной
+		double near = 1 - smooth(110, 400, base(x, z) + 95 * patch * -1 + 45 * noise(x, z, 110, 23));
+		return Math.max(wood, near * (.55 + .45 * near));
+	}
+
+	/** Чей здесь климат. Край парка рваный, у базы граница прежняя: там за ней стоят чужие бесснежные пятна */
+	static boolean climate(double x, double z) {
+		return Math.hypot(x - CX, z - CZ) < FAR - 180 ? weight(x, z) >= .5 : ragged(x, z) + .1 * noise(x, z, 22, 28) >= .5;
+	}
+
+	/** Лежит ли на воде лёд. В море кромка ломаная, перед ней битые льдины */
+	static boolean frozen(double x, double z) {
+		if (Math.hypot(x - CX, z - CZ) < FAR - 180) {
+			return weight(x, z) > .5;
+		}
+		double edge = ragged(x, z);
+		return edge > .55 || edge > .3 && noise(x, z, 17, 29) + .5 * noise(x, z, 7, 30) > lerp((edge - .3) / .25, .75, -.35);
+	}
+
+	private static double ragged(double x, double z) {
+		return weight(x + 130 * noise(x, z, 300, 24) + 40 * noise(x, z, 70, 25), z + 130 * noise(x, z, 300, 26) + 40 * noise(x, z, 70, 27));
 	}
 }

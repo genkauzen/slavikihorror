@@ -85,7 +85,7 @@ public final class Earthworks extends Feature<NoneFeatureConfiguration> {
 				level(level, x, z, now, want, Blocks.GRASS_BLOCK.defaultBlockState());
 			}
 		}
-		if (top < Land.SEA && weight > .5) {
+		if (top < Land.SEA && Land.frozen(x, z)) {
 			ice(level, x, z, spot);
 		}
 	}
