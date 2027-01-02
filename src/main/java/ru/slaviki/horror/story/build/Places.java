@@ -18,15 +18,15 @@ import static net.minecraft.core.Direction.WEST;
 import static ru.slaviki.horror.story.build.Parts.AIR;
 
 /** Малые места: брошенный лагерь, склеп на поляне, пустая сторожка, колодец. В каждом сундук с запиской. */
-final class Places {
-	static final Plan.Mix OLD = Plan.Mix.of(Blocks.STONE_BRICKS, 5, Blocks.CRACKED_STONE_BRICKS, 3, Blocks.MOSSY_STONE_BRICKS, 3, Blocks.COBBLED_DEEPSLATE, 1);
-	static final Plan.Mix BASE = Plan.Mix.of(Blocks.COBBLESTONE, 3, Blocks.MOSSY_COBBLESTONE, 3, Blocks.COBBLED_DEEPSLATE, 1);
+public final class Places {
+	public static final Plan.Mix OLD = Plan.Mix.of(Blocks.STONE_BRICKS, 5, Blocks.CRACKED_STONE_BRICKS, 3, Blocks.MOSSY_STONE_BRICKS, 3, Blocks.COBBLED_DEEPSLATE, 1);
+	public static final Plan.Mix BASE = Plan.Mix.of(Blocks.COBBLESTONE, 3, Blocks.MOSSY_COBBLESTONE, 3, Blocks.COBBLED_DEEPSLATE, 1);
 
 	private Places() {
 	}
 
 	/** Земля под прямоугольником: самая высокая колонка, пустоты под остальными засыпаны */
-	static int pad(Plan p, Plan.Ground ground, int x1, int z1, int x2, int z2, int up, Block fill) {
+	public static int pad(Plan p, Plan.Ground ground, int x1, int z1, int x2, int z2, int up, Block fill) {
 		int y = Math.max(Math.max(ground.at(x1, z1), ground.at(x2, z2)), Math.max(ground.at(x1, z2), ground.at(x2, z1)));
 		for (int x = x1; x <= x2; x++) {
 			for (int z = z1; z <= z2; z++) {
@@ -41,7 +41,7 @@ final class Places {
 
 	// ---------- лагерь ----------
 
-	static void camp(Plan p, Plan.Ground ground) {
+	public static void camp(Plan p, Plan.Ground ground) {
 		p.glade(-8, -8, 8, 8, 30);
 		int fire = pad(p, ground, -1, -1, 1, 1, 3, Blocks.COARSE_DIRT);
 		p.set(0, fire, 0, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));
@@ -134,7 +134,7 @@ final class Places {
 
 	// ---------- склеп на поляне ----------
 
-	static void crypt(Plan p, Plan.Ground ground) {
+	public static void crypt(Plan p, Plan.Ground ground) {
 		p.glade(-7, -8, 7, 8, 30);
 		int w = 3;
 		int back = -4;
@@ -243,7 +243,7 @@ final class Places {
 
 	// ---------- сторожка ----------
 
-	static void hut(Plan p, Plan.Ground ground) {
+	public static void hut(Plan p, Plan.Ground ground) {
 		p.glade(-7, -7, 7, 8, 30);
 		BlockState logX = Parts.log(Blocks.SPRUCE_LOG, Direction.Axis.X);
 		BlockState logZ = Parts.log(Blocks.SPRUCE_LOG, Direction.Axis.Z);
@@ -361,7 +361,7 @@ final class Places {
 
 	// ---------- колодец ----------
 
-	static void well(Plan p, Plan.Ground ground) {
+	public static void well(Plan p, Plan.Ground ground) {
 		p.glade(-4, -4, 4, 4, 30);
 		int deep = -11;
 		for (int x = -3; x <= 3; x++) {

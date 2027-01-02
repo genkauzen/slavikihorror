@@ -21,7 +21,7 @@ import static ru.slaviki.horror.story.build.Parts.AIR;
  * Замок: двор за стеной, парадный зал с галереей, флигель, аркада, четыре неравные башни, под залом склеп и ход из него в восточную башню.
  * Ворота на юге (+z), y = 0 - двор.
  */
-final class Castle {
+public final class Castle {
 	private static final int WALL = 17;
 	private static final int WALK = 8;
 	/** Пол склепа, где стоят */
@@ -36,7 +36,7 @@ final class Castle {
 	private Castle() {
 	}
 
-	static void build(Plan p, Plan.Ground ground) {
+	public static void build(Plan p, Plan.Ground ground) {
 		p.cut(-22, 0, -22, 22, 46, 22);
 		p.glade(-24, -24, 24, 24, 60);
 		// цоколь: вся площадка стоит на сплошном основании до земли
@@ -438,7 +438,7 @@ final class Castle {
 		p.set(x, y - 1, z, Blocks.POLISHED_DEEPSLATE);
 	}
 
-	static BlockState candle(int count, boolean lit) {
+	public static BlockState candle(int count, boolean lit) {
 		return Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, count).setValue(CandleBlock.LIT, lit);
 	}
 

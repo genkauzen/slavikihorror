@@ -188,7 +188,7 @@ public final class Plan {
 	}
 
 	/** Вложить готовый чертёж со сдвигом. Метки общие: остаётся последняя */
-	void merge(Plan part, int dx, int dy, int dz) {
+	public void merge(Plan part, int dx, int dy, int dz) {
 		part.blocks.forEach((at, state) -> blocks.put(BlockPos.offset(at, dx, dy, dz), state));
 		part.drops.forEach((at, state) -> drops.put(BlockPos.offset(at, dx, dy, dz), state));
 		part.chests.forEach((at, loot) -> chests.put(BlockPos.offset(at, dx, dy, dz), loot));
@@ -235,7 +235,7 @@ public final class Plan {
 	}
 
 	/** Есть ли к чему крепиться снизу этой клетки */
-	boolean ceiling(int x, int y, int z) {
+	public boolean ceiling(int x, int y, int z) {
 		return at(new BlockPos(x, y, z)).isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, Direction.DOWN);
 	}
 

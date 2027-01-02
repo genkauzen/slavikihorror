@@ -7,12 +7,12 @@
 	"license": "All-Rights-Reserved",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["ru.slaviki.horror.SlavikiHorror", "ru.slaviki.horror.home.HomeInit", "ru.slaviki.horror.voice.VoiceInit", "ru.slaviki.horror.gear.Gear", "ru.slaviki.horror.story.StoryInit"],
-		"client": ["ru.slaviki.horror.client.HorrorClient", "ru.slaviki.horror.home.client.HomeClient", "ru.slaviki.horror.voice.client.RadioClient", "ru.slaviki.horror.gear.client.GearClient", "ru.slaviki.horror.story.client.StoryClient"],
+		"main": ["ru.slaviki.horror.SlavikiHorror", "ru.slaviki.horror.home.HomeInit", "ru.slaviki.horror.voice.VoiceInit", "ru.slaviki.horror.gear.Gear", "ru.slaviki.horror.story.StoryInit", "ru.slaviki.horror.park.ParkInit", "ru.slaviki.horror.ride.RideInit", "ru.slaviki.horror.wear.WearInit", "ru.slaviki.horror.frost.FrostInit", "ru.slaviki.horror.two.TwoInit", "ru.slaviki.horror.fest.FestInit"],
+		"client": ["ru.slaviki.horror.client.HorrorClient", "ru.slaviki.horror.home.client.HomeClient", "ru.slaviki.horror.voice.client.RadioClient", "ru.slaviki.horror.gear.client.GearClient", "ru.slaviki.horror.story.client.StoryClient", "ru.slaviki.horror.park.client.ParkClient", "ru.slaviki.horror.ride.client.RideClient", "ru.slaviki.horror.wear.client.WearClient", "ru.slaviki.horror.frost.client.FrostClient", "ru.slaviki.horror.two.client.TwoClient", "ru.slaviki.horror.fest.client.FestClient"],
 		"preLaunch": ["ru.slaviki.horror.update.client.UpdateGuard"],
 		"voicechat": ["ru.slaviki.horror.voice.chat.ChatPlugin"]
 	},
-	"mixins": ["slavikihorror.mixins.json", "slaviki_home.mixins.json", "slaviki_radio.mixins.json", "slaviki_radio.voicechat.mixins.json", "slaviki_gear.mixins.json", "slaviki_story.mixins.json"],
+	"mixins": ["slavikihorror.mixins.json", "slaviki_home.mixins.json", "slaviki_radio.mixins.json", "slaviki_radio.voicechat.mixins.json", "slaviki_gear.mixins.json", "slaviki_story.mixins.json", "slaviki_park.mixins.json", "slaviki_ride.mixins.json", "slaviki_wear.mixins.json", "slaviki_frost.mixins.json", "slaviki_two.mixins.json", "slaviki_fest.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~1.21.1",

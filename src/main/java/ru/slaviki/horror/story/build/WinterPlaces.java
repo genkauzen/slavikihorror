@@ -20,7 +20,7 @@ import static net.minecraft.core.Direction.SOUTH;
 import static net.minecraft.core.Direction.WEST;
 
 /** Зимние места смены: каток, вахтовка, ретранслятор, почта. Всё вровень с землёй и в снегу, вход с юга. */
-final class WinterPlaces {
+public final class WinterPlaces {
 	private static final BlockState FENCE = Blocks.SPRUCE_FENCE.defaultBlockState();
 	private static final BlockState PLANKS = Blocks.SPRUCE_PLANKS.defaultBlockState();
 	private static final BlockState PANE = Blocks.GLASS_PANE.defaultBlockState();
@@ -134,7 +134,7 @@ final class WinterPlaces {
 	}
 
 	/** Лёд 17x13, бортик из снега и заборчика, по кругу столбы с погашенными гирляндами, будка проката и ёлка */
-	static void rink(Plan p, Plan.Ground ground) {
+	public static void rink(Plan p, Plan.Ground ground) {
 		yard(p, -13, -9, 16, 9);
 		for (int x = -9; x <= 9; x++) {
 			for (int z = -7; z <= 7; z++) {
@@ -182,7 +182,7 @@ final class WinterPlaces {
 	// ---------- вахтовка ----------
 
 	/** Автобус смены 4x11 носом на восток: рыжий низ, белый верх, крыша скруглена. Северный борт в сугробе, одна фара ещё горит */
-	static void bus(Plan p, Plan.Ground ground) {
+	public static void bus(Plan p, Plan.Ground ground) {
 		yard(p, -8, -5, 8, 6);
 		BlockState low = Blocks.ORANGE_TERRACOTTA.defaultBlockState(), high = Blocks.SMOOTH_QUARTZ.defaultBlockState();
 		for (int x = -5; x <= 5; x++) {
@@ -257,7 +257,7 @@ final class WinterPlaces {
 	// ---------- ретранслятор ----------
 
 	/** Решётчатая мачта с тарелкой и красным огнём, кабель по земле, будка с рубильником и мёртвой рацией */
-	static void relay(Plan p, Plan.Ground ground) {
+	public static void relay(Plan p, Plan.Ground ground) {
 		yard(p, -8, -4, 7, 5);
 		BlockState bars = Blocks.IRON_BARS.defaultBlockState();
 		for (int x = -5; x <= -3; x += 2) {
@@ -338,7 +338,7 @@ final class WinterPlaces {
 	 * Почта Деда Мороза: изба 7x7 под крутой снежной крышей, фронтоном к дороге. Гирлянды горят, в чердачном окне свет, из трубы дым:
 	 * самое тёплое место в лесу. Внутри конторка, бочки с письмами, печь; снаружи ящик и сани с мешком.
 	 */
-	static void post(Plan p, Plan.Ground ground) {
+	public static void post(Plan p, Plan.Ground ground) {
 		yard(p, -6, -5, 6, 7);
 		cabin(p, -3, -3, 3, 3, Blocks.SPRUCE_PLANKS);
 		for (int k = 4; k >= 0; k--) {

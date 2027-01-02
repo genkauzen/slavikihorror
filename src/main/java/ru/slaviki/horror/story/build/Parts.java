@@ -37,67 +37,67 @@ import ru.slaviki.horror.story.DeviceBlock;
 import ru.slaviki.horror.story.StoryInit;
 
 /** Готовые куски построек: косая опора, лестница, мебель, крыша */
-final class Parts {
-	static final BlockState AIR = Blocks.AIR.defaultBlockState();
+public final class Parts {
+	public static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
 	private Parts() {
 	}
 
-	static ResourceKey<LootTable> loot(String name) {
+	public static ResourceKey<LootTable> loot(String name) {
 		return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(StoryInit.ID, "chests/" + name));
 	}
 
-	static BlockState log(Block block, Direction.Axis axis) {
+	public static BlockState log(Block block, Direction.Axis axis) {
 		return block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
 	}
 
-	static BlockState stair(Block block, Direction up) {
+	public static BlockState stair(Block block, Direction up) {
 		return block.defaultBlockState().setValue(StairBlock.FACING, up);
 	}
 
 	/** Перевёрнутая ступень: кронштейн под свесом; up - к стене */
-	static BlockState bracket(Block block, Direction wall) {
+	public static BlockState bracket(Block block, Direction wall) {
 		return stair(block, wall).setValue(StairBlock.HALF, Half.TOP);
 	}
 
-	static BlockState slab(Block block, boolean top) {
+	public static BlockState slab(Block block, boolean top) {
 		return block.defaultBlockState().setValue(SlabBlock.TYPE, top ? SlabType.TOP : SlabType.BOTTOM);
 	}
 
-	static BlockState facing(Block block, Direction dir) {
+	public static BlockState facing(Block block, Direction dir) {
 		return block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, dir);
 	}
 
-	static BlockState barrel(Direction dir) {
+	public static BlockState barrel(Direction dir) {
 		return Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, dir);
 	}
 
-	static BlockState device(Block block, Direction dir) {
+	public static BlockState device(Block block, Direction dir) {
 		return block.defaultBlockState().setValue(DeviceBlock.FACING, dir);
 	}
 
-	static BlockState furnace(Direction dir) {
+	public static BlockState furnace(Direction dir) {
 		return Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, dir);
 	}
 
-	static BlockState bell(BellAttachType type, Direction dir) {
+	public static BlockState bell(BellAttachType type, Direction dir) {
 		return Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, type).setValue(BellBlock.FACING, dir);
 	}
 
 	/** Приставная лестница; out - от стены */
-	static void ladder(Plan p, int x, int y1, int y2, int z, Direction out) {
+	public static void ladder(Plan p, int x, int y1, int y2, int z, Direction out) {
 		p.fill(x, y1, z, x, y2, z, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, out));
 	}
 
 	/** Нитка гирлянды лицом наружу. Пока генератор молчит, она не горит */
-	static void garland(Plan p, int x, int y, int z, Direction out) {
+	public static void garland(Plan p, int x, int y, int z, Direction out) {
 		if (p.empty(x, y, z)) {
 			p.set(x, y, z, StoryInit.GARLAND.defaultBlockState().setValue(ru.slaviki.horror.story.yule.GarlandBlock.FACING, out));
 		}
 	}
 
 	/** Нитка, которая уже горит: свет небольшой, у самой стены */
-	static void lights(Plan p, int x, int y, int z, Direction out) {
+	public static void lights(Plan p, int x, int y, int z, Direction out) {
 		if (p.empty(x, y, z)) {
 			p.set(x, y, z, StoryInit.GARLAND.defaultBlockState().setValue(ru.slaviki.horror.story.yule.GarlandBlock.FACING, out)
 					.setValue(ru.slaviki.horror.story.yule.GarlandBlock.LIT, true));
@@ -105,7 +105,7 @@ final class Parts {
 	}
 
 	/** Половик: ложится только в пустые клетки, мебель обходит. Цвета идут полосами вдоль x */
-	static void rug(Plan p, int x1, int z1, int x2, int z2, int y, Block... stripes) {
+	public static void rug(Plan p, int x1, int z1, int x2, int z2, int y, Block... stripes) {
 		for (int x = x1; x <= x2; x++) {
 			for (int z = z1; z <= z2; z++) {
 				p.add(x, y, z, stripes[(x - x1) % stripes.length].defaultBlockState());
@@ -113,24 +113,24 @@ final class Parts {
 		}
 	}
 
-	static void tree(Plan p, int x, int y, int z) {
+	public static void tree(Plan p, int x, int y, int z) {
 		p.set(x, y, z, StoryInit.TREE.defaultBlockState());
 		p.set(x, y + 1, z, StoryInit.TREE.defaultBlockState().setValue(ru.slaviki.horror.story.yule.TreeBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
 	}
 
-	static void hatch(Plan p, int x, int y, int z, Direction out, Wood wood) {
+	public static void hatch(Plan p, int x, int y, int z, Direction out, Wood wood) {
 		p.set(x, y, z, HomeInit.HATCHES.get(wood).defaultBlockState().setValue(TrapDoorBlock.FACING, out).setValue(HatchBlock.HALF, Half.TOP));
 		p.mark("hatch", x, y, z);
 	}
 
-	static void door(Plan p, int x, int y, int z, Block block, Direction facing, boolean open) {
+	public static void door(Plan p, int x, int y, int z, Block block, Direction facing, boolean open) {
 		BlockState state = block.defaultBlockState().setValue(DoorBlock.FACING, facing).setValue(DoorBlock.OPEN, open).setValue(DoorBlock.HINGE, DoorHingeSide.LEFT);
 		p.set(x, y, z, state);
 		p.set(x, y + 1, z, state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
 	}
 
 	/** head - где изголовье, dir - от ног к голове */
-	static void bed(Plan p, int x, int y, int z, Direction dir, Block bed) {
+	public static void bed(Plan p, int x, int y, int z, Direction dir, Block bed) {
 		BlockState state = bed.defaultBlockState().setValue(BedBlock.FACING, dir);
 		p.set(x, y, z, state.setValue(BedBlock.PART, BedPart.HEAD));
 		p.set(x - dir.getStepX(), y, z - dir.getStepZ(), state.setValue(BedBlock.PART, BedPart.FOOT));
@@ -141,7 +141,7 @@ final class Parts {
 	 * Шкаф 2x1x2 на клетке (x, y, z), фасадом на dir, вторая колонка - где свободно. Решается последним: если всё вокруг занято,
 	 * вместо него бочка с книжной полкой.
 	 */
-	static void wardrobe(Plan p, int x, int y, int z, Direction dir, Wood wood) {
+	public static void wardrobe(Plan p, int x, int y, int z, Direction dir, Wood wood) {
 		p.later(() -> {
 			Direction right = dir.getClockWise();
 			WardrobeBlock block = (WardrobeBlock) HomeInit.WARDROBES.get(wood);
@@ -181,12 +181,12 @@ final class Parts {
 	}
 
 	/** Окно за спиной ставни: out - наружу */
-	static void shutter(Plan p, int x, int y, int z, Direction out, Wood wood, boolean open) {
+	public static void shutter(Plan p, int x, int y, int z, Direction out, Wood wood, boolean open) {
 		p.set(x, y, z, HomeInit.SHUTTERS.get(wood).defaultBlockState().setValue(ShutterBlock.FACING, out).setValue(ShutterBlock.OPEN, open));
 	}
 
 	/** Косая опора: блоки каждого уровня касаются соседних гранями */
-	static void strut(Plan p, int x1, int y1, int z1, int x2, int y2, int z2, BlockState state) {
+	public static void strut(Plan p, int x1, int y1, int z1, int x2, int y2, int z2, BlockState state) {
 		int px = x1;
 		int pz = z1;
 		for (int y = y1; y <= y2; y++) {
@@ -204,7 +204,7 @@ final class Parts {
 	}
 
 	/** Кольцо шириной в блок */
-	static void ring(Plan p, int r, int y, BlockState alongX, BlockState alongZ) {
+	public static void ring(Plan p, int r, int y, BlockState alongX, BlockState alongZ) {
 		for (int i = -r; i <= r; i++) {
 			p.set(i, y, -r, alongX);
 			p.set(i, y, r, alongX);
@@ -216,7 +216,7 @@ final class Parts {
 	}
 
 	/** Один ярус четырёхскатной крыши: ступени по кругу, угол сводит Plan.join */
-	static void eave(Plan p, int cx, int cz, int rx, int rz, int y, Block stairs) {
+	public static void eave(Plan p, int cx, int cz, int rx, int rz, int y, Block stairs) {
 		for (int x = -rx; x <= rx; x++) {
 			p.set(cx + x, y, cz - rz, stair(stairs, Direction.SOUTH));
 			p.set(cx + x, y, cz + rz, stair(stairs, Direction.NORTH));
@@ -231,7 +231,7 @@ final class Parts {
 	 * Ступени от входа вниз до земли. (x, z) - первая клетка снаружи порога, dir - наружу, порог на высоте y.
 	 * Работает вровень с землёй, на спуске и на подъёме: в холм врезается лестница вверх.
 	 */
-	static void steps(Plan p, Plan.Ground ground, int x, int y, int z, Direction dir, int half, Block stairs, Block under) {
+	public static void steps(Plan p, Plan.Ground ground, int x, int y, int z, Direction dir, int half, Block stairs, Block under) {
 		Direction side = dir.getClockWise();
 		if (ground.at(x, z) > y + 1) {
 			climb(p, ground, x, y, z, dir, half, stairs, under);
@@ -268,7 +268,7 @@ final class Parts {
 	}
 
 	/** Поворот, при котором вход (без поворота он смотрит в door) выходит на самую ровную сторону */
-	static Rotation door(java.util.function.IntBinaryOperator height, BlockPos base, Direction door, int far, RandomSource random) {
+	public static Rotation door(java.util.function.IntBinaryOperator height, BlockPos base, Direction door, int far, RandomSource random) {
 		Rotation best = Rotation.NONE;
 		double score = Double.MAX_VALUE;
 		for (Rotation turn : Rotation.getShuffled(random)) {
@@ -310,7 +310,7 @@ final class Parts {
 	}
 
 	/** Генератор на своей земле рядом с вышкой, под навесом, и бочка с углём */
-	static void generator(Plan p, Plan.Ground ground, int x, int z, Direction dir, Block fence, Block slab, Block plinth) {
+	public static void generator(Plan p, Plan.Ground ground, int x, int z, Direction dir, Block fence, Block slab, Block plinth) {
 		int y = ground.at(x, z);
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
