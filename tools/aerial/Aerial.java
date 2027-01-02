@@ -26,6 +26,7 @@ public final class Aerial {
 			String[] v = a[i].split(",");
 			switch (v[0]) {
 				case "top" -> save(top(num(v[2]), num(v[3]), num(v[4]), Integer.parseInt(v[5])), out, v[1]);
+				case "plan" -> save(plan(Integer.parseInt(v[2]), Path.of(v[3]), Path.of(v[4])), out, v[1]);
 				case "relief" -> save(relief(Integer.parseInt(v[2])), out, v[1]);
 				// имя, откуда x,z, высота над землёй, куда x,z, угол обзора, дымка
 				case "view" -> save(view(num(v[2]), num(v[3]), num(v[4]), num(v[5]), num(v[6]), num(v[7]), num(v[8])), out, v[1]);
@@ -97,7 +98,7 @@ public final class Aerial {
 				if (c > 0) return (int) (r / c) << 16 | (int) (g / c) << 8 | (int) (bl / c);
 			}
 		}
-		return map;
+		return map == 0x7C00 ? 0x3A5A41 : map;      // цвет растений на карте игры ядовито-зелёный
 	}
 
 	static float h(int x, int z) {
@@ -178,6 +179,65 @@ public final class Aerial {
 				out.setRGB(u, v, clip(r / n / n) << 16 | clip(g / n / n) << 8 | clip(b / n / n));
 			}
 		});
+		return out;
+	}
+
+	/** Вид сверху с дорогами и номерами мест. names: строки «id номер название» */
+	static BufferedImage plan(int px, Path data, Path names) throws IOException {
+		BufferedImage out = top(low + size / 2., low + size / 2., size, px);
+		Graphics2D g = out.createGraphics();
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+		double k = (double) px / size;
+		Map<String, String[]> titles = new HashMap<>();
+		for (String line : Files.readAllLines(names)) titles.put(line.split(" ")[0], line.split(" ", 3));
+		List<String> lines = Files.readAllLines(data);
+		for (boolean edge : new boolean[]{true, false}) for (String line : lines) {
+			String[] p = line.split(" ");
+			if (!p[0].equals("road")) continue;
+			float wide = switch (p[1]) { case "HIGHWAY" -> 9; case "DIRT" -> 6; default -> 4; };
+			int c = switch (p[1]) { case "HIGHWAY" -> 0xF2C230; case "DIRT" -> 0xC9793A; case "ICE" -> 0x3E8BD8; case "FOREST" -> 0x8C4A1E; default -> 0xC2303A; };
+			float[] dash = p[1].equals("PATH") ? new float[]{5, 11} : p[1].equals("FOREST") || p[1].equals("ICE") ? new float[]{18, 10} : null;
+			g.setStroke(new java.awt.BasicStroke((edge ? wide + 5 : wide) * px / 4600f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND, 1, edge ? null : dash, 0));
+			if (edge && dash != null) continue;
+			g.setColor(new Color(edge ? 0x2A2018 : c));
+			var path = new java.awt.geom.Path2D.Double();
+			for (int i = 2; i < p.length; i++) {
+				String[] d = p[i].split(",");
+				double x = (num(d[0]) - low) * k, y = (num(d[1]) - low) * k;
+				if (i == 2) path.moveTo(x, y); else path.lineTo(x, y);
+			}
+			g.draw(path);
+		}
+		g.setColor(new Color(0xF2C230));
+		g.setStroke(new java.awt.BasicStroke(px / 700f));
+		g.drawRect((int) ((-256 - low) * k), (int) ((-16 - low) * k), (int) (448 * k), (int) (352 * k));
+		lines = new ArrayList<>(lines);
+		lines.add("place base -32 160 60");
+		for (String line : lines) {
+			String[] p = line.split(" ");
+			if (!p[0].equals("place")) continue;
+			String[] t = titles.get(p[1]);
+			double x = (num(p[2]) - low) * k, y = (num(p[3]) - low) * k, r = num(p[4]) * k;
+			int b = px / 62;
+			g.setColor(new Color(255, 255, 255, 210));
+			if (!p[1].equals("base")) g.draw(new java.awt.geom.Ellipse2D.Double(x - r, y - r, 2 * r, 2 * r));
+			double cy = p[1].equals("base") ? y - b * .2 : y - r - b * .75;
+			Font bold = new Font("Helvetica Neue", Font.BOLD, b * 11 / 20), name = new Font("Helvetica Neue", Font.BOLD, b / 2);
+			int w = g.getFontMetrics(name).stringWidth(t[2]);
+			double left = x - (w + b * 1.5) / 2;
+			g.setColor(new Color(20, 24, 32, 205));
+			g.fill(new java.awt.geom.RoundRectangle2D.Double(left, cy - b / 2., w + b * 1.5, b, b, b));
+			g.setColor(new Color(p[1].equals("base") ? 0xF2C230 : p[1].startsWith("hutor") ? 0x9FB3C8 : 0xD8453B));
+			g.fill(new java.awt.geom.Ellipse2D.Double(left, cy - b / 2., b, b));
+			g.setColor(p[1].equals("base") || p[1].startsWith("hutor") ? new Color(0x18202A) : Color.WHITE);
+			g.setFont(bold);
+			g.drawString(t[1], (float) (left + b / 2. - g.getFontMetrics().stringWidth(t[1]) / 2.), (float) (cy + b * .2));
+			g.setColor(Color.WHITE);
+			g.setFont(name);
+			g.drawString(t[2], (float) (left + b * 1.2), (float) (cy + b * .18));
+		}
+		g.dispose();
 		return out;
 	}
 

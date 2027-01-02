@@ -1,0 +1,22 @@
+base ★ Ваша база
+stanciya 1 Станция Седая
+autobase 2 Автобаза
+kedrovka 3 Кедровка
+most 4 Мост
+konvoy 5 Колонна
+zaryansk 6 Зарянск-6
+yolochka 7 Лагерь «Ёлочка»
+rezidenciya 8 Резиденция
+snezhinka 9 «Снежинка»
+vershina 10 «Вершина»
+lesopilka 11 Лесопилка
+radar 12 Радиополе
+zaozerye 13 Заозёрье
+karier 14 Карьер
+nizhnie 15 Нижние Ели
+hutor_klyuch а Ключ
+hutor_bor б Бор
+hutor_dalniy в Дальний
+hutor_log г Лог
+hutor_tihiy д Тихий
+hutor_gar е Гарь

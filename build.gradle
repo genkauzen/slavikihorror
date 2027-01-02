@@ -80,7 +80,7 @@ loom {
 			server()
 			source sourceSets.gametest
 			runDir 'build/survey'
-			vmArgs '-Xmx2000M', '-Dfabric-api.gametest', "-Dslaviki.survey=${providers.gradleProperty('seed').getOrElse('1')}"
+			vmArgs "-Xmx${providers.gradleProperty('heap').getOrElse('2000')}M", '-Dfabric-api.gametest', "-Dslaviki.survey=${providers.gradleProperty('seed').getOrElse('1')}"
 			if (providers.gradleProperty('park').isPresent()) {
 				vmArgs "-Dslaviki.park=${providers.gradleProperty('park').get()}", "-Dslaviki.park.out=${file('build/work/map')}"     // кусок парка картинкой
 			}
