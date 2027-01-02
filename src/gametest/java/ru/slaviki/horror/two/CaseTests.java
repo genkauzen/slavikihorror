@@ -188,6 +188,7 @@ public class CaseTests implements FabricGameTest {
 			w.tap("scheme");
 			w.answer(0);
 			w.at("points");
+			w.tick(1);
 			int route = new int[]{0b1010, 0b1001, 0b0110, 0b0101}[w.run.data.getInt("route")];
 			test.assertTrue(w.run.here.getInt("levers") == (route ^ 15), "В начале все стрелки должны стоять неверно");
 			w.hold("switch0", 20);
