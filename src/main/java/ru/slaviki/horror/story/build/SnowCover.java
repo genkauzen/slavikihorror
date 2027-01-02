@@ -30,6 +30,13 @@ public final class SnowCover extends Feature<NoneFeatureConfiguration> {
 				int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
 				int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 				double drift = drift(x, z);
+				int road = top > ground ? -1 : ru.slaviki.horror.park.Earthworks.snow(x, z);
+				if (road >= 0) {
+					if (road > 0) {
+						lay(level, at.set(x, top, z), road);
+					}
+					continue;
+				}
 				lay(level, at.set(x, top, z), top > ground ? 1 : 1 + (int) Math.max(0, drift * 2.6));
 				// под кроной снег лежит не везде, пятнами
 				if (top > ground && drift > -.25) {
@@ -51,7 +58,7 @@ public final class SnowCover extends Feature<NoneFeatureConfiguration> {
 		if (!here.isAir() && !here.is(Blocks.SNOW) || !snow.canSurvive(level, at)) {
 			return;
 		}
-		level.setBlock(at, snow.setValue(SnowLayerBlock.LAYERS, Math.min(4, layers)), 2);
+		level.setBlock(at, snow.setValue(SnowLayerBlock.LAYERS, Math.min(7, layers)), 2);
 		BlockPos under = at.below();
 		BlockState soil = level.getBlockState(under);
 		if (soil.hasProperty(SnowyDirtBlock.SNOWY)) {

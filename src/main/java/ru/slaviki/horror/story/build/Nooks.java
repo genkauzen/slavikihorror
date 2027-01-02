@@ -114,7 +114,7 @@ public final class Nooks extends RandomSpreadStructurePlacement {
 		RandomSource random = RandomSource.create(state.getLevelSeed() ^ cx * 341873128712L + cz * 132897987541L + salt());
 		for (int i = 0; i < TRIES; i++) {
 			ChunkPos at = new ChunkPos(cx * spacing() + random.nextInt(spacing() - separation()), cz * spacing() + random.nextInt(spacing() - separation()));
-			if (Math.hypot(at.getMiddleBlockX() - spawn.getX(), at.getMiddleBlockZ() - spawn.getZ()) >= min && woods(state, at) && !crowded(state, at)) {
+			if (Math.hypot(at.getMiddleBlockX() - spawn.getX(), at.getMiddleBlockZ() - spawn.getZ()) >= min && woods(state, at) && !(ru.slaviki.horror.park.Atlas.on() && ru.slaviki.horror.park.Atlas.taken(at.getMiddleBlockX(), at.getMiddleBlockZ(), 20 + reach * 8)) && !crowded(state, at)) {
 				return Optional.of(at);
 			}
 		}
@@ -179,7 +179,7 @@ public final class Nooks extends RandomSpreadStructurePlacement {
 	}
 
 	private static Holder<Biome> biome(ChunkGeneratorStructureState state, ChunkPos at, int dx, int dz) {
-		return ((StructureStateAccessor) state).slaviki$biomes().getNoiseBiome(at.getMiddleBlockX() + dx >> 2, SKY, at.getMiddleBlockZ() + dz >> 2, state.randomState().sampler());
+		return ru.slaviki.horror.park.Biomes.natural(() -> ((StructureStateAccessor) state).slaviki$biomes().getNoiseBiome(at.getMiddleBlockX() + dx >> 2, SKY, at.getMiddleBlockZ() + dz >> 2, state.randomState().sampler()));
 	}
 
 	private static boolean dry(Holder<Biome> biome) {

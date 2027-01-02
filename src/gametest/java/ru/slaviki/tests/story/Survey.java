@@ -38,7 +38,11 @@ public class Survey implements ModInitializer {
 		System.out.println("[Survey] " + text);
 	}
 
-	private static void look(ServerLevel level) {
+	private static void look(ServerLevel level) throws Exception {
+		if (System.getProperty("slaviki.park") != null) {
+			ParkSurvey.look(level, System.getProperty("slaviki.park"));
+			return;
+		}
 		level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withPermission(4), "story where");
 		// этот сервер спавн не ищет; настоящая точка спавна не дальше 80 блоков от этой
 		BlockPos spawn = level.getChunkSource().randomState().sampler().findSpawnPosition();

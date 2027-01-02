@@ -2,7 +2,13 @@
 	"required": true,
 	"package": "ru.slaviki.horror.park.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": [],
+	"mixins": [
+		"BiomeMixin",
+		"HolderHolderMixin",
+		"PlacementMixin",
+		"RandomStateMixin",
+		"TreeMixin"
+	],
 	"client": [],
 	"injectors": {
 		"defaultRequire": 1

@@ -76,7 +76,7 @@ public final class Spots extends RandomSpreadStructurePlacement {
 		if (own.x == x && own.z == z) {
 			return true;
 		}
-		if (!grid || !super.getPotentialStructureChunk(state.getLevelSeed(), x, z).equals(new ChunkPos(x, z)) || near(own, x, z, spacing() / 2)) {
+		if (!grid || !super.getPotentialStructureChunk(state.getLevelSeed(), x, z).equals(new ChunkPos(x, z)) || near(own, x, z, spacing() / 2) || onMap(x, z)) {
 			return false;
 		}
 		// чужие сюжетные места не задеваем: два здания друг в друге хуже, чем одно пропущенное
@@ -104,7 +104,7 @@ public final class Spots extends RandomSpreadStructurePlacement {
 	}
 
 	private static Holder<Biome> biome(ChunkGeneratorStructureState state, BlockPos pos, int dx, int dz) {
-		return ((StructureStateAccessor) state).slaviki$biomes().getNoiseBiome((pos.getX() + dx) >> 2, SKY, (pos.getZ() + dz) >> 2, state.randomState().sampler());
+		return ru.slaviki.horror.park.Biomes.natural(() -> ((StructureStateAccessor) state).slaviki$biomes().getNoiseBiome((pos.getX() + dx) >> 2, SKY, (pos.getZ() + dz) >> 2, state.randomState().sampler()));
 	}
 
 	/** Обязательное место этого мира */
@@ -136,7 +136,7 @@ public final class Spots extends RandomSpreadStructurePlacement {
 				Holder<Biome> side = biome(state, at, (int) (Math.cos(turn * Math.PI / 4) * AROUND), (int) (Math.sin(turn * Math.PI / 4) * AROUND));
 				now += (deep ? preferred.contains(side) : dry(side)) ? 1 : 0;
 			}
-			if (!dry(biome(state, at, 0, 0)) || crowded(state, new ChunkPos(at))) {
+			if (!dry(biome(state, at, 0, 0)) || crowded(state, new ChunkPos(at)) || onMap(at.getX() >> 4, at.getZ() >> 4)) {
 				now = 0;
 			}
 			if (now > score) {
@@ -145,6 +145,11 @@ public final class Spots extends RandomSpreadStructurePlacement {
 			}
 		}
 		return best;
+	}
+
+	/** Дорога, посёлок или вода из карты второй главы: сюжетные места первой обходят их */
+	private static boolean onMap(int x, int z) {
+		return ru.slaviki.horror.park.Atlas.on() && ru.slaviki.horror.park.Atlas.taken((x << 4) + 8, (z << 4) + 8, 56);
 	}
 
 	/** Рядом уже есть место, которое выбирали раньше (меньше salt) */

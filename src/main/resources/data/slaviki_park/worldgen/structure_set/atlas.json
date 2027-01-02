@@ -1,0 +1,11 @@
+{
+	"structures": [
+		{
+			"structure": "slaviki_park:atlas",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "slaviki_park:atlas"
+	}
+}

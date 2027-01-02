@@ -16,7 +16,14 @@ public enum Place {
 	ZARYANSK(1420, 760, 168),
 	REZIDENCIYA(-1420, -420, 66),
 	KONVOY(900, 790, 26),
-	MOST(700, 700, 14);
+	MOST(700, 700, 14),
+	/** Хутора на краю парка: два-три двора в глуши */
+	HUTOR_BOR(-1720, 330, 30),
+	HUTOR_KLYUCH(330, -1560, 30),
+	HUTOR_DALNIY(1820, -360, 30),
+	HUTOR_LOG(1080, 1960, 30),
+	HUTOR_GAR(-960, 1820, 30),
+	HUTOR_TIHIY(200, 1900, 30);
 
 	public final int x, z, radius;
 

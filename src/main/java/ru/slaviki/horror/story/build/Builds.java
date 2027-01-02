@@ -29,7 +29,7 @@ public final class Builds {
 			case Sites.BUS -> WinterPlaces.bus(plan, ground);
 			case Sites.RELAY -> WinterPlaces.relay(plan, ground);
 			case Sites.POST -> WinterPlaces.post(plan, ground);
-			default -> throw new IllegalArgumentException(kind);
+			default -> ru.slaviki.horror.park.build.Kits.draw(kind).draw(plan, ground);
 		}
 		return plan.join();
 	}

@@ -1,0 +1,41 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"particle": "slaviki_park:block/metal",
+		"metal": "slaviki_park:block/metal"
+	},
+	"elements": [
+		{
+			"from": [
+				6.8,
+				0,
+				6.8
+			],
+			"to": [
+				9.2,
+				16,
+				9.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal"
+				},
+				"south": {
+					"texture": "#metal"
+				},
+				"east": {
+					"texture": "#metal"
+				},
+				"west": {
+					"texture": "#metal"
+				},
+				"up": {
+					"texture": "#metal"
+				},
+				"down": {
+					"texture": "#metal"
+				}
+			}
+		}
+	]
+}

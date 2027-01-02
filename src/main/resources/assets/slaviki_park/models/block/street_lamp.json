@@ -1,0 +1,165 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"particle": "slaviki_park:block/metal",
+		"metal": "slaviki_park:block/metal",
+		"glass": "slaviki_park:block/lamp_off"
+	},
+	"elements": [
+		{
+			"from": [
+				6.8,
+				0,
+				6.8
+			],
+			"to": [
+				9.2,
+				7,
+				9.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal"
+				},
+				"south": {
+					"texture": "#metal"
+				},
+				"east": {
+					"texture": "#metal"
+				},
+				"west": {
+					"texture": "#metal"
+				},
+				"up": {
+					"texture": "#metal"
+				},
+				"down": {
+					"texture": "#metal"
+				}
+			}
+		},
+		{
+			"from": [
+				7.3,
+				7,
+				-10
+			],
+			"to": [
+				8.7,
+				8.4,
+				9.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal"
+				},
+				"south": {
+					"texture": "#metal"
+				},
+				"east": {
+					"texture": "#metal"
+				},
+				"west": {
+					"texture": "#metal"
+				},
+				"up": {
+					"texture": "#metal"
+				},
+				"down": {
+					"texture": "#metal"
+				}
+			}
+		},
+		{
+			"from": [
+				5.5,
+				6,
+				-16
+			],
+			"to": [
+				10.5,
+				8.6,
+				-7
+			],
+			"faces": {
+				"north": {
+					"texture": "#metal"
+				},
+				"south": {
+					"texture": "#metal"
+				},
+				"east": {
+					"texture": "#metal"
+				},
+				"west": {
+					"texture": "#metal"
+				},
+				"up": {
+					"texture": "#metal"
+				},
+				"down": {
+					"texture": "#metal"
+				}
+			}
+		},
+		{
+			"from": [
+				6,
+				5.2,
+				-15.5
+			],
+			"to": [
+				10,
+				6,
+				-7.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#glass",
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					]
+				},
+				"south": {
+					"texture": "#glass",
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					]
+				},
+				"east": {
+					"texture": "#glass",
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					]
+				},
+				"west": {
+					"texture": "#glass",
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					]
+				},
+				"down": {
+					"texture": "#glass",
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					]
+				}
+			}
+		}
+	]
+}
