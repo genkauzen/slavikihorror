@@ -25,7 +25,8 @@ final class ChoiceScreen extends Screen {
 	private final int count;
 	private final Object[] args;
 	private final ResourceLocation picture;
-	private boolean drawn;
+	/** Сколько места досталось рисунку вместе с отступом; 0 - рисунка нет */
+	private int art;
 	private int left, top, high, rows;
 	private List<FormattedCharSequence> text = List.of();
 
@@ -43,10 +44,13 @@ final class ChoiceScreen extends Screen {
 
 	@Override
 	protected void init() {
-		drawn = minecraft.getResourceManager().getResource(picture).isPresent();
 		text = font.split(Component.translatable("two.ask." + name + ".text", args), W - 32);
 		rows = board() ? (count + 2) / 3 : count;
-		high = 30 + (drawn ? PICTURE + 6 : 0) + text.size() * 10 + 8 + rows * (board() ? 30 : 17) + 10;
+		int plain = 30 + text.size() * 10 + 8 + rows * (board() ? 30 : 17) + 10;
+		// в мелком окне рисунок срезается, а ответы остаются на экране
+		art = minecraft.getResourceManager().getResource(picture).isEmpty() ? 0 : Math.min(PICTURE + 6, height - 4 - plain);
+		art = art < 38 ? 0 : art;
+		high = plain + art;
 		left = (width - W) / 2;
 		top = Math.max(2, (height - high) / 2);
 	}
@@ -58,7 +62,7 @@ final class ChoiceScreen extends Screen {
 
 	/** x, y, ширина, высота ответа */
 	private int[] box(int i) {
-		int y = top + 30 + (drawn ? PICTURE + 6 : 0) + text.size() * 10 + 8;
+		int y = top + 30 + art + text.size() * 10 + 8;
 		return board() ? new int[]{left + 14 + i % 3 * 81, y + i / 3 * 30, 78, 27} : new int[]{left + 14, y + i * 17, W - 28, 15};
 	}
 
@@ -83,8 +87,9 @@ final class ChoiceScreen extends Screen {
 		}
 		gui.fill(left, top, left + W, top + 1, 0x88503A22);
 		gui.fill(left, top + high - 1, left + W, top + high, 0xAA503A22);
-		if (drawn) {
-			gui.blit(picture, left + 6, top + 24, 256, PICTURE, 0, 0, 512, 192, 512, 192);
+		if (art > 0) {
+			int tall = art - 6;
+			gui.blit(picture, left + 6, top + 24, 256, tall, 0, PICTURE - tall, 512, tall * 2, 512, 192);
 		}
 	}
 
@@ -92,7 +97,7 @@ final class ChoiceScreen extends Screen {
 	public void render(GuiGraphics gui, int mouseX, int mouseY, float partial) {
 		super.render(gui, mouseX, mouseY, partial);
 		gui.drawString(font, title, left + 14, top + 10, RED, false);
-		int y = top + 30 + (drawn ? PICTURE + 2 : 0);
+		int y = top + 30 + (art > 0 ? art - 4 : 0);
 		for (FormattedCharSequence line : text) {
 			gui.drawString(font, line, left + 14, y, INK, false);
 			y += 10;

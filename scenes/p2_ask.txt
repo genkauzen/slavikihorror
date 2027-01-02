@@ -1,0 +1,46 @@
+# Вторая глава по-русски: журнал, портреты, листы, вопрос
+close
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud on
+view first
+gamemode creative @s
+time set 1009000
+item replace entity @s weapon.mainhand with slaviki_story:journal
+two start
+wait 40
+two goto convoy
+two leaves
+wait 200
+window p2_r0
+key use on
+key use off
+wait 30
+screenkey 54
+wait 20
+window p2_r1
+screenkey 262
+wait 20
+window p2_r2
+screenkey 262
+wait 20
+window p2_r3
+screenkey 262
+wait 20
+window p2_r4
+close
+two goto midnight
+wait 200
+window p2_r5
+key use on
+key use off
+wait 20
+screenkey 263
+wait 10
+screenkey 263
+wait 10
+screenkey 263
+wait 20
+window p2_r6
+close

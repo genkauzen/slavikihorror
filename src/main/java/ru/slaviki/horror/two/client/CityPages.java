@@ -49,6 +49,14 @@ public final class CityPages {
 		view = next;
 	}
 
+	/** Страница без игры, для проверки текстов: tools/papers */
+	public static Paper sample(Canvas canvas, int page, CompoundTag data, String open) {
+		view = data;
+		picked = open;
+		HudPlace.middle = true;      // строка подлиннее
+		return draw(canvas, page, -1, -1);
+	}
+
 	/** Журнал открыли: попросить свежую картину */
 	public static void ask() {
 		asked = System.currentTimeMillis();
@@ -174,11 +182,14 @@ public final class CityPages {
 			return;
 		}
 		Mission mission = Missions.get(show);
-		ResourceLocation drawing = art("textures/gui/case/" + (mission != null && mission.number == 0 ? "side_" + Math.floorMod(show.hashCode(), 3) : show) + ".png");
-		c.rect(RIGHT - 1, HEAD - 3, 130, 98, 0xFF8A6E48);
-		c.picture(drawing, RIGHT, HEAD - 2, 128, 96, 0, 0, 512, 384, 512, 384, -1);
-		int ry = p.head(c.tr("two.case." + show), RIGHT, HEAD + 100, WIDE, RED) + 1;
-		ry = p.write(c.tr("two.case." + show + (closed.contains(show) ? ".after" : ".text")), RIGHT, ry, WIDE, INK);
+		ResourceLocation drawing = art("textures/gui/case/" + (mission == null || mission.number == 0 ? "side_" + Math.floorMod(show.hashCode(), 3) : show) + ".png");
+		String title = c.tr("two.case." + show), text = c.tr("two.case." + show + (closed.contains(show) ? ".after" : ".text"));
+		// длинному рассказу рисунок уступает место: срезается поровну сверху и снизу
+		int tall = Math.clamp(FOOT - HEAD - 10 - (p.lines(title, WIDE) + p.lines(text, WIDE)) * 9, 48, 96);
+		c.rect(RIGHT - 1, HEAD - 3, 130, tall + 2, 0xFF8A6E48);
+		c.picture(drawing, RIGHT, HEAD - 2, 128, tall, 0, (96 - tall) * 2, 512, tall * 4, 512, 384, -1);
+		int ry = p.head(title, RIGHT, HEAD + tall + 4, WIDE, RED) + 1;
+		ry = p.write(text, RIGHT, ry, WIDE, INK);
 		p.over = Math.max(p.over, ry - FOOT);
 	}
 
@@ -327,7 +338,8 @@ public final class CityPages {
 		int y = p.head(tr("people"), LEFT + 14, HEAD, WIDE - 14, RED) + 2;
 		for (int i = 0; i < PEOPLE.length; i++) {
 			c.picture(art("textures/gui/face/" + PEOPLE[i] + ".png"), LEFT - 4, y, 32, 40, 0, 0, 128, 160, 128, 160, -1);
-			int ty = p.write(c.tr("two.who." + PEOPLE[i]), LEFT + 32, y + 1, WIDE - 32, INK);
+			// «Женя Коль, кассета» - так его подписывает рация, здесь хватит имени
+			int ty = p.write(c.tr("two.who." + PEOPLE[i]).split(",")[0], LEFT + 32, y + 1, WIDE - 32, INK);
 			p.write(c.tr("two.who." + PEOPLE[i] + ".text"), LEFT + 32, ty, WIDE - 32, FADED);
 			y += 45;
 		}
@@ -371,8 +383,8 @@ public final class CityPages {
 			}, x - 2, y - 2, step, over ? RED : FADED);
 			String title = c.tr("leaf.slaviki_two." + leaf.id());
 			String cut = title;
-			while (c.textWidth(cut) > WIDE - 14 && cut.length() > 1) {
-				cut = cut.substring(0, cut.length() - 1);
+			for (int end = title.length() - 1; c.textWidth(cut) > WIDE - 14 && end > 0; end--) {
+				cut = title.substring(0, end).stripTrailing().replaceAll("[,;:.«„\"-]+$", "") + "...";
 			}
 			c.text(cut, x + 13, y, over ? RED : INK);
 			if (over && !cut.equals(title)) {

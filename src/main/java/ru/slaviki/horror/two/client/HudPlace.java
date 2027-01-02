@@ -9,16 +9,20 @@ import org.slf4j.LoggerFactory;
 
 /** Где строка цели: слева сверху или по центру. Выбор каждого, лежит в config/slaviki-goal-place.txt */
 public final class HudPlace {
-	private static final Path SAVED = FabricLoader.getInstance().getConfigDir().resolve("slaviki-goal-place.txt");
-	private static Boolean middle;
+	/** null - ещё не читали */
+	static Boolean middle;
 
 	private HudPlace() {
+	}
+
+	private static Path saved() {
+		return FabricLoader.getInstance().getConfigDir().resolve("slaviki-goal-place.txt");
 	}
 
 	public static boolean middle() {
 		if (middle == null) {
 			try {
-				middle = Files.exists(SAVED) && Files.readString(SAVED).trim().equals("middle");
+				middle = Files.exists(saved()) && Files.readString(saved()).trim().equals("middle");
 			} catch (IOException e) {
 				middle = false;
 			}
@@ -29,9 +33,9 @@ public final class HudPlace {
 	public static void flip() {
 		middle = !middle();
 		try {
-			Files.writeString(SAVED, middle ? "middle" : "left");
+			Files.writeString(saved(), middle ? "middle" : "left");
 		} catch (IOException e) {
-			LoggerFactory.getLogger("slavikihorror/two").warn("Не записан {}", SAVED, e);
+			LoggerFactory.getLogger("slavikihorror/two").warn("Не записан {}", saved(), e);
 		}
 	}
 }

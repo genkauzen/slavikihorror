@@ -58,7 +58,7 @@ public final class Screens {
 			g.setColor(new Color(0x1B1E1C));
 			g.fillRect(0, 0, w, h);
 			g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-			for (String ns : List.of("slaviki_gear", "slaviki_story")) {
+			for (String ns : List.of("slaviki_gear", "slaviki_story", "slaviki_park", "slaviki_two", "slaviki_side")) {
 				JsonParser.parseString(Files.readString(RES.resolve(ns + "/lang/" + lang + ".json"))).getAsJsonObject().entrySet().forEach(e -> this.lang.add(e.getKey(), e.getValue()));
 			}
 		}
@@ -355,6 +355,72 @@ public final class Screens {
 		}
 	}
 
+	private static ListTag strings(java.util.Collection<String> all) {
+		ListTag list = new ListTag();
+		all.forEach(one -> list.add(net.minecraft.nbt.StringTag.valueOf(one)));
+		return list;
+	}
+
+	/** Вторая глава: каждый шаг каждого дела, итоги, люди и листы; потом вопросы, по размерам ChoiceScreen */
+	private static void city(String lang) throws IOException {
+		Sheet words = new Sheet(316, 236, 1, lang);
+		List<String> keys = List.copyOf(words.lang.keySet());
+		List<String> cases = keys.stream().filter(key -> key.startsWith("two.case.") && key.endsWith(".after")).map(key -> key.substring(9, key.length() - 6)).toList();
+		List<String> leaves = keys.stream().filter(key -> key.startsWith("leaf.slaviki_two.") && !key.endsWith(".text")).map(key -> key.substring(17)).toList();
+		for (String one : cases) {
+			for (String key : keys) {
+				if (!key.startsWith("two.slaviki_story." + one + ".") || !key.endsWith(".step")) {
+					continue;
+				}
+				String step = key.substring(18, key.length() - 5);
+				CompoundTag view = new CompoundTag(), goal = task(step, 3, 8);
+				goal.putString("Kind", "two");
+				view.put("Goal", goal);
+				view.putString("Main", one);
+				view.putInt("Step", 1);
+				view.putInt("Steps", 7);
+				view.put("Closed", strings(cases.stream().filter(other -> !other.equals(one)).limit(8).toList()));
+				Sheet sheet = new Sheet(316, 236, 1, lang);
+				Paper paper = ru.slaviki.horror.two.client.CityPages.sample(sheet, 0, view, "");
+				check(paper.over, lang + " глава 2, " + step);
+				if (step.endsWith(".lights") || one.equals("midnight") && step.endsWith(".tree")) {
+					Sheet big = new Sheet(1264, 944, 4, lang);
+					ru.slaviki.horror.two.client.CityPages.sample(big, 0, view, "");
+					big.save("city_" + lang.substring(0, 2) + "_" + step);
+				}
+			}
+			CompoundTag view = new CompoundTag();
+			CompoundTag goal = task("rest", 0, 0);
+			goal.putString("Kind", "two");
+			view.put("Goal", goal);
+			view.put("Closed", strings(List.of(one)));
+			check(ru.slaviki.horror.two.client.CityPages.sample(new Sheet(316, 236, 1, lang), 0, view, one).over, lang + " глава 2, итог " + one);
+			view.put("Leaves", strings(leaves));
+			for (int page = 2; page < 4; page++) {
+				Sheet sheet = new Sheet(1264, 944, 4, lang);
+				check(ru.slaviki.horror.two.client.CityPages.sample(sheet, page, view, "").over, lang + " глава 2, страница " + page);
+				if (one.equals(cases.getFirst())) {
+					sheet.save("city_" + lang.substring(0, 2) + "_" + page);
+				}
+			}
+		}
+		for (String who : new String[]{"vera", "semyon", "kolya", "tikhon"}) {
+			check(words.wrap(words.tr("two.who." + who).split(",")[0], 96).size() + words.wrap(words.tr("two.who." + who + ".text"), 96).size() - 4, lang + " человек " + who);
+		}
+		for (String key : keys) {
+			if (!key.startsWith("two.ask.") || !key.endsWith(".text")) {
+				continue;
+			}
+			String name = key.substring(8, key.length() - 5);
+			int count = (int) keys.stream().filter(other -> other.matches("two\\.ask\\." + name + "\\.\\d+")).count(), rows = count > 6 ? (count + 2) / 3 : count;
+			int high = 48 + words.wrap(words.lang.get(key).getAsString().replaceAll("%(\\d\\$)?s", "1912"), 236).size() * 10 + rows * (count > 6 ? 30 : 17);
+			check(high - 236, lang + " вопрос " + name);
+			if (high > 236 - 102 && java.nio.file.Files.exists(RES.resolve("slaviki_two/textures/gui/ask/" + name + ".png"))) {
+				System.out.println(lang + " вопрос " + name + ": в самом мелком окне рисунок " + (236 - high - 6) + " из 96");
+			}
+		}
+	}
+
 	public static void main(String[] args) throws Exception {
 		game = new ZipFile(args[0]);
 		out = Path.of(args[1]);
@@ -383,6 +449,7 @@ public final class Screens {
 					}
 				}
 			}
+			city(lang);
 			String[] outings = java.util.Arrays.stream(ru.slaviki.horror.story.Outing.values()).map(ru.slaviki.horror.story.Outing::id).toArray(String[]::new);
 			for (String ld : leads) {
 				for (int i = 0; i < outings.length; i++) {
