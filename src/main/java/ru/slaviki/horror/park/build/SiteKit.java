@@ -266,7 +266,12 @@ public final class SiteKit implements Kit {
 			p.set(x, 3, 6, SMOOTH_STONE_SLAB);
 			p.set(x + s, 1, 6, CHAIN);
 			p.set(x + s, 2, 6, TRIPWIRE_HOOK.defaultBlockState().setValue(HORIZONTAL_FACING, s > 0 ? EAST : WEST));
-			p.mark(s < 0 ? "pump0" : "pump1", x, 2, 6);
+			if (s > 0) {
+				// правая колонка живая, в ней полный бак; левую чинят ночью
+				p.set(x, 1, 6, ru.slaviki.horror.ride.Pumps.BLOCK);
+				p.air(x, 2, 6, x, 3, 6);
+			}
+			p.mark(s < 0 ? "pump0" : "pump1", x, s < 0 ? 2 : 1, 6);
 			fill(p, x, 6, 5, x, 6, 7, SEA_LANTERN);
 		}
 	}
