@@ -31,6 +31,8 @@ public final class VeilsClient {
 	}
 
 	static void init() {
+		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(net.minecraft.client.renderer.RenderType.translucent(),
+				ru.slaviki.horror.intruder.Props.CHALK_MARK, ru.slaviki.horror.intruder.Props.FUEL_STAIN);
 		ClientPlayNetworking.registerGlobalReceiver(Veils.Payload.TYPE, (veil, context) -> {
 			if (veil.kind() == Kind.CLEAR) {
 				ALL.clear();

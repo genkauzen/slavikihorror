@@ -30,6 +30,7 @@ public final class IntruderInit {
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(TYPE, Intruder.attributes());
 		IntruderSounds.init();
+		Props.init();
 		Grab.init();
 		Flicker.init();
 		Veils.init();

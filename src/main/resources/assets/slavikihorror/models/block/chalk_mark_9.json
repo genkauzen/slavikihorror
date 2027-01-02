@@ -1,0 +1,31 @@
+{
+	"textures": {
+		"chalk": "slavikihorror:block/chalk_mark_9",
+		"particle": "#chalk"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				15.9
+			],
+			"to": [
+				16,
+				16,
+				15.9
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#chalk"
+				}
+			}
+		}
+	]
+}

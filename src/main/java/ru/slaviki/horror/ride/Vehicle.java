@@ -30,6 +30,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import ru.slaviki.horror.api.Noise;
 import ru.slaviki.horror.park.Atlas;
@@ -263,7 +264,7 @@ public final class Vehicle extends Entity {
 	public boolean isPickable() { return true; }
 
 	@Override
-	public float maxUpStep() { return 1.05f; }
+	public float maxUpStep() { return 1.55f; }
 
 	@Override
 	public boolean canBeCollidedWith() { return kind != Kind.SLED && isAlive(); }
@@ -646,6 +647,10 @@ public final class Vehicle extends Entity {
 		}
 		if (!lowered() || delta.dot(f) <= 0 || !(getFirstPassenger() instanceof Player p) || !p.getAbilities().mayBuild) return;
 		Vec3 blade = position().add(f.scale(2.1));
+		if (tickCount % 4 == 0) {
+			// завал и фигура под снегом: ими ведает Intruder
+			ru.slaviki.horror.intruder.Wheels.plow(level, new AABB(blade, blade).inflate(2, 1, 2));
+		}
 		int removed = 0;
 		// шаг в полблока, иначе на косом курсе остаются столбики
 		for (int i = -4; i <= 4; i++) {

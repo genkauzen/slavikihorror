@@ -12,14 +12,14 @@ import java.util.function.DoubleSupplier;
  */
 public enum Intent {
 	/** Голос или приманка уводит одного, потом кто-то идёт следом, потом он приходит к отставшему */
-	SPLIT("разделить их", List.of(Set.of("lure", "mimic", "dash", "flash"), Set.of("follow", "behind", "trail", "between"), Set.of("hunt", "drop", "camp"))) {
+	SPLIT("разделить их", List.of(Set.of("lure", "mimic", "dash", "flash", "speaker", "key", "blockade"), Set.of("follow", "behind", "trail", "between", "passenger", "track"), Set.of("hunt", "drop", "camp"))) {
 		@Override
 		double fit(View v) {
 			return v.people < 2 || v.gentle ? 0 : .5 + v.apart;
 		}
 	},
 	/** Обошёл дом, проверил окна и свет, вошёл */
-	ENTER("попасть в дом", List.of(Set.of("prowl", "roof", "camera"), Set.of("knock", "stare", "power", "rime", "garland", "mirror", "closet"), Set.of("door", "burst", "stairs", "gallery"))) {
+	ENTER("попасть в дом", List.of(Set.of("prowl", "roof", "camera", "windows", "chalk"), Set.of("knock", "stare", "power", "rime", "garland", "mirror", "closet", "carol", "warm"), Set.of("door", "burst", "stairs", "gallery"))) {
 		@Override
 		double fit(View v) {
 			return !v.house || v.gentle ? 0 : .6 + (v.lit ? .5 : 0);
@@ -33,14 +33,14 @@ public enum Intent {
 		}
 	},
 	/** Мелькнул, пошёл следом, довёл до двери и постучал */
-	ESCORT("проводить до двери", List.of(Set.of("dash", "peek", "scarecrow", "snow", "inspect", "chore"), Set.of("follow", "trail"), Set.of("knock", "door", "stare", "guest", "rime"))) {
+	ESCORT("проводить до двери", List.of(Set.of("dash", "peek", "scarecrow", "snow", "inspect", "chore", "hitch", "drift"), Set.of("follow", "trail", "track", "passenger"), Set.of("knock", "door", "stare", "guest", "rime", "carol", "chalk"))) {
 		@Override
 		double fit(View v) {
 			return v.house ? .45 + (v.outside ? .7 : 0) : 0;
 		}
 	},
 	/** Обошёл всех, заглянул, ушёл. Ничего не сделал */
-	COUNT("просто посчитать", List.of(Set.of("prowl", "peek", "inspect", "chore"), Set.of("roof", "stare", "camp", "mine", "tally", "echo"))) {
+	COUNT("просто посчитать", List.of(Set.of("prowl", "peek", "inspect", "chore", "hitch", "windows"), Set.of("roof", "stare", "camp", "mine", "tally", "echo", "chalk", "speaker", "warm"))) {
 		@Override
 		double fit(View v) {
 			return v.gentle ? 1.2 : .25;

@@ -279,6 +279,9 @@ public final class Director {
 		}
 		Accusation.tick(level.getServer());
 		Crossed.tick(level);
+		if (now % 4 == 0 && Ways.awake()) {
+			Roadbook.of(level).watch(level);
+		}
 		scanHouses(memory, now);
 		sleepers(memory, now);
 		if (body != null) {
@@ -311,6 +314,9 @@ public final class Director {
 			}
 			if (owes(now) && nextAt > now + 20 * 120) {
 				nextAt = now + 20 * (50 + random.nextInt(70));      // отдых длиннее ночи, а обещано на эту
+			}
+			if (again(now)) {
+				return;
 			}
 			cry(memory);
 			sign(memory, now);
@@ -482,6 +488,10 @@ public final class Director {
 			siege(Story.of(level).tomb());
 			return;
 		}
+		if (Roadbook.of(level).fed(level)) {
+			silent("его угостили, до утра не трогает", now);
+			return;
+		}
 		if (owes && !reaches(level.getServer().getPlayerList().getPlayer(promised), now)) {
 			owes = false;      // обещал, а тот в шахте: сейчас займётся остальными, обещание останется
 		}
@@ -562,9 +572,15 @@ public final class Director {
 		boolean bored = people > 2 && level.players().stream().allMatch(p -> now - memory.person(p).lastScene > 14400L);
 		boolean promised = target.getUUID().equals(this.promised) && now < wantedUntil, spares = spares(memory, now) || peakedOn == Night.day(level.getDayTime());
 		boolean hides = ru.slaviki.horror.api.Hiding.of(target) != null;
+		// глава два: только в парке и не чаще двух за ночь. Число на двери сошлось - мимо этого дома он сегодня проходит
+		Roadbook book = Roadbook.of(level);
+		boolean chapter = stage.force() || book.opens(level, target), passes = !stage.force() && book.passes(level, target);
 		Map<Trick, Float> weights = new java.util.LinkedHashMap<>();
 		for (Trick trick : Trick.ALL) {
 			String id = trick.id();
+			if (Trick.chapter(id) && !chapter || passes && (Evening.attacks(id) || Evening.HOUSE.has(id))) {
+				continue;
+			}
 			if (trick.phase() > stage.phase() || spares && Evening.attacks(id) || peakedOn == Night.day(level.getDayTime()) && Guise.wears(id)
 					|| blind && id.equals(PowerAct.ID) || deaf && id.equals(SmashAct.ID)
 					|| !stage.force() && StairsAct.tower(stage) && groundHouse(id)) {
@@ -588,6 +604,9 @@ public final class Director {
 				weight *= Guise.due(memory, now, people);
 			}
 			weight *= tempo.pull(id);
+			if (Trick.chapter(id)) {
+				weight *= book.pull(level, target, id);
+			}
 			if (hides && Evening.attacks(id)) {
 				weight *= .3;      // затаился и молчит: прийти прямо к шкафу значило бы подглядывать
 			}
@@ -867,7 +886,7 @@ public final class Director {
 	private static boolean groundHouse(String id) {
 		return id.equals(ProwlAct.ID) || id.equals(KnockAct.ID) || id.equals(StareAct.ID) || id.equals(BurstAct.ID)
 				|| id.equals(GuestAct.ID) || id.equals(DoorAct.ID) || id.equals(RimeAct.ID) || id.equals(MirrorAct.ID)
-				|| id.equals(TallyAct.ID) || id.equals(EchoAct.ID) || id.equals(GarlandAct.ID);
+				|| id.equals(TallyAct.ID) || id.equals(EchoAct.ID) || id.equals(GarlandAct.ID) || id.equals(CarolAct.ID) || id.equals(ChalkAct.ID) || id.equals(WarmAct.ID);
 	}
 
 	/** null - вышел на сцену, иначе почему нет */
@@ -878,6 +897,9 @@ public final class Director {
 		Trick known = Trick.of(trick);
 		if (known == null) {
 			return "нет такого трюка";
+		}
+		if (!force && !Finale.active(level) && Roadbook.of(level).fed(level)) {
+			return "его угостили, до утра не трогает";
 		}
 		Stage stage = Stage.of(level, target, force ? look(target) : home(target), force);
 		if (!force && StairsAct.tower(stage) && groundHouse(trick)) {
@@ -1147,6 +1169,10 @@ public final class Director {
 			if (!act.failed()) {
 				tempo.played(act.id);
 				memory.story.played(act.id, act.fear() > 0 && !act.foiled());
+				// попутчик, стоявший второй и третий раз, - та же сцена
+				if (Trick.chapter(act.id) && !(act instanceof HitchAct hitch && hitch.turn() > 1)) {
+					Roadbook.of(level).played(level);
+				}
 			}
 			if (act.id.equals(ScarecrowAct.ID) || act.id.equals(SnowAct.ID)) {
 				memory.dollAt = now;
@@ -1180,6 +1206,9 @@ public final class Director {
 		record(memory, act, now);      // пока тело ещё есть: отпор запомнят те, кто был рядом
 		body = null;
 		running = null;
+		if (act.encore() > 0 && !Finale.active(level)) {
+			encore = new Encore(act.id, act.target().getUUID(), now + act.encore(), now + act.encore() + 20 * 60 * 3, forced);
+		}
 		if (Finale.active(level)) {
 			nextAt = now + 20 * (act.killed() ? 90 : 35 + random.nextInt(45));
 			over(act, now);
@@ -1209,6 +1238,43 @@ public final class Director {
 				(act.ending().isEmpty() ? "" : ", итог: " + act.ending()) + (act.failed() ? ", сорвалось: " + act.why() : ""), Math.max(0, nextAt - now) / 20);
 	}
 
+	/** Сцена, которая должна повториться: попутчик встаёт у дороги снова */
+	private record Encore(String trick, UUID who, long at, long until, boolean force) {
+	}
+
+	private Encore encore;
+
+	/** Пора ли ему объявиться ещё раз. true - вышел */
+	private boolean again(long now) {
+		if (encore == null || now < encore.at) {
+			return false;
+		}
+		ServerPlayer who = level.getServer().getPlayerList().getPlayer(encore.who);
+		if (now > encore.until || who == null || !who.isAlive() || who.level() != level || Memory.of(level).gone(level) || Finale.active(level) || now < heldUntil) {
+			encore = null;
+			return false;
+		}
+		if (Trick.of(encore.trick).weight().applyAsDouble(Stage.of(level, who, home(who), encore.force)) <= 0 || play(encore.trick, who, encore.force) != null) {
+			return false;
+		}
+		LOG.info("Снова: {} для {}", encore.trick, who.getScoreboardName());
+		encore = null;
+		return true;
+	}
+
+	/** Для тестов: ждёт ли повтора и не ждать больше */
+	boolean expects(String trick) {
+		return encore != null && encore.trick.equals(trick);
+	}
+
+	void hurry() {
+		encore = encore == null ? null : new Encore(encore.trick, encore.who, level.getGameTime(), encore.until, encore.force);
+	}
+
+	void settle() {
+		encore = null;
+	}
+
 	/** Прогнать со сцены */
 	public void dismiss() {
 		if (body() != null) {
@@ -1220,7 +1286,7 @@ public final class Director {
 		Memory memory = Memory.of(level);
 		Memory.Person person = memory.person(player);
 		House house = home(player);
-		return String.format("фаза %d, ночь %s, хочет: %s, замысел на дни: %s, знает %.1f дн., напряжение %.2f, озирается %.2f, любопытство %.2f, выучил %d трюков, дом %s, следующий взгляд через %d с, сейчас: %s",
+		return Roadbook.of(level).report(level) + "; " + String.format("фаза %d, ночь %s, хочет: %s, замысел на дни: %s, знает %.1f дн., напряжение %.2f, озирается %.2f, любопытство %.2f, выучил %d трюков, дом %s, следующий взгляд через %d с, сейчас: %s",
 				memory.phase(level), memory.evening(level), memory.story.report(), memory.scheme.report(), memory.knowledge(level), person.tension, person.paranoia, person.curiosity, person.learned.size(),
 				house == null ? "не найден" : house.openings.size() + " окон и дверей",
 				Math.max(0, (nextAt - level.getGameTime()) / 20),

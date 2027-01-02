@@ -194,6 +194,11 @@ public final class Memory extends SavedData {
 		return people.values();
 	}
 
+	/** Все, кого он когда-либо видел, и те, кто сейчас не в игре */
+	java.util.Set<UUID> known() {
+		return java.util.Set.copyOf(people.keySet());
+	}
+
 	/** День, до которого уже забывал */
 	private long fadedOn = -1;
 

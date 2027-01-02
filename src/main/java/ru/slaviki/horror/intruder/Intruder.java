@@ -74,11 +74,13 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	/** В ботинках: обычно босиком, на лапах */
 	private static final EntityDataAccessor<Boolean> SHOD = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.BOOLEAN);
 	/** Во что одет сейчас: обычно ни во что */
-	public enum Guise { NONE, SNOW, SANTA }
+	public enum Guise { NONE, SNOW, SANTA, HARE, RIME }
 
 	private static final EntityDataAccessor<Byte> GUISE = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.BYTE);
 	/** Висит на ветке вниз головой */
 	private static final EntityDataAccessor<Boolean> HANG = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.BOOLEAN);
+	/** Место в машине: вправо, вверх, вперёд от её середины */
+	private static final EntityDataAccessor<Vector3f> SEAT = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.VECTOR3);
 	private static final EntityDataAccessor<Boolean> HOLD = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> CLIMB = SynchedEntityData.defineId(Intruder.class, EntityDataSerializers.BOOLEAN);
 
@@ -207,7 +209,7 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(BEND, 0f).define(HIDE, false).define(FEAST, Optional.empty()).define(FEAST_FROM, 0L).define(PEEK, 0f).define(KNOCK_Y, 0f).define(SILL, 0f).define(JAW, 0f).define(TILT, 0f).define(STEPS, (byte) 1).define(GESTURE, (byte) 0).define(GESTURE_Y, 1f)
-				.define(MIMIC, Optional.empty()).define(LAYERS, (byte) 0x7F).define(PIT, false).define(SHOD, false).define(GUISE, (byte) 0).define(HANG, false).define(HOLD, false).define(CLIMB, false).define(CRAWL, false).define(CROSS, false).define(REACH, false).define(MANNER, (byte) 0).define(MOOD, (byte) 0).define(GAZE, LOOSE).define(BREATH, 1f).define(GRIP, LOOSE).define(TALKS, false);
+				.define(MIMIC, Optional.empty()).define(LAYERS, (byte) 0x7F).define(PIT, false).define(SHOD, false).define(GUISE, (byte) 0).define(HANG, false).define(HOLD, false).define(CLIMB, false).define(CRAWL, false).define(CROSS, false).define(REACH, false).define(MANNER, (byte) 0).define(MOOD, (byte) 0).define(GAZE, LOOSE).define(BREATH, 1f).define(GRIP, LOOSE).define(TALKS, false).define(SEAT, new Vector3f());
 	}
 
 	@Override
@@ -959,6 +961,9 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	}
 
 	private void think(ServerLevel level) {
+		if (tickCount % 20 == 1) {
+			freezes(level);
+		}
 		// вышка знает его вес: под человеком лестница молчит, под ним в чужом лице стонет
 		if (mimic() != null && tickCount % 52 == 0 && Math.abs(getY() - yo) > .02 && level.getBlockState(blockPosition()).is(net.minecraft.tags.BlockTags.CLIMBABLE)
 				&& ru.slaviki.horror.story.Towers.of(level).near(blockPosition(), 14) != null) {
@@ -1290,9 +1295,70 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 	protected void doPush(Entity entity) {
 	}
 
+	private boolean boarding;
+
+	/** Сесть в машину на своё место, seat - вправо, вверх, вперёд от её середины. Сам по себе он никуда не садится */
+	public boolean board(Entity car, Vec3 seat) {
+		getNavigation().stop();
+		entityData.set(SEAT, seat.toVector3f());
+		entityData.set(BEND, 1f);
+		boarding = true;
+		boolean sits = startRiding(car, true);
+		boarding = false;
+		return sits;
+	}
+
 	@Override
 	public boolean startRiding(Entity vehicle, boolean force) {
-		return false;
+		// клиент узнаёт о посадке от сервера и верит ему
+		return (boarding || level().isClientSide) && super.startRiding(vehicle, force);
+	}
+
+	/** Место выбирает он сам: машина рассадила бы по порядку и отдала ему руль */
+	@Override
+	public void rideTick() {
+		super.rideTick();
+		Entity car = getVehicle();
+		if (car != null) {
+			Vector3f seat = entityData.get(SEAT);
+			Vec3 on = Vec3.directionFromRotation(0, car.getYRot());
+			setPos(car.position().add(on.scale(seat.z)).add(-on.z * seat.x, seat.y, on.x * seat.x));
+			setYRot(car.getYRot());
+			yBodyRot = car.getYRot();
+		}
+	}
+
+	@Override
+	protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+		if (act != null && player instanceof ServerPlayer who && act.offered(who, player.getItemInHand(hand))) {
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		if (level().isClientSide && guise() == Guise.HARE && player.getItemInHand(hand).has(net.minecraft.core.component.DataComponents.FOOD)) {
+			return net.minecraft.world.InteractionResult.SUCCESS;      // протягивает еду, а не начинает есть сам
+		}
+		return super.mobInteract(player, hand);
+	}
+
+	private static final net.minecraft.resources.ResourceLocation FROZEN = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ru.slaviki.horror.SlavikiHorror.MOD_ID, "frozen");
+
+	/** В смертельный мороз он весь в инее и бежать не может: бег становится обычным шагом */
+	private void freezes(ServerLevel level) {
+		var speed = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		boolean deadly = Wheels.deadly(level) && mimic() == null;
+		if (speed == null || deadly == speed.hasModifier(FROZEN)) {
+			return;
+		}
+		if (deadly) {
+			speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(FROZEN, -.38, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			if (guise() == Guise.NONE) {
+				guise(Guise.RIME);
+			}
+		} else {
+			speed.removeModifier(FROZEN);
+			if (guise() == Guise.RIME) {
+				guise(Guise.NONE);
+			}
+		}
 	}
 
 	@Override

@@ -59,6 +59,8 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 	private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
 	private static final ResourceLocation SNOWY = ResourceLocation.fromNamespaceAndPath(SlavikiHorror.MOD_ID, "textures/entity/intruder_snow.png"),
 			SANTA = ResourceLocation.fromNamespaceAndPath(SlavikiHorror.MOD_ID, "textures/entity/intruder_santa.png"),
+			RIME = ResourceLocation.fromNamespaceAndPath(SlavikiHorror.MOD_ID, "textures/entity/intruder_rime.png"),
+			HARE = ResourceLocation.fromNamespaceAndPath(SlavikiHorror.MOD_ID, "textures/entity/hare_mask.png"),
 			CLOTH = ResourceLocation.fromNamespaceAndPath(SlavikiHorror.MOD_ID, "textures/entity/guise.png"), GUISES = ResourceLocation.fromNamespaceAndPath(SlavikiHorror.MOD_ID, "models/obj/guise.obj");
 	private static final String[] EXTRAS = {"hat", "sack", "cap", "drift"};
 	/** Лицо и челюсть с мимикой, по номеру части */
@@ -286,7 +288,11 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 
 	/** Поверх тела: шапка и мешок или снег на голове и плечах */
 	private void dressed(Intruder entity, Body body, Vec3 at, float turn, float partial, PoseStack poses, MultiBufferSource buffers, int light) {
-		if (entity.guise() == Intruder.Guise.NONE) {
+		if (entity.guise() == Intruder.Guise.NONE || entity.guise() == Intruder.Guise.RIME) {
+			return;
+		}
+		if (entity.guise() == Intruder.Guise.HARE) {
+			hare(body, poses, buffers, light);
 			return;
 		}
 		boolean snow = entity.guise() == Intruder.Guise.SNOW;
@@ -316,6 +322,19 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 			}
 			emit(body, poses.last(), out, m, from, to, -1, lit);
 		}
+	}
+
+	/** Маска держится на голове и поворачивается вместе с ней */
+	private void hare(Body body, PoseStack poses, MultiBufferSource buffers, int light) {
+		VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(HARE));
+		float[] m = HareMask.VERTICES;
+		startPart(body, HareMask.COUNT);
+		for (int i = 0, j = 0; i < m.length; i += 8, j += 6) {
+			body.skeleton.parts[0].transformPosition(m[i], m[i + 1], m[i + 2], point);
+			body.skeleton.parts[0].transformDirection(m[i + 5], m[i + 6], m[i + 7], normal).normalize();
+			cache(body, j);
+		}
+		emit(body, poses.last(), out, m, 0, HareMask.COUNT, -1, light);
 	}
 
 	// Общий буфер на самую крупную часть тела или одежды. Скиннинг выполняется один раз.
@@ -648,6 +667,7 @@ public final class IntruderRenderer extends EntityRenderer<Intruder> {
 		return switch (entity.guise()) {
 			case SNOW -> SNOWY;
 			case SANTA -> SANTA;
+			case RIME -> RIME;
 			default -> TEXTURE;
 		};
 	}

@@ -110,6 +110,22 @@ public abstract class Act {
 	/** Дольше этого не идёт ни одна сцена: он один на всех, и застрявшая отнимает вечер у остальных */
 	private static final int LONGEST = 20 * 60 * 5;
 
+	private int encore;
+
+	/** Та же сцена вернётся через ticks к тому же человеку: он объявится снова, пока его не ждут. Счёт отдыха это не трогает */
+	protected void encore(int ticks) {
+		encore = ticks;
+	}
+
+	int encore() {
+		return encore;
+	}
+
+	/** Ему протянули вещь. true - взял */
+	boolean offered(ServerPlayer by, net.minecraft.world.item.ItemStack stack) {
+		return false;
+	}
+
 	/** Сделать через ticks, если сцена ещё идёт */
 	protected void later(int ticks, Runnable run) {
 		later.add(new Later(age + ticks, run));

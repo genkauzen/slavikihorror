@@ -44,6 +44,7 @@
 			"ru.slaviki.horror.intruder.NightTests",
 			"ru.slaviki.horror.intruder.GuiseTests",
 			"ru.slaviki.horror.intruder.FeastTests",
+			"ru.slaviki.horror.intruder.ChapterTests",
 			"ru.slaviki.horror.intruder.WornTests",
 			"ru.slaviki.horror.intruder.WindowTests",
 			"ru.slaviki.horror.intruder.SignalTests",

@@ -32,7 +32,7 @@ final class Tempo {
 	}
 
 	/** Сцены-удары: после них нужен отдых, перед ними - ожидание */
-	private static final Set<String> STRONG = Set.of(HuntAct.ID, BurstAct.ID, DropAct.ID, BehindAct.ID, StareAct.ID, DoubleAct.ID, Trial.ID, CampAct.ID, GalleryAct.ID, LurkAct.ID, FlashAct.ID, DoorAct.ID, MineAct.ID);
+	private static final Set<String> STRONG = Set.of(HuntAct.ID, BurstAct.ID, DropAct.ID, BehindAct.ID, StareAct.ID, DoubleAct.ID, Trial.ID, CampAct.ID, GalleryAct.ID, LurkAct.ID, FlashAct.ID, DoorAct.ID, MineAct.ID, PassengerAct.ID, CarolAct.ID);
 
 	/** Дольше этого уже не тишина, а пустой вечер */
 	private static final long LONGEST = 20 * 60 * 11;

@@ -1,0 +1,21 @@
+{
+	"variants": {
+		"": [
+			{
+				"model": "slavikihorror:block/fuel_stain"
+			},
+			{
+				"model": "slavikihorror:block/fuel_stain",
+				"y": 90
+			},
+			{
+				"model": "slavikihorror:block/fuel_stain",
+				"y": 180
+			},
+			{
+				"model": "slavikihorror:block/fuel_stain",
+				"y": 270
+			}
+		]
+	}
+}

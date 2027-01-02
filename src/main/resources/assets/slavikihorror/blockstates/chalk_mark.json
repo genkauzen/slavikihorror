@@ -1,0 +1,247 @@
+{
+	"variants": {
+		"count=1,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_1"
+		},
+		"count=1,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=1,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_1",
+			"y": 90
+		},
+		"count=1,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=1,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_1",
+			"y": 180
+		},
+		"count=1,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=1,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_1",
+			"y": 270
+		},
+		"count=1,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=2,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_2"
+		},
+		"count=2,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=2,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_2",
+			"y": 90
+		},
+		"count=2,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=2,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_2",
+			"y": 180
+		},
+		"count=2,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=2,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_2",
+			"y": 270
+		},
+		"count=2,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=3,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_3"
+		},
+		"count=3,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=3,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_3",
+			"y": 90
+		},
+		"count=3,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=3,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_3",
+			"y": 180
+		},
+		"count=3,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=3,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_3",
+			"y": 270
+		},
+		"count=3,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=4,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_4"
+		},
+		"count=4,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=4,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_4",
+			"y": 90
+		},
+		"count=4,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=4,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_4",
+			"y": 180
+		},
+		"count=4,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=4,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_4",
+			"y": 270
+		},
+		"count=4,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=5,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_5"
+		},
+		"count=5,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=5,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_5",
+			"y": 90
+		},
+		"count=5,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=5,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_5",
+			"y": 180
+		},
+		"count=5,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=5,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_5",
+			"y": 270
+		},
+		"count=5,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=6,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_6"
+		},
+		"count=6,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=6,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_6",
+			"y": 90
+		},
+		"count=6,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=6,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_6",
+			"y": 180
+		},
+		"count=6,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=6,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_6",
+			"y": 270
+		},
+		"count=6,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=7,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_7"
+		},
+		"count=7,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=7,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_7",
+			"y": 90
+		},
+		"count=7,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=7,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_7",
+			"y": 180
+		},
+		"count=7,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=7,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_7",
+			"y": 270
+		},
+		"count=7,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=8,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_8"
+		},
+		"count=8,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=8,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_8",
+			"y": 90
+		},
+		"count=8,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=8,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_8",
+			"y": 180
+		},
+		"count=8,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=8,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_8",
+			"y": 270
+		},
+		"count=8,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=9,facing=north,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_9"
+		},
+		"count=9,facing=north,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=9,facing=east,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_9",
+			"y": 90
+		},
+		"count=9,facing=east,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=9,facing=south,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_9",
+			"y": 180
+		},
+		"count=9,facing=south,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		},
+		"count=9,facing=west,shown=true": {
+			"model": "slavikihorror:block/chalk_mark_9",
+			"y": 270
+		},
+		"count=9,facing=west,shown=false": {
+			"model": "slavikihorror:block/chalk_mark_none"
+		}
+	}
+}

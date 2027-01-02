@@ -9,12 +9,13 @@ gamerule doDaylightCycle false
 weather clear
 time set 4500
 execute as @s run tp @s 420 79 620 -90 5
-wait 300
+wait 700
 execute positioned 423 79 620 rotated -90 0 run ride spawn buran
 wait 20
 ride @s mount @e[type=slaviki_ride:buran,limit=1,sort=nearest]
 wait 20
 hud on
+wait 60
 window p2_d1
 key ride:start on
 wait 10

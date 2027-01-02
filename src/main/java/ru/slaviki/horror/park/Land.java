@@ -133,7 +133,13 @@ public final class Land {
 
 	/** Высота площадки места, уже с лёгкой неровностью. Постройки знают её точно */
 	public static int pad(Place place, int x, int z) {
-		return (int) Math.round(level(place) + 1.1 * noise(x, z, 46, 17));
+		return (int) Math.round(level(place)) + bump(place, x, z);
+	}
+
+	/** Бугры в полблока-блок только по краям: улицы и дворы ровные, чтобы ездить */
+	private static int bump(Place place, double x, double z) {
+		double out = smooth(.72, .95, Math.hypot(x - place.x, z - place.z) / place.radius);
+		return (int) Math.round(1.1 * out * noise(x, z, 46, 17));
 	}
 
 	static double level(Place place) {
@@ -179,7 +185,7 @@ public final class Land {
 				double level = level(place), to = edge + Math.min(126, 22 + 2.6 * Math.abs(high - level));
 				// домики Заозёрья стоят у самой воды: озеро площадка не засыпает
 				double keep = place == Place.ZAOZERYE ? smooth(.9, 1.1, lake(x, z)) : 1;
-				high = lerp((1 - smooth(edge, to, far)) * keep, high, level + 1.1 * noise(x, z, 46, 17));
+				high = lerp((1 - smooth(edge, to, far)) * keep, high, Math.round(level) + bump(place, x, z));
 			}
 		}
 		return high;

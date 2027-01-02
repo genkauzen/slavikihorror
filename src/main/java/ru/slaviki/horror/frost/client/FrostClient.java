@@ -90,7 +90,7 @@ public final class FrostClient implements ClientModInitializer {
 		int white = (int) (Mth.clamp((seconds - 60) / 60, 0, 1) * 102);
 		if (white > 0) gui.fill(0, 0, w, h, white << 24 | 0xddefff);
 		RenderSystem.enableBlend();
-		if (pulse.unread()) gui.blit(NOTE, 7, 8, 0, 0, 16, 16, 16, 16);
+		if (pulse.unread()) gui.blit(NOTE, w - 22, mc.player == null || mc.player.getActiveEffects().isEmpty() ? 6 : 32, 0, 0, 16, 16, 16, 16);
 		if (alert > 0) {
 			int x = w / 2 - 110, y = 9;
 			float fade = Math.min(1, Math.min(alert, 120 - alert) / 12f);

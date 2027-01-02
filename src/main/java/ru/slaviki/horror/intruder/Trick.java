@@ -68,8 +68,29 @@ public record Trick(String id, int phase, ToDoubleFunction<Stage> weight, Functi
 			new Trick(OutcastAct.ID, 0, s -> 0, OutcastAct::plan),
 			// ---------- шахта: только по делу, на голос, и только ногами через вход, см. Director.mouths ----------
 			new Trick(MineAct.ID, 0, s -> !s.underground() ? 0 : s.level().getGameTime() - s.person().loudAt < 20 * 120 || !Director.homely(s.level(), s.target()) ? .8 : .18, MineAct::plan),
+			// ---------- вторая глава: дороги, машины и посёлки парка, см. Roadbook.opens ----------
+			new Trick(HitchAct.ID, 1, HitchAct::weight, HitchAct::plan),
+			new Trick(PassengerAct.ID, 2, PassengerAct::weight, PassengerAct::plan),
+			new Trick(KeyAct.ID, 1, KeyAct::weight, KeyAct::plan),
+			new Trick(BlockadeAct.ID, 1, BlockadeAct::weight, BlockadeAct::plan),
+			new Trick(TrackAct.ID, 1, TrackAct::weight, TrackAct::plan),
+			new Trick(DriftAct.ID, 1, DriftAct::weight, DriftAct::plan),
+			new Trick(WindowsAct.ID, 1, WindowsAct::weight, WindowsAct::plan),
+			new Trick(SpeakerAct.ID, 1, SpeakerAct::weight, SpeakerAct::plan),
+			new Trick(CarolAct.ID, 1, CarolAct::weight, CarolAct::plan),
+			new Trick(ChalkAct.ID, 1, ChalkAct::weight, ChalkAct::plan),
+			new Trick(WarmAct.ID, 0, WarmAct::weight, WarmAct::plan),
 			// ---------- охота ----------
 			new Trick(HuntAct.ID, 3, s -> s.night() && s.friends(12).size() <= Party.company(Party.size(s.level()), s.phase()) ? .8 * s.drawn() : 0, HuntAct::plan));
+
+	/** Сцены у дорог и машин: ими он охотнее занят на знакомой дороге */
+	static final java.util.Set<String> ROADS = java.util.Set.of(HitchAct.ID, PassengerAct.ID, KeyAct.ID, BlockadeAct.ID, TrackAct.ID, DriftAct.ID);
+	private static final java.util.Set<String> TOWNS = java.util.Set.of(WindowsAct.ID, SpeakerAct.ID, CarolAct.ID, ChalkAct.ID, WarmAct.ID);
+
+	/** Сцена второй главы: только в парке вне базы и не чаще двух за ночь */
+	static boolean chapter(String id) {
+		return ROADS.contains(id) || TOWNS.contains(id);
+	}
 
 	public static Trick of(String id) {
 		return ALL.stream().filter(t -> t.id.equals(id)).findFirst().orElse(null);

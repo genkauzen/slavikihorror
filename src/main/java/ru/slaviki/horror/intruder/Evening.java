@@ -12,13 +12,15 @@ public enum Evening {
 	/** Почти не показывается. После страшной ночи тишина пугает сама. */
 	QUIET(Set.of(ChoreAct.ID)),
 	/** Смотрит и идёт следом */
-	WATCH(Set.of(PeekAct.ID, StareAct.ID, FollowAct.ID, DashAct.ID, ScarecrowAct.ID, FlashAct.ID, TrailAct.ID, SnowAct.ID, SantaAct.ID, TallyAct.ID, EchoAct.ID, MirrorAct.ID, InspectAct.ID, FourthAct.ID, ChoreAct.ID)),
+	WATCH(Set.of(PeekAct.ID, StareAct.ID, FollowAct.ID, DashAct.ID, ScarecrowAct.ID, FlashAct.ID, TrailAct.ID, SnowAct.ID, SantaAct.ID, TallyAct.ID, EchoAct.ID, MirrorAct.ID, InspectAct.ID, FourthAct.ID, ChoreAct.ID,
+			HitchAct.ID, TrackAct.ID, DriftAct.ID, WindowsAct.ID, WarmAct.ID)),
 	/** Проверяет дом: окна, крыша, лестница, свет */
-	HOUSE(Set.of(ProwlAct.ID, KnockAct.ID, RoofAct.ID, StairsAct.ID, GalleryAct.ID, LurkAct.ID, PowerAct.ID, SmashAct.ID, FootAct.ID, SnuffAct.ID, DoorAct.ID, RimeAct.ID, GarlandAct.ID, GuestAct.ID, MirrorAct.ID, ClosetAct.ID)),
+	HOUSE(Set.of(ProwlAct.ID, KnockAct.ID, RoofAct.ID, StairsAct.ID, GalleryAct.ID, LurkAct.ID, PowerAct.ID, SmashAct.ID, FootAct.ID, SnuffAct.ID, DoorAct.ID, RimeAct.ID, GarlandAct.ID, GuestAct.ID, MirrorAct.ID, ClosetAct.ID,
+			CarolAct.ID, ChalkAct.ID, WarmAct.ID)),
 	/** Разделяет людей: голоса, приманка, третий за спиной */
-	FRIENDS(Set.of(MimicAct.ID, DoubleAct.ID, Trial.ID, BehindAct.ID, LureAct.ID, CampAct.ID, BetweenAct.ID, FourthAct.ID)),
+	FRIENDS(Set.of(MimicAct.ID, DoubleAct.ID, Trial.ID, BehindAct.ID, LureAct.ID, CampAct.ID, BetweenAct.ID, FourthAct.ID, SpeakerAct.ID, PassengerAct.ID, KeyAct.ID)),
 	/** Охотится */
-	HUNT(Set.of(HuntAct.ID, DropAct.ID, LureAct.ID, FlashAct.ID));
+	HUNT(Set.of(HuntAct.ID, DropAct.ID, LureAct.ID, FlashAct.ID, BlockadeAct.ID, PassengerAct.ID));
 
 	/** Нападения. В тихую ночь и в ночь, когда он только смотрит, их нет: ни сразу, ни продолжением другой сцены */
 	private static final Set<String> ATTACKS = Set.of(HuntAct.ID, DropAct.ID, BurstAct.ID, DecoyAct.ID);

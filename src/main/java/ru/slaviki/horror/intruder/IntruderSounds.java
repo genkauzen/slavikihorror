@@ -48,6 +48,9 @@ public final class IntruderSounds {
 	public static final SoundEvent RIP = sound("intruder.rip", MEAL_RANGE);
 	public static final SoundEvent DEVOUR = sound("intruder.devour", MEAL_RANGE);
 
+	/** Поёт под дверью в маске зайца: один куплет, мужской голос вполголоса */
+	public static final SoundEvent CAROL = sound("intruder.carol", 32);
+
 	private IntruderSounds() {
 	}
 
