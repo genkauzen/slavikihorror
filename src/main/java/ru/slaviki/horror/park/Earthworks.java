@@ -130,6 +130,19 @@ public final class Earthworks extends Feature<NoneFeatureConfiguration> {
 		}
 	}
 
+	/** Там, где дорога идёт сквозь стену города, в стене проезд */
+	public static void gateway(WorldGenLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox chunk, net.minecraft.world.level.levelgen.structure.BoundingBox piece, int floor) {
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int x = Math.max(chunk.minX(), piece.minX()); x <= Math.min(chunk.maxX(), piece.maxX()); x++) {
+			for (int z = Math.max(chunk.minZ(), piece.minZ()); z <= Math.min(chunk.maxZ(), piece.maxZ()); z++) {
+				Roads.Spot spot = Roads.get().near(x + .5, z + .5, 2);
+				for (int y = floor; spot != null && y <= piece.maxY(); y++) {
+					level.setBlock(at.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+				}
+			}
+		}
+	}
+
 	static boolean near(Place place, int x, int z, int reach) {
 		return Math.abs(x - place.x) <= reach && Math.abs(z - place.z) <= 12;
 	}
@@ -224,6 +237,12 @@ public final class Earthworks extends Feature<NoneFeatureConfiguration> {
 			return -1;
 		}
 		Roads.Spot spot = Roads.get().near(x + .5, z + .5, 3);
+		Place place = Atlas.place(x, z);
+		Street street = place == null || !Land.flat(place) ? null : Atlas.street(place, x, z);
+		if (street != null && (spot == null || spot.off() > Roads.half(spot.road().way()) + .5)) {
+			double middle = Land.segment(x - place.x, z - place.z, street.x1(), street.z1(), street.x2(), street.z2());
+			return middle > .8 && middle < 2.3 ? mix(x, z) < 2 ? 1 : 0 : 1 + mix(x, z) % 2;
+		}
 		if (spot == null) {
 			return -1;
 		}

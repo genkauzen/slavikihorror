@@ -91,6 +91,9 @@ public final class PlacePiece extends StructurePiece {
 	@Override
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pivot) {
 		plan().place(level, origin, box, RandomSource.create(seed ^ chunk.toLong()));
+		if (kind.equals("city_wall")) {
+			ru.slaviki.horror.park.Earthworks.gateway(level, box, boundingBox, origin.getY());
+		}
 	}
 
 	public BlockPos mark(String name) {
