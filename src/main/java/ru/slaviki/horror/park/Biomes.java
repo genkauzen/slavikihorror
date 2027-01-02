@@ -71,7 +71,7 @@ public final class Biomes {
 			return Land4.HIGH;
 		}
 		double wood = Land.forest(x, z), sort = Land.noise(x, z, 520, 42);
-		return wood < .26 ? Land4.OPEN : sort > .3 ? Land4.PINE : sort < -.35 ? Land4.DEEP : Land4.WOOD;
+		return wood < .1 ? Land4.OPEN : sort > .3 ? Land4.PINE : sort < -.35 ? Land4.DEEP : Land4.WOOD;
 	}
 
 	@SuppressWarnings("unchecked")

@@ -188,8 +188,8 @@ public final class Land {
 	/** Насколько густой лес: 0 - поляна, 1 - чаща */
 	public static double forest(double x, double z) {
 		double patch = noise(x, z, 210, 21) * .62 + noise(x, z, 74, 22) * .38;
-		double open = smooth(-.42, .48, patch);
+		double open = smooth(-.3, .55, patch);
 		double high = wild(x, z);
-		return open * (1 - smooth(132, 160, high)) * .8 + .02;
+		return open * open * (1 - smooth(132, 160, high)) * .55 + .015;
 	}
 }

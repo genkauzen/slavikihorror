@@ -1,0 +1,25 @@
+# Виды парка 2.0 с высоты и с дороги: камера - сам игрок в наблюдателе
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud off
+view first
+gamemode spectator @s
+gamerule doDaylightCycle false
+weather clear
+time set 4000
+execute as @s run tp @s 400 118 720 -150 28
+wait 240
+shot p2_kedrovka
+execute as @s run tp @s 1290 128 900 -140 24
+wait 300
+shot p2_zaryansk
+execute as @s run tp @s 1330 86 764 -95 2
+wait 120
+shot p2_gate
+execute as @s run tp @s 680 84 740 -150 20
+wait 200
+shot p2_most
+execute as @s run tp @s -100 150 60 -165 18
+wait 200
+shot p2_base

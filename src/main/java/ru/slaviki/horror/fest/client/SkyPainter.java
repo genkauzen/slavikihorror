@@ -144,7 +144,7 @@ public final class SkyPainter {
 		// горы того же тона, что туман, только чуть темнее и синее; дальние растворяются сильнее
 		float slide = (float) Math.sin(eye.x / 900) * .03f + (float) Math.sin(eye.z / 1100) * .02f;
 		ridge(RIDGE_FAR, 90, -4, 20, slide, tone(fog, p[0], .22f, .93f), .9f * (1 - rain * .7f));
-		ridge(RIDGE_NEAR, 86, -10, 13, slide * 2.2f + .37f, tone(fog, p[0], .14f, .78f), 1 - rain * .5f);
+		ridge(RIDGE_NEAR, 86, -6, 5.5f, slide * 2.2f + .37f, tone(fog, p[0], .2f, .86f), (1 - rain * .6f) * .85f);
 		skirt(tone(fog, p[0], .1f, .74f), eye.y > 55 ? 1 - rain * .5f : 0);
 		end(false);
 	}
@@ -179,10 +179,10 @@ public final class SkyPainter {
 		for (int i = 0; i < AROUND; i++) {
 			float a = i * Mth.TWO_PI / AROUND, b = (i + 1) * Mth.TWO_PI / AROUND;
 			float ax = Mth.cos(a) * 85.8f, az = Mth.sin(a) * 85.8f, bx = Mth.cos(b) * 85.8f, bz = Mth.sin(b) * 85.8f;
-			buffer.addVertex(ax, -10, az).setColor(color[0], color[1], color[2], alpha);
+			buffer.addVertex(ax, -6, az).setColor(color[0], color[1], color[2], alpha);
 			buffer.addVertex(ax, -45, az).setColor(color[0], color[1], color[2], alpha);
 			buffer.addVertex(bx, -45, bz).setColor(color[0], color[1], color[2], alpha);
-			buffer.addVertex(bx, -10, bz).setColor(color[0], color[1], color[2], alpha);
+			buffer.addVertex(bx, -6, bz).setColor(color[0], color[1], color[2], alpha);
 		}
 		BufferUploader.drawWithShader(buffer.buildOrThrow());
 	}

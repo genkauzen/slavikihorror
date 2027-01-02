@@ -261,7 +261,7 @@ public final class Atmosphere {
 		Snow.frame(level, partial);
 		float cold = Snow.cold(), murk = Snow.murk();
 		// зимой муть есть всегда; ночью остаётся и своя густота этой ночи
-		float density = Mth.lerp(day, .044f * Math.max(mist(level.getDayTime()), .55f * Math.min(murk, 1.2f)), .0085f + .0105f * murk) * (1 + 1.1f * rain * (1 - cold)) * strength;
+		float density = Mth.lerp(day, .044f * Math.max(mist(level.getDayTime()), .55f * Math.min(murk, 1.2f)), .0056f + .0066f * murk) * (1 + 1.1f * rain * (1 - cold)) * strength;
 		float storm = ru.slaviki.horror.night.Storm.force(level, partial);
 		density *= 1 + storm * Mth.lerp(day, .5f, 3.2f) * (1 - .85f * cold);      // днём в шторм видно на несколько десятков блоков
 		float fogBank = ru.slaviki.horror.night.Weather.presence(ru.slaviki.horror.night.Weather.Kind.FOG, level.getGameTime(), partial);
