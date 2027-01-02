@@ -28,3 +28,5 @@ lithium	mod	скорость сервера. LGPL-3, файл в pack/mods
 immediatelyfast	mod	скорость экранов и частиц. LGPL-3, файл в pack/mods
 scalablelux	mod	скорость пересчёта света. LGPL-3, файл в pack/mods
 chunky	mod	заранее построить мир: /chunky start. GPL-3, файл в pack/mods
+handcrafted	mod	мебель в домах второй главы. Terrarium Licence, файл в pack/mods
+resourceful-lib	mod	нужна Handcrafted, файл в pack/mods

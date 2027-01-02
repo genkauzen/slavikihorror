@@ -299,6 +299,10 @@ public class StoryTests implements FabricGameTest {
 			level.setBlock(radio(b), level.getBlockState(radio(b)).cycle(RadioBlock.CHANNEL), 3);
 		});
 		test.runAfterDelay(25, () -> {
+			// эфир живёт в своём потоке по настоящим часам, а тики теста летят быстрее
+			for (int i = 0; i < 50 && !(air.rooms(talker.getUUID()) == 1); i++) {
+				java.util.concurrent.locks.LockSupport.parkNanos(20_000_000);
+			}
 			test.assertTrue(air.rooms(talker.getUUID()) == 1, "старый канал станции ещё что-то значит");
 			talker.moveTo(a.offset(12, 0, 0).getCenter());
 		});
