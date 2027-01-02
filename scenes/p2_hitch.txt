@@ -1,0 +1,43 @@
+# Ночная трасса: снегоход с фарой, попутчик у обочины; указатель и придорожное место днём
+gamerule sendCommandFeedback false
+cam off
+hud on
+view first
+gamemode survival @s
+effect give @s minecraft:resistance 999 4 true
+gamerule doDaylightCycle false
+weather clear
+time set 1009000
+execute as @s run tp @s -46 84 561 -98 4
+wait 800
+window p2_h1
+time set 1023000
+execute positioned -43 84 561 rotated -98 0 run ride spawn buran
+wait 20
+ride @s mount @e[type=slaviki_ride:buran,limit=1,sort=nearest]
+wait 20
+key ride:start on
+wait 8
+key ride:start off
+wait 20
+key ride:start on
+wait 50
+key ride:start off
+wait 20
+window p2_h2
+key forward on
+wait 70
+real hitch
+key forward off
+wait 50
+window p2_h3
+key forward on
+wait 25
+key forward off
+wait 20
+window p2_h4
+wait 50
+window p2_h5
+key forward off
+wait 40
+window p2_h6

@@ -140,7 +140,15 @@ final class Ways {
 			return null;
 		}
 		BlockPos feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-		return Math.abs(feet.getY() - at.y) < 14 && Sight.standable(level, feet) ? new Vec3(at.x, feet.getY(), at.z) : null;
+		if (Math.abs(feet.getY() - at.y) >= 14) {
+			return null;
+		}
+		// вдоль дорог лежит вал от плуга: на нём стоят сверху, а не внутри
+		double snow = level.getBlockState(feet).is(net.minecraft.world.level.block.Blocks.SNOW) ? level.getBlockState(feet).getCollisionShape(level, feet).max(net.minecraft.core.Direction.Axis.Y) : 0;
+		if (snow > 0 && level.getBlockState(feet.above()).isAir() && level.getBlockState(feet.above(2)).isAir()) {
+			return new Vec3(at.x, feet.getY() + snow, at.z);
+		}
+		return Sight.standable(level, feet) ? new Vec3(at.x, feet.getY(), at.z) : null;
 	}
 
 	/** Откуда выйти к месту: сначала само место, если его никто не видит, потом из-за деревьев рядом */

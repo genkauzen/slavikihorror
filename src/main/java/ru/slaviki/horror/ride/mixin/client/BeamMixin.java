@@ -39,15 +39,15 @@ abstract class BeamMixin {
 			if (i == AT.length) break;
 			if (!v.lights() || v.level() != world || v.distanceToSqr(eye) > 90 * 90) continue;
 			Vec3 at = RideRenderer.lens(v, partial).subtract(eye);
-			Vec3 to = Vec3.directionFromRotation((float)Math.toDegrees(v.pitch) + 4, v.getViewYRot(partial));
+			Vec3 to = Vec3.directionFromRotation((float)Math.toDegrees(v.pitch) + 2.5f, v.getViewYRot(partial));
 			AT[i] = (float)at.x;
 			AT[i + 1] = (float)at.y;
 			AT[i + 2] = (float)at.z;
-			AT[i + 3] = 2.4f;
+			AT[i + 3] = 3.6f;
 			TO[i] = (float)to.x;
 			TO[i + 1] = (float)to.y;
 			TO[i + 2] = (float)to.z;
-			TO[i + 3] = 1.5f;
+			TO[i + 3] = -1.7f;
 			ride$extra++;
 			i += 4;
 		}

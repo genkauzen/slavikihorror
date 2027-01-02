@@ -188,6 +188,8 @@ public final class Vehicle extends Entity {
 					flag(CRANK | READY, false);
 					flag(RUN, true);
 					play("catch", 1, 1.2f);
+					// завёлся в темноте - фары загораются сами, выключить можно на L
+					if (level().getMaxLocalRawBrightness(blockPosition().above()) < 9) flag(LIGHT, true);
 				}
 			}
 			case LIGHT -> {

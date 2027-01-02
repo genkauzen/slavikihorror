@@ -31,7 +31,7 @@ public final class ParkInit implements ModInitializer {
 	public static final StructureType<AtlasStructure> STRUCTURE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, id("atlas"), () -> AtlasStructure.CODEC);
 
 	/** Полосатый столбик с отражателем у трассы */
-	public static final Block POST = block("road_post", new ThinBlock(metal().noOcclusion(), 6, 14));
+	public static final Block POST = block("road_post", new ThinBlock(metal().noOcclusion(), 6, 27));
 	public static final Block POLE = block("lamp_pole", new ThinBlock(metal().noOcclusion(), 6, 16));
 	public static final Block LAMP = block("street_lamp", new LampBlock(metal().noOcclusion().lightLevel(state -> state.getValue(LampBlock.LIT) ? 14 : 0)));
 	public static final Block SIGN = block("road_sign", new SignBoard(metal().noOcclusion()));

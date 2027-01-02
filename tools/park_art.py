@@ -15,7 +15,7 @@ def el(a, b, t, uv=None, faces='nsewud', shade=True):
 
 B = 'slaviki_park:block/'; M = R / 'models/block'; metal = {"particle": B + 'metal', "metal": B + 'metal'}
 w(M / 'road_post.json', {"parent": "block/block", "textures": {"particle": B + 'metal', "post": B + 'road_post', "red": B + 'reflector'}, "elements": [
-    el([6.5, 0, 7], [9.5, 14, 9], "#post"), el([7, 9.5, 6.9], [9, 11.5, 7], "#red", [0, 0, 2, 2], 'n', False), el([7, 9.5, 9], [9, 11.5, 9.1], "#red", [0, 0, 2, 2], 's', False)]})
+    el([6.5, 0, 7], [9.5, 14, 9], "#post", [0, 2, 3, 16]), el([6.5, 14, 7], [9.5, 27, 9], "#post", [0, 0, 3, 13]), el([7, 22.5, 6.9], [9, 24.5, 7], "#red", [0, 0, 2, 2], 'n', False), el([7, 22.5, 9], [9, 24.5, 9.1], "#red", [0, 0, 2, 2], 's', False)]})
 for n in ('lamp_pole', 'road_sign'): w(M / f'{n}.json', {"parent": "block/block", "textures": metal, "elements": [el([6.8, 0, 6.8], [9.2, 16, 9.2], "#metal")]})
 for n, g in (('street_lamp', 'lamp_off'), ('street_lamp_lit', 'lamp_on')):
     w(M / f'{n}.json', {"parent": "block/block", "textures": metal | {"glass": B + g}, "elements": [el([6.8, 0, 6.8], [9.2, 7, 9.2], "#metal"), el([7.3, 7, -10], [8.7, 8.4, 9.2], "#metal"),

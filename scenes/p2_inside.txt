@@ -1,0 +1,29 @@
+# Внутри зданий: клуб, магазин, котельная, квартира, кинотеатр, горисполком, вокзал
+gamerule sendCommandFeedback false
+intruder off
+cam off
+hud off
+view first
+gamemode spectator @s
+gamerule doDaylightCycle false
+weather clear
+time set 1009500
+effect give @s minecraft:night_vision 999 0 true
+execute as @s run tp @s 466 80.5 640 180 6
+wait 700
+shot p2_i1
+execute as @s run tp @s 491 80.5 573 200 6
+wait 60
+shot p2_i2
+execute as @s run tp @s 512 80.5 668 60 8
+wait 60
+shot p2_i3
+execute as @s run tp @s 441 80.5 604 180 8
+wait 60
+shot p2_i4
+execute as @s run tp @s 1420 81.5 722 0 6
+wait 600
+shot p2_i5
+execute as @s run tp @s 1470 84.5 728 180 10
+wait 60
+shot p2_i6
