@@ -112,7 +112,7 @@ public final class DoubleAct extends Act {
 		ServerPlayer best = null;
 		double most = Double.NEGATIVE_INFINITY;
 		for (ServerPlayer player : s.friends(400)) {
-			if (!Party.plays(player) || player.distanceTo(s.target()) < 14 || Sight.clear(s.level(), s.target().getEyePosition(), player.getEyePosition())) {
+			if (!Party.plays(player) || !ru.slaviki.horror.two.Chapter.copies(s.level().getServer(), player.getUUID()) || player.distanceTo(s.target()) < 14 || Sight.clear(s.level(), s.target().getEyePosition(), player.getEyePosition())) {
 				continue;
 			}
 			if (s.force() || Habits.unseen(s.target(), player) >= LOST && Habits.known(s.level(), player)) {

@@ -29,7 +29,7 @@ public final class FourthAct extends Act {
 	}
 
 	private static ServerPlayer friend(Stage s) {
-		return s.friends(BESIDE).stream().filter(Party::plays).filter(p -> Sight.clear(s.level(), s.target().getEyePosition(), p.getEyePosition())).findFirst().orElse(null);
+		return s.friends(BESIDE).stream().filter(Party::plays).filter(p -> ru.slaviki.horror.two.Chapter.copies(s.level().getServer(), p.getUUID())).filter(p -> Sight.clear(s.level(), s.target().getEyePosition(), p.getEyePosition())).findFirst().orElse(null);
 	}
 
 	static double weight(Stage s) {

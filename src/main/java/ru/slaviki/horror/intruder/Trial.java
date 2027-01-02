@@ -86,7 +86,7 @@ public final class Trial extends Act {
 	}
 
 	private static ServerPlayer friend(Stage s) {
-		return s.friends(12).stream().filter(f -> s.force() || ready(s.level(), s.target(), f)).filter(f -> f.isAlive() && !f.isSpectator())
+		return s.friends(12).stream().filter(f -> ru.slaviki.horror.two.Chapter.copies(s.level().getServer(), f.getUUID())).filter(f -> s.force() || ready(s.level(), s.target(), f)).filter(f -> f.isAlive() && !f.isSpectator())
 				.max(Comparator.comparingInt(f -> Memory.of(s.level()).person(f).manner.watched)).orElse(null);
 	}
 

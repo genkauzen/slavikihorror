@@ -386,6 +386,11 @@ public final class Yule extends SavedData {
 		tomb = at;
 	}
 
+	/** Погасить салют сразу: нужно тестам */
+	public void hush() {
+		salute = 0;
+	}
+
 	private void rocket(ServerLevel level) {
 		salute--;
 		setDirty();

@@ -352,15 +352,15 @@ public final class CityPages {
 	private void leaves() {
 		List<String> found = strings("Leaves");
 		p.head(tr("leaves.count", found.size(), Leaf.ALL.size()), LEFT + 14, HEAD, WIDE - 14, RED);
-		int n = 0;
+		int n = 0, rows = (Leaf.ALL.size() + 1) / 2, step = Math.min(11, 180 / rows);
 		for (Leaf leaf : Leaf.ALL) {
-			int column = n / 16, x = column == 0 ? LEFT : RIGHT, y = HEAD + 16 + n % 16 * 11;
+			int column = n / rows, x = column == 0 ? LEFT : RIGHT, y = HEAD + 16 + n % rows * step;
 			n++;
 			if (!found.contains(leaf.id())) {
 				c.text("...", x + 13, y, PALE);
 				continue;
 			}
-			boolean over = p.spot(x - 2, y - 2, WIDE, 11, "leaf:" + leaf.id(), 0);
+			boolean over = p.spot(x - 2, y - 2, WIDE, step, "leaf:" + leaf.id(), 0);
 			p.icon(switch (leaf.paper()) {
 				case "tape" -> Icon.TAPE;
 				case "waybill" -> Icon.KEY;
@@ -368,7 +368,7 @@ public final class CityPages {
 				case "list" -> Icon.COUNT;
 				case "poster" -> Icon.WARN;
 				default -> Icon.PAPERS;
-			}, x - 2, y - 2, 11, over ? RED : FADED);
+			}, x - 2, y - 2, step, over ? RED : FADED);
 			String title = c.tr("leaf.slaviki_two." + leaf.id());
 			String cut = title;
 			while (c.textWidth(cut) > WIDE - 14 && cut.length() > 1) {

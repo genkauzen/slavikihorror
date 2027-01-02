@@ -57,7 +57,13 @@ public record Leaf(String id, String paper, Place place, String kind, String mar
 			mark("ad3", "poster", Place.ZAOZERYE, "lake_ice", "hole"),
 			mark("ad4", "poster", Place.KARIER, "site_blast", "start"),
 			told("heat1", "ledger"),
-			told("heat2", "ledger"));
+			told("heat2", "ledger"),
+			told("roll1", "list"),
+			told("roll2", "diary"),
+			told("tih6", "ledger"),
+			told("kol7", "tape"),
+			told("vera8", "diary"),
+			told("vera9", "diary"));
 
 	public static Leaf get(String id) {
 		return ALL.stream().filter(leaf -> leaf.id.equals(id)).findFirst().orElse(null);

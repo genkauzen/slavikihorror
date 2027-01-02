@@ -96,7 +96,9 @@ public final class Terminal {
 		}
 		ServerLevel level = player.serverLevel();
 		Towers towers = Towers.of(level);
-		if (action == StoryNet.WRITE) {
+		if (action == StoryNet.WRITE && ru.slaviki.horror.two.Chapter.mute(level.getServer(), player.getUUID())) {
+			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("two.see.voice.mutewrite"), false);
+		} else if (action == StoryNet.WRITE) {
 			String line = clean(text);
 			if (!line.isEmpty() && !Cases.of(level.getServer()).enter(player, line)) {
 				towers.write(level, tower, player.getScoreboardName(), line);

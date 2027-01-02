@@ -54,7 +54,7 @@ public final class Chapter extends SavedData {
 	private static final int HOT = 48, ROADS = 140, STRAY = 90;
 
 	private boolean begun;
-	private long wonSeen = -1, restUntil, debtDay = -1;
+	private long wonSeen = -1, restUntil, debtDay = -1, awayUntil = -1;
 	private Run main;
 	private final Map<String, Run> side = new LinkedHashMap<>();
 	private final Set<String> closed = new LinkedHashSet<>(), gifts = new LinkedHashSet<>(), places = new LinkedHashSet<>(), leaves = new LinkedHashSet<>(), clues = new LinkedHashSet<>();
@@ -131,6 +131,11 @@ public final class Chapter extends SavedData {
 		return place != null && chapter.havens.contains(place);
 	}
 
+	/** Сюда он не ломится: ни в двери, ни в окна, ни к камерам. Кедровка, котельная в ночь мороза и площадь под светом ёлки */
+	public static boolean safe(ServerLevel level, BlockPos pos) {
+		return haven(level, pos) || ru.slaviki.horror.two.cases.Heat.holds(level, pos);
+	}
+
 	/** Котёл остановили или затопили снова */
 	public void haven(Place place, boolean warm) {
 		if (warm ? havens.add(place) : havens.remove(place)) {
@@ -140,6 +145,41 @@ public final class Chapter extends SavedData {
 
 	public void gift(String gift) {
 		gifts.add(gift);
+		setDirty();
+	}
+
+	public void ungift(String gift) {
+		if (gifts.remove(gift)) {
+			setDirty();
+		}
+	}
+
+	/** Голос вернулся ко всем, кто его отдавал, даже если их сейчас нет в игре */
+	public void unmute() {
+		if (gifts.removeIf(gift -> gift.startsWith("mute."))) {
+			setDirty();
+		}
+	}
+
+	/** Этот человек отдал голос: он не пишет в терминал и не говорит в рацию, а Intruder больше не говорит им */
+	public static boolean mute(MinecraftServer server, UUID who) {
+		return server != null && of(server).gifts.contains("mute." + who);
+	}
+
+	/** Может ли он говорить голосом этого человека и ходить с его лицом. После конца «отдали голос» - ничьим */
+	public static boolean copies(MinecraftServer server, UUID who) {
+		return server == null || !of(server).gifts.contains("end.voice") && !mute(server, who);
+	}
+
+	/** Вторая глава кончилась так, что он не приходит: сидит сторожем или ушёл на несколько дней */
+	public static boolean free(ServerLevel level) {
+		Chapter chapter = of(level.getServer());
+		return chapter.gifts.contains("end.keeper") || Night.day(level.getDayTime()) < chapter.awayUntil;
+	}
+
+	/** Ушёл из леса до этого дня */
+	public void away(long day) {
+		awayUntil = day;
 		setDirty();
 	}
 
@@ -258,7 +298,10 @@ public final class Chapter extends SavedData {
 		speak(level, now);
 		burn(level, now);
 		if (now % 10 == 0) {
-			level.players().forEach(player -> glow(level, player));
+			level.players().forEach(player -> {
+				glow(level, player);
+				CarRadio.check(this, player);
+			});
 		}
 		if (now % 40 == 7) {
 			level.players().forEach(player -> walk(level, player));
@@ -711,7 +754,7 @@ public final class Chapter extends SavedData {
 			guard(level, run, run.mission::clean);
 		}
 		begun = false;
-		wonSeen = -1;
+		wonSeen = awayUntil = -1;
 		main = null;
 		side.clear();
 		for (Set<?> set : List.of(closed, gifts, places, leaves, clues, havens)) {
@@ -752,6 +795,7 @@ public final class Chapter extends SavedData {
 		tag.putLong("WonSeen", wonSeen);
 		tag.putLong("Rest", restUntil);
 		tag.putLong("DebtDay", debtDay);
+		tag.putLong("Away", awayUntil);
 		tag.putInt("Done", done);
 		if (main != null) {
 			tag.put("Main", main.save());
@@ -786,6 +830,7 @@ public final class Chapter extends SavedData {
 		chapter.wonSeen = tag.contains("WonSeen") ? tag.getLong("WonSeen") : -1;
 		chapter.restUntil = tag.getLong("Rest");
 		chapter.debtDay = tag.contains("DebtDay") ? tag.getLong("DebtDay") : -1;
+		chapter.awayUntil = tag.contains("Away") ? tag.getLong("Away") : -1;
 		chapter.done = tag.getInt("Done");
 		chapter.main = tag.contains("Main") ? Run.load(tag.getCompound("Main")) : null;
 		for (Tag one : tag.getList("Side", Tag.TAG_COMPOUND)) {

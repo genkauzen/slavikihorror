@@ -61,7 +61,7 @@ final class Breach {
 	/** null - пробиваться незачем, не через что или слишком долго */
 	static Breach plan(ServerLevel level, Intruder me, Vec3 to) {
 		BlockPos from = me.blockPosition(), goal = BlockPos.containing(to);
-		if (from.distManhattan(goal) > REACH * 2) {
+		if (from.distManhattan(goal) > REACH * 2 || ru.slaviki.horror.two.Chapter.safe(level, goal)) {
 			return null;
 		}
 		Long2IntOpenHashMap cost = new Long2IntOpenHashMap();

@@ -55,7 +55,8 @@ public final class SmashAct extends Act {
 
 	static SmashAct plan(Stage s) {
 		BlockPos pos = pick(s);
-		if (pos == null || !(s.level().getBlockEntity(pos) instanceof TripodEntity tripod) || tripod.headless() || Sight.nearest(s.level(), pos.getCenter()) <= 9) {
+		if (pos == null || !(s.level().getBlockEntity(pos) instanceof TripodEntity tripod) || tripod.headless() || Sight.nearest(s.level(), pos.getCenter()) <= 9
+				|| ru.slaviki.horror.two.Chapter.safe(s.level(), pos)) {
 			return null;
 		}
 		SmashAct act = new SmashAct(s.level(), s.target(), pos);

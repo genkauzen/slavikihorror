@@ -53,7 +53,7 @@ public final class MimicAct extends Act {
 	/** Кого можно изобразить: он в игре, но далеко и цель его не видит. По команде - любой, хоть сам смотрящий. */
 	static ServerPlayer absent(Stage s) {
 		return s.level().getServer().getPlayerList().getPlayers().stream()
-				.filter(p -> p != s.target() && p.isAlive() && !p.isSpectator() && (p.level() != s.level() || p.distanceToSqr(s.target()) > 48 * 48 && !Sight.clear(s.level(), s.target().getEyePosition(), p.getEyePosition())))
+				.filter(p -> p != s.target() && ru.slaviki.horror.two.Chapter.copies(s.level().getServer(), p.getUUID()) && p.isAlive() && !p.isSpectator() && (p.level() != s.level() || p.distanceToSqr(s.target()) > 48 * 48 && !Sight.clear(s.level(), s.target().getEyePosition(), p.getEyePosition())))
 				// кого не видели дольше всех: про него и думают «где он ходит»
 				.max(java.util.Comparator.comparingLong(p -> Habits.unseen(s.target(), p))).orElse(s.force() ? s.target() : null);
 	}

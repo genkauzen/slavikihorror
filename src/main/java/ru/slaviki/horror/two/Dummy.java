@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 /** Тулуп. Сидит, стоит или едет, но внутри никого. Почти всегда. */
 public final class Dummy {
 	public static final String TAG = "slaviki_two";
-	private static final int SHEEP = 0x6E5A41, TROUSERS = 0x3A3D42, FELT = 0x55524C;
+	private static final int SHEEP = 0x6E5A41, TROUSERS = 0x3A3D42, FELT = 0x55524C, BLACK = 0x08090B;
 
 	private Dummy() {
 	}
@@ -58,6 +58,44 @@ public final class Dummy {
 		}
 		level.addFreshEntity(stand);
 		return stand;
+	}
+
+	/** Чёрный силуэт: ни лица, ни рук. В мир не сохраняется, поэтому после перезапуска дело ставит его заново */
+	public static ArmorStand shade(ServerLevel level, String kind, Vec3 at, float yaw, boolean sits) {
+		ArmorStand stand = new ArmorStand(level, at.x, sits ? at.y - .72 : at.y, at.z) {
+			@Override
+			public boolean shouldBeSaved() {
+				return false;
+			}
+		};
+		stand.setYRot(yaw);
+		stand.setYBodyRot(yaw);
+		stand.setYHeadRot(yaw);
+		stand.setNoGravity(true);
+		stand.setNoBasePlate(true);
+		stand.setInvulnerable(true);
+		stand.setSilent(true);
+		stand.addTag(TAG);
+		stand.addTag(TAG + "." + kind);
+		stand.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, BLACK));
+		stand.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, BLACK));
+		stand.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, BLACK));
+		stand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.BLACK_CONCRETE));
+		if (sits) {
+			stand.setLeftLegPose(new Rotations(-88, -6, 0));
+			stand.setRightLegPose(new Rotations(-86, 8, 0));
+		}
+		level.addFreshEntity(stand);
+		return stand;
+	}
+
+	/** Все силуэты этого вида разом поворачивают головы к точке */
+	public static void face(ServerLevel level, String kind, BlockPos near, double radius, Vec3 to) {
+		for (ArmorStand stand : all(level, kind, near, radius)) {
+			float yaw = (float) Math.toDegrees(Math.atan2(stand.getX() - to.x, to.z - stand.getZ()));
+			float turn = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(yaw - stand.getYRot()), -85, 85);
+			stand.setHeadPose(new Rotations(0, turn, 0));
+		}
 	}
 
 	public static List<ArmorStand> all(ServerLevel level, String kind, BlockPos near, double radius) {

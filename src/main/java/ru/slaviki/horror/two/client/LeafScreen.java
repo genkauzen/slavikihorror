@@ -58,21 +58,37 @@ public final class LeafScreen extends Screen {
 		Sheet sheet = Sheet.of(leaf.paper());
 		int left = (width - W) / 2 + sheet.x, top = Math.max(2, (height - H) / 2) + sheet.y;
 		MutableComponent text = Component.translatable("leaf.slaviki_two." + leaf.id() + ".text");
-		List<FormattedCharSequence> head = font.split(title.copy().withStyle(ChatFormatting.UNDERLINE), sheet.w), lines = font.split(sheet.typed ? text : text.withStyle(ChatFormatting.ITALIC), sheet.w);
+		List<FormattedCharSequence> head = font.split(title.copy().withStyle(ChatFormatting.UNDERLINE), sheet.w);
+		if (!sheet.typed) {
+			text.withStyle(ChatFormatting.ITALIC);
+		}
 		int y = top;
 		for (FormattedCharSequence line : head) {
 			gui.drawString(font, line, left, y, sheet.ink, false);
 			y += 10;
 		}
 		y += 5;
-		int room = top + sheet.h - y, step = Math.clamp(room / Math.max(1, lines.size()), 8, 11);
+		int room = top + sheet.h - y;
+		// длинный лист пишут мельче, а не мимо бумаги
+		float small = 1;
+		List<FormattedCharSequence> lines = font.split(text, sheet.w);
+		while (lines.size() * 8 * small > room && small > .6f) {
+			small -= .05f;
+			lines = font.split(text, (int) (sheet.w / small));
+		}
+		int step = Math.clamp((int) (room / small) / Math.max(1, lines.size()), 8, 11);
+		gui.pose().pushPose();
+		gui.pose().translate(left, y, 0);
+		gui.pose().scale(small, small, 1);
+		y = 0;
 		int n = 0;
 		for (FormattedCharSequence line : lines) {
 			int shift = sheet.typed ? 0 : (n * 31 + leaf.id().hashCode() >>> 2 & 1);
-			gui.drawString(font, line, left + shift, y, sheet.ink, false);
+			gui.drawString(font, line, shift, y, sheet.ink, false);
 			y += step;
 			n++;
 		}
+		gui.pose().popPose();
 	}
 
 	@Override

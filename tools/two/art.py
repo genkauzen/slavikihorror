@@ -289,6 +289,29 @@ def asks():
     a.snow(200); a.save('ask/beg')
 
 
+def routes():
+    """Схемы шестого дела. Биты те же, что Train.ROUTES: бит i - стрелка i+1 ведёт на соседний путь"""
+    red = (168, 40, 30)
+    for n, bits in enumerate((0b1010, 0b1001, 0b0110, 0b0101)):
+        a = Art(512, 192, 100 + n, (210, 206, 180)); ys = (52, 98, 144); xs = (404, 312, 220, 128)
+        for y in ys: a.line([(46, y), (486, y)], 2.2, (86, 78, 70)); [a.line([(x, y - 5), (x, y + 5)], .9, (130, 120, 106)) for x in range(52, 486, 12)]
+        for x in xs: [a.line([(x, ys[k]), (x - 42, ys[k + 1])], 1.6, (110, 100, 90)) for k in range(2)]
+        a.fill([(10, 124), (40, 118), (46, 164), (10, 164)], (48, 42, 40)); a.oval(40, 144, 8, 20, 2.4); a.box(486, 34, 20, 34, 2.4); a.hatch(486, 34, 20, 34, 4, .8)
+        way, k = [(486, ys[0])], 0
+        for i, x in enumerate(xs):
+            way.append((x, ys[k]))
+            if bits >> i & 1: k += 1; way.append((x - 42, ys[k]))
+        way.append((46, ys[k])); assert k == 2
+        a.line(way, 5.5, red, .4)
+        for i, x in enumerate(xs):
+            y = 20; a.oval(x - 20, y, 12, 12, 1.8)
+            # цифры чертим линиями: шрифт зависел бы от системы
+            d = {0: [[(-3, -3), (1, -7), (1, 7)]], 1: [[(-4, -4), (0, -7), (4, -4), (-4, 7), (5, 7)]], 2: [[(-4, -7), (4, -7), (0, -1), (4, 3), (0, 7), (-4, 5)]], 3: [[(2, 7), (2, -7), (-5, 3), (5, 3)]]}[i]
+            for s in d: a.line([(x - 20 + u, y + v) for u, v in s], 2.2, INK, .2)
+            a.line([(x - 20, 33), (x - 20, ys[0] - 6)], .9, (120, 110, 96))
+        a.line([(18, 178), (494, 178)], 1); a.save(f'ask/route{n}')
+
+
 def small():
     a = Art(268, 128, 90); im = np.asarray(paper(268, 128, 91, (226, 210, 170))).astype('f4'); im = (im + im[::-1]) / 2
     Image.fromarray(im.astype('uint8')).save(GUI / 'sheet.png', optimize=True)
@@ -337,6 +360,6 @@ def park(land):
 
 if __name__ == '__main__':
     GUI.mkdir(parents=True, exist_ok=True)
-    for f in (buran, bearing, convoy, heat, roll, train, census, voice, midnight, faces, papers, asks, small): f()
+    for f in (buran, bearing, convoy, heat, roll, train, census, voice, midnight, faces, papers, asks, routes, small): f()
     for i in range(3): side(i)
     if len(sys.argv) > 1: park(sys.argv[1])

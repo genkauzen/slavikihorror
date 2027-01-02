@@ -115,7 +115,13 @@ final class ChoiceScreen extends Screen {
 			} else {
 				gui.fill(box[0], box[1], box[0] + box[2], box[1] + box[3], here ? 0x446A5236 : 0x1E6A5236);
 				gui.drawString(font, i + 1 + ".", box[0] + 4, box[1] + 4, FADED, false);
-				gui.drawString(font, Component.translatable("two.ask." + name + "." + i, args), box[0] + 17, box[1] + 4, here ? RED : INK, false);
+				Component answer = Component.translatable("two.ask." + name + "." + i, args);
+				float fit = Math.min(1, (box[2] - 22f) / Math.max(1, font.width(answer)));
+				gui.pose().pushPose();
+				gui.pose().translate(box[0] + 17, box[1] + 4 + (1 - fit) * 4, 0);
+				gui.pose().scale(fit, fit, 1);
+				gui.drawString(font, answer, 0, 0, here ? RED : INK, false);
+				gui.pose().popPose();
 			}
 		}
 	}

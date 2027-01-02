@@ -1,0 +1,370 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "slaviki_two:block/lure_body",
+		"body": "slaviki_two:block/lure_body",
+		"front": "slaviki_two:block/lure_front",
+		"lamp": "slaviki_two:block/lure_lamp"
+	},
+	"elements": [
+		{
+			"from": [
+				4,
+				0,
+				5
+			],
+			"to": [
+				12,
+				2,
+				12
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						8,
+						2
+					],
+					"texture": "#body"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						8,
+						2
+					],
+					"texture": "#body"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						7,
+						2
+					],
+					"texture": "#body"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						7,
+						2
+					],
+					"texture": "#body"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						8,
+						7
+					],
+					"texture": "#body"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						8,
+						7
+					],
+					"texture": "#body"
+				}
+			}
+		},
+		{
+			"from": [
+				7,
+				2,
+				7
+			],
+			"to": [
+				9,
+				4,
+				9
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#body"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#body"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#body"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#body"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#body"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#body"
+				}
+			}
+		},
+		{
+			"from": [
+				5,
+				4,
+				6
+			],
+			"to": [
+				11,
+				11,
+				13
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						6,
+						7
+					],
+					"texture": "#body"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						6,
+						7
+					],
+					"texture": "#body"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						7,
+						7
+					],
+					"texture": "#body"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						7,
+						7
+					],
+					"texture": "#body"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						6,
+						7
+					],
+					"texture": "#body"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						6,
+						7
+					],
+					"texture": "#body"
+				}
+			}
+		},
+		{
+			"from": [
+				3,
+				3,
+				3
+			],
+			"to": [
+				13,
+				13,
+				6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#front"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						10,
+						10
+					],
+					"texture": "#body"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						3,
+						10
+					],
+					"texture": "#body"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						3,
+						10
+					],
+					"texture": "#body"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						10,
+						3
+					],
+					"texture": "#body"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						10,
+						3
+					],
+					"texture": "#body"
+				}
+			}
+		},
+		{
+			"from": [
+				10,
+				11,
+				9
+			],
+			"to": [
+				11,
+				13,
+				10
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#lamp"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#lamp"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#lamp"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#lamp"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#lamp"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#lamp"
+				}
+			}
+		}
+	],
+	"display": {
+		"gui": {
+			"rotation": [
+				30,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				0,
+				0
+			],
+			"scale": [
+				0.72,
+				0.72,
+				0.72
+			]
+		}
+	}
+}

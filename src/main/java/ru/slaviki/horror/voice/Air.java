@@ -550,6 +550,8 @@ public final class Air {
 			if (old != null && old.desk == null) {
 				this.release(player.getUUID());
 			}
+		} else if (ru.slaviki.horror.two.Chapter.mute(player.server, player.getUUID())) {
+			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("two.see.voice.mute"), true);
 		} else if (player.isAlive() && !player.isSpectator()) {
 			if (Radios.working(player) == null) {
 				BlockPos desk = RadioBlock.near(player.level(), player.getEyePosition());
@@ -571,6 +573,8 @@ public final class Air {
 			Air.Session on = this.at(player.level(), station);
 			if (on != null) {
 				this.release(on.talker.getUUID());
+			} else if (ru.slaviki.horror.two.Chapter.mute(player.server, player.getUUID())) {
+				player.displayClientMessage(net.minecraft.network.chat.Component.translatable("two.see.voice.mute"), true);
 			} else {
 				this.start(new Air.Session(player, station.immutable()));
 			}

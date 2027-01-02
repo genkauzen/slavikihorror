@@ -26,6 +26,17 @@ public final class Spots {
 		return null;
 	}
 
+	/** Постройка этого вида, ближайшая к сдвигу dx, dz от середины посёлка: одинаковых домов бывает несколько */
+	public static Stops.Stop stop(Place place, String kind, int dx, int dz) {
+		return Stops.get().all().stream().filter(stop -> stop.place() == place && stop.kind().equals(kind))
+				.min(java.util.Comparator.comparingDouble(stop -> Math.hypot(stop.at().getX() - place.x - dx, stop.at().getZ() - place.z - dz))).orElse(null);
+	}
+
+	/** Блок чертежа этой постройки */
+	public static BlockPos local(Stops.Stop stop, int x, int y, int z) {
+		return new BlockPos(x, y, z).rotate(stop.turn()).offset(stop.at());
+	}
+
 	/** Метка чертежа; если её нет, середина постройки, а если нет и постройки - середина места */
 	public static BlockPos mark(Place place, String kind, String mark) {
 		Stops.Stop stop = stop(place, kind);

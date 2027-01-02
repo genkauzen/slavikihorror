@@ -37,7 +37,14 @@ public final class Unlocks extends SavedData {
 	}
 
 	/** Закрытые рецепты других частей: имя чертежа и рецепт */
-	private static final java.util.Map<String, String> OTHERS = java.util.Map.of("stove", "slaviki_frost:stove", "warm_suit", "slaviki_wear:warm_suit");
+	private static final java.util.Map<String, String> OTHERS = java.util.Map.of("stove", "slaviki_frost:stove", "warm_suit", "slaviki_wear:warm_suit",
+			"lure_speaker", "slaviki_two:lure_speaker");
+
+	/** Что собирают по этому чертежу, для картинки */
+	public static net.minecraft.world.item.Item item(String name) {
+		String other = OTHERS.get(name);
+		return other == null ? RideInit.ITEMS.getOrDefault(name, RideInit.ITEMS.get("buran")) : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(other));
+	}
 
 	static Stream<String> names() {
 		return Stream.concat(Stream.of("all"), Stream.concat(RideInit.ITEMS.keySet().stream().filter(k -> !k.equals("key")), OTHERS.keySet().stream().sorted()));

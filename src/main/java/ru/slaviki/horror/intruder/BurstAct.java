@@ -71,7 +71,7 @@ public final class BurstAct extends Act {
 
 	/** null - нет дома или деревянной двери */
 	static BurstAct plan(Stage s) {
-		if (s.house() == null || !s.force() && StairsAct.tower(s)) {
+		if (s.house() == null || !s.force() && StairsAct.tower(s) || ru.slaviki.horror.two.Chapter.safe(s.level(), s.target().blockPosition())) {
 			return null;
 		}
 		return s.house().openings.stream().filter(o -> o.kind() == House.Kind.DOOR && DoorBlock.isWoodenDoor(s.level().getBlockState(o.pos())))

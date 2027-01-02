@@ -227,5 +227,137 @@
 		"sounds": [
 			"slaviki_two:speaker_click"
 		]
+	},
+	"child": {
+		"subtitle": "subtitles.slaviki_two.child",
+		"sounds": [
+			{
+				"name": "minecraft:entity.allay.ambient_without_item",
+				"type": "event",
+				"volume": 0.35,
+				"pitch": 1.5
+			}
+		]
+	},
+	"mic": {
+		"subtitle": "subtitles.slaviki_two.mic",
+		"sounds": [
+			{
+				"name": "minecraft:block.dispenser.fail",
+				"type": "event",
+				"volume": 0.7,
+				"pitch": 0.8
+			}
+		]
+	},
+	"ice": {
+		"subtitle": "subtitles.slaviki_two.ice",
+		"sounds": [
+			{
+				"name": "minecraft:block.glass.hit",
+				"type": "event",
+				"volume": 0.7,
+				"pitch": 1.7
+			}
+		]
+	},
+	"lure": {
+		"subtitle": "subtitles.slaviki_two.lure",
+		"sounds": [
+			{
+				"name": "minecraft:block.note_block.didgeridoo",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.6
+			}
+		]
+	},
+	"lever": {
+		"subtitle": "subtitles.slaviki_two.lever",
+		"sounds": [
+			{
+				"name": "minecraft:block.piston.extend",
+				"type": "event",
+				"volume": 0.8,
+				"pitch": 0.5
+			}
+		]
+	},
+	"phone": {
+		"subtitle": "subtitles.slaviki_two.phone",
+		"sounds": [
+			{
+				"name": "minecraft:block.bell.use",
+				"type": "event",
+				"volume": 0.6,
+				"pitch": 1.9
+			}
+		]
+	},
+	"train": {
+		"subtitle": "subtitles.slaviki_two.train",
+		"sounds": [
+			{
+				"name": "minecraft:entity.minecart.inside",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.5
+			}
+		]
+	},
+	"train_horn": {
+		"subtitle": "subtitles.slaviki_two.train_horn",
+		"sounds": [
+			{
+				"name": "minecraft:event.raid.horn",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.6
+			}
+		]
+	},
+	"chimes": {
+		"subtitle": "subtitles.slaviki_two.chimes",
+		"sounds": [
+			{
+				"name": "minecraft:block.bell.resonate",
+				"type": "event",
+				"volume": 1,
+				"pitch": 0.6
+			}
+		]
+	},
+	"crowd": {
+		"subtitle": "subtitles.slaviki_two.crowd",
+		"sounds": [
+			{
+				"name": "minecraft:ambient.soul_sand_valley.mood",
+				"type": "event",
+				"volume": 0.5,
+				"pitch": 0.7
+			}
+		]
+	},
+	"pencil": {
+		"subtitle": "subtitles.slaviki_two.pencil",
+		"sounds": [
+			{
+				"name": "minecraft:ui.cartography_table.take_result",
+				"type": "event",
+				"volume": 0.7,
+				"pitch": 1.4
+			}
+		]
+	},
+	"tape_end": {
+		"subtitle": "subtitles.slaviki_two.tape_end",
+		"sounds": [
+			{
+				"name": "minecraft:block.beacon.deactivate",
+				"type": "event",
+				"volume": 0.6,
+				"pitch": 0.6
+			}
+		]
 	}
 }

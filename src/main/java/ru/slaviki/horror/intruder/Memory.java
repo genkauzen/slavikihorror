@@ -319,7 +319,7 @@ public final class Memory extends SavedData {
 	}
 
 	boolean gone(ServerLevel level) {
-		return level.getGameTime() < banished;
+		return level.getGameTime() < banished || ru.slaviki.horror.two.Chapter.free(level);
 	}
 
 	void back() {

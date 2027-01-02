@@ -109,7 +109,8 @@ final class Smash {
 
 	/** null - камеры там нет или к ней не подступиться */
 	static Smash at(ServerLevel level, Intruder me, BlockPos pos) {
-		if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof TripodEntity tripod) || tripod.headless()) {
+		if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof TripodEntity tripod) || tripod.headless()
+				|| ru.slaviki.horror.two.Chapter.safe(level, pos)) {
 			return null;
 		}
 		List<Vec3> places = places(level, pos, tripod.yaw());

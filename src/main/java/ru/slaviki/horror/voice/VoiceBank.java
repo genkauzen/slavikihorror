@@ -123,7 +123,7 @@ final class VoiceBank implements Voices {
 	private boolean lives(UUID speaker) {
 		ServerPlayer body = voice.server.getPlayerList().getPlayer(speaker);
 		Chat chat = voice.chat();
-		return body != null && body.isAlive() && chat != null && chat.hears(body);
+		return body != null && body.isAlive() && chat != null && chat.hears(body) && ru.slaviki.horror.two.Chapter.copies(voice.server, speaker);
 	}
 
 	private List<Phrase> fitting(UUID speaker, Set<Mood> moods, List<UUID> listeners) {

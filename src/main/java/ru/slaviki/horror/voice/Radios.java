@@ -72,6 +72,9 @@ public final class Radios {
 				add(out, inventory.getItem(i));
 			}
 		}
+		if (ru.slaviki.horror.two.CarRadio.on(player)) {
+			out.add(new ItemStack(RADIO));      // рация машины: своя, если есть, остаётся первой
+		}
 		return out;
 	}
 

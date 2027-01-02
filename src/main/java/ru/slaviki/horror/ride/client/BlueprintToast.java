@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import ru.slaviki.horror.ride.RideInit;
 
 /** «Найден чертёж» с картинкой того, что теперь можно собрать */
 final class BlueprintToast implements Toast {
@@ -14,7 +13,7 @@ final class BlueprintToast implements Toast {
 	private final ItemStack item;
 
 	BlueprintToast(String name) {
-		item = new ItemStack(RideInit.ITEMS.getOrDefault(name, RideInit.ITEMS.get("buran")));
+		item = new ItemStack(ru.slaviki.horror.ride.Unlocks.item(name));
 	}
 
 	@Override

@@ -135,6 +135,16 @@ public final class Scene {
 		return true;
 	}
 
+	/** То же, но отпустил - сделанное не пропадает: копится в памяти шага */
+	public boolean slow(ServerPlayer player, String key, int need) {
+		if (Holds.press(player, key) > 0) {
+			here().putInt("slow." + key, run.here.getInt("slow." + key) + 4);
+		}
+		int done = run.here.getInt("slow." + key);
+		player.displayClientMessage(Holds.bar(done / (double) need), true);
+		return done >= need;
+	}
+
 	/** Первое нажатие, а не удержание */
 	public boolean tap(ServerPlayer player, String key) {
 		return Holds.press(player, key) == 0;
@@ -191,6 +201,18 @@ public final class Scene {
 		chapter.clue("two.see." + text);
 	}
 
+	/** Строка всем, кто рядом: в чат, её можно перечитать */
+	public void hear(BlockPos pos, double radius, String text, Object... args) {
+		near(pos, radius).forEach(p -> p.displayClientMessage(Component.translatable("two.see." + text, args), false));
+	}
+
+	/** Плашка на весь экран всем: two.end.ИМЯ и .line */
+	public void plaque(String name) {
+		for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+			TwoNet.send(player, new TwoNet.Banner("case", Component.translatable("two.end." + name), Component.translatable("two.end." + name + ".line")));
+		}
+	}
+
 	/** Вопрос с вариантами на бумаге. Ответ придёт в Mission.answer. options - ключи two.ask.ИМЯ.0, .1, ... */
 	public void ask(ServerPlayer player, String name, int options, BlockPos at, Object... args) {
 		chapter.ask(this, player, name, options, at, args);
@@ -206,9 +228,10 @@ public final class Scene {
 		chapter.slip(level, id);
 	}
 
-	/** Голос самого слушателя (или друга) из рации, если голоса уже записаны */
-	public void ownVoice(ServerPlayer listener) {
-		Voices.Bank.get().play(level, listener.getUUID(), EnumSet.of(Voices.Mood.CALM, Voices.Mood.CALL), listener.getEyePosition(), listener, .5f);
+	/** Голос этого человека из рации, если он уже записан. Сам он себя не услышит, услышит тот, кто рядом: банк голосов иначе не умеет */
+	public void ownVoice(ServerPlayer speaker) {
+		level.players().stream().filter(p -> p != speaker && p.isAlive() && !p.isSpectator() && p.distanceToSqr(speaker) < 32 * 32).findFirst()
+				.ifPresent(friend -> Voices.Bank.get().playBeside(level, speaker.getUUID(), EnumSet.of(Voices.Mood.CALM, Voices.Mood.CALL), speaker.getEyePosition(), friend, .5f));
 	}
 
 	// ---------- звук, снег, мгла ----------
@@ -263,7 +286,7 @@ public final class Scene {
 	/** Позвать его: берёт первый трюк, для которого есть место. force - можно и днём, и у чужого дома. true - вышел */
 	public boolean haunt(ServerPlayer player, boolean force, String... tricks) {
 		Director director = Director.of(level.getServer());
-		if (player == null || director == null || director.body() != null) {
+		if (player == null || director == null || director.body() != null || Chapter.free(level)) {
 			return false;
 		}
 		for (String trick : tricks) {
@@ -290,6 +313,15 @@ public final class Scene {
 		Director director = Director.of(level.getServer());
 		if (director != null) {
 			director.pause(ticks);
+		}
+	}
+
+	/** Он занят сюжетом в другом месте: увести со сцены */
+	public void dismiss() {
+		Director director = Director.of(level.getServer());
+		if (director != null && director.body() != null) {
+			gust(director.body().blockPosition(), 48);      // пропадает под снегом, а не на глазах
+			director.dismiss();
 		}
 	}
 

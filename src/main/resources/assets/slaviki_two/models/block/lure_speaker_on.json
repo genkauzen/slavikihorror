@@ -1,0 +1,6 @@
+{
+	"parent": "slaviki_two:block/lure_speaker",
+	"textures": {
+		"lamp": "slaviki_two:block/lure_lamp_on"
+	}
+}

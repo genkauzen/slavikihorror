@@ -4,6 +4,7 @@
 		"slaviki_story:cabinet",
 		"slaviki_story:sarcophagus",
 		"slaviki_story:fuse_box",
-		"slaviki_story:light_switch"
+		"slaviki_story:light_switch",
+		"slaviki_two:lure_speaker"
 	]
 }
