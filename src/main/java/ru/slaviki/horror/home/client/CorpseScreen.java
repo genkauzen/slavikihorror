@@ -13,7 +13,7 @@ import ru.slaviki.horror.home.HomeNet;
 /** Окно тела: кнопка «Забрать всё» и подсказки на слотах брони/второй руки. */
 final class CorpseScreen extends AbstractContainerScreen<CorpseMenu> {
 	private static final ResourceLocation CONTAINER_BG = ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
-	private static final int ROWS = 5;
+	private static final int ROWS = 6;
 	private static final String[] SLOT_BADGES = {"B", "L", "C", "H", "OH"};
 
 	CorpseScreen(CorpseMenu menu, Inventory inventory, Component title) {

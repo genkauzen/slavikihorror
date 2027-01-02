@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:chest",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_wear:hare_mask"
+				},
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_wear:wolf_mask"
+				},
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_wear:ski_mask"
+				}
+			]
+		}
+	]
+}

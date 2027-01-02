@@ -65,7 +65,9 @@ public final class Parts {
 	}
 
 	public static BlockState facing(Block block, Direction dir) {
-		return block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, dir);
+		BlockState state = block.defaultBlockState();
+		return state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, dir)
+				: state.hasProperty(BlockStateProperties.FACING) ? state.setValue(BlockStateProperties.FACING, dir) : state;
 	}
 
 	public static BlockState barrel(Direction dir) {

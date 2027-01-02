@@ -1,0 +1,23 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"WG",
+		"WR"
+	],
+	"key": {
+		"G": {
+			"item": "minecraft:glass_pane"
+		},
+		"R": {
+			"item": "minecraft:redstone"
+		},
+		"W": {
+			"item": "minecraft:spruce_slab"
+		}
+	},
+	"result": {
+		"id": "slaviki_frost:thermometer",
+		"count": 1
+	}
+}

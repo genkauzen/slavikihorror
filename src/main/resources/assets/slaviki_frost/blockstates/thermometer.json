@@ -1,0 +1,100 @@
+{
+	"variants": {
+		"facing=north,scale=0": {
+			"model": "slaviki_frost:block/thermometer0",
+			"y": 0
+		},
+		"facing=east,scale=0": {
+			"model": "slaviki_frost:block/thermometer0",
+			"y": 90
+		},
+		"facing=south,scale=0": {
+			"model": "slaviki_frost:block/thermometer0",
+			"y": 180
+		},
+		"facing=west,scale=0": {
+			"model": "slaviki_frost:block/thermometer0",
+			"y": 270
+		},
+		"facing=north,scale=1": {
+			"model": "slaviki_frost:block/thermometer1",
+			"y": 0
+		},
+		"facing=east,scale=1": {
+			"model": "slaviki_frost:block/thermometer1",
+			"y": 90
+		},
+		"facing=south,scale=1": {
+			"model": "slaviki_frost:block/thermometer1",
+			"y": 180
+		},
+		"facing=west,scale=1": {
+			"model": "slaviki_frost:block/thermometer1",
+			"y": 270
+		},
+		"facing=north,scale=2": {
+			"model": "slaviki_frost:block/thermometer2",
+			"y": 0
+		},
+		"facing=east,scale=2": {
+			"model": "slaviki_frost:block/thermometer2",
+			"y": 90
+		},
+		"facing=south,scale=2": {
+			"model": "slaviki_frost:block/thermometer2",
+			"y": 180
+		},
+		"facing=west,scale=2": {
+			"model": "slaviki_frost:block/thermometer2",
+			"y": 270
+		},
+		"facing=north,scale=3": {
+			"model": "slaviki_frost:block/thermometer3",
+			"y": 0
+		},
+		"facing=east,scale=3": {
+			"model": "slaviki_frost:block/thermometer3",
+			"y": 90
+		},
+		"facing=south,scale=3": {
+			"model": "slaviki_frost:block/thermometer3",
+			"y": 180
+		},
+		"facing=west,scale=3": {
+			"model": "slaviki_frost:block/thermometer3",
+			"y": 270
+		},
+		"facing=north,scale=4": {
+			"model": "slaviki_frost:block/thermometer4",
+			"y": 0
+		},
+		"facing=east,scale=4": {
+			"model": "slaviki_frost:block/thermometer4",
+			"y": 90
+		},
+		"facing=south,scale=4": {
+			"model": "slaviki_frost:block/thermometer4",
+			"y": 180
+		},
+		"facing=west,scale=4": {
+			"model": "slaviki_frost:block/thermometer4",
+			"y": 270
+		},
+		"facing=north,scale=5": {
+			"model": "slaviki_frost:block/thermometer5",
+			"y": 0
+		},
+		"facing=east,scale=5": {
+			"model": "slaviki_frost:block/thermometer5",
+			"y": 90
+		},
+		"facing=south,scale=5": {
+			"model": "slaviki_frost:block/thermometer5",
+			"y": 180
+		},
+		"facing=west,scale=5": {
+			"model": "slaviki_frost:block/thermometer5",
+			"y": 270
+		}
+	}
+}

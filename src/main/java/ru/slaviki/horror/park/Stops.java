@@ -33,6 +33,7 @@ public final class Stops {
 		}
 	}
 
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("slavikihorror/park");
 	/** Через сколько блоков дороги стоит следующее малое место и сколько дороги у посёлков оставить пустой */
 	private static final int GAP = 290, NEAR = 130;
 
@@ -130,6 +131,9 @@ public final class Stops {
 		// вход на юг (+z) должен смотреть на дорогу, то есть против nx, nz
 		Rotation turn = Math.abs(nx) > Math.abs(nz) ? nx > 0 ? Rotation.CLOCKWISE_90 : Rotation.COUNTERCLOCKWISE_90 : nz > 0 ? Rotation.CLOCKWISE_180 : Rotation.NONE;
 		BoundingBox size = size(kind, sizes);
+		if (size.maxX() < size.minX()) {
+			return false;
+		}
 		double off = Roads.half(way) + 5 + Math.max(Math.abs(size.maxZ()), 3);
 		int x = (int) Math.round(dot.x() + nx * off), z = (int) Math.round(dot.z() + nz * off), half = Math.max(size.getXSpan(), size.getZSpan()) / 2 + 2;
 		int y = (int) Math.round(dot.y());
@@ -150,13 +154,21 @@ public final class Stops {
 
 	private static BoundingBox size(String kind, Map<String, BoundingBox> sizes) {
 		return sizes.computeIfAbsent(kind, k -> {
-			BoundingBox box = Builds.make(k, 0, 0, 1, (x, z) -> 0).box(BlockPos.ZERO);
-			return box;
+			try {
+				return Builds.make(k, 0, 0, 1, (x, z) -> 0).box(BlockPos.ZERO);
+			} catch (RuntimeException e) {
+				// один плохой чертёж не должен закрыть весь мир
+				LOG.error("Чертёж {} не строится, место останется пустым", k, e);
+				return new BoundingBox(0, 0, 0, -1, -1, -1);
+			}
 		});
 	}
 
 	private void put(String kind, BlockPos at, Rotation turn, Place place, long seed, Map<String, BoundingBox> sizes) {
 		BoundingBox size = size(kind, sizes);
+		if (size.maxX() < size.minX()) {
+			return;
+		}
 		BoundingBox box = BoundingBox.fromCorners(new BlockPos(size.minX(), 0, size.minZ()).rotate(turn).offset(at), new BlockPos(size.maxX(), size.maxY(), size.maxZ()).rotate(turn).offset(at));
 		Stop stop = new Stop(kind, at, turn, place, seed, box);
 		all.add(stop);

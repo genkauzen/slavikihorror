@@ -18,6 +18,11 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.material.MapColor;
+import ru.slaviki.horror.park.build.CityKit;
+import ru.slaviki.horror.park.build.FarmKit;
+import ru.slaviki.horror.park.build.Kits;
+import ru.slaviki.horror.park.build.SiteKit;
+import ru.slaviki.horror.park.build.VillageKit;
 
 public final class ParkInit implements ModInitializer {
 	public static final String ID = "slaviki_park";
@@ -52,6 +57,10 @@ public final class ParkInit implements ModInitializer {
 		Registry.register(BuiltInRegistries.FEATURE, id("roadside"), new Roadside());
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.RAW_GENERATION, ResourceKey.create(Registries.PLACED_FEATURE, id("earthworks")));
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.VEGETAL_DECORATION, ResourceKey.create(Registries.PLACED_FEATURE, id("roadside")));
+		Kits.add(new VillageKit());
+		Kits.add(new CityKit());
+		Kits.add(new SiteKit());
+		Kits.add(new FarmKit());
 		ParkWorld.init();
 		Atlas.ready();
 	}

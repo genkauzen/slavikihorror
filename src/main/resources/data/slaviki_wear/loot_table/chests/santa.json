@@ -1,0 +1,30 @@
+{
+	"type": "minecraft:chest",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_wear:santa_hat"
+				},
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_wear:santa_coat"
+				},
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_wear:santa_mittens"
+				},
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_wear:beard"
+				},
+				{
+					"type": "minecraft:item",
+					"name": "slaviki_wear:sack"
+				}
+			]
+		}
+	]
+}

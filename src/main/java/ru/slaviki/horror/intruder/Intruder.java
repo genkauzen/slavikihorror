@@ -591,6 +591,7 @@ public class Intruder extends PathfinderMob implements ru.slaviki.horror.api.Thr
 			}
 		}
 		setSilent(silent);
+		ru.slaviki.horror.wear.Wear.disguise(this, as);
 	}
 
 	@Override

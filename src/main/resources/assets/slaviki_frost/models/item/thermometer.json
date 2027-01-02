@@ -1,0 +1,17 @@
+{
+	"parent": "slaviki_frost:block/thermometer1",
+	"display": {
+		"gui": {
+			"rotation": [
+				0,
+				180,
+				0
+			],
+			"scale": [
+				0.92,
+				0.92,
+				0.92
+			]
+		}
+	}
+}

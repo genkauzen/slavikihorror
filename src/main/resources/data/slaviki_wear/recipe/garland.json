@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"S S",
+		"GSG",
+		" G "
+	],
+	"key": {
+		"S": {
+			"item": "minecraft:string"
+		},
+		"G": {
+			"item": "minecraft:glowstone_dust"
+		}
+	},
+	"result": {
+		"id": "slaviki_wear:garland",
+		"count": 1
+	}
+}

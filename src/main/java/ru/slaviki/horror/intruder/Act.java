@@ -453,7 +453,7 @@ public abstract class Act {
 	}
 
 	private static boolean filmed(ServerPlayer player) {
-		var head = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+		var head = ru.slaviki.horror.wear.Worn.device(player);
 		return head.is(ru.slaviki.horror.gear.Things.HEADCAM) && ru.slaviki.horror.gear.Battery.works(head);
 	}
 

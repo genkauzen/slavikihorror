@@ -17,7 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
+import ru.slaviki.horror.wear.Worn;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -85,7 +85,7 @@ final class HeadCam {
 	}
 
 	private static ItemStack worn(Minecraft mc) {
-		return mc.player == null ? ItemStack.EMPTY : mc.player.getItemBySlot(EquipmentSlot.HEAD);
+		return mc.player == null ? ItemStack.EMPTY : Worn.device(mc.player);
 	}
 
 	static void tick(Minecraft mc) {

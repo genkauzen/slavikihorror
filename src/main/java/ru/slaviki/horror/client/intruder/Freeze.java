@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
@@ -43,7 +42,7 @@ final class Freeze {
 		}
 		if (!decided) {
 			decided = true;
-			var head = mc.player.getItemBySlot(EquipmentSlot.HEAD);
+			var head = ru.slaviki.horror.wear.Worn.device(mc.player);
 			if (head.is(Things.HEADCAM) && Battery.works(head)) {
 				gui.flush();
 				take(mc.getMainRenderTarget());

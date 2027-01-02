@@ -2,8 +2,17 @@
 	"required": true,
 	"package": "ru.slaviki.horror.wear.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": [],
-	"client": [],
+	"mixins": [
+		"MenuMixin",
+		"RecipeMixin"
+	],
+	"client": [
+		"client.InventoryMixin",
+		"client.CreativeMixin",
+		"client.HudMixin",
+		"client.ArmorMixin",
+		"client.HandMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}

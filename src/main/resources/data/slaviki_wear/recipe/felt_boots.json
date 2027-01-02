@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"W W",
+		"W W",
+		"S S"
+	],
+	"key": {
+		"W": {
+			"item": "minecraft:white_wool"
+		},
+		"S": {
+			"item": "minecraft:string"
+		}
+	},
+	"result": {
+		"id": "slaviki_wear:felt_boots",
+		"count": 1
+	}
+}

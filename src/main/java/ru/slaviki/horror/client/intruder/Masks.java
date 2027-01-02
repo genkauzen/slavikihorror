@@ -223,6 +223,8 @@ public final class Masks {
 					setItemSlot(slot, item);
 				}
 			}
+			net.minecraft.world.entity.player.Player friend = body.level().getPlayerByUUID(getUUID());
+			ru.slaviki.horror.wear.Wear.copyLook(this, friend == null ? body : friend);
 		}
 	}
 }

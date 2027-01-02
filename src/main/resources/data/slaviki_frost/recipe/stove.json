@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" B ",
+		"IFI",
+		"I I"
+	],
+	"key": {
+		"I": {
+			"item": "minecraft:iron_ingot"
+		},
+		"F": {
+			"item": "minecraft:furnace"
+		},
+		"B": {
+			"item": "minecraft:iron_bars"
+		}
+	},
+	"result": {
+		"id": "slaviki_frost:stove",
+		"count": 1
+	}
+}

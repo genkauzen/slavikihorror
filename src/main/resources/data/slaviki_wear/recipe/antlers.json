@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"T T",
+		"TGT",
+		" S "
+	],
+	"key": {
+		"S": {
+			"item": "minecraft:string"
+		},
+		"T": {
+			"item": "minecraft:stick"
+		},
+		"G": {
+			"item": "minecraft:glowstone_dust"
+		}
+	},
+	"result": {
+		"id": "slaviki_wear:antlers",
+		"count": 1
+	}
+}

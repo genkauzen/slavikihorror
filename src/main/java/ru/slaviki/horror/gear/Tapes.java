@@ -26,7 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.EquipmentSlot;
+import ru.slaviki.horror.wear.Worn;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
@@ -148,7 +148,7 @@ public final class Tapes {
 	}
 
 	private static boolean filming(ServerPlayer player) {
-		ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
+		ItemStack head = Worn.device(player);
 		return head.is(Things.HEADCAM) && Battery.works(head);
 	}
 

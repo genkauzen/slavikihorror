@@ -1,5 +1,6 @@
 package ru.slaviki.horror.home;
 
+import ru.slaviki.horror.wear.Wear;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -35,7 +36,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Тело на земле: вещи и опыт внутри. Слоты 0..40 - те же номера, что в инвентаре игрока. */
 public class Corpse extends Entity {
-	public static final int SLOTS = 45;
+	/** Шестой ряд - одежда (wear.Wear), с номера 45. Тела из старых сохранений читаются с прежними номерами */
+	public static final int SLOTS = 54, CLOTHES = 45;
 	public static final int LIFE = 24000 * 10;
 	private static final EntityDataAccessor<CompoundTag> PROFILE = SynchedEntityData.defineId(Corpse.class, EntityDataSerializers.COMPOUND_TAG);
 	private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(Corpse.class, EntityDataSerializers.INT);
@@ -129,11 +131,11 @@ public class Corpse extends Entity {
 				}
 			}
 		}
-		if (inventory.isEmpty()) {
+		if (inventory.isEmpty() && Wear.items(player).stream().allMatch(ItemStack::isEmpty)) {
 			return false;
 		}
 		Corpse corpse = HomeInit.CORPSE.create(player.level());
-		for (int i = 0; i < Math.min(SLOTS, inventory.getContainerSize()); i++) {
+		for (int i = 0; i < Math.min(CLOTHES, inventory.getContainerSize()); i++) {
 			corpse.items.setItem(i, inventory.getItem(i));
 		}
 		inventory.clearContent();
@@ -160,6 +162,19 @@ public class Corpse extends Entity {
 		boolean added = player.level().addFreshEntity(corpse);
 		if (added) {
 			DeathTrack.corpseBorn(player, corpse);
+		}
+		for (Wear place : Wear.values()) {
+			ItemStack stack = place.get(player);
+			if (!stack.isEmpty()) {
+				place.set(player, ItemStack.EMPTY);
+				if (!net.minecraft.world.item.enchantment.EnchantmentHelper.has(stack, net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+					if (added) {
+						corpse.items.setItem(CLOTHES + place.ordinal(), stack);
+					} else {
+						corpse.spawnAtLocation(stack);
+					}
+				}
+			}
 		}
 		return added;
 	}
@@ -251,6 +266,12 @@ public class Corpse extends Entity {
 		if (experience > 0) {
 			player.giveExperiencePoints(experience);
 			experience = 0;
+		}
+		for (Wear place : Wear.values()) {
+			int i = CLOTHES + place.ordinal();
+			if (Wear.slot(items.getItem(i)) == place && place.get(player).isEmpty()) {
+				place.set(player, items.removeItemNoUpdate(i));
+			}
 		}
 		Inventory inventory = player.getInventory();
 		int moved = 0;

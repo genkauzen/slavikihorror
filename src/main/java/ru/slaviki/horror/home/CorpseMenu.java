@@ -10,17 +10,17 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.ItemStack;
 
-/** Меню тела (45 слотов как в сундуке + 36 игрока), но с кнопкой «Забрать всё» и умным Shift-кликом для брони и левой руки. */
+/** Меню тела (54 слота как в сундуке + 36 игрока), но с кнопкой «Забрать всё» и умным Shift-кликом для брони и левой руки. */
 public final class CorpseMenu extends ChestMenu {
 	private final Corpse corpse;
 
 	public CorpseMenu(int id, Inventory playerInv, Corpse corpse) {
-		super(HomeInit.CORPSE_MENU, id, playerInv, corpse.items, 5);
+		super(HomeInit.CORPSE_MENU, id, playerInv, corpse.items, Corpse.SLOTS / 9);
 		this.corpse = corpse;
 	}
 
 	private CorpseMenu(int id, Inventory playerInv, Container clientDummy) {
-		super(HomeInit.CORPSE_MENU, id, playerInv, clientDummy, 5);
+		super(HomeInit.CORPSE_MENU, id, playerInv, clientDummy, Corpse.SLOTS / 9);
 		this.corpse = null;
 	}
 
